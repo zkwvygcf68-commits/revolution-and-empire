@@ -1,8 +1,9 @@
+import { bilateral, synchronizeRelations, worldDay } from './relations.js';
 import { HOUR_MS, SPEEDS } from './world.js';
 import { ROAD_FACTORS } from './military.js';
 import { refreshPoliticalIdentity } from './politics.js';
 
-const SAVE_VERSION = 6;
+const SAVE_VERSION = 7;
 const militaryFields = ['depots', 'militaryHours', 'nextBattleId'];
 const economyFields = ['account', 'rates', 'treatyTax', 'lastSettledDay', 'distribution', 'revision'];
 const societyFields = ['day', 'laws', 'events', 'revision', 'civilWar', 'nextRebel'];
@@ -26,6 +27,8 @@ export function createSave(world) {
     politics: world.politics
       ? { regimeId: world.politics.regimeId, paths: world.politics.paths, ...pickSaveFields(world.politics, politicsFields) } : null,
     nationals: world.nations?.states ?? null, history: world.history ?? null,
+    relations: world.relations ?? null,
+    foreignConstruction: [...world.foreignConstruction].map(([id, projects]) => [id, [...projects]]),
     strategy: world.strategy ? pickSaveFields(world.strategy, strategyFields) : null,
     maritime: world.maritime ? pickSaveFields(world.maritime, maritimeFields) : null,
     military: { ...pickSaveFields(military, militaryFields),
@@ -58,7 +61,7 @@ function restoreFields(target, saved, fields) {
 
 export function restoreSave(world, save) {
   const { military, economy, society, diplomacy, construction, formation } = world;
-  if (![1, 2, 3, 4, 5, SAVE_VERSION].includes(save?.version) || save.scenarioId !== world.definitions.scenario.id ||
+  if (![1, 2, 3, 4, 5, 6, SAVE_VERSION].includes(save?.version) || save.scenarioId !== world.definitions.scenario.id ||
       !Number.isSafeInteger(save.time?.timestamp) || save.time.timestamp % HOUR_MS ||
       save.time.timestamp < world.time.timestamp || save.time.timestamp > world.end ||
       !SPEEDS.includes(save.time.speed) || typeof save.time.ended !== 'boolean' ||
@@ -127,6 +130,7 @@ export function restoreSave(world, save) {
     world.maritime.day = Math.floor(world.time.timestamp / (24 * HOUR_MS));
   }
   if (world.nations) restoreNationalState(world, save);
+  if (world.relations) restoreRelations(world, save);
   const politics = world.politics;
   if (!politics) return;
   if (save.version === 1) {
@@ -221,4 +225,55 @@ function restoreNationalState(world, save) {
     const general = world.politics.rules.branches.napoleon;
     world.military.generals.set(general.id, general);
   }
+}
+
+function restoreRelations(world, save) {
+  const initial = world.relations;
+  const player = world.military.playerCountryId;
+  const stamp = world.time.timestamp;
+  if (save.version >= 7) {
+    const restored = save.relations;
+    if (!restored?.pairs || Object.keys(restored.pairs).length !== Object.keys(initial.pairs).length ||
+        !Array.isArray(restored.events) || !restored.counts || !Number.isSafeInteger(restored.day) ||
+        !Number.isSafeInteger(restored.nextWar) || !Number.isSafeInteger(restored.seed) ||
+        !Array.isArray(save.foreignConstruction)) throw invalidSave();
+    for (const [key, defaults] of Object.entries(initial.pairs)) {
+      const row = restored.pairs[key];
+      if (!row || !Array.isArray(row.countries) || row.countries.join(':') !== defaults.countries.join(':') ||
+          !Number.isFinite(row.opinion) || typeof row.alliance !== 'boolean' ||
+          (row.truce !== null && !Number.isSafeInteger(row.truce)) ||
+          (row.war !== null && (!row.war || !Number.isSafeInteger(row.war.since) || row.war.since > stamp ||
+            !row.countries.includes(row.war.attacker) || !row.countries.includes(row.war.defender) || row.war.attacker === row.war.defender))) {
+        throw invalidSave();
+      }
+    }
+    world.relations = restored;
+    for (const [id, entries] of save.foreignConstruction) {
+      if (!world.nations.profiles[id] || id === player || !Array.isArray(entries)) throw invalidSave();
+      for (const [key, project] of entries) {
+        if (project.key !== key || !world.military.provinces.has(project.provinceId) ||
+            !Number.isSafeInteger(project.remaining) || project.remaining < 0 || project.remaining > project.hours) throw invalidSave();
+      }
+      world.foreignConstruction.set(id, new Map(entries));
+    }
+  } else {
+    initial.day = worldDay(stamp);
+    for (const [id, nation] of world.diplomacy.nations) {
+      const row = bilateral(world, player, id);
+      if (nation.truceUntil > initial.day) row.truce = nation.truceUntil;
+      if (nation.atWar || world.military.enemies.has(id)) {
+        row.war = { id: initial.nextWar++, attacker: id, defender: player, since: stamp };
+      }
+    }
+    for (const war of Object.values(world.history.wars)) {
+      if (war.ends <= stamp) continue;
+      const [a, b] = war.countries;
+      const row = bilateral(world, a, b);
+      if (row && !row.war) row.war = { id: initial.nextWar++, attacker: a, defender: b, since: war.started };
+    }
+  }
+  world.history.wars = {};
+  const revision = world.diplomacy.revision;
+  synchronizeRelations(world);
+  world.diplomacy.revision = revision;
 }

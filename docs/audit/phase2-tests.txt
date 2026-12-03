@@ -1,0 +1,87 @@
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-isolation=none tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs
+
+✔ all 21 territorial countries have player-independent opening accounts and POP totals (581.490437ms)
+✔ daily deficit issues bonds or restructures after the loss of credit (1028.041522ms)
+✔ England grain trade conserves goods and payments across two sovereign ledgers (398.580157ms)
+✔ temporary loss of London reduces tax and legitimacy, postpones elections, and changes the ending (348.741721ms)
+✔ France can change political institutions when the player governs Britain (306.11352ms)
+✔ inactive dates alone leave war fatigue low while losses and occupation increase it (20841.999004ms)
+✔ revolution splits population and stores and can take over a government (971.247075ms)
+✔ v5 save retains the player ledger and the new format retains pending events and constitutional state (706.173329ms)
+✔ army AI marches to a weakly held front and the resulting battle records real losses (1897.500932ms)
+✔ the six campaigns have the same country-pair table, armies and fleets at opening (696.328706ms)
+✔ world diplomacy authorizes the selected sovereign and exposes alliance and truce state (120.828099ms)
+✔ third-country AI fights, makes peace and pursues trade, construction and reform independently (4458.36389ms)
+✔ a bilateral settlement preserves a third party occupation and a separate war (184.316031ms)
+✔ world relations migrate from v6 and preserve identical seeded results on resume (3435.662392ms)
+✔ season change route forecast agrees with the hourly march (567.965036ms)
+✔ module sources rebuild the deployed HTML byte for byte (334.038567ms)
+✔ manual periodic clock, auto-stop on the conditional 1792 war decision, and resume (261.86525ms)
+✔ map owns stable connected provinces and grand modes use their own ports and armies (201.382206ms)
+✔ first-day player treasury and food reconcile with daily net and flows (307.828667ms)
+✔ war interrupts a paid grain contract and affects inventory, price and supply (731.394917ms)
+✔ route validation, blockade, and repeatable save/resume during sea transport (511.634885ms)
+✔ construction, focus effects and branch locks use the Worker command and tick path (760.474752ms)
+✔ v4 saves acquire maritime defaults and incompatible scenario saves are rejected (248.525052ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 40547.487587
+
+> revolution-and-empire@0.0.0 test:diagnostics
+> node tests/phase0/diagnostics.test.mjs
+
+✔ P0-1: different countries inherit identical civilian population and productive labor (265.800304ms)
+✔ P0-1/P0-5: occupation leaves British tax unchanged and does not gate elections or survival (275.315225ms)
+✔ P0-2: state contains one complete economy and a player-relative opponent registry (143.030112ms)
+✔ P0-2: imports debit currency and credit goods but the foreign seller has no inventory ledger (604.387946ms)
+✔ P0-3: grand campaigns load neither national events nor Napoleon succession paths (360.230281ms)
+✔ P0-4: enemy fatigue alone reaches defense, peace, and 100 without casualties or occupation (9903.194373ms)
+✔ phase report matches the externally supplied observations (86.80701ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11647.432206
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (1630.645185ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (1151.484377ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (952.672114ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (983.684063ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (1911.049808ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (1948.681029ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8671.810901
+
+対象コミット 075c6f3 の実際のv6セーブを移行
+grand-fr v6 → v7 OK
+
+対象コミット 075c6f3 の実際のv6セーブを移行
+grand-gb v6 → v7 OK
+
+対象コミット 075c6f3 の実際のv6セーブを移行
+grand-es v6 → v7 OK
+
+対象コミット 075c6f3 の実際のv6セーブを移行
+1792 v6 → v7 OK
+
+対象コミット 075c6f3 の実際のv6セーブを移行
+directory v6 → v7 OK

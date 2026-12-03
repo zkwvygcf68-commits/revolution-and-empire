@@ -58,8 +58,8 @@ function productionContext(world) {
   return { rates, initialWorkers, totals, treatyTax, warTax: warTaxFactor(world), navalUpkeep: maritimeUpkeep(world) };
 }
 
-export function registerIndustry(world, id, provinceId, output) {
-  world.economy.industries.set(id, { provinceId, output });
+export function registerIndustry(world, id, provinceId, output, countryId = world.economy.countryId) {
+  world.economy.industries.set(id, { provinceId, output, countryId });
 }
 
 export function updateIndustryControl(world, territory) {

@@ -84,9 +84,9 @@ function allNationRows(session, state, militaryPlayer) {
   });
 }
 
-export async function runBaseline(artifact, country, ai) {
+export async function runBaseline(artifact, country, ai, seed) {
   const start = performance.now();
-  const session = await openWorker(artifact, { mode: 'grand-' + country });
+  const session = await openWorker(artifact, { mode: 'grand-' + country, seed });
   assert.equal(session.time.timestamp, opening);
   const initial = checkpoint(session, session.ready);
   session.command({ type: 'strategy-ai-mode', mode: ai }, 'strategy-result');
@@ -150,11 +150,14 @@ export async function runBaseline(artifact, country, ai) {
     finalSaveBytes: Buffer.byteLength(JSON.stringify(finalState)),
     observedOpponentNames: [...opponents].sort(), observations, annual,
     countries: allNationRows(session, finalState, country),
+    ...(finalState.relations ? { seed: finalState.relations.seed, worldActions: finalState.relations.counts,
+      thirdCountryPeace: Object.values(finalState.relations.pairs).filter(pair => pair.lastPeace && !pair.countries.includes(country)).map(pair => pair.countries),
+      worldWarsEnding: Object.values(finalState.relations.pairs).filter(pair => pair.war).map(pair => pair.countries) } : {}),
     finalSaveSha256: sha256(JSON.stringify(finalState)),
   };
 }
 
-async function runMatrix(artifact, runs, jobs) {
+async function runMatrix(artifact, runs, jobs, seed) {
   let next = 0;
   const results = [];
   const work = async () => {
@@ -162,7 +165,7 @@ async function runMatrix(artifact, runs, jobs) {
       const index = next++;
       const [country, ai] = runs[index];
       results[index] = await new Promise((resolve, reject) => {
-        const worker = new Worker(new URL(import.meta.url), { workerData: { artifact, country, ai } });
+        const worker = new Worker(new URL(import.meta.url), { workerData: { artifact, country, ai, seed } });
         worker.once('message', resolve);
         worker.once('error', reject);
         worker.once('exit', code => {
@@ -180,7 +183,7 @@ async function runMatrix(artifact, runs, jobs) {
 
 async function main() {
   const { values } = parseArgs({ options: {
-    artifact: { type: 'string' }, revision: { type: 'string' }, out: { type: 'string' },
+    artifact: { type: 'string' }, seed: { type: 'string' }, revision: { type: 'string' }, out: { type: 'string' },
     country: { type: 'string', multiple: true }, ai: { type: 'string', multiple: true }, jobs: { type: 'string', default: '2' },
   }, strict: true });
   const artifact = await loadArtifact(values.artifact ?? defaultArtifact);
@@ -194,7 +197,9 @@ async function main() {
   assert.ok(modes.every(ai => aiModes.includes(ai)), 'AI modes: ' + aiModes.join(', '));
   assert.ok(Number.isSafeInteger(jobs) && jobs > 0, 'jobs must be a positive integer');
   const runs = countries.flatMap(country => modes.map(ai => [country, ai]));
-  const results = await runMatrix(artifact, runs, jobs);
+  const seed = values.seed === undefined ? undefined : Number(values.seed);
+  assert.ok(seed === undefined || (Number.isSafeInteger(seed) && seed >= 0 && seed <= 0xffffffff), 'Seed must be an unsigned 32-bit integer');
+  const results = await runMatrix(artifact, runs, jobs, seed);
   const report = {
     revision: values.revision ?? null, node: process.version, htmlSha256: artifact.htmlSha256, workerSha256: artifact.workerSha256,
     protocol: 'Published Worker, virtual timers, speed 2400, no orders, resume on automatic pause. Samples are observed at Worker batch boundaries.',
@@ -208,6 +213,6 @@ async function main() {
 }
 
 if (!isMainThread) {
-  const { artifact, country, ai } = workerData;
-  parentPort.postMessage(await runBaseline(artifact, country, ai));
+  const { artifact, country, ai, seed } = workerData;
+  parentPort.postMessage(await runBaseline(artifact, country, ai, seed));
 } else if (import.meta.main) await main();

@@ -1,3 +1,5 @@
+import { areHostile, worldDecision, worldCountryName } from './relations.js';
+import { executeWorldOrder } from './world-orders.js';
 import { nationalAccount, transferNationalTrade } from './nations.js';
 import { HOUR_MS } from './world.js';
 
@@ -20,8 +22,7 @@ export function setupMaritime(world, rules) {
 }
 
 function enemiesAtSea(world, a, b) {
-  const { playerCountryId: player, enemies } = world.military;
-  return a !== b && ((a === player && enemies.has(b)) || (b === player && enemies.has(a)));
+  return areHostile(world.military, a, b);
 }
 
 function fleetsInZone(world, id) {
@@ -180,8 +181,7 @@ function advanceFleets(world) {
   return notes;
 }
 
-function tradeConnections(world) {
-  const player = world.military.playerCountryId;
+function tradeConnections(world, player = world.military.playerCountryId) {
   const byCountry = new Map();
   const push = (countryId, route) => {
     if (countryId === player || countryId === world.military.internalEnemyId) return;
@@ -203,12 +203,15 @@ function tradeConnections(world) {
   return byCountry;
 }
 
-function tradeRoute(world, countryId, routes) {
-  const player = world.military.playerCountryId;
+function tradeRoute(world, countryId, routes, player = world.military.playerCountryId) {
   if (enemiesAtSea(world, player, countryId)) return { reason: '交戦中のため交易を停止。' };
-  if (world.maritime.embargoes.includes(countryId)) return { reason: '禁輸が有効なため交易を停止。' };
+  const human = world.military.playerCountryId;
+  const embargo = (player === human && world.maritime.embargoes.includes(countryId)) ||
+    (world.relations && countryId === human && world.maritime.embargoes.includes(player));
+  if (embargo) return { reason: '禁輸が有効なため交易を停止。' };
   if (world.strategy?.mode === 'historical' && world.time.timestamp >= Date.parse('1806-11-21') &&
-      countryId === 'fr' && player === 'gb') return { reason: 'フランスの対英禁輸（大陸封鎖令）。' };
+      ((countryId === 'fr' && player === 'gb') || (world.relations && countryId === 'gb' && player === 'fr')) &&
+      (!world.relations || world.nations.states.fr.regime === 'empire')) return { reason: 'フランスの対英禁輸（大陸封鎖令）。' };
   let reason = '国境または港が占領され、輸入できません。';
   for (const route of routes ?? []) {
     if (controlledBy(world, route.from) !== countryId || controlledBy(world, route.to) !== player) continue;
@@ -230,17 +233,27 @@ function tradeRoute(world, countryId, routes) {
   return { reason };
 }
 
-function tradeUnitPrice(world, country, good, freight) {
+function tradeUnitPrice(world, country, good, freight, buyer = world.military.playerCountryId) {
   const price = world.maritime.rules.markets[country]?.[good] ?? world.maritime.rules.defaults[good];
   const seller = world.nations?.states[country];
-  return price * freight * (seller ? seller.market[good] / 100 / world.nations.states[world.military.playerCountryId].currency : 1);
+  return price * freight * (seller ? seller.market[good] / 100 / world.nations.states[buyer].currency : 1);
 }
 
-export function commandTrade(world, { action, countryId, good, units }) {
+export function commandTrade(world, command) {
+  if (world.relations && command.action !== 'embargo') {
+    return executeWorldOrder(world, world.military.playerCountryId, { ...command, type: 'trade', target: command.countryId });
+  }
+  return updateTradeContract(world, command, world.military.playerCountryId);
+}
+
+function updateTradeContract(world, { action, countryId, good, units }, actor) {
   const maritime = world.maritime;
-  const existing = maritime?.contracts.find(contract => contract.countryId === countryId && contract.good === good);
-  if (!maritime || world.time.ended || (!existing && !tradeConnections(world).has(countryId))) return maritimeFailure('交易できる隣国を選んでください。');
-  const partner = world.diplomacy.nations.get(countryId).name;
+  const player = world.military.playerCountryId;
+  const national = actor !== player ? world.nations.states[actor] : null;
+  const contracts = national ? national.contracts ?? [] : maritime?.contracts;
+  const existing = contracts?.find(contract => contract.countryId === countryId && contract.good === good);
+  if (!maritime || world.time.ended || (!existing && !tradeConnections(world, actor).has(countryId))) return maritimeFailure('交易できる隣国を選んでください。');
+  const partner = worldCountryName(world, countryId);
   if (action === 'embargo') {
     const ending = maritime.embargoes.includes(countryId);
     maritime.embargoes = ending ? maritime.embargoes.filter(id => id !== countryId) : [...maritime.embargoes, countryId];
@@ -251,44 +264,91 @@ export function commandTrade(world, { action, countryId, good, units }) {
     return maritimeFailure('品目と一日あたりの数量を確認してください。');
   }
   const id = countryId + ':' + good;
-  if (existing) maritime.contracts = maritime.contracts.filter(contract => contract.id !== id);
-  if (units) maritime.contracts.push({ id, countryId, good, units });
+  const updated = contracts.filter(contract => contract.id !== id);
+  if (units) updated.push({ id, countryId, good, units });
+  if (national) {
+    national.contracts = updated;
+    return { title: spec.name + 'の輸入契約を設定' };
+  }
+  maritime.contracts = updated;
   return navalEvent(world, spec.name + (units ? 'の輸入契約を設定' : 'の輸入契約を解除'),
     partner + '、日量 ' + units.toLocaleString('ja-JP') + '。');
 }
 
-function settleImports(world) {
-  const maritime = world.maritime;
-  const connections = tradeConnections(world);
-  const account = world.economy.account;
+export function applyNationalTradeOrder(world, actor, order) {
+  return updateTradeContract(world, { action: 'contract', countryId: order.target, good: order.good, units: order.units }, actor);
+}
+
+export function planNationalImports(world) {
+  const player = world.military.playerCountryId;
+  for (const [id, nation] of Object.entries(world.nations.states)) {
+    if (id === player || id === world.military.internalEnemyId || !nation.budget || nation.government.administration <= 0) continue;
+    const neighbors = tradeConnections(world, id);
+    for (const [good, spec] of Object.entries(maritimeGoods)) {
+      const ledger = nation.inventories[good];
+      const previous = nation.contracts?.find(row => row.good === good);
+      if (!ledger || ledger.end > ledger.demand * (good === 'food' ? 3 : 12) || nation.account.treasury < 24000 || nation.credit < 24) {
+        if (previous) executeWorldOrder(world, id, { type: 'trade', target: previous.countryId, good, units: 0 });
+        continue;
+      }
+      if (ledger.demand <= ledger.produced && ledger.end >= ledger.demand) continue;
+      const seller = [...neighbors].flatMap(([country, routes]) => {
+        const sellerAccount = nationalAccount(world, country);
+        const verdict = tradeRoute(world, country, routes, id);
+        if (!verdict.route || sellerAccount[good] < spec.step * 2) return [];
+        const reserve = world.nations.states[country].inventories[good]?.demand ?? 0;
+        const price = tradeUnitPrice(world, country, good, verdict.freight, id);
+        return [{ country, price, stock: sellerAccount[good] - reserve * 2 }];
+      }).filter(candidate => candidate.stock >= spec.step).sort((a, b) => a.price - b.price)[0];
+      if (!seller) continue;
+      const limit = Math.min(spec.max, Math.max(spec.step, ledger.demand - ledger.produced), seller.stock,
+        Math.min(nation.account.treasury * .025, nation.budget.revenue * .2) / seller.price);
+      const units = Math.floor(limit / spec.step) * spec.step;
+      if (!units || (previous?.countryId === seller.country && previous.units === units)) continue;
+      if (previous) executeWorldOrder(world, id, { type: 'trade', target: previous.countryId, good, units: 0 });
+      executeWorldOrder(world, id, { type: 'trade', target: seller.country, good, units });
+    }
+  }
+}
+
+function settleImports(world, buyer, contracts, previous) {
+  if (!contracts.length) return {};
+  const connections = tradeConnections(world, buyer);
+  const account = world.nations ? nationalAccount(world, buyer) : world.economy.account;
   const received = {};
-  for (const { id, countryId, good, units } of maritime.contracts) {
-    const verdict = tradeRoute(world, countryId, connections.get(countryId));
-    const cost = verdict.route ? Math.ceil(tradeUnitPrice(world, countryId, good, verdict.freight) * units) : 0;
+  for (const { id, countryId, good, units } of contracts) {
+    const verdict = tradeRoute(world, countryId, connections.get(countryId), buyer);
+    const cost = verdict.route ? Math.ceil(tradeUnitPrice(world, countryId, good, verdict.freight, buyer) * units) : 0;
     const hasStock = !world.nations || nationalAccount(world, countryId)[good] >= units;
     const paid = Boolean(verdict.route && cost <= account.treasury && hasStock);
     received[id] = { paid, reason: verdict.route && !paid ? (hasStock ? '国庫不足のため入荷しません。' : '輸出国の在庫が不足しています。') : verdict.reason,
       units: paid ? units : 0, cost: paid ? cost : 0 };
     if (!paid) continue;
-    if (world.nations) transferNationalTrade(world, countryId, world.military.playerCountryId, good, units, cost);
+    if (world.nations) transferNationalTrade(world, countryId, buyer, good, units, cost);
     else {
       account.treasury -= cost;
       account[good] += units;
       const seller = world.diplomacy.nations.get(countryId);
       if (seller) seller.treasury += cost;
     }
-    world.economy.revision++;
+    const player = world.military.playerCountryId;
+    if (buyer === player || countryId === player) world.economy.revision++;
+    if (world.relations && !previous?.[id]?.paid) {
+      worldDecision(world, 'trade', [buyer, countryId],
+        worldCountryName(world, buyer) + 'が' + worldCountryName(world, countryId) +
+        'から' + maritimeGoods[good].name + 'を輸入。日量 ' + units + '、費用 ' + cost + '。');
+    }
   }
-  maritime.lastTrade = received;
+  return received;
 }
 
 function planForeignFleets(world) {
   const player = world.military.playerCountryId;
   for (const fleet of world.maritime.fleets) {
     if (fleet.countryId === player || fleet.order || !fleet.ships) continue;
-    const atWar = enemiesAtSea(world, player, fleet.countryId);
+    const atWar = world.relations ? world.military.hostilities.get(fleet.countryId)?.size : enemiesAtSea(world, player, fleet.countryId);
     const zone = world.maritime.zones.get(fleet.zone);
-    const target = zone.ports.find(port => controlledBy(world, port) === player);
+    const target = zone.ports.find(port => enemiesAtSea(world, fleet.countryId, controlledBy(world, port)));
     const balance = zoneBalance(world, fleet.zone, fleet.countryId);
     const solvent = (world.diplomacy.nations.get(fleet.countryId)?.treasury ?? 50000) > 15000;
     if (atWar && target && solvent && balance.own > balance.enemy * 1.35) {
@@ -304,6 +364,26 @@ function planForeignFleets(world) {
 function resolveNavalContact(world) {
   const player = world.military.playerCountryId;
   const notes = [];
+  if (world.relations) {
+    for (const zone of world.maritime.zones.values()) {
+      const fleets = fleetsInZone(world, zone.id);
+      const countries = [...new Set(fleets.map(row => row.countryId))].sort();
+      for (const [index, a] of countries.entries()) {
+        for (const b of countries.slice(index + 1)) {
+          if (!areHostile(world.military, a, b)) continue;
+          const power = country => fleets.filter(fleet => fleet.countryId === country).reduce((sum, fleet) => sum + navalPower(fleet), 0);
+          const x = power(a), y = power(b);
+          if (!x || !y || x === y) continue;
+          const fleet = fleets.filter(row => row.countryId === (x < y ? a : b)).sort((first, second) => second.ships - first.ships)[0];
+          fleet.ships--;
+          const detail = zone.name + 'で' + fleet.name + 'が艦船1隻を失いました。';
+          worldDecision(world, 'naval-battle', [a, b], detail);
+          if ([a, b].includes(player)) notes.push(navalEvent(world, zone.name + 'の海戦', detail));
+        }
+      }
+    }
+    return notes;
+  }
   for (const zone of world.maritime.zones.values()) {
     const balance = zoneBalance(world, zone.id, player);
     if (!balance.own || !balance.enemy || balance.own === balance.enemy) continue;
@@ -326,7 +406,14 @@ export function advanceMaritime(world) {
     maritime.day = day;
     planForeignFleets(world);
     if (day % 3 === 0) notes.push(...resolveNavalContact(world));
-    settleImports(world);
+    const player = world.military.playerCountryId;
+    maritime.lastTrade = settleImports(world, player, maritime.contracts, maritime.lastTrade);
+    if (world.relations) {
+      for (const [id, nation] of Object.entries(world.nations.states)) {
+        if (id === player || !nation.contracts?.length) continue;
+        nation.lastTrade = settleImports(world, id, nation.contracts, nation.lastTrade);
+      }
+    }
     maritime.supplyCache.clear();
   }
   return notes;

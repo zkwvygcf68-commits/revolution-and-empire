@@ -1,3 +1,5 @@
+import { bilateral } from './relations.js';
+import { executeWorldOrder } from './world-orders.js';
 import { applyWarFatigue, nationalAccount, nationalWar } from './nations.js';
 import { HOUR_MS } from './world.js';
 import { enterCoalition, withdrawTreatyArmies } from './military.js';
@@ -96,6 +98,7 @@ function dipEvent(world, title, detail) {
 }
 
 export function declareNavalWar(world, countryId) {
+  if (world.relations) return executeWorldOrder(world, world.military.playerCountryId, { type: 'war', target: countryId });
   const nation = world.diplomacy.nations.get(countryId);
   if (!nation || world.time.ended || nation.atWar || nation.truceUntil > world.diplomacy.day) {
     return { error: '交戦中・停戦中の国には宣戦できません。' };
@@ -191,6 +194,8 @@ export function advanceDiplomacy(world) {
   const player = military.playerCountryId;
   const day = diplomacyDay(world.time.timestamp);
   const elapsed = day - diplomacy.day;
+  if (world.relations && !elapsed && diplomacy.casualtyRevision === military.casualtyRevision) return false;
+  diplomacy.casualtyRevision = military.casualtyRevision;
   let changed = false;
   let entered = false;
   const facts = diplomaticFacts(world);
@@ -218,10 +223,10 @@ export function advanceDiplomacy(world) {
   if (elapsed && !world.time.ended) {
     diplomacy.day = day;
     if (!world.nations) updateForeignBudgets(world, elapsed);
-    transferCoalitionAid(world, members);
+    if (!world.relations) transferCoalitionAid(world, members);
     const newMembers = [];
     for (const nation of diplomacy.nations.values()) {
-      if (nation.atWar || nation.truceUntil > day) continue;
+      if (world.relations || nation.atWar || nation.truceUntil > day) continue;
       const factors = participation(world, nation, facts, members.length);
       if (factors.score >= factors.threshold) newMembers.push({ nation, factors });
     }
@@ -262,6 +267,9 @@ function provinceTerms(world, nation, facts) {
 
 function activeFightWith(world, countryId) {
   const military = world.military;
+  if (world.relations) return [...military.battles.values()].some(battle => battle.endedAt === null &&
+    (battle.countries ? battle.countries.includes(military.playerCountryId) && battle.countries.includes(countryId) :
+      battle.armyIds.some(id => military.troops.get(id)?.countryId === countryId)));
   if ([...military.troops.values()].some(army => army.countryId === countryId && army.battleId)) return true;
   return [...military.battles.values()].some(battle => {
     const area = military.territory.get(battle.provinceId);
@@ -293,7 +301,8 @@ export function previewTreaty(world, { countryId, indemnity, provinceId }) {
     : indemnity > nation.treasury ? '相手国の国庫では賠償を支払えません。'
     : indemnity < 0 && -indemnity > world.economy.account.treasury ? '自国の国庫では賠償を支払えません。' : '';
   return { countryId, indemnity, term, willingness, demand, territory, exhaustion, fiscal, influence, taxChange, domestic,
-    accepted: !error && willingness >= demand, error };
+    accepted: !error && (willingness >= demand ||
+      (!indemnity && !term && bilateral(world, world.military.playerCountryId, countryId)?.war?.offer)), error };
 }
 
 export function concludeTreaty(world, command) {
@@ -303,6 +312,15 @@ export function concludeTreaty(world, command) {
   const { diplomacy, military } = world;
   const nation = diplomacy.nations.get(quote.countryId);
   const player = military.playerCountryId;
+  if (world.relations) {
+    const result = executeWorldOrder(world, player, { type: 'peace', target: nation.id,
+      indemnity: quote.indemnity, provinceId: quote.term?.id });
+    if (!result.error) {
+      if (quote.term) refreshConstructionSites(world);
+      applyTreatyUnrest(world, { ...quote.domestic, title: result.title });
+    }
+    return result;
+  }
   const before = coalitionMembers(diplomacy).length;
   const territory = [];
   for (const area of world.territory) {
@@ -349,13 +367,14 @@ export function diplomacyView(world) {
   const members = coalitionMembers(diplomacy);
   const countries = [...diplomacy.nations.values()].map(nation => {
     const readiness = attitude(world, nation, facts);
+    const relation = bilateral(world, world.military.playerCountryId, nation.id);
+    const peaceOffer = relation?.war?.offer ? { countryId: nation.id, indemnity: 0, provinceId: null } : nation.budget?.offer;
     return {
-      id: nation.id, name: nation.name, atWar: nation.atWar,
+      id: nation.id, name: nation.name, atWar: nation.atWar, relation,
       truceDays: Math.max(0, nation.truceUntil - diplomacy.day),
       fatigue: nation.fatigue, losses: nation.lastLosses, lastAid: nation.lastAid,
       motive: nation.profile.motive, ...participation(world, nation, facts, members.length),
-      budget: nation.budget, treatyOffer: nation.atWar && nation.budget?.offer && previewTreaty(world, nation.budget.offer).accepted
-        ? nation.budget.offer : null,
+      budget: nation.budget, treatyOffer: nation.atWar && peaceOffer && previewTreaty(world, peaceOffer).accepted ? peaceOffer : null,
       willingness: readiness.willingness, territoryScore: readiness.territory, exhaustionScore: readiness.exhaustion,
       terms: nation.atWar ? provinceTerms(world, nation, facts) : [],
     };

@@ -332,8 +332,8 @@
           <div class="progress-heading"><h3 id="diplomacy-countries-heading">各国の判断</h3><span id="diplomacy-status"></span></div>
           <label><span class="sr-only">外交相手</span><select id="diplomacy-country"></select></label>
           <div class="diplomacy-scores">
-            <div><span>脅威度</span><strong id="diplomacy-threat"></strong></div>
-            <div><span>参戦判断</span><strong id="diplomacy-score"></strong></div>
+            <div><span id="diplomacy-threat-label">脅威度</span><strong id="diplomacy-threat"></strong></div>
+            <div id="diplomacy-score-row"><span>参戦判断</span><strong id="diplomacy-score"></strong></div>
             <div><span>相手国の疲弊</span><strong id="diplomacy-fatigue"></strong></div>
           </div>
           <p class="society-meta" id="diplomacy-motive"></p>
@@ -342,10 +342,21 @@
           <p class="society-meta" id="diplomacy-ai-plan" hidden></p>
           <h3 class="social-history-heading">外交の記録</h3>
           <ul class="society-events" id="diplomacy-history"></ul>
+          <details class="strategy-journal" id="world-diplomacy" hidden>
+            <summary>世界の戦争・同盟とAIの判断</summary>
+            <p class="society-meta" id="world-wars"></p>
+            <p class="society-meta" id="world-alliances"></p>
+            <ul class="society-events" id="world-diplomacy-log"></ul>
+          </details>
         </section>
         <section class="construction-column construction-progress" aria-labelledby="treaty-heading">
           <div class="progress-heading"><h3 id="treaty-heading">個別講和</h3><span id="diplomacy-french-fatigue"></span></div>
           <p class="society-meta" id="treaty-neutral" hidden>交戦中の相手国を選ぶと、講和条件を交渉できます。</p>
+          <div class="sea-actions" id="world-actions" hidden>
+            <button type="button" class="path-button" data-world-order="improve">使節派遣</button>
+            <button type="button" class="path-button" data-world-order="alliance">防衛同盟</button>
+            <button type="button" class="path-button" data-world-order="war">宣戦布告</button>
+          </div>
           <div id="treaty-fields">
             <button class="path-button" type="button" id="treaty-use-offer" hidden>相手国の打診を確認する</button>
             <div class="build-controls treaty-controls">
@@ -564,7 +575,7 @@
       <a id="campaign-directory" href="?scenario=directory">1799年の総裁政府</a>
       <div class="campaign-nations">
         <label for="grand-nation">全期間のプレイ国家</label>
-        <select id="grand-nation"><option value="fr">フランス</option><option value="gb">イギリス</option><option value="es">スペイン</option></select>
+        <select id="grand-nation"><option value="fr">フランス</option><option value="gb">イギリス</option><option value="es">スペイン</option><option value="at">オーストリア</option><option value="pr">プロイセン</option><option value="ru">ロシア</option></select>
         <a id="grand-link" href="?scenario=grand&amp;nation=fr">1789–1815年を始める</a>
       </div>
     </footer>

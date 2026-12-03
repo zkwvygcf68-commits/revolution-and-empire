@@ -68,6 +68,7 @@ export function nationalAccount(world, id) {
 }
 
 export function nationalWar(world, id) {
+  if (world.relations) return Boolean(world.military.hostilities.get(id)?.size);
   const opponents = world.diplomacy.nations;
   const war = id === world.military.playerCountryId ? [...opponents.values()].some(row => row.atWar) : opponents.get(id)?.atWar;
   return war || Object.values(world.history?.wars ?? {}).some(row => row.ends > world.time.timestamp && row.countries.includes(id));
@@ -125,11 +126,9 @@ function prepareNationalDay(world, id, timestamp) {
   const employment = owned ? Math.min(1.08, operating / owned) : id === 'rev' ? nation.government.administration : 0;
   const { rates, industries, treatyTax } = world.economy;
   const totals = { food: 0, equipment: 0, ore: 0, revenue: 0 };
-  if (player) {
-    for (const { provinceId, output } of industries.values()) {
-      if (world.military.territory.get(provinceId).controllerId !== id) continue;
-      for (const key of Object.keys(totals)) totals[key] += output[key] ?? 0;
-    }
+  for (const { provinceId, output } of industries.values()) {
+    if (world.military.territory.get(provinceId).controllerId !== id) continue;
+    for (const key of Object.keys(totals)) totals[key] += output[key] ?? 0;
   }
   let soldiers = 0;
   for (const army of world.military.troops.values()) if (army.countryId === id) soldiers += army.soldiers;
@@ -167,9 +166,11 @@ export function calculateNationalDay(context, account) {
   const interest = Math.round(nation.debt * interestRate / 365);
   const imports = nation.transfers.expense;
   const exports = nation.transfers.income;
-  const revenue = tax + buildingRevenue + exports;
-  const spending = upkeep + context.navalUpkeep + administrative + court + publicWorks + storage + interest + imports;
-  const beforeTransfers = account.treasury - exports + imports;
+  const aidIn = nation.transfers.aidIn ?? 0;
+  const aidOut = nation.transfers.aidOut ?? 0;
+  const revenue = tax + buildingRevenue + exports + aidIn;
+  const spending = upkeep + context.navalUpkeep + administrative + court + publicWorks + storage + interest + imports + aidOut;
+  const beforeTransfers = account.treasury - exports - aidIn + imports + aidOut;
   const surplus = revenue - spending;
   const reserve = (administrative + upkeep + interest + 1) * 45;
   const investment = Math.floor(Math.min(Math.max(0, beforeTransfers + surplus - reserve) * .025, Math.max(0, surplus) * .85));
@@ -224,7 +225,7 @@ export function calculateNationalDay(context, account) {
   const life = Math.round(nationLimit(92 * (foodForCivilians / Math.max(1, civilianFood)) -
     (market.food - 100) * .17 + (income / Math.max(1, account.civilianPopulation) - .45) * 12, 0, 100));
   const budget = { tax, buildingRevenue, upkeep, navalUpkeep: context.navalUpkeep, administrative, court, publicWorks, storage,
-    interest, interestRate, imports, exports, investment, borrowing, repayment, unpaid, debtReduction, revenue, spending, net,
+    interest, interestRate, imports, exports, aidIn, aidOut, investment, borrowing, repayment, unpaid, debtReduction, revenue, spending, net,
     startingTreasury: beforeTransfers, endingTreasury: treasury, income, life, collection: nation.government.administration * employment,
     warTaxRevenue: tax - baseTax, treatyTax: Math.round(context.landTax * .12), foodProduced: production.food, farmOutput,
     civilianFood, armyFood, foodNet: next.food - inventories.food.start, equipmentProduced: production.equipment,

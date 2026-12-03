@@ -10,7 +10,7 @@ function indemnityLabel(value) {
 }
 
 function statusOf(nation) {
-  return nation.atWar ? '交戦中' : nation.truceDays ? `停戦中 · 残り ${nation.truceDays} 日` : '中立';
+  return nation.atWar ? '交戦中' : nation.relation?.alliance ? '防衛同盟' : nation.truceDays ? `停戦中 · 残り ${nation.truceDays} 日` : '中立';
 }
 
 export function createDiplomacyPanel(initial, send) {
@@ -22,6 +22,12 @@ export function createDiplomacyPanel(initial, send) {
   const feedback = byId('treaty-feedback');
   const useOffer = byId('treaty-use-offer');
   let state = initial.diplomacy;
+  let worldState = initial.worldRelations;
+  let lastWorldState;
+  const names = new Map(initial.definitions.countries.map(row => [row.id, row.short]));
+  const worldPanel = byId('world-diplomacy');
+  const worldActions = byId('world-actions');
+  const actions = [...worldActions.querySelectorAll('button')];
   let time = initial.time;
   let economy = initial.economy;
   let engagements = battleContacts(initial.armies);
@@ -91,11 +97,21 @@ export function createDiplomacyPanel(initial, send) {
   function showDiplomacy() {
     const selected = country();
     const members = state.countries.filter(row => state.members.includes(row.id)).map(row => row.name);
-    byId('diplomacy-coalition').textContent = members.length >= 2
+    byId('diplomacy-coalition').textContent = worldState && members.length ? `交戦中　${members.join('、')}` : members.length >= 2
       ? `${state.player === 'fr' ? '対仏大同盟' : '敵対同盟'} ${members.length} か国 · ${members.join('、')}`
       : members.length ? `交戦中　${members[0]}` : '対外戦争なし';
     byId('diplomacy-status').textContent = statusOf(selected);
-    byId('diplomacy-threat').textContent = String(selected.threat);
+    byId('diplomacy-threat-label').textContent = worldState ? '友好度' : '脅威度';
+    byId('diplomacy-score-row').hidden = Boolean(worldState);
+    byId('diplomacy-factors').hidden = Boolean(worldState);
+    byId('diplomacy-threat').textContent = worldState ? String(selected.relation?.opinion ?? 0) : String(selected.threat);
+    worldActions.hidden = !worldState || selected.atWar;
+    for (const button of actions) {
+      const type = button.dataset.worldOrder;
+      button.disabled = Boolean(pending || time.ended || (type === 'alliance' && (selected.relation?.alliance || selected.relation?.opinion < 24)) ||
+        (type === 'war' && (selected.relation?.alliance || selected.truceDays)) ||
+        (type === 'improve' && (economy.account.treasury < 12000 || selected.relation?.opinion >= 36)));
+    }
     byId('diplomacy-score').textContent = `${selected.score} / ${selected.threshold}`;
     byId('diplomacy-fatigue').textContent = fatigueLabel(selected.fatigue);
     byId('diplomacy-french-fatigue').textContent = `${state.player === 'fr' ? 'フランス' : '自国'}の疲弊 ${fatigueLabel(state.frenchFatigue)}`;
@@ -116,6 +132,23 @@ export function createDiplomacyPanel(initial, send) {
       const description = document.createElement('p');
       description.textContent = event.detail;
       item.append(description);
+      return item;
+    }));
+  }
+
+  function showWorldRelations() {
+    if (!worldState) return;
+    worldPanel.hidden = false;
+    const version = JSON.stringify(worldState);
+    if (lastWorldState === version) return;
+    lastWorldState = version;
+    const namesFor = ids => ids.map(id => names.get(id) ?? id).join('・');
+    byId('world-wars').textContent = worldState.wars.length ? '交戦中　' + worldState.wars.map(war => namesFor(war.countries)).join('、') : '交戦中の国家なし';
+    byId('world-alliances').textContent = worldState.alliances.length ?
+      '防衛同盟　' + worldState.alliances.map(namesFor).join('、') : '防衛同盟なし';
+    byId('world-diplomacy-log').replaceChildren(...worldState.events.map(event => {
+      const item = document.createElement('li');
+      item.textContent = new Date(event.timestamp).toISOString().slice(0, 10) + '　' + event.detail;
       return item;
     }));
   }
@@ -159,24 +192,37 @@ export function createDiplomacyPanel(initial, send) {
     showQuote();
   });
 
+  worldActions.addEventListener('click', event => {
+    const action = event.target.closest('[data-world-order]')?.dataset.worldOrder;
+    if (!action || pending) return;
+    if (action === 'war' && !window.confirm(country().name + 'に宣戦しますか？')) return;
+    if (action === 'improve' && !window.confirm('国庫から12,000リーヴルを使って使節を派遣しますか？')) return;
+    pending = ++sequence;
+    send({ type: 'world-diplomatic-order', requestId: pending, action, countryId: countryInput.value });
+    showDiplomacy();
+  });
+
   return {
     activate() {
       send({ type: 'pause' });
       showDiplomacy();
+      showWorldRelations();
       refreshQuote();
     },
     update(message) {
       state = message.diplomacy ?? state;
+      worldState = message.worldRelations ?? worldState;
       time = message.time ?? time;
       economy = message.economy ?? economy;
       if (message.armies) engagements = battleContacts(message.armies);
-      if (message.type === 'treaty-result' && message.requestId === pending) {
+      if (['treaty-result', 'world-diplomatic-result'].includes(message.type) && message.requestId === pending) {
         pending = 0;
         feedback.textContent = message.result.error ?? message.result.title;
         if (!panel.hidden) refreshQuote();
       }
       if (panel.hidden) return;
       if (message.diplomacy) showDiplomacy();
+      if (message.worldRelations) showWorldRelations();
       if (message.type === 'treaty-preview' && message.requestId === previewId && !pending && country().atWar) {
         quote = message.result;
         showQuote();

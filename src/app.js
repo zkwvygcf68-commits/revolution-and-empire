@@ -339,7 +339,7 @@ function start() {
       constructionPanel?.update(data);
       formationPanel?.update(data);
       diplomacyPanel?.update(data);
-    } else if (data.type === 'march-preview' || data.type === 'military-result' || data.type === 'economy-result' || data.type === 'formation-result' || data.type === 'treaty-result' || data.type === 'maritime-result') {
+    } else if (data.type === 'march-preview' || data.type === 'military-result' || data.type === 'economy-result' || data.type === 'formation-result' || data.type === 'treaty-result' || data.type === 'maritime-result' || data.type === 'world-diplomatic-result') {
       if (data.time) showTime(data.time);
       updateMap?.(data);
       economyPanel?.update(data);
@@ -385,7 +385,7 @@ function start() {
     if (document.hidden) worker.postMessage({ type: 'pause' });
   });
   window.addEventListener('pagehide', () => worker.postMessage({ type: 'pause' }));
-  worker.postMessage({ type: 'start-campaign', mode: launch.mode, save: launch.save });
+  worker.postMessage({ type: 'start-campaign', mode: launch.mode, save: launch.save, seed: launch.seed });
 }
 
 try {

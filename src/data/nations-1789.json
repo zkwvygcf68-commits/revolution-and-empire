@@ -73,7 +73,9 @@
       "debt": 2380000,
       "regime": "royal",
       "productivity": 0.87,
-      "credit": 0.93
+      "credit": 0.93,
+      "agriculture": 0.17,
+      "taxRate": 0.124
     },
     "hre": {
       "capital": "dresden",
@@ -93,7 +95,9 @@
       "debt": 410000,
       "regime": "royal",
       "productivity": 0.91,
-      "credit": 0.98
+      "credit": 0.98,
+      "agriculture": 0.26,
+      "taxRate": 0.152
     },
     "ch": {
       "capital": "bern",
@@ -163,7 +167,9 @@
       "debt": 390000,
       "regime": "royal",
       "productivity": 0.7,
-      "credit": 0.77
+      "credit": 0.77,
+      "agriculture": 0.15,
+      "taxRate": 0.127
     },
     "ru": {
       "capital": "st-petersburg",
@@ -173,7 +179,9 @@
       "debt": 1560000,
       "regime": "royal",
       "productivity": 0.7,
-      "credit": 0.76
+      "credit": 0.76,
+      "agriculture": 0.19,
+      "taxRate": 0.135
     },
     "cu": {
       "capital": "jelgava",
@@ -213,7 +221,9 @@
       "debt": 1320000,
       "regime": "royal",
       "productivity": 0.78,
-      "credit": 0.82
+      "credit": 0.82,
+      "agriculture": 0.15,
+      "taxRate": 0.126
     }
   },
   "provinceWeights": {

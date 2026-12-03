@@ -133,7 +133,8 @@ test('France can change political institutions when the player governs Britain',
   play(later, war);
   const begun = later.snapshot();
   assert.equal(begun.history.events.war1792.choice, 'declare');
-  assert.deepEqual(begun.history.wars['war1792:at'].countries, ['fr', 'at']);
+  assert.equal(begun.relations.pairs['at:fr'].war.attacker, 'fr');
+  assert.equal(begun.relations.pairs['at:fr'].war.defender, 'at');
   assert.equal(begun.diplomacy.nations.some(([id, entry]) => id === 'fr' && entry.atWar), false);
 });
 
@@ -183,7 +184,7 @@ test('revolution splits population and stores and can take over a government', a
   assert.equal(result.territory.find(area => area.id === 'paris').controllerId, 'fr');
 });
 
-test('v5 save retains the player ledger and v6 retains pending events and constitutional state', async () => {
+test('v5 save retains the player ledger and the new format retains pending events and constitutional state', async () => {
   const old = await open('gb');
   const v5 = old.snapshot();
   v5.version = 5;
@@ -193,7 +194,7 @@ test('v5 save retains the player ledger and v6 retains pending events and consti
   const migrated = await open('gb', v5);
   assert.ok(migrated.ready.restored);
   assert.equal(migrated.ready.economy.account.treasury, 543210);
-  assert.equal(migrated.snapshot().version, 6);
+  assert.equal(migrated.snapshot().version, 7);
 
   const start = await open('fr');
   const save = start.snapshot();

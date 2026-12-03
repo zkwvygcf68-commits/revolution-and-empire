@@ -1,5 +1,5 @@
 import { HOUR_MS } from './world.js';
-import { declareNavalWar } from './diplomacy.js';
+import { executeWorldOrder } from './world-orders.js';
 import { applyPoliticalUnrest } from './society.js';
 import { transitionNationalPolitics } from './politics.js';
 import { nationalAccount, nationalWar } from './nations.js';
@@ -80,12 +80,7 @@ function applyHistoryChoice(world, definition, choice) {
   }
   if (choice.rivals) {
     for (const opponent of choice.rivals) {
-      if (country === player || opponent === player) {
-        declareNavalWar(world, country === player ? opponent : country);
-      } else {
-        world.history.wars[definition.id + ':' + opponent] = { countries: [country, opponent],
-          started: world.time.timestamp, ends: world.time.timestamp + Math.round(choice.warYears * 365.25) * historicalDay };
-      }
+      executeWorldOrder(world, country, { type: 'war', target: opponent, reason: title + '。' + choice.text });
     }
   }
   return logNationalHistory(world, title, choice.name + '。' + choice.text);
@@ -106,12 +101,6 @@ export function advanceHistory(world) {
   if (day <= world.history.day) return [];
   world.history.day = day;
   const notes = [];
-  for (const [id, war] of Object.entries(world.history.wars)) {
-    if (war.ends > stamp) continue;
-    delete world.history.wars[id];
-    const names = war.countries.map(id => world.definitions.countries.find(country => country.id === id).short);
-    notes.push(logNationalHistory(world, names.join('・') + 'が停戦', '歴史イベントで始まった戦争の停戦期限を迎えました。'));
-  }
   for (const definition of world.historyRules) {
     const state = world.history.events[definition.id];
     if (state?.choice || stamp < definition.start || (!state && stamp >= definition.end)) continue;

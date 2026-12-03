@@ -60,6 +60,7 @@ function overview(view) {
       ['徴税効率', `${Math.round(flows.collection * 100)}%`],
       ['公債発行・償還', `${livres(flows.borrowing)} / ${livres(flows.repayment)}`],
       ['投資支出', livres(flows.investment)],
+      ...(flows.aidIn || flows.aidOut ? [['同盟支援の受取・支出', livres(flows.aidIn) + ' / ' + livres(flows.aidOut)]] : []),
       ['未払い・債務整理回数', `${livres(flows.unpaid)} / ${finance.defaults}`],
     ] : []),
     ['軍の維持費', livres(flows.upkeep)],

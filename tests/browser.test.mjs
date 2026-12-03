@@ -73,8 +73,29 @@ test('phone landscape keeps the country and suspended date after save, reload, a
     assert.ok(await button('時間を進める').isVisible());
     const data = await page.evaluate(() => JSON.parse(localStorage.getItem('revolution-and-empire:save:grand-gb')));
     assert.equal(data.scenarioId, 'grand-gb');
-    assert.equal(data.version, 6);
+    assert.equal(data.version, 7);
     assert.equal(data.time.paused, true);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test('phone landscape can open each new nation and conclude a defensive alliance from diplomacy', async () => {
+  const { page, errors } = await open({ width: 844, height: 390 }, true);
+  try {
+    for (const [nation, name] of [['pr', 'プロイセン'], ['ru', 'ロシア'], ['at', 'ハプスブルク領']]) {
+      await page.goto(url + '?scenario=grand&nation=' + nation);
+      await page.getByRole('heading', { name: name + ' 1789–1815年' }).waitFor();
+      await page.getByRole('button', { name: '作戦を立てる', exact: true }).click();
+      await page.getByRole('tab', { name: '外交', exact: true }).click();
+      await page.getByText('世界の戦争・同盟とAIの判断', { exact: true }).click();
+      assert.match(await page.locator('#world-wars').textContent(), /交戦中の国家なし/);
+    }
+    await page.locator('#diplomacy-country').selectOption('ru');
+    await page.getByRole('button', { name: '防衛同盟', exact: true }).click();
+    await page.waitForFunction(() => document.querySelector('#diplomacy-status')?.textContent === '防衛同盟');
+    assert.match(await page.locator('#world-alliances').textContent(), /ハプスブルク領・ロシア/);
     assert.deepEqual(errors, []);
   } finally {
     await page.close();

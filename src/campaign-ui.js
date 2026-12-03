@@ -13,7 +13,7 @@ export function campaignLaunch() {
   const url = new URL(location.href);
   const scenario = url.searchParams.get('scenario');
   const nation = url.searchParams.get('nation');
-  const mode = scenario === 'grand' ? 'grand-' + (['fr', 'gb', 'es'].includes(nation) ? nation : 'fr')
+  const mode = scenario === 'grand' ? 'grand-' + (['fr', 'gb', 'es', 'at', 'pr', 'ru'].includes(nation) ? nation : 'fr')
     : ['1789', 'republic', 'directory'].includes(scenario) ? scenario : '1792';
   let saved = null;
   let storageError = '';
@@ -29,7 +29,8 @@ export function campaignLaunch() {
     history.replaceState(history.state, '', url);
     if (!saved) storageError ||= '再開できる保存データがありません。';
   }
-  return { mode, saved, save: reopen ? saved : null, storageError };
+  const seed = url.searchParams.has('seed') ? Number(url.searchParams.get('seed')) : undefined;
+  return { mode, seed, saved, save: reopen ? saved : null, storageError };
 }
 
 function restartCampaign(resume) {

@@ -1,3 +1,4 @@
+import { setupRelations } from './relations.js';
 import { grandOutcome, nationalRegions, setupNations } from './nations.js';
 import { setupHistory } from './history.js';
 import { initializeWorld } from './world.js';
@@ -34,12 +35,13 @@ function grandDefinitions(definitions, player) {
       depots: [...military.depots, ...maritime.armies.map(army => ({ provinceId: army.provinceId, countryId: army.countryId }))] },
     economy: { ...economy, countryId: player, civilianPopulation: demographic.population,
       civilianWorkers: Math.round(demographic.population * demographic.laborShare), treasury: demographic.treasury, food: profile.food, equipment: profile.equipment,
-      rates: { ...economy.rates, foodPerWorker: profile.foodPerWorker, equipmentPerWorker: profile.equipmentPerWorker } },
+      rates: { ...economy.rates, foodPerWorker: profile.foodPerWorker ?? economy.rates.foodPerWorker,
+        equipmentPerWorker: profile.equipmentPerWorker ?? economy.rates.equipmentPerWorker } },
     society: { ...society, countryId: player, regions: nationalRegions(map, nations, demographic, regions) },
     construction: { ...construction, countryId: player, defaultProvinceId: profile.capital, existingBarracks: profile.barracks } };
 }
 
-export function createCampaign(definitions, mode) {
+export function createCampaign(definitions, mode, seed) {
   if (mode?.startsWith('grand-')) {
     definitions = grandDefinitions(definitions, mode.slice(6));
     mode = '1789';
@@ -76,6 +78,7 @@ export function createCampaign(definitions, mode) {
   if (grand) {
     setupNations(world, definitions.nations, maritime);
     setupHistory(world, definitions.history);
+    setupRelations(world, definitions.relations, seed);
   }
   if (short || grand) {
     world.campaign = { outcome: null, opening: campaignMeasures(world), journal: [], nextEntry: 0 };

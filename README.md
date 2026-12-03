@@ -36,3 +36,8 @@ npm run test:browser
 
 - [変更内容、検証、セーブ移行](docs/audit/phase1.md)
 - [全期間シミュレーションの結果](docs/audit/phase1-results.json)
+
+## Phase 2
+
+- [世界シミュレーションの実装と検証](docs/audit/phase2.md)
+- [6か国の全期間シミュレーション](docs/audit/phase2-results.json)

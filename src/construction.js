@@ -1,3 +1,4 @@
+import { nationalAccount } from './nations.js';
 import { HOUR_MS } from './world.js';
 import { fundPublicPolicy, registerIndustry } from './economy.js';
 import { ROAD_FACTORS } from './military.js';
@@ -5,8 +6,8 @@ import { ROAD_FACTORS } from './military.js';
 const positiveInteger = value => Number.isSafeInteger(value) && value > 0;
 const keyForRoad = (from, to) => `road:${[from, to].sort().join(':')}`;
 const keyForFacility = (provinceId, type) => `facility:${provinceId}:${type}`;
-const owns = (world, id) => world.military.territory.get(id)?.ownerId === world.construction.countryId;
-const controls = (world, id) => world.military.territory.get(id)?.controllerId === world.construction.countryId;
+const owns = (world, id, actor = world.construction.countryId) => world.military.territory.get(id)?.ownerId === actor;
+const controls = (world, id, actor = world.construction.countryId) => world.military.territory.get(id)?.controllerId === actor;
 
 export function setupConstruction(world, data) {
   const facilities = new Map(data.facilities.map(row => [row.id, row]));
@@ -27,15 +28,16 @@ export function setupConstruction(world, data) {
     throw new Error('建設データの定義が無効です。');
   }
   const sites = [...world.military.territory.values()].filter(row => row.ownerId === data.countryId).map(row => row.id);
+  world.foreignConstruction = new Map();
   world.construction = { ...data, facilities, roads, sites, existingBarracks, nextId: 1, projects: new Map(), current: new Map() };
 }
 
-function constructionPlan(world, provinceId, type, destinationId) {
-  if (!owns(world, provinceId)) return { error: '自国領を選んでください。' };
+function constructionPlan(world, provinceId, type, destinationId, actor = world.construction.countryId) {
+  if (!owns(world, provinceId, actor)) return { error: '自国領を選んでください。' };
   const { military, construction } = world;
   if (type === 'road') {
     const edge = military.neighbors.get(provinceId).find(edge => edge.to === destinationId);
-    if (!edge || !owns(world, destinationId)) return { error: '陸路で隣接する自国領を選んでください。' };
+    if (!edge || !owns(world, destinationId, actor)) return { error: '陸路で隣接する自国領を選んでください。' };
     const key = keyForRoad(provinceId, destinationId);
     const upgrade = construction.roads.get(edge.road);
     if (!upgrade) return { key, type, currentQuality: edge.road, error: 'すでに幹線道路です。' };
@@ -52,36 +54,47 @@ function constructionPlan(world, provinceId, type, destinationId) {
   if (facility.terrain && !facility.terrain.includes(terrain)) {
     return { ...facility, type, key, error: `${facility.terrain.join('・')}で建設できます。` };
   }
-  if (type === 'barracks' && construction.existingBarracks.has(provinceId)) {
+  if (type === 'barracks' && (actor === construction.countryId ? construction.existingBarracks.has(provinceId) :
+      world.maritime.rules.countries[actor]?.barracks?.includes(provinceId))) {
     return { ...facility, type, key, error: '既存の兵舎があります。' };
   }
   if (type === 'warehouse' && military.depots.some(depot =>
-    depot.provinceId === provinceId && depot.countryId === construction.countryId && depot.kind !== 'warehouse')) {
+    depot.provinceId === provinceId && depot.countryId === actor && depot.kind !== 'warehouse')) {
     return { ...facility, type, key, error: '既存の補給拠点があります。' };
   }
   return { ...facility, type, key, provinceId };
 }
 
-function planStatus(world, plan) {
-  const last = world.construction.current.get(plan.key);
+function planStatus(world, plan, actor = world.construction.countryId) {
+  const own = actor === world.construction.countryId;
+  const current = own ? world.construction.current : world.foreignConstruction.get(actor);
+  const last = current?.get(plan.key);
   if (last && last.remaining > 0) return 'この工事は着工済みです。';
   if (plan.error) return plan.error;
   if (last && plan.type !== 'road') return 'この施設は完成済みです。';
   if (world.time.ended) return 'キャンペーンは終了しています。';
   if (world.time.timestamp + plan.hours * HOUR_MS > world.end) return 'キャンペーン終了までに完成できません。';
-  if (!controls(world, plan.provinceId) || (plan.destinationId && !controls(world, plan.destinationId))) {
+  if (!controls(world, plan.provinceId, actor) || (plan.destinationId && !controls(world, plan.destinationId, actor))) {
     return '建設地または接続先を支配していません。';
   }
-  if (world.economy.account.treasury < plan.cost) return '国庫資金が不足しています。';
+  if ((own ? world.economy.account : nationalAccount(world, actor)).treasury < plan.cost) return '国庫資金が不足しています。';
   return '';
 }
 
-export function startConstruction(world, { provinceId, projectType: type, destinationId, currentQuality }) {
-  const plan = constructionPlan(world, provinceId, type, destinationId);
-  const error = planStatus(world, plan);
+export function startConstruction(world, { provinceId, projectType: type, destinationId, currentQuality }, actor = world.construction.countryId) {
+  const plan = constructionPlan(world, provinceId, type, destinationId, actor);
+  const error = planStatus(world, plan, actor);
   if (error) return { error };
   if (type === 'road' && plan.currentQuality !== currentQuality) {
     return { error: '道路の等級が変わりました。工事内容を確認してください。' };
+  }
+  if (actor !== world.construction.countryId) {
+    const queue = world.foreignConstruction.get(actor) ?? new Map();
+    if ([...queue.values()].some(row => row.remaining > 0)) return { error: '国内の工事が進行中です。' };
+    nationalAccount(world, actor).treasury -= plan.cost;
+    queue.set(plan.key, { ...plan, remaining: plan.hours, completedAt: null });
+    world.foreignConstruction.set(actor, queue);
+    return { name: plan.name };
   }
   if (!fundPublicPolicy(world, { cost: plan.cost })) return { error: '国庫資金が不足しています。' };
   const { construction } = world;
@@ -91,22 +104,22 @@ export function startConstruction(world, { provinceId, projectType: type, destin
   return { name: plan.name };
 }
 
-function canWork(world, project) {
-  return owns(world, project.provinceId) && controls(world, project.provinceId) &&
-    (!project.destinationId || (owns(world, project.destinationId) && controls(world, project.destinationId)));
+function canWork(world, project, actor = world.construction.countryId) {
+  return owns(world, project.provinceId, actor) && controls(world, project.provinceId, actor) &&
+    (!project.destinationId || (owns(world, project.destinationId, actor) && controls(world, project.destinationId, actor)));
 }
 
-function completeConstruction(world, project) {
-  const { military, construction } = world;
+function completeConstruction(world, project, actor) {
+  const { military } = world;
   if (project.type === 'road') {
     const { provinceId, destinationId, nextQuality } = project;
     military.neighbors.get(provinceId).find(edge => edge.to === destinationId).road = nextQuality;
     military.neighbors.get(destinationId).find(edge => edge.to === provinceId).road = nextQuality;
   } else if (project.type === 'warehouse') {
-    military.depots.push({ kind: 'warehouse', countryId: construction.countryId,
+    military.depots.push({ kind: 'warehouse', countryId: actor,
       provinceId: project.provinceId, relayFactor: project.relayFactor });
   } else if (project.output) {
-    registerIndustry(world, project.key, project.provinceId, project.output);
+    registerIndustry(world, project.key, project.provinceId, project.output, actor);
   }
   world.economy.revision++;
   project.completedAt = world.time.timestamp;
@@ -118,8 +131,20 @@ export function advanceConstruction(world) {
     if (!project.remaining || !canWork(world, project)) continue;
     project.remaining--;
     if (!project.remaining) {
-      completeConstruction(world, project);
+      completeConstruction(world, project, world.construction.countryId);
       completed = true;
+    }
+  }
+  if (world.relations && world.military.militaryHours % 24 === 0) {
+    for (const [actor, projects] of world.foreignConstruction) {
+      for (const project of projects.values()) {
+        if (!project.remaining || !canWork(world, project, actor)) continue;
+        project.remaining = Math.max(0, project.remaining - 24);
+        if (!project.remaining) {
+          completeConstruction(world, project, actor);
+          completed = true;
+        }
+      }
     }
   }
   return completed;

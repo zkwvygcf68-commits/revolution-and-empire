@@ -25,7 +25,7 @@ export async function loadArtifact(path = defaultArtifact) {
  * structured-clone message boundary. No UI or replacement simulation loop.
  * Only run trusted project artifacts: Node's vm is not a security sandbox.
  */
-export async function openWorker(artifact, { mode, save } = {}) {
+export async function openWorker(artifact, { mode, save, seed } = {}) {
   const messages = new Map();
   const timers = new Map();
   let nextTimer = 0;
@@ -53,7 +53,7 @@ export async function openWorker(artifact, { mode, save } = {}) {
     if (error) throw new Error(error.message);
   }
 
-  send({ type: 'start-campaign', mode, save });
+  send({ type: 'start-campaign', mode, save, seed });
   await new Promise(resolve => setImmediate(resolve));
   const ready = messages.get('ready');
   if (!ready) throw new Error(messages.get('error')?.message ?? 'Worker did not finish initialization');
