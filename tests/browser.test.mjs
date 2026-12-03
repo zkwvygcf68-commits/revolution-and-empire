@@ -73,7 +73,7 @@ test('phone landscape keeps the country and suspended date after save, reload, a
     assert.ok(await button('時間を進める').isVisible());
     const data = await page.evaluate(() => JSON.parse(localStorage.getItem('revolution-and-empire:save:grand-gb')));
     assert.equal(data.scenarioId, 'grand-gb');
-    assert.equal(data.version, 10);
+    assert.equal(data.version, 11);
     assert.equal(data.time.paused, true);
     assert.deepEqual(errors, []);
   } finally {
@@ -111,7 +111,7 @@ test('phone landscape shows regional prices, occupations and a staged constructi
     await tab('財政・徴兵').click();
     await page.getByText('市場・生産', { exact: true }).click();
     await page.locator('#industry-goods tr').first().waitFor();
-    assert.equal(await page.locator('#industry-goods tr').count(), 10);
+    assert.equal(await page.locator('#industry-goods tr').count(), 13);
     await page.locator('#industry-region').selectOption('paris');
     assert.match(await page.locator('#industry-access').textContent(), /市場アクセス/);
     await tab('内政・革命').click();
@@ -124,7 +124,7 @@ test('phone landscape shows regional prices, occupations and a staged constructi
     assert.match(await page.locator('#construction-effect').textContent(), /鉄鉱石.*石炭/);
     await tab('海軍・通商').click();
     await page.getByRole('button', { name: '輸入と禁輸', exact: true }).click();
-    assert.equal(await page.locator('#sea-good option').count(), 10);
+    assert.equal(await page.locator('#sea-good option').count(), 13);
     await page.locator('#sea-good').selectOption('iron');
     assert.ok(await page.locator('#sea-units').isVisible());
     assert.deepEqual(errors, []);
@@ -189,6 +189,33 @@ test('phone landscape can appoint a minister, arrange passage and preview a peac
     await page.getByRole('button', { name: '署名を確認', exact: true }).click();
     await page.waitForFunction(() => document.querySelector('#congress-votes').textContent.includes('拒否'));
     assert.ok(await page.locator('#congress-sign').isDisabled());
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test('phone landscape opens overseas charts and manages a shipyard and colonial administration', async () => {
+  const { page, errors } = await open({ width: 844, height: 390 }, true);
+  try {
+    await page.goto(url + '?scenario=grand&nation=gb');
+    await page.getByRole('button', { name: '作戦を立てる', exact: true }).click();
+    await page.locator('#region-picker').selectOption('india-overseas');
+    assert.equal(await page.locator('#region-picker option:checked').textContent(), 'インド洋');
+    await page.getByRole('tab', { name: '海軍・通商', exact: true }).click();
+    assert.match(await page.locator('#sea-manifest').textContent(), /戦列艦.*船体/);
+    await page.getByRole('button', { name: '造船・修理', exact: true }).click();
+    await page.locator('#yard-fleet').selectOption('home');
+    await page.locator('#yard-port').selectOption('london');
+    await page.locator('#yard-class').selectOption('merchant');
+    await page.waitForFunction(() => document.querySelector('#yard-quote').textContent.includes('42日'));
+    await page.getByRole('button', { name: '造船を開始', exact: true }).click();
+    await page.waitForFunction(() => document.querySelector('#yard-projects').textContent.includes('商船を建造'));
+    await page.getByRole('button', { name: '海外領・船団', exact: true }).click();
+    await page.locator('#colony-region').selectOption('jamaica');
+    assert.match(await page.locator('#colony-administration').textContent(), /奴隷制あり/);
+    await page.getByRole('button', { name: '自治を拡大', exact: true }).click();
+    await page.waitForFunction(() => document.querySelector('#colony-administration').textContent.includes('自治 31%'));
     assert.deepEqual(errors, []);
   } finally {
     await page.close();

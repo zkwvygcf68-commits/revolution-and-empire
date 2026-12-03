@@ -34,10 +34,10 @@ function verifyInventoryLedger(ledger) {
   assert.ok(ledger.end >= 0 && ledger.end <= ledger.capacity);
 }
 
-test('all 21 territorial countries have player-independent opening accounts and POP totals', async () => {
+test('all starting countries have player-independent opening accounts and POP totals', async () => {
   const sessions = await Promise.all(['fr', 'gb', 'es'].map(id => open(id)));
   const reference = sessions[0].snapshot().nationals;
-  assert.equal(Object.keys(reference).length, 22);
+  assert.equal(Object.keys(reference).length, 28);
   assert.equal(reference.fr.debt, 4700000);
   for (const [index, player] of ['fr', 'gb', 'es'].entries()) {
     const state = sessions[index].snapshot();
@@ -195,7 +195,7 @@ test('v5 save retains the player ledger and the new format retains pending event
   const migrated = await open('gb', v5);
   assert.ok(migrated.ready.restored);
   assert.equal(migrated.ready.economy.account.treasury, 543210);
-  assert.equal(migrated.snapshot().version, 10);
+  assert.equal(migrated.snapshot().version, 11);
 
   const start = await open('fr');
   const save = start.snapshot();

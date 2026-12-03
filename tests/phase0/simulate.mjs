@@ -69,6 +69,25 @@ function checkpoint(session, frame) {
       conflicts.set(conflictId ?? id, sides);
     }
   }
+  if (state.ocean) {
+    const inTransit = new Map();
+    for (const convoy of state.ocean.convoys) {
+      for (const [good, amount] of Object.entries(convoy.cargo)) {
+        const key = convoy.country + ':' + good;
+        inTransit.set(key, (inTransit.get(key) ?? 0) + amount);
+      }
+    }
+    for (const [country, goods] of Object.entries(state.ocean.totals)) {
+      for (const [good, row] of Object.entries(goods)) {
+        assert.equal(row.dispatched, row.delivered + row.returned + row.lost + (inTransit.get(country + ':' + good) ?? 0),
+          'Overseas cargo must reconcile');
+      }
+    }
+    for (const fleet of state.maritime.fleets) {
+      assert.ok(Object.values(fleet.hulls).every(count => Number.isSafeInteger(count) && count >= 0));
+      assert.equal(fleet.ships, Object.values(fleet.hulls).reduce((total, hulls) => total + hulls, 0));
+    }
+  }
   return {
     date: iso(frame.time.timestamp),
     treasury: account.treasury,
@@ -115,6 +134,12 @@ function checkpoint(session, frame) {
       independentRevolution: state.independentRevolution,
       congresses: state.relations.counts.congress ?? 0,
       agreements: Object.values(state.relations.pairs).filter(pair => pair.access?.length || pair.guarantees?.length || pair.dynasty || pair.protector).length,
+    } } : {}),
+    ...(state.ocean ? { ocean: {
+      shipments: state.ocean.totals[player] ?? {}, battles: state.relations.counts['naval-battle'] ?? 0,
+      colonialIndependence: state.relations.counts['colonial-independence'] ?? 0,
+      fleets: state.maritime.fleets.filter(fleet => fleet.countryId === player).map(({ id, ships, hulls }) => ({ id, ships, hulls })),
+      territoryCount: state.territory.length,
     } } : {}),
     eventsConfigured: session.inspect('world.strategy.nationalEvents.map(event => event.id)'),
     eventsTriggered: Object.keys(state.strategy.events),

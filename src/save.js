@@ -1,13 +1,15 @@
 import { initializeLandArmy, landDay } from './landforces.js';
 import { initializeIndustryAssets, restoreOpeningIndustry } from './industry.js';
-import { restorePopulation } from './population.js';
+import { reconcilePopulation, restorePopulation, updatePopulationPolitics } from './population.js';
 import { bilateral, synchronizeRelations, worldDay } from './relations.js';
 import { HOUR_MS, SPEEDS } from './world.js';
 import { ROAD_FACTORS } from './military.js';
 import { refreshPoliticalIdentity } from './politics.js';
 import { refreshInstitutions, restoreInstitutions } from './institutions.js';
+import { migrateFleets, verifyNavalSave } from './naval.js';
+import { restoreColonies } from './colonies.js';
 
-const SAVE_VERSION = 10;
+const SAVE_VERSION = 11;
 const militaryFields = ['depots', 'militaryHours', 'nextBattleId'];
 const economyFields = ['account', 'rates', 'treatyTax', 'lastSettledDay', 'distribution', 'revision'];
 const societyFields = ['day', 'laws', 'events', 'revision', 'civilWar', 'nextRebel'];
@@ -36,6 +38,7 @@ export function createSave(world) {
     foreignConstruction: [...world.foreignConstruction].map(([id, projects]) => [id, [...projects]]),
     strategy: world.strategy ? pickSaveFields(world.strategy, strategyFields) : null,
     maritime: world.maritime ? pickSaveFields(world.maritime, maritimeFields) : null,
+    ocean: world.ocean ?? null, colonies: world.colonies ?? null,
     military: { ...pickSaveFields(military, militaryFields),
       troops: saveEntries(military.troops), battles: saveEntries(military.battles),
       enemies: [...military.enemies], nationalCasualties: saveEntries(military.nationalCasualties),
@@ -66,17 +69,20 @@ function restoreFields(target, saved, fields) {
 
 export function restoreSave(world, save) {
   const { military, economy, society, diplomacy, construction, formation } = world;
-  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, SAVE_VERSION].includes(save?.version) || save.scenarioId !== world.definitions.scenario.id ||
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, SAVE_VERSION].includes(save?.version) || save.scenarioId !== world.definitions.scenario.id ||
       !Number.isSafeInteger(save.time?.timestamp) || save.time.timestamp % HOUR_MS ||
       save.time.timestamp < world.time.timestamp || save.time.timestamp > world.end ||
       !SPEEDS.includes(save.time.speed) || typeof save.time.ended !== 'boolean' ||
       Boolean(world.campaign) !== Boolean(save.campaign) ||
       (world.campaign && (!Array.isArray(save.campaign.journal) || !save.campaign.opening ||
         Boolean(save.campaign.outcome) !== save.time.ended)) ||
-      save.territory?.length !== world.territory.length) throw invalidSave();
+      !Array.isArray(save.territory) || save.territory.length > world.territory.length ||
+      (save.version >= 11 && save.territory.length !== world.territory.length)) throw invalidSave();
 
   const countryIds = new Set(world.definitions.countries.map(row => row.id));
   for (const [index, row] of world.territory.entries()) {
+    if (index >= save.territory.length && world.military.provinces.get(row.id).overseas) continue;
+    if (!save.territory[index]) throw invalidSave();
     const { id, ownerId, controllerId } = save.territory[index];
     if (id !== row.id || !countryIds.has(ownerId) || !countryIds.has(controllerId)) throw invalidSave();
     Object.assign(row, { ownerId, controllerId });
@@ -130,7 +136,11 @@ export function restoreSave(world, save) {
           !world.maritime.fleets.some(fleet => fleet.id === row.id && fleet.countryId === row.countryId) ||
           !world.maritime.zones.has(row.zone) || !Number.isSafeInteger(row.ships) || row.ships < 0 ||
           (row.order?.kind === 'transport' && military.troops.get(row.order.armyId)?.embarked !== row.id))) throw invalidSave();
+    const fleetIds = new Set(state.fleets.map(row => row.id));
+    const additional = world.maritime.fleets.filter(row => !fleetIds.has(row.id));
+    if (save.version >= 11 && additional.length) throw invalidSave();
     Object.assign(world.maritime, pickSaveFields(state, maritimeFields));
+    world.maritime.fleets = [...state.fleets, ...additional];
   } else if (world.maritime) {
     world.maritime.day = Math.floor(world.time.timestamp / (24 * HOUR_MS));
   }
@@ -141,12 +151,26 @@ export function restoreSave(world, save) {
   }
   if (world.relations) restoreRelations(world, save);
   if (world.population) {
-    if (save.version < 9) initializeIndustryAssets(world);
+    if (save.version < 11) initializeIndustryAssets(world);
     if (save.version < 8) restoreOpeningIndustry(world);
-    restorePopulation(world, save.version >= 8 ? save.population : null);
+    let demography = save.version >= 8 ? save.population : null;
+    if (demography && save.version < 11 && Object.keys(demography.provinces).length !== world.territory.length) {
+      const regions = { ...demography.provinces };
+      for (const row of world.territory) {
+        if (world.military.provinces.get(row.id).overseas) regions[row.id] ??= world.population.provinces[row.id];
+      }
+      demography = { ...demography, provinces: regions, revisions: {} };
+      restorePopulation(world, demography);
+      for (const id of Object.keys(world.nations.states)) reconcilePopulation(world, id);
+      updatePopulationPolitics(world);
+    } else restorePopulation(world, demography);
     restoreLandForces(world, save);
-    if (save.version >= 10) restoreInstitutions(world, save.institutions);
+    if (save.version >= 10) restoreInstitutions(world, save.version < 11 ? { ...world.institutions, ...save.institutions } : save.institutions);
     else refreshInstitutions(world, false);
+    if (save.version >= 11) {
+      verifyNavalSave(world, save.ocean);
+      restoreColonies(world, save.colonies);
+    } else migrateFleets(world);
   }
   const politics = world.politics;
   if (!politics) return;
@@ -215,10 +239,11 @@ function restoreNationalState(world, save) {
     world.history.day = Math.floor(world.time.timestamp / (24 * HOUR_MS));
     return;
   }
-  if (!save.nationals || Object.keys(save.nationals).length !== Object.keys(states).length ||
+  if (!save.nationals || (save.version >= 11 && Object.keys(save.nationals).length !== Object.keys(states).length) ||
       !save.history?.events || !save.history.wars || !save.history.people || !Number.isSafeInteger(save.history.day)) throw invalidSave();
   for (const id of Object.keys(states)) {
     const saved = save.nationals[id];
+    if (!saved && save.version < 11 && world.nations.profiles[id]?.overseasProfile) continue;
     const goodNumber = value => Number.isFinite(value) && value >= 0;
     const validProvince = value => value === null || world.military.provinces.has(value);
     if (!saved || !world.politics.rules.regimes[saved.regime] || !saved.account || !saved.market || !saved.transfers ||
@@ -249,7 +274,8 @@ function restoreRelations(world, save) {
   const player = world.military.playerCountryId;
   const stamp = world.time.timestamp;
   if (save.version >= 7) {
-    const restored = save.relations;
+    let restored = save.relations;
+    if (save.version < 11 && restored?.pairs) restored = { ...restored, pairs: { ...initial.pairs, ...restored.pairs } };
     if (!restored?.pairs || Object.keys(restored.pairs).length !== Object.keys(initial.pairs).length ||
         !Array.isArray(restored.events) || !restored.counts || !Number.isSafeInteger(restored.day) ||
         !Number.isSafeInteger(restored.nextWar) || !Number.isSafeInteger(restored.seed) ||

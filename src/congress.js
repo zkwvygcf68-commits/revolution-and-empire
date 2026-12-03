@@ -255,7 +255,9 @@ export function concludeCongress(world, actor, order) {
       Object.assign(army, { soldiers: 0, authorizedStrength: 0, order: null, generalId: null, embarked: null, lastEvent: '併合に伴い復員。' });
     }
     for (const fleet of world.maritime.fleets) {
-      if (fleet.countryId === id) Object.assign(fleet, { ships: 0, order: null, mission: null });
+      if (fleet.countryId !== id) continue;
+      Object.assign(fleet, { ships: 0, order: null, mission: null });
+      if (fleet.hulls) for (const kind of Object.keys(fleet.hulls)) fleet.hulls[kind] = 0;
     }
     for (const pair of Object.values(world.relations.pairs)) {
       if (!pair.countries.includes(id)) continue;

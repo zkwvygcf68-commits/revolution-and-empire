@@ -129,7 +129,7 @@ test('a v7 migration adds census and product stocks while retaining the old bala
   }
   const resumed = await open('at', legacy);
   assert.ok(resumed.ready.restored);
-  assert.equal(resumed.snapshot().version, 10);
+  assert.equal(resumed.snapshot().version, 11);
   assert.ok(resumed.ready.economy.account.iron > 0);
   for (const good of previousGoods) assert.equal(resumed.ready.economy.account[good], legacy.economy.account[good]);
   assert.deepEqual(resumed.snapshot().territory, legacy.territory);
@@ -170,9 +170,12 @@ test('territorial cession transfers residents and workers exactly once after a r
   assert.ok(result.result.title, result.result.error);
   const after = session.snapshot();
   assert.equal(after.territory.find(area => area.id === 'amsterdam').ownerId, 'fr');
-  assert.equal(after.nationals.nl.account.civilianPopulation, 0);
-  assert.equal(after.economy.account.civilianPopulation, save.economy.account.civilianPopulation + nlPopulation - 1000);
-  assert.equal(after.economy.account.civilianWorkers, save.economy.account.civilianWorkers + nlLabor - 1000);
+  const cession = after.population.provinces.amsterdam;
+  const people = cession.cohorts.reduce((sum, row) => sum + row.size, 0);
+  assert.equal(after.nationals.nl.account.civilianPopulation, nlPopulation - 1000 - people);
+  assert.equal(after.nationals.nl.account.civilianWorkers, nlLabor - 1000 - cession.workers);
+  assert.equal(after.economy.account.civilianPopulation, save.economy.account.civilianPopulation + people);
+  assert.equal(after.economy.account.civilianWorkers, save.economy.account.civilianWorkers + cession.workers);
 });
 
 test('private investment funds a real project without charging the public treasury', async () => {

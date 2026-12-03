@@ -1,4 +1,7 @@
 import { setupLandForces } from './landforces.js';
+import { expandOverseasDefinitions } from './overseas.js';
+import { setupNaval } from './naval.js';
+import { setupColonies } from './colonies.js';
 import { setupInstitutions } from './institutions.js';
 import { setupIndustry } from './industry.js';
 import { setupPopulation } from './population.js';
@@ -47,7 +50,7 @@ function grandDefinitions(definitions, player) {
 
 export function createCampaign(definitions, mode, seed) {
   if (mode?.startsWith('grand-')) {
-    definitions = grandDefinitions(definitions, mode.slice(6));
+    definitions = grandDefinitions(expandOverseasDefinitions(definitions), mode.slice(6));
     mode = '1789';
   }
   const { map, military, economy, society, construction, formation, diplomacy, politics, campaign, strategy, maritime, grand } = definitions;
@@ -87,6 +90,8 @@ export function createCampaign(definitions, mode, seed) {
     setupPopulation(world, definitions.industry);
     setupLandForces(world, definitions.land);
     setupInstitutions(world, definitions.institutions);
+    setupNaval(world, definitions.navy);
+    setupColonies(world, definitions.colonies);
   }
   if (short || grand) {
     world.campaign = { outcome: null, opening: campaignMeasures(world), journal: [], nextEntry: 0 };

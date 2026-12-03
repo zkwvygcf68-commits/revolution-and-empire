@@ -21,7 +21,7 @@ import { campaignView, createCampaign, recordTurningPoint, resolveCampaign } fro
 import { createSave, restoreSave } from './save.js';
 import { advancePolitics, enactPoliticalBill, enactPoliticalPath, politicsView, recognizeNapoleonVictory } from './politics.js';
 import { advanceStrategy, commandStrategy, recognizeNationalVictory, strategyView } from './strategy.js';
-import { advanceMaritime, cancelTransport, commandTrade, issueFleetMission, issueTransport, maritimeView } from './maritime.js';
+import { advanceMaritime, cancelTransport, commandTrade, invalidateSeaControl, issueFleetMission, issueTransport, maritimeColonyCommand, maritimeView, maritimeYardCommand } from './maritime.js';
 
 let world;
 let nextTick;
@@ -89,10 +89,11 @@ function scheduleTick() {
       advanceEconomy(world);
       if (world.time.timestamp % (24 * HOUR_MS) === 0) advancePopulation(world);
       advanceSociety(world);
-      const territory = [...(world.revolutionControl ?? []), ...advanceArmies(world)];
+      const territory = [...(world.revolutionControl ?? []), ...(world.overseasControl ?? []), ...advanceArmies(world)];
       world.revolutionControl = null;
+      world.overseasControl = null;
       for (const row of territory) changed.set(row.id, row);
-      if (territory.length) world.maritime?.supplyCache.clear();
+      if (territory.length) invalidateSeaControl(world);
       if (territory.length) updateGovernments(world);
       reconcileSociety(world);
       updateIndustryControl(world, territory);
@@ -108,6 +109,7 @@ function scheduleTick() {
         updateGovernments(world);
         updateIndustryControl(world, settled);
         refreshConstructionSites(world);
+        invalidateSeaControl(world);
       }
       depotsChanged ||= Boolean(territory.length || settled.length || completed || entered);
       recordBattles();
@@ -148,6 +150,8 @@ self.onmessage = ({ data: command }) => {
     case 'fleet-mission':
     case 'fleet-transport':
     case 'fleet-cancel':
+    case 'yard-order':
+    case 'colony-order':
     case 'trade-order':
     case 'naval-war': {
       const actions = {
@@ -156,10 +160,20 @@ self.onmessage = ({ data: command }) => {
         'fleet-cancel': () => cancelTransport(world, command.fleetId),
         'trade-order': () => commandTrade(world, command),
         'naval-war': () => declareNavalWar(world, command.countryId),
+        'yard-order': () => maritimeYardCommand(world, command),
+        'colony-order': () => maritimeColonyCommand(world, command),
       };
       const result = actions[command.type]();
-      if (!result.error) recordTurningPoint(world, result.title, result.detail);
+      if (!result.error && !command.preview) recordTurningPoint(world, result.title, result.detail);
+      if (result.territory?.length) {
+        updateGovernments(world);
+        updateIndustryControl(world, result.territory);
+        refreshConstructionSites(world);
+        invalidateSeaControl(world);
+      }
       self.postMessage({ type: 'maritime-result', requestId: command.requestId, result, ...militaryState(),
+        territory: result.territory, society: result.territory ? societyView(world) : undefined,
+        construction: result.territory ? constructionView(world) : undefined, worldRelations: worldRelationsView(world),
         maritime: maritimeView(world), diplomacy: diplomacyView(world), depots: world.military.depots,
         economy: economyView(world), campaign: campaignView(world) });
       return;
@@ -206,6 +220,7 @@ self.onmessage = ({ data: command }) => {
         updateGovernments(world);
         updateIndustryControl(world, result.territory);
         refreshConstructionSites(world);
+        invalidateSeaControl(world);
       }
       self.postMessage({ type: 'world-diplomatic-result', requestId: command.requestId, result, ...militaryState(),
         territory: result.territory, economy: economyView(world), diplomacy: diplomacyView(world), maritime: maritimeView(world),
@@ -222,7 +237,7 @@ self.onmessage = ({ data: command }) => {
         updateGovernments(world);
         updateIndustryControl(world, result.territory);
       }
-      if (!result.error) world.maritime?.supplyCache.clear();
+      if (!result.error) invalidateSeaControl(world);
       if (!result.error && world.campaign) {
         recordTurningPoint(world, result.title, world.diplomacy.events[0]?.detail);
         resolveCampaign(world);
@@ -356,7 +371,7 @@ async function loadData(path) {
 
 async function boot({ mode, save, seed }) {
   try {
-    const [map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions] = await Promise.all([
+    const [map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies] = await Promise.all([
       loadData('./data/europe-1789.json'),
       loadData('./data/military-1789.json'),
       loadData('./data/economy-1789.json'),
@@ -374,8 +389,11 @@ async function boot({ mode, save, seed }) {
       loadData('./data/industry-1789.json'),
       loadData('./data/land-1789.json'),
       loadData('./data/institutions-1789.json'),
+      loadData('./data/overseas-1789.json'),
+      loadData('./data/navy-1789.json'),
+      loadData('./data/colonies-1789.json'),
     ]);
-    const definitionsByModule = { map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions };
+    const definitionsByModule = { map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies };
     world = createCampaign(definitionsByModule, mode, seed);
     let restoreError = '';
     if (save) {

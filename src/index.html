@@ -566,6 +566,8 @@
         <nav class="strategy-nav" aria-label="海軍・通商の画面">
           <button type="button" data-sea-view="fleet" aria-pressed="true">艦隊と海域</button>
           <button type="button" data-sea-view="trade" aria-pressed="false">輸入と禁輸</button>
+          <button type="button" data-sea-view="yard" aria-pressed="false" hidden>造船・修理</button>
+          <button type="button" data-sea-view="colonies" aria-pressed="false" hidden>海外領・船団</button>
         </nav>
       </header>
       <div class="construction-body" id="sea-fleet">
@@ -574,13 +576,14 @@
           <div class="build-controls">
             <label>艦隊<select id="sea-fleet-id"></select></label>
             <label>任務<select id="sea-mission">
-              <option value="patrol">哨戒</option><option value="escort">護衛</option><option value="blockade">封鎖</option><option value="transport">海上輸送</option><option value="refit">艦隊増強</option>
+              <option value="patrol">哨戒</option><option value="escort">護衛</option><option value="blockade">封鎖</option><option value="raid" hidden>通商破壊</option><option value="transport">海上輸送</option><option value="refit">艦隊増強</option>
             </select></label>
             <label>海域<select id="sea-zone"></select></label>
             <label id="sea-port-row" hidden>目標の港<select id="sea-port"></select></label>
             <label id="sea-army-row" hidden>乗船する軍<select id="sea-army"></select></label>
           </div>
           <p class="society-meta" id="sea-order"></p>
+          <p class="society-meta" id="sea-manifest" hidden></p>
         </section>
         <section class="construction-column construction-progress">
           <h3>制海権と港</h3>
@@ -601,6 +604,40 @@
         <section class="construction-column construction-progress">
           <h3>契約と直近の入荷</h3>
           <div id="sea-contracts" class="strategy-records"></div>
+        </section>
+      </div>
+      <div class="construction-body" id="sea-yard" hidden>
+        <section class="construction-column construction-plan">
+          <h3>海軍工廠</h3>
+          <div class="build-controls">
+            <label>配属艦隊<select id="yard-fleet"></select></label>
+            <label>造船港<select id="yard-port"></select></label>
+            <label>工事<select id="yard-action"><option value="build">造船</option><option value="repair">船体の修理</option></select></label>
+            <label id="yard-class-row">艦種<select id="yard-class"></select></label>
+          </div>
+          <p class="society-meta" id="yard-quote" role="status"></p>
+        </section>
+        <section class="construction-column construction-progress">
+          <h3>進行中の工事</h3><ul id="yard-projects" class="society-events"></ul>
+        </section>
+      </div>
+      <div class="construction-body" id="sea-colonies" hidden>
+        <section class="construction-column construction-plan">
+          <h3>地域行政</h3>
+          <label>海外領<select id="colony-region"></select></label>
+          <p class="society-meta" id="colony-administration"></p>
+          <p class="society-meta" id="colony-stock"></p>
+          <div class="sea-actions" id="colony-actions">
+            <button type="button" class="path-button" data-colony-action="autonomy">自治を拡大</button>
+            <button type="button" class="path-button" data-colony-action="abolish">奴隷制を廃止</button>
+            <button type="button" class="path-button" data-colony-action="independence">独立を承認</button>
+            <button type="button" class="path-button" data-colony-action="auto">自動船団を停止</button>
+            <button type="button" class="path-button" data-colony-action="charter">船団を手配</button>
+          </div>
+        </section>
+        <section class="construction-column construction-progress">
+          <h3>輸送中の船団</h3><ul id="colony-convoys" class="society-events"></ul>
+          <h3>累計の輸送実績</h3><ul id="colony-receipts" class="society-events"></ul>
         </section>
       </div>
       <footer class="construction-footer sea-footer">

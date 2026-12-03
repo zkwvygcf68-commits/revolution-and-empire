@@ -1,0 +1,20 @@
+{
+  "classes": {
+    "line": {"name":"戦列艦","fire":1.65,"hull":1.55,"crew":560,"hold":350,"cash":24000,"days":140,"upkeep":62,"materials":{"timber":520,"iron":125,"textiles":105}},
+    "frigate": {"name":"フリゲート","fire":1.04,"hull":1,"crew":240,"hold":620,"cash":12000,"days":76,"upkeep":35,"materials":{"timber":270,"iron":70,"textiles":60}},
+    "corvette": {"name":"コルベット","fire":0.77,"hull":0.79,"crew":125,"hold":540,"cash":7900,"days":53,"upkeep":24,"materials":{"timber":180,"iron":41,"textiles":34}},
+    "sloop": {"name":"小型艦艇","fire":0.55,"hull":0.64,"crew":65,"hold":500,"cash":5100,"days":35,"upkeep":16,"materials":{"timber":110,"iron":28,"textiles":21}},
+    "transport": {"name":"輸送船","fire":0.16,"hull":0.78,"crew":42,"hold":2300,"cash":6900,"days":47,"upkeep":18,"materials":{"timber":175,"iron":24,"textiles":44}},
+    "merchant": {"name":"商船","fire":0.12,"hull":0.69,"crew":32,"hold":1850,"cash":5300,"days":42,"upkeep":14,"materials":{"timber":140,"iron":20,"textiles":36}},
+    "privateer": {"name":"私掠船","fire":0.66,"hull":0.66,"crew":82,"hold":680,"cash":6100,"days":41,"upkeep":20,"materials":{"timber":126,"iron":32,"textiles":27}}
+  },
+  "formations": {
+    "battle":{"line":43,"frigate":24,"corvette":9,"sloop":5,"transport":12,"merchant":4,"privateer":3},
+    "escort":{"line":22,"frigate":23,"corvette":13,"sloop":5,"transport":26,"merchant":7,"privateer":4}
+  },
+  "admirals": {
+    "home":{"name":"リチャード・ハウ","command":5}, "western":{"name":"ジョン・ジャーヴィス","command":4},
+    "brest":{"name":"オルヴィリエ","command":4}, "cadiz":{"name":"コルドバ","command":4},
+    "baltic-ru":{"name":"グレイグの艦隊司令部","command":4}
+  }
+}

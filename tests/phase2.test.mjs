@@ -63,7 +63,7 @@ test('third-country AI fights, makes peace and pursues trade, construction and r
     for (const [good, stock] of Object.entries(nation.inventories)) {
       assert.equal(stock.start + stock.produced + stock.imports - stock.exports - stock.used - stock.spoilage - stock.discarded, stock.end);
       const previous = deliveries.get(good) ?? 0;
-      deliveries.set(good, previous + stock.imports - stock.exports);
+      deliveries.set(good, previous + stock.imports - (stock.colonialImports ?? 0) - stock.exports);
     }
     if (!nation.budget) continue;
     assert.equal(nation.budget.startingTreasury + nation.budget.net + nation.budget.borrowing -

@@ -18,7 +18,7 @@ function replaceOnce(text, marker, replacement) {
 }
 
 const data = {};
-for (const file of ['./data/europe-1789.json', './data/military-1789.json', './data/economy-1789.json', './data/society-1789.json', './data/construction-1789.json', './data/formation-1789.json', './data/diplomacy-1789.json', './data/campaign-1792.json', './data/politics-france.json', './data/strategy-france.json', './data/maritime.json', './data/nations-1789.json', './data/history-1789.json', './data/relations-1789.json', './data/industry-1789.json', './data/land-1789.json', './data/institutions-1789.json']) {
+for (const file of ['./data/europe-1789.json', './data/military-1789.json', './data/economy-1789.json', './data/society-1789.json', './data/construction-1789.json', './data/formation-1789.json', './data/diplomacy-1789.json', './data/campaign-1792.json', './data/politics-france.json', './data/strategy-france.json', './data/maritime.json', './data/nations-1789.json', './data/history-1789.json', './data/relations-1789.json', './data/industry-1789.json', './data/land-1789.json', './data/institutions-1789.json', './data/overseas-1789.json', './data/navy-1789.json', './data/colonies-1789.json']) {
   data[file] = JSON.parse(await read(file));
 }
 
@@ -49,6 +49,9 @@ const workerCode = [
   await inlineModule('diplomacy.js'),
   await inlineModule('politics.js'),
   await inlineModule('strategy.js'),
+  await inlineModule('naval.js'),
+  await inlineModule('overseas.js'),
+  await inlineModule('colonies.js'),
   await inlineModule('maritime.js'),
   await inlineModule('campaign.js'),
   await inlineModule('save.js'),
