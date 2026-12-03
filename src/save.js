@@ -1,3 +1,4 @@
+import { migrateDevelopment, restoreDevelopment } from './development.js';
 import { initializeLandArmy, landDay } from './landforces.js';
 import { initializeIndustryAssets, restoreOpeningIndustry } from './industry.js';
 import { reconcilePopulation, restorePopulation, updatePopulationPolitics } from './population.js';
@@ -9,7 +10,7 @@ import { refreshInstitutions, restoreInstitutions } from './institutions.js';
 import { migrateFleets, verifyNavalSave } from './naval.js';
 import { restoreColonies } from './colonies.js';
 
-const SAVE_VERSION = 11;
+const SAVE_VERSION = 12;
 const militaryFields = ['depots', 'militaryHours', 'nextBattleId'];
 const economyFields = ['account', 'rates', 'treatyTax', 'lastSettledDay', 'distribution', 'revision'];
 const societyFields = ['day', 'laws', 'events', 'revision', 'civilWar', 'nextRebel'];
@@ -38,7 +39,7 @@ export function createSave(world) {
     foreignConstruction: [...world.foreignConstruction].map(([id, projects]) => [id, [...projects]]),
     strategy: world.strategy ? pickSaveFields(world.strategy, strategyFields) : null,
     maritime: world.maritime ? pickSaveFields(world.maritime, maritimeFields) : null,
-    ocean: world.ocean ?? null, colonies: world.colonies ?? null,
+    ocean: world.ocean ?? null, colonies: world.colonies ?? null, development: world.development ?? null,
     military: { ...pickSaveFields(military, militaryFields),
       troops: saveEntries(military.troops), battles: saveEntries(military.battles),
       enemies: [...military.enemies], nationalCasualties: saveEntries(military.nationalCasualties),
@@ -69,7 +70,7 @@ function restoreFields(target, saved, fields) {
 
 export function restoreSave(world, save) {
   const { military, economy, society, diplomacy, construction, formation } = world;
-  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, SAVE_VERSION].includes(save?.version) || save.scenarioId !== world.definitions.scenario.id ||
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, SAVE_VERSION].includes(save?.version) || save.scenarioId !== world.definitions.scenario.id ||
       !Number.isSafeInteger(save.time?.timestamp) || save.time.timestamp % HOUR_MS ||
       save.time.timestamp < world.time.timestamp || save.time.timestamp > world.end ||
       !SPEEDS.includes(save.time.speed) || typeof save.time.ended !== 'boolean' ||
@@ -171,6 +172,8 @@ export function restoreSave(world, save) {
       verifyNavalSave(world, save.ocean);
       restoreColonies(world, save.colonies);
     } else migrateFleets(world);
+    if (save.version >= 12) restoreDevelopment(world, save.development);
+    else migrateDevelopment(world);
   }
   const politics = world.politics;
   if (!politics) return;

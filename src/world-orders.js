@@ -1,3 +1,4 @@
+import { commandDevelopment } from './development.js';
 import { landArmyMix } from './landforces.js';
 import { mobilizeNationalArmy, nationalAccount, nationalWar } from './nations.js';
 import { transitionNationalPolitics } from './politics.js';
@@ -12,6 +13,8 @@ export function executeWorldOrder(world, actor, order) {
   const state = world.nations?.states[actor];
   if (!state || actor === world.military.internalEnemyId || world.time.ended) return { error: '国家はこの命令を実行できません。' };
   switch (order.type) {
+    case 'strategy-development':
+      return commandDevelopment(world, actor, order);
     case 'join-war': {
       const plan = joinWarConference(world, actor, order);
       if (plan.error) return plan;

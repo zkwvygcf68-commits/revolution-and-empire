@@ -54,7 +54,7 @@
     "colliery":{"days":85,"materials":3600},"ironworks":{"days":125,"materials":6300},"weaving":{"days":68,"materials":2800},
     "materials":{"days":60,"materials":2600},"factory":{"days":108,"materials":5400},
     "arsenal":{"days":86,"materials":4150},"fort":{"days":132,"materials":9900},
-    "barracks":{"days":78,"materials":3600},"warehouse":{"days":62,"materials":2800},"road":{"days":48,"materials":2250}
+    "barracks":{"days":78,"materials":3600},"warehouse":{"days":62,"materials":2800},"road":{"days":48,"materials":2250},"academy":{"days":140,"materials":4900}
   },
   "additionalFacilities": [
     {"id":"woods","name":"伐採場","cost":14000,"hours":48},
@@ -63,7 +63,8 @@
     {"id":"weaving","name":"織物工房","cost":18800,"hours":72},
     {"id":"materials","name":"資材工房","cost":19600,"hours":72},
     {"id":"arsenal","name":"弾薬工廠","cost":26500,"hours":96},
-    {"id":"fort","name":"要塞","cost":38500,"hours":96}
+    {"id":"fort","name":"要塞","cost":38500,"hours":96},
+    {"id":"academy","name":"大学・高等教育院","cost":31000,"hours":168}
   ],
   "openingSites": [
     ["lille","weaving"],["paris","materials"],["dijon","woods"],["lyon","factory"],["paris","arsenal"],["strasbourg","ironworks"],

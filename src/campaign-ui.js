@@ -13,7 +13,8 @@ export function campaignLaunch() {
   const url = new URL(location.href);
   const scenario = url.searchParams.get('scenario');
   const nation = url.searchParams.get('nation');
-  const mode = scenario === 'grand' ? 'grand-' + (['fr', 'gb', 'es', 'at', 'pr', 'ru'].includes(nation) ? nation : 'fr')
+  const playable = [...campaignNode('grand-nation').options].some(option => option.value === nation);
+  const mode = scenario === 'grand' ? 'grand-' + (playable ? nation : 'fr')
     : ['1789', 'republic', 'directory'].includes(scenario) ? scenario : '1792';
   let saved = null;
   let storageError = '';

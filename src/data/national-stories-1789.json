@@ -1,0 +1,176 @@
+{
+  "profiles": {
+    "fr": {
+      "people": [
+        {"id":"talleyrand","name":"タレーラン","role":"外交家","influence":21,"appointment":"diplomatic","fromDate":"1797-07-16","regimes":["republic","directory","consulate","empire","constitutional"]},
+        {"id":"condorcet","name":"コンドルセ","role":"教育改革論者","influence":18,"appointment":"political","fromDate":"1789-01-01","untilDate":"1794-03-29"},
+        {"id":"cambaceres","name":"カンバセレス","role":"法典起草者","influence":20,"appointment":"political","fromDate":"1793-01-01","regimes":["republic","directory","consulate","empire"]}
+      ],
+      "focuses": [
+        {"id":"fr-representation","name":"代表制と国家財政の調査","parent":"root","hours":360,"text":"各国の課題を調査し、進行中の研究の手掛かりを整理します。","effect":{"study":"legal-code"}},
+        {"id":"fr-code","name":"民法典の全国施行","track":"historical","parent":"fr-representation","hours":960,"text":"法典の編纂・登記の研究を65進めます。法典起草の選択が必要です。","whenChoice":["fr-code","codify"],"effect":{"study":"legal-code","studyAmount":65},"cost":12000},
+        {"id":"fr-communal","name":"自治体の学校設置","track":"alternate","parent":"fr-representation","hours":960,"text":"自治体に教育を委ね、師範学校と教育監督の研究を70進めます。","whenChoice":["fr-code","local"],"effect":{"study":"teacher-seminaries","studyAmount":70},"cost":8000}
+      ]
+    },
+    "gb": {
+      "people": [
+        {"id":"pitt","name":"ウィリアム・ピット（小ピット）","role":"首相・財務政策家","influence":24,"appointment":"political","fromDate":"1789-01-01","untilDate":"1806-01-24"},
+        {"id":"gren-v","name":"グレンヴィル","role":"外務大臣","influence":20,"appointment":"diplomatic","fromDate":"1791-06-08"}
+      ],
+      "focuses": [
+        {"id":"gb-banking","name":"ロンドン金融市場の調査","parent":"root","hours":360,"text":"各国の課題を調査し、進行中の研究の手掛かりを整理します。","effect":{"study":"public-credit"}},
+        {"id":"gb-paper","name":"兌換停止下の公債市場","track":"historical","parent":"gb-banking","hours":960,"text":"公債管理と償還基金の研究を65進めます。","whenChoice":["gb-credit","restrict"],"effect":{"study":"public-credit","studyAmount":65},"cost":9000},
+        {"id":"gb-convert","name":"金準備と償還の監督","track":"alternate","parent":"gb-banking","hours":960,"text":"議会の監督を強め、発券銀行と公債市場の研究を60進めます。","whenChoice":["gb-credit","convert"],"effect":{"study":"national-bank","studyAmount":60},"cost":11000}
+      ]
+    },
+    "es": {
+      "people": [
+        {"id":"florida","name":"フロリダブランカ","role":"国務大臣","influence":19,"appointment":"diplomatic","fromDate":"1789-01-01","untilDate":"1792-02-28"},
+        {"id":"jovellanos","name":"ホベリャーノス","role":"司法・教育改革論者","influence":21,"appointment":"political","fromDate":"1797-11-01","untilDate":"1811-11-28"}
+      ],
+      "focuses": [
+        {"id":"es-cortes","name":"州と海外領の代表を調査","parent":"root","hours":360,"text":"各国の課題を調査し、進行中の研究の手掛かりを整理します。","effect":{"study":"legal-code"}},
+        {"id":"es-cadiz","name":"カディス議会の議事規則","track":"historical","parent":"es-cortes","hours":960,"text":"憲法の下で同法の適用を目指し、民法の編纂と登記の研究を70進めます。","whenChoice":["es-cadiz","charter"],"effect":{"study":"legal-code","studyAmount":70},"cost":8500},
+        {"id":"es-provincial","name":"州議会と巡回官の協議","track":"alternate","parent":"es-cortes","hours":960,"text":"君主と州の調整を優先し、地籍調査と課税台帳の研究を65進めます。","whenChoice":["es-cadiz","councils"],"effect":{"study":"cadastre","studyAmount":65},"cost":6500}
+      ]
+    },
+    "at": {
+      "people": [
+        {"id":"kaunitz","name":"カウニッツ","role":"宮廷外交官","influence":22,"appointment":"diplomatic","fromDate":"1789-01-01","untilDate":"1794-06-28"},
+        {"id":"stadion","name":"ヨハン・フィリップ・フォン・シュタディオン","role":"外相・戦時組織の改革者","influence":19,"appointment":"political","fromDate":"1805-12-01"}
+      ],
+      "focuses": [
+        {"id":"at-crownlands","name":"王冠領の負担を調査","parent":"root","hours":360,"text":"各国の課題を調査し、進行中の研究の手掛かりを整理します。","effect":{"study":"rotation"}},
+        {"id":"at-diets","name":"王冠領と共通負担を協議","track":"historical","parent":"at-crownlands","hours":960,"text":"身分議会と協力して農地の輪作研究を65進めます。","whenChoice":["at-diets","restore"],"effect":{"study":"rotation","studyAmount":65},"cost":7000},
+        {"id":"at-cadastre","name":"諸領共通の地籍を整備","track":"alternate","parent":"at-crownlands","hours":960,"text":"諸領に共通の課税台帳研究を65進めます。","whenChoice":["at-diets","unify"],"effect":{"study":"cadastre","studyAmount":65},"cost":10500}
+      ]
+    },
+    "pr": {
+      "people": [
+        {"id":"stein","name":"シュタイン","role":"プロイセン改革の政治家","influence":22,"appointment":"political","fromDate":"1807-01-01"},
+        {"id":"hardenberg","name":"ハルデンベルク","role":"外相・国務改革者","influence":19,"appointment":"diplomatic","fromDate":"1804-01-01"}
+      ],
+      "focuses": [
+        {"id":"pr-officers","name":"士官団と地方行政の調査","parent":"root","hours":360,"text":"各国の課題を調査し、進行中の研究の手掛かりを整理します。","effect":{"study":"corps-doctrine"}},
+        {"id":"pr-staff","name":"軍制改革委員会","track":"historical","parent":"pr-officers","hours":960,"text":"軍団の統合指揮を研究し、諸兵科軍団の運用を70進めます。","whenChoice":["pr-reform","mobilize"],"effect":{"study":"corps-doctrine","studyAmount":70},"cost":9500},
+        {"id":"pr-estates","name":"領邦等族と軍費を協約","track":"alternate","parent":"pr-officers","hours":960,"text":"同意を得た軍債に備え、公債管理と償還基金の研究を60進めます。","whenChoice":["pr-reform","estates"],"effect":{"study":"public-credit","studyAmount":60},"cost":7000}
+      ]
+    },
+    "ru": {
+      "people": [
+        {"id":"speransky","name":"スペランスキー","role":"法制・行政改革者","influence":22,"appointment":"political","fromDate":"1806-01-01"},
+        {"id":"panin","name":"ニキータ・パーニン","role":"対外政策の重臣","influence":18,"appointment":"diplomatic","fromDate":"1797-01-01","untilDate":"1801-03-24"}
+      ],
+      "focuses": [
+        {"id":"ru-state-council","name":"県と地主の行政負担を調査","parent":"root","hours":360,"text":"各国の課題を調査し、進行中の研究の手掛かりを整理します。","effect":{"study":"legal-code"}},
+        {"id":"ru-council","name":"国務会議の法典編纂","track":"historical","parent":"ru-state-council","hours":960,"text":"国務会議を通じて民法の編纂と登記を70進めます。","whenChoice":["ru-council","council"],"effect":{"study":"legal-code","studyAmount":70},"cost":10000},
+        {"id":"ru-peasants","name":"自由農民向けの地方教育","track":"alternate","parent":"ru-state-council","hours":960,"text":"自由農民の教育に向け、師範学校と教育監督を70進めます。","whenChoice":["ru-council","free"],"effect":{"study":"teacher-seminaries","studyAmount":70},"cost":9000}
+      ]
+    },
+    "pt": {
+      "people": [
+        {"id":"rodrigo","name":"ロドリゴ・デ・ソウザ・コウチーニョ","role":"改革派・海軍海外領大臣","influence":22,"appointment":"political","fromDate":"1796-01-01","untilDate":"1812-01-27"},
+        {"id":"pinto","name":"ルイス・ピント・デ・ソウザ","role":"対英外交の担当者","influence":18,"appointment":"diplomatic","fromDate":"1789-01-01","untilDate":"1804-04-15"}
+      ],
+      "focuses": [
+        {"id":"pt-atlantic","name":"大西洋両岸の防衛を調査","parent":"root","hours":360,"text":"各国の課題を調査し、進行中の研究の手掛かりを整理します。","effect":{"study":"naval-dockyards"}},
+        {"id":"pt-rio","name":"リオデジャネイロの政府工廠","track":"historical","parent":"pt-atlantic","hours":960,"text":"大西洋の船舶修理を担う海軍工廠の規格化を65進めます。","whenChoice":["pt-court","rio"],"effect":{"study":"naval-dockyards","studyAmount":65},"cost":8500},
+        {"id":"pt-porto","name":"ポルトで臨時予算を編成","track":"alternate","parent":"pt-atlantic","hours":960,"text":"本土にとどまる政府の公債管理を60進めます。","whenChoice":["pt-court","home"],"effect":{"study":"public-credit","studyAmount":60},"cost":7000}
+      ]
+    },
+    "nl": {
+      "people": [
+        {"id":"schimmel","name":"ルッテル・ヤン・スヒンメルペニンク","role":"バタヴィア期の外交家","influence":20,"appointment":"diplomatic","fromDate":"1795-01-01"},
+        {"id":"gijsbert","name":"ハイスベルト・ファン・ホーヘンドルプ","role":"連邦派・憲政家","influence":20,"appointment":"political","fromDate":"1789-01-01"}
+      ],
+      "focuses": [
+        {"id":"nl-waterway","name":"州と港湾の財源を調査","parent":"root","hours":360,"text":"各国の課題を調査し、進行中の研究の手掛かりを整理します。","effect":{"study":"national-bank"}},
+        {"id":"nl-central-bank","name":"統一会計による発券準備","track":"historical","parent":"nl-waterway","hours":960,"text":"統一の予算制度を背景に、発券銀行と公債市場の研究を70進めます。","whenChoice":["nl-batavia","unitary"],"effect":{"study":"national-bank","studyAmount":70},"cost":7000},
+        {"id":"nl-merchant","name":"港湾都市の商人組合と協約","track":"alternate","parent":"nl-waterway","hours":960,"text":"自治港の船団を支え、海軍工廠の規格化を60進めます。","whenChoice":["nl-batavia","federal"],"effect":{"study":"naval-dockyards","studyAmount":60},"cost":5500}
+      ]
+    },
+    "pl": {
+      "people": [
+        {"id":"kollataj","name":"フーゴ・コウォンタイ","role":"憲法と教育の改革者","influence":22,"appointment":"political","fromDate":"1789-01-01","untilDate":"1812-02-29"},
+        {"id":"czartoryski","name":"アダム・カジミェシュ・チャルトリスキ","role":"貴族・四年議会の重臣","influence":18,"appointment":"diplomatic","fromDate":"1789-01-01"}
+      ],
+      "focuses": [
+        {"id":"pl-sejm","name":"四年議会の対外安全保障を審議","parent":"root","hours":360,"text":"各国の課題を調査し、進行中の研究の手掛かりを整理します。","effect":{"study":"legal-code"}},
+        {"id":"pl-constitution","name":"五月憲法と王国議会の整備","track":"historical","parent":"pl-sejm","hours":960,"text":"立憲体制の民法の編纂と登記を65進めます。","whenChoice":["pl-may","charter"],"effect":{"study":"legal-code","studyAmount":65},"cost":6500},
+        {"id":"pl-federation","name":"連合諸領の防衛網","track":"alternate","parent":"pl-sejm","hours":960,"text":"自治を維持する諸領の士官教育と参謀の研究を65進めます。","whenChoice":["pl-may","compromise"],"effect":{"study":"staff-college","studyAmount":65},"cost":6500}
+      ]
+    }
+  },
+  "events": [
+    {"id":"fr-code","country":"fr","from":"1800-01-01","until":"1814-01-01","title":"民法編纂と革命の遺産",
+      "text":"身分制解体の後、相続と土地にどのような共通規則を設けるか。政府は地方への教育・司法の権限配分も求められています。",
+      "when":{"regimes":["consulate","empire","directory","republic","constitutional"],"afterChoice":{"estates":["assembly"]},"any":[{"technology":"cadastre"},{"minLegitimacy":62}]},
+      "choices": [
+        {"id":"codify","name":"全国共通の民法典を起草","text":"地籍調査も進めます。国庫8,000を使い、共通制度を重んじる勢力の支持を得ます。","historical":10,"adaptive":6,"cost":8000,"study":{"cadastre":40},"legitimacy":4},
+        {"id":"local","name":"自治体ごとの規則と学校を維持","text":"中央による規則の一律化を退け、初等教育を研究します。","historical":1,"adaptive":7,"study":{"elementary":65},"unrest":-4}
+      ]},
+    {"id":"gb-credit","country":"gb","from":"1797-02-26","until":"1815-01-01","title":"イングランド銀行の兌換危機",
+      "text":"対仏戦争や歳出で金準備に圧力がかかりました。イングランド銀行券を金貨に交換する制度を巡り議会が判断します。",
+      "when":{"regimes":["westminster"],"any":[{"war":true,"debtPerWorker":14},{"maxCredit":62,"debtPerWorker":14}]},
+      "choices": [
+        {"id":"restrict","name":"現金兌換を停止","text":"公債管理を支援し信用を6回復。通貨価値は3ポイント下がります。","historical":10,"adaptive":4,"study":{"public-credit":55},"credit":6,"currency":-0.03},
+        {"id":"convert","name":"金兌換を維持し議会が準備を監督","text":"国庫12,000で金準備を支え、通貨価値を2ポイント回復。正統性も上がります。","historical":1,"adaptive":7,"cost":12000,"currency":0.02,"legitimacy":4}
+      ]},
+    {"id":"es-cadiz","country":"es","from":"1808-05-02","until":"1815-06-01","title":"カディス議会と王国の代表",
+      "text":"王権の危機や債務を背景に、海外領を含む代表に統治の根拠を求める声が上がります。カディスが政府側に留まることが開催の条件です。",
+      "when":{"regimes":["royal","constitutional"],"controls":["sevilla"],"any":[{"capitalLost":true},{"war":true,"instability":22},{"debtPerWorker":35,"instability":22}]},
+      "choices": [
+        {"id":"charter","name":"カディス憲法を採択","text":"立憲君主制へ移行し、選挙権を広げます。既存の特権層は反発します。","historical":10,"adaptive":6,"regime":"constitutional","law":"franchise","unrest":3,"legitimacy":5},
+        {"id":"councils","name":"州のフンタを王権の下に残す","text":"地方の統治を保ち、課税台帳を調査。議会改編を求める声は残ります。","historical":2,"adaptive":7,"study":{"cadastre":50},"unrest":2,"legitimacy":3}
+      ]},
+    {"id":"at-diets","country":"at","from":"1790-03-01","until":"1802-01-01","title":"レオポルトとハプスブルク諸領",
+      "text":"ヨーゼフ2世の諸改革を受け、ハンガリーなどの身分議会との妥協と、共通の徴税制度のどちらを重視するかが問われます。",
+      "when":{"regimes":["royal","constitutional"],"controls":["budapest"],"any":[{"debtPerWorker":13},{"instability":12}]},
+      "choices": [
+        {"id":"restore","name":"諸領の身分議会と妥協する","text":"農地の輪作を調査し、正統性を回復。共通の課税台帳は後回しになります。","historical":10,"adaptive":5,"study":{"rotation":50},"legitimacy":6,"unrest":-4},
+        {"id":"unify","name":"共通の課税台帳を進める","text":"身分ごとの免税特権を縮小し、地籍調査を加速。諸領の貴族は反発します。","historical":1,"adaptive":7,"law":"equal-tax","study":{"cadastre":45},"unrest":6,"legitimacy":-5}
+      ]},
+    {"id":"pr-reform","country":"pr","from":"1806-10-14","until":"1814-01-01","title":"プロイセンの敗戦と改革委員会",
+      "text":"国境・財政を守り切れない軍に失望が広がっています。改革派は農民の身分的負担の廃止と軍の再建を一体で提案します。",
+      "when":{"regimes":["royal","constitutional"],"any":[{"capitalLost":true},{"fatigue":19},{"losses":2100,"debtPerWorker":12}]},
+      "choices": [
+        {"id":"mobilize","name":"シュタインと改革派の提案を採用","text":"農民の身分的負担を廃止し、参謀と士官教育を進めます。","historical":10,"adaptive":6,"law":"land-tenure","study":{"staff-college":65},"legitimacy":4},
+        {"id":"estates","name":"等族と負担を再交渉する","text":"既存の農地制度を維持し、公債管理を研究。既存の統治勢力との関係を保ちます。","historical":1,"adaptive":7,"study":{"public-credit":65},"legitimacy":8}
+      ]},
+    {"id":"ru-council","country":"ru","from":"1809-01-01","until":"1815-01-01","title":"スペランスキーの国家改革案",
+      "text":"広大な県の行政と司法をどう統一するか。国家評議会による法制改革や、農民身分に踏み込む制度改革が検討されます。",
+      "when":{"regimes":["royal","constitutional"],"any":[{"technology":"cadastre"},{"debtPerWorker":25,"minLegitimacy":53}]},
+      "choices": [
+        {"id":"council","name":"国務会議を設置し法制を整理","text":"農地の身分制度は維持し、民法編纂を進めます。","historical":10,"adaptive":6,"study":{"legal-code":60},"legitimacy":4},
+        {"id":"free","name":"自由農民への転換を進める","text":"農民の身分的負担を廃止し、初等教育を進めます。宮廷の支持は下がります。","historical":2,"adaptive":8,"law":"land-tenure","study":{"elementary":60},"legitimacy":-6}
+      ]},
+    {"id":"pt-court","country":"pt","from":"1807-10-27","until":"1814-01-01","title":"リスボンとブラジルへの宮廷移転",
+      "text":"本土の危機を前に、ブラガンサ家は大西洋を渡って宮廷を維持するか、国内を拠点に負担に耐えるかを問われています。",
+      "when":{"regimes":["royal","constitutional"],"controls":["rio-janeiro"],"any":[{"capitalLost":true},{"war":true,"instability":20}]},
+      "choices": [
+        {"id":"rio","name":"艦隊と宮廷をリオへ移す","text":"国庫9,000で首都をリオデジャネイロへ移転。英葡の友好度を15上げます。","historical":10,"adaptive":5,"cost":9000,"capital":"rio-janeiro","opinion":{"gb":15},"legitimacy":4},
+        {"id":"home","name":"本土に宮廷を残す","text":"代替の行政・資金調達に備えて公債管理を研究し、スペインとの対話を強めます。","historical":1,"adaptive":6,"study":{"public-credit":55},"opinion":{"es":10},"legitimacy":5}
+      ]},
+    {"id":"nl-batavia","country":"nl","from":"1795-01-19","until":"1808-01-01","title":"バタヴィア革命と連邦の存続",
+      "text":"州の自治と商人金融を土台にする連邦の共和政に、戦費と対外危機が中央政府を強めるよう迫っています。",
+      "when":{"regimes":["republic","constitutional"],"any":[{"capitalLost":true},{"war":true,"instability":16},{"debtPerWorker":30,"maxCredit":75}]},
+      "choices": [
+        {"id":"unitary","name":"バタヴィア共和国と統一会計","text":"共和政のまま租税特権を縮小して統一会計を整え、フランスとの友好を15上げます。","historical":10,"adaptive":4,"regime":"republic","law":"equal-tax","opinion":{"fr":15},"unrest":4},
+        {"id":"federal","name":"州連合と港湾自治を守る","text":"州の権限を保って公債管理を整備し、イギリスとの友好を12上げます。","historical":1,"adaptive":7,"study":{"public-credit":55},"opinion":{"gb":12},"legitimacy":5}
+      ]},
+    {"id":"pl-may","country":"pl","from":"1791-05-03","until":"1797-01-01","title":"五月憲法と共和国の再建",
+      "text":"四年議会は議事の自由拒否権と選挙王制を見直します。周辺列強の思惑も踏まえ、立憲改革を押し通すか貴族諸派と妥協するかを選びます。",
+      "when":{"regimes":["royal","constitutional"],"controls":["warsaw"],"any":[{"debtPerWorker":6},{"instability":12}]},
+      "choices": [
+        {"id":"charter","name":"五月憲法で立憲制を整える","text":"立憲君主制に移行。相続・登記制度の準備を進め、ロシアとの友好度は18下がります。","historical":10,"adaptive":5,"regime":"constitutional","study":{"legal-code":55},"opinion":{"ru":-18},"legitimacy":7},
+        {"id":"compromise","name":"貴族連合と妥協し地方自治を維持","text":"ヴェトを持つ等族と協調して参謀教育を始め、対ロシアの友好度を8上げます。","historical":1,"adaptive":7,"study":{"staff-college":40},"opinion":{"ru":8},"legitimacy":4}
+      ]},
+    {"id":"pl-survival","country":"pl","from":"1792-05-18","until":"1800-01-01","title":"分割の危機と防衛の道",
+      "text":"隣国が国境の再編を狙っています。五月憲法を選んだ政府は、防衛同盟を求めるか譲歩を探るかを決めます。",
+      "when":{"afterChoice":{"pl-may":["charter"]},"controls":["warsaw"],"any":[{"war":true},{"opinionBelow":{"ru":-13}}]},
+      "choices": [
+        {"id":"neighbors","name":"プロイセンに防衛協力を打診","text":"プロイセンとの友好度を20上げ、通常の防衛同盟を申し入れられる関係を目指します。","historical":9,"adaptive":5,"opinion":{"pr":20}},
+        {"id":"neutrality","name":"隣国へ中立を提案","text":"ロシア・オーストリアとの友好度をそれぞれ12上げ、分割圧力を弱めます。","historical":2,"adaptive":7,"opinion":{"ru":12,"at":12},"legitimacy":-3}
+      ]}
+  ]
+}

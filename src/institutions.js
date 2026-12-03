@@ -22,7 +22,7 @@ function institutionalDissent(world, country) {
   const nation = world.nations.states[country];
   const counts = {};
   const pressures = Math.max(15, Math.min(75, 47 - (nation.budget?.life ?? 62) * .51 -
-    (nation.government.legitimacy - 55) * .21 + nation.fatigue * .25));
+    (nation.government.legitimacy - 55) * .21 + nation.fatigue * .25 + (nation.historicalUnrest ?? 0)));
   for (const area of world.territory) {
     if (area.ownerId !== country) continue;
     for (const [index, pop] of world.population.provinces[area.id].cohorts.entries()) {

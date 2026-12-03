@@ -120,6 +120,7 @@ test('season change route forecast agrees with the hourly march', async () => {
   const initial = await open('fr');
   const save = initial.snapshot();
   save.time.timestamp = Date.UTC(1789, 1, 28, 23);
+  save.development.month = new Date(save.time.timestamp).getUTCFullYear() * 12 + new Date(save.time.timestamp).getUTCMonth();
   const session = await open('fr', save);
   const march = session.command({ type: 'preview-march', armyId: 'north', destinationId: 'paris' }, 'march-preview');
   assert.ok(march.result.hours > 0);

@@ -38,6 +38,15 @@
     "pr":{"capital":"berlin","food":200000,"equipment":12000,"barracks":["berlin","stettin"],"regime":"royal",
       "brief":"バルト海とドイツ諸邦にまたがる軍事国家です。国境と軍費の均衡を保ちます。",
       "regions":[["berlin","ブランデンブルク",["berlin","breslau"]],["stettin","バルト沿岸",["stettin","konigsberg"]]]},
+    "pt":{"capital":"lisbon","food":75000,"equipment":2850,"barracks":["lisbon","porto"],"regime":"royal",
+      "brief":"大西洋の航路を守り、ブラジルとの通商と英葡外交で本土を支えます。",
+      "regions":[["lisbon","リスボン圏",["lisbon"]],["porto","北部諸州",["porto"]]]},
+    "nl":{"capital":"amsterdam","food":50000,"equipment":1900,"barracks":["amsterdam"],"regime":"republic",
+      "brief":"アムステルダムの金融と植民地航路を保ち、英仏の圧力の下で州の自治と統一政策を選びます。",
+      "regions":[["amsterdam","連邦諸州",["amsterdam"]]]},
+    "pl":{"capital":"warsaw","food":217500,"equipment":8265,"barracks":["warsaw","vilnius"],"regime":"royal",
+      "brief":"共和国の議会と地方の利害を調整し、憲法改革と周辺列強による分割圧力に対処します。",
+      "regions":[["warsaw","王冠領中部",["warsaw","lublin","poznan"]],["gdansk","バルト沿岸",["gdansk"]],["vilnius","リトアニア大公国",["vilnius","minsk","brest-litovsk"]],["volhynia","南東の諸州",["volhynia","podolia"]]]},
     "ru":{"capital":"st-petersburg","food":850000,"equipment":27000,"barracks":["st-petersburg","kyiv"],"regime":"royal",
       "brief":"広大な領土を支え、バルト海・ポーランド・黒海の安全と長い補給路を管理します。",
       "regions":[["st-petersburg","北西部",["st-petersburg","riga","tallinn","karelia","kola","novgorod","pskov"]],["moscow","中央・北方",["moscow","arkhangelsk","vologda","smolensk","tula"]],["kyiv","南西部",["kyiv","kharkiv","voronezh","kherson","azov","crimea","ochakov"]]]}
@@ -54,6 +63,8 @@
     {"id":"potemkin","countryId":"ru","name":"ポチョムキン","command":4},
     {"id":"hasan-pasha","countryId":"ot","name":"ハサン・パシャ","command":4},
     {"id":"gustav-iii","countryId":"se","name":"グスタフ3世","command":4},
+    {"id":"forbes-skellater","countryId":"pt","name":"フォーブズ・スケラター","command":3},
+    {"id":"william-v","countryId":"nl","name":"ウィレム5世","command":3},
     {"id":"poniatowski","countryId":"pl","name":"ポニャトフスキ","command":4}
   ],
   "armies":[
@@ -68,6 +79,8 @@
     {"id":"russian-south","countryId":"ru","provinceId":"ochakov","name":"南方軍","generalId":"potemkin","soldiers":12500,"morale":76},
     {"id":"ottoman-danube","countryId":"ot","provinceId":"bessarabia","name":"ドナウ防衛軍","generalId":"hasan-pasha","soldiers":9000,"morale":76},
     {"id":"swedish-east","countryId":"se","provinceId":"helsinki","name":"フィンランド軍","generalId":"gustav-iii","soldiers":7600,"morale":76},
+    {"id":"portuguese-home","name":"ポルトガル本国軍","countryId":"pt","provinceId":"lisbon","soldiers":2900,"morale":74,"generalId":"forbes-skellater"},
+    {"id":"dutch-home","name":"連邦防衛軍","countryId":"nl","provinceId":"amsterdam","soldiers":2200,"morale":73,"generalId":"william-v"},
     {"id":"polish-guard","countryId":"pl","provinceId":"warsaw","name":"王国軍","generalId":"poniatowski","soldiers":8200,"morale":76}
   ]
 }

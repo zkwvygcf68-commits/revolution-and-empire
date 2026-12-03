@@ -1,3 +1,4 @@
+import { developmentEffect } from './development.js';
 import { addCorps, applyLandRefit, demobilizeLandArmy, initializeLandArmy, landArmyMerge, landArmyMix, landArmySplit, landOrganizationView, landRefitQuote } from './landforces.js';
 import { reconcilePopulation, updatePopulationPolitics } from './population.js';
 import { HOUR_MS } from './world.js';
@@ -99,7 +100,7 @@ export function previewFormation(world, command) {
   }
   const template = world.land ? (action === 'reinforce' ? army.land?.template : command.template ?? 'line') : null;
   if (world.land && (!template || !Object.hasOwn(world.landRules.templates, template))) return { error: '兵種編制を選んでください。' };
-  const hours = recruitHours(rules, action, amount) * (world.land ? ({ siege: 1.45, guard: 1.5, mobile: 1.35, reserve: .78 }[template] ?? 1) : 1);
+  const hours = recruitHours(rules, action, amount) * (1 - developmentEffect(world, world.military.playerCountryId, 'training')) * (world.land ? ({ siege: 1.45, guard: 1.5, mobile: 1.35, reserve: .78 }[template] ?? 1) : 1);
   const duration = Math.ceil(hours);
   if (world.time.timestamp + hours * HOUR_MS > world.end) {
     return { error: 'キャンペーン終了までに訓練が完了しません。' };

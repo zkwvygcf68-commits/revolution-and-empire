@@ -595,3 +595,17 @@ select { min-height: 44px; color: var(--bright); background: #2a3833; border: 1p
   border: 1px solid #536156; border-radius: 5px; padding: 0 6px; font: inherit;
 }
 #congress-panel button, #pol-laws button, #revolution-accord button { min-height: 44px; margin: 3px 3px 3px 0; }
+
+.strategy-research-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.strategy-research-controls button {
+  min-height: 44px;
+}
+
+.strategy-research-controls [aria-pressed="true"] {
+  font-weight: bold;
+}

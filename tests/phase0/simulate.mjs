@@ -13,7 +13,7 @@ const iso = timestamp => new Date(timestamp).toISOString();
 function checkpoint(session, frame) {
   const state = session.snapshot();
   const player = session.ready.definitions.scenario.playerCountryId;
-  const capital = session.ready.definitions.scenario.defaultProvinceId;
+  const capital = state.nationals?.[player]?.government.capital ?? session.ready.definitions.scenario.defaultProvinceId;
   const troops = state.military.troops.map(([, army]) => army);
   const diplomacy = new Map(state.diplomacy.nations);
   const { account } = state.economy;
@@ -28,6 +28,11 @@ function checkpoint(session, frame) {
     for (const national of Object.values(state.nationals)) {
       assert.ok(national.account.civilianPopulation >= national.account.civilianWorkers && national.account.civilianWorkers >= 0);
       assert.ok(Object.values(national.account).every(value => Number.isFinite(value) && value >= 0));
+      if (national.budget) {
+        const budget = national.budget;
+        assert.equal(budget.revenue - budget.spending - budget.investment, budget.net);
+        assert.equal(budget.startingTreasury + budget.net + budget.borrowing - budget.repayment + budget.unpaid, budget.endingTreasury);
+      }
       for (const goods of Object.values(national.inventories)) {
         assert.equal(goods.start + goods.produced + goods.imports - goods.exports - goods.used - goods.spoilage - goods.discarded, goods.end);
         assert.ok(goods.end >= 0 && goods.end <= goods.capacity);
@@ -134,6 +139,11 @@ function checkpoint(session, frame) {
       independentRevolution: state.independentRevolution,
       congresses: state.relations.counts.congress ?? 0,
       agreements: Object.values(state.relations.pairs).filter(pair => pair.access?.length || pair.guarantees?.length || pair.dynasty || pair.protector).length,
+    } } : {}),
+    ...(state.development ? { development: {
+      completed: Object.keys(state.development.nations[player].completed), spending: state.development.nations[player].spent,
+      totalCompleted: Object.values(state.development.nations).reduce((sum, row) => sum + Object.keys(row.completed).length, 0),
+      historicalChoices: state.relations.counts['historical-choice'] ?? 0,
     } } : {}),
     ...(state.ocean ? { ocean: {
       shipments: state.ocean.totals[player] ?? {}, battles: state.relations.counts['naval-battle'] ?? 0,

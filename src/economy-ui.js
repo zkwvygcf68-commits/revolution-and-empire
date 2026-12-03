@@ -111,6 +111,7 @@ function overview(view) {
       ['民間資本', livres(finance.capital)],
       ['国家債務', livres(finance.debt)],
       ['利払い / 日', livres(flows.interest)],
+      ...(flows.reformExpense ? [['技術・制度への支出', livres(flows.reformExpense)]] : []),
       ['国家信用', `${finance.credit}/100`],
       ['通貨価値指数', String(finance.currency)],
       ['徴税効率', `${Math.round(flows.collection * 100)}%`],

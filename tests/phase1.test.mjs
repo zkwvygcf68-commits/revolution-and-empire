@@ -16,6 +16,7 @@ function play(session, until) {
 
 function fixtureTime(save, timestamp) {
   save.time.timestamp = timestamp;
+  save.development.month = new Date(save.time.timestamp).getUTCFullYear() * 12 + new Date(save.time.timestamp).getUTCMonth();
   const index = Math.floor(timestamp / day);
   save.economy.lastSettledDay = index;
   save.society.day = index;
@@ -195,7 +196,7 @@ test('v5 save retains the player ledger and the new format retains pending event
   const migrated = await open('gb', v5);
   assert.ok(migrated.ready.restored);
   assert.equal(migrated.ready.economy.account.treasury, 543210);
-  assert.equal(migrated.snapshot().version, 11);
+  assert.equal(migrated.snapshot().version, 12);
 
   const start = await open('fr');
   const save = start.snapshot();

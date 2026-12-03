@@ -2,7 +2,7 @@ const strategyNode = id => document.getElementById(id);
 const strategyNumber = value => value.toLocaleString('ja-JP');
 const strategyDate = timestamp => {
   const date = new Date(timestamp);
-  return `${date.getUTCMonth() + 1}月${date.getUTCDate()}日 ${date.toISOString().slice(11, 16)}`;
+  return `${date.getUTCFullYear()}年${date.getUTCMonth() + 1}月${date.getUTCDate()}日 ${date.toISOString().slice(11, 16)}`;
 };
 
 function strategyText(tag, words) {
@@ -26,6 +26,8 @@ export function createStrategyPanel(initial, send) {
   let pending = 0;
   let lastTree;
   let lastPeople;
+  let lastDevelopment;
+  const yearLabel = time => new Date(time).getUTCFullYear() + '年';
   for (const nation of state.ai) country.add(new Option(nation.name, nation.id));
 
   function run(type, fields) {
@@ -54,18 +56,20 @@ export function createStrategyPanel(initial, send) {
       lastTree = key;
       strategyNode('strategy-root').replaceChildren(nodeButton(state.focuses.find(row => row.id === 'root')));
       for (const track of ['historical', 'alternate']) {
-        strategyNode(`strategy-${track}`).replaceChildren(...state.focuses.filter(row => row.track === track).map(focus => {
+        strategyNode(`strategy-${track}`).replaceChildren(...state.focuses.filter(row => row.track === track && (!row.legacy || row.completed || state.active?.id === row.id)).map(focus => {
           const entry = document.createElement('li');
           entry.append(nodeButton(focus));
           return entry;
         }));
       }
+      const foundations = state.focuses.filter(row => row.id !== 'root' && !row.track);
+      strategyNode('strategy-root').append(...foundations.map(nodeButton));
     }
     const focus = state.focuses.find(row => row.id === selected);
     const running = state.active?.id === focus.id;
     const progress = running ? `残り${Math.max(0, Math.ceil((state.active.finish - state.stamp) / 3600000))}時間。` :
       focus.completed ? '完了。' : focus.blocked || `${focus.hours}時間で完了。`;
-    strategyNode('strategy-focus-detail').textContent = `${focus.name}　${focus.text} ${progress}`;
+    strategyNode('strategy-focus-detail').textContent = `${focus.name}　${focus.text} ${focus.cost ? `実施費 ${strategyNumber(focus.cost)} リーヴル。 ` : ''}${progress}`;
     start.disabled = Boolean(pending || focus.completed || focus.blocked || running);
   }
 
@@ -78,14 +82,14 @@ export function createStrategyPanel(initial, send) {
       const title = strategyText('strong', person.name);
       const stats = strategyText('p', person.available
         ? `${person.role}・影響力 ${person.influence}/100${person.general ? `・軍功 ${person.victories}、${person.command ?? '配属なし'}` : ''}`
-        : `${person.role}・未登場`);
+        : `${person.role}・${person.start > state.stamp ? yearLabel(person.start) + '以降に登場' : '現在は登用不可'}`);
       card.append(title, stats);
       if (person.appointment) {
         const effect = person.appointment === 'political' ? '政権側の法案支持を補強' : '講和交渉を補強';
         const button = strategyText('button', person.appointed ? '登用済み' : `${person.name}を登用`);
         button.type = 'button';
         button.dataset.advisor = person.id;
-        button.disabled = state.ended || person.appointed || Boolean(pending);
+        button.disabled = state.ended || !person.available || person.appointed || Boolean(pending);
         card.append(strategyText('p', effect), button);
       } else if (person.risk && person.available) {
         card.append(strategyText('p', '軍功は総裁政府への政治的圧力になります。'));
@@ -95,6 +99,7 @@ export function createStrategyPanel(initial, send) {
     const list = state.events.map(event => {
       const card = document.createElement('article');
       card.append(strategyText('strong', event.title), strategyText('p', event.text));
+      if (event.detail) card.append(strategyText('p', event.detail));
       const choices = event.selected ? event.choices.filter(choice => choice.id === event.selected) : event.choices;
       for (const choice of choices) {
         if (event.selected) {
@@ -145,8 +150,49 @@ export function createStrategyPanel(initial, send) {
       (nation.treatyOffer ? '「外交」から相手国の打診を確認できます。' : '');
   }
 
+  function showDevelopment() {
+    const research = state.development;
+    if (!research) return;
+    const key = JSON.stringify([research, Boolean(pending), state.ended]);
+    if (key === lastDevelopment) return;
+    lastDevelopment = key;
+    const funding = strategyNode('strategy-development-fund');
+    funding.setAttribute('aria-pressed', research.funded);
+    funding.textContent = research.funded ? '研究予算を停止' : '研究予算を承認';
+    funding.disabled = Boolean(pending) || state.ended;
+    strategyNode('strategy-development-stop').disabled = Boolean(pending) || !research.active || state.ended;
+    strategyNode('strategy-development-budget').textContent =
+      `月額 ${strategyNumber(research.cost)} リーヴル。資金不足の月は資金なしで進みます。累計支出 ${strategyNumber(research.spent)}。`;
+    const sources = { administration: '行政', education: '識字・教育', academies: '大学', domain: '分野の経験', exchange: '対外交流', funding: '研究予算' };
+    const lastPlan = research.plans.find(plan => plan.id === research.last?.id);
+    strategyNode('strategy-development-last').textContent = lastPlan ? `前回の月次集計 · ${lastPlan.name}` : '';
+    strategyNode('strategy-development-breakdown').replaceChildren(...(research.last ? Object.entries(sources).map(([id, label]) => {
+      const row = document.createElement('div');
+      row.append(strategyText('dt', label), strategyText('dd', '+' + research.last.inputs[id]));
+      return row;
+    }) : []));
+    strategyNode('strategy-development-list').replaceChildren(...research.plans.map(plan => {
+      const card = document.createElement('article');
+      const active = research.active === plan.id;
+      const complete = plan.completed !== null;
+      const progress = strategyText('p', complete ? `${yearLabel(plan.completed)}に導入` :
+        `${active ? '研究中　' : ''}${plan.progress} / ${plan.points}点${plan.error ? '。' + plan.error : ''}`);
+      card.append(strategyText('strong', `${plan.category} · ${plan.name}`), strategyText('p', plan.detail), progress);
+      if (!complete) {
+        const button = strategyText('button', active ? '研究中' : '研究する');
+        button.type = 'button';
+        button.dataset.research = plan.id;
+        button.setAttribute('aria-label', plan.name + 'を研究');
+        button.disabled = Boolean(pending || state.ended || plan.error || active);
+        card.append(button);
+      }
+      return card;
+    }));
+  }
+
   function renderStrategy() {
     for (const button of nav) {
+      if (button.dataset.strategyView === 'development') button.hidden = !state.development;
       const active = button.dataset.strategyView === view;
       button.setAttribute('aria-pressed', active);
       strategyNode(`strategy-${button.dataset.strategyView}`).hidden = !active;
@@ -157,8 +203,13 @@ export function createStrategyPanel(initial, send) {
     if (view === 'tree') renderTree();
     if (view === 'people') showPeopleAndEvents();
     if (view === 'ai') showAI();
+    if (view === 'development') showDevelopment();
   }
 
+  strategyNode('strategy-development-fund').addEventListener('click', () =>
+    run('strategy-development', { action: 'fund', enabled: !state.development.funded }));
+  strategyNode('strategy-development-stop').addEventListener('click', () =>
+    run('strategy-development', { action: 'pause' }));
   start.addEventListener('click', () => run('strategy-focus', { id: selected }));
   mode.addEventListener('change', () => run('strategy-ai-mode', { mode: mode.value }));
   country.addEventListener('change', showAI);
@@ -174,6 +225,9 @@ export function createStrategyPanel(initial, send) {
       feed.textContent = '';
       renderStrategy();
       panel.querySelector(`[data-focus="${selected}"]`)?.focus({ preventScroll: true });
+    } else if (target.dataset.research) {
+      const id = target.dataset.research;
+      run('strategy-development', { action: 'research', id });
     } else if (target.dataset.advisor) {
       run('strategy-advisor', { id: target.dataset.advisor });
     } else if (target.dataset.event) {

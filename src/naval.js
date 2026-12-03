@@ -1,3 +1,4 @@
+import { developmentEffect } from './development.js';
 import { HOUR_MS } from './world.js';
 import { apportion, nationalAccount } from './nations.js';
 import { reconcilePopulation } from './population.js';
@@ -106,6 +107,7 @@ function navalProjectQuote(world, fleet, command, portIsOpen) {
       materials: { timber: Math.ceil(damage * hull * .27), iron: Math.ceil(damage * hull * .09) },
       title: '艦隊の修理', crew: 0 };
   }
+  plan.days = Math.max(2, Math.ceil(plan.days * (1 - developmentEffect(world, fleet.countryId, 'shipyard'))));
   const error = world.time.ended ? 'キャンペーンは終了しています。' :
     account.treasury < plan.cash || account.civilianWorkers < plan.crew ||
     Object.entries(plan.materials).some(([good, qty]) => account[good] < qty) ? '国庫、資材、または乗員が不足しています。' : '';

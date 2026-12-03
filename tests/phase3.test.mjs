@@ -129,7 +129,7 @@ test('a v7 migration adds census and product stocks while retaining the old bala
   }
   const resumed = await open('at', legacy);
   assert.ok(resumed.ready.restored);
-  assert.equal(resumed.snapshot().version, 11);
+  assert.equal(resumed.snapshot().version, 12);
   assert.ok(resumed.ready.economy.account.iron > 0);
   for (const good of previousGoods) assert.equal(resumed.ready.economy.account[good], legacy.economy.account[good]);
   assert.deepEqual(resumed.snapshot().territory, legacy.territory);
@@ -206,6 +206,7 @@ test('food distress drives migration across a peaceful border without creating p
   const initial = await open();
   const save = initial.snapshot();
   save.time.timestamp = Date.UTC(1789, 2, 31);
+  save.development.month = new Date(save.time.timestamp).getUTCFullYear() * 12 + new Date(save.time.timestamp).getUTCMonth();
   const index = Math.floor(save.time.timestamp / day);
   save.economy.lastSettledDay = index;
   save.diplomacy.day = index;

@@ -1,0 +1,39 @@
+{
+  "technologies": [
+    {"id":"cadastre","name":"地籍調査と課税台帳","category":"行政","domain":"administration","from":"1789-01-01","requires":[],"points":135,
+      "detail":"地所と納税者を照合する台帳を整備。支配地の基礎税収が5%増えます。","effects":{"tax":0.05}},
+    {"id":"public-credit","name":"公債管理と償還基金","category":"金融","domain":"finance","from":"1789-01-01","requires":[],"points":160,
+      "detail":"公債の支払いと償還を分別管理。金利が0.45ポイント下がり、公債の引受余力が増えます。","effects":{"interest":0.0045,"credit":0.12}},
+    {"id":"rotation","name":"輪作と家畜飼育","category":"農業","domain":"agriculture","from":"1789-01-01","requires":[],"points":145,
+      "detail":"休閑地を飼料作物に充てて地力を保ちます。農地の収穫が4%増えます。","effects":{"harvest":0.04}},
+    {"id":"elementary","name":"初等学校と教員養成","category":"教育","domain":"education","from":"1789-01-01","requires":[],"points":145,
+      "detail":"平時に統治できる地域で毎年の識字率上昇が1ポイント増え、教育による研究が進みます。","effects":{"literacy":1}},
+    {"id":"mechanized-spinning","name":"機械紡績の普及","category":"工業","domain":"industry","from":"1789-01-01","requires":[],"points":165,
+      "detail":"織物工房の設備を更新。雇用と原料を揃えた施設の繊維製品産出が12%増えます。","effects":{"textiles":0.12}},
+    {"id":"staff-college","name":"参謀と士官教育","category":"陸軍","domain":"army","from":"1792-01-01","requires":[],"points":170,
+      "detail":"地形図の読図、兵員・物資管理を教育。新部隊編成と増援の訓練期間を12%短縮します。","effects":{"training":0.12}},
+    {"id":"naval-dockyards","name":"海軍工廠の規格化","category":"海軍","domain":"navy","from":"1790-01-01","requires":[],"points":155,
+      "detail":"工廠の部材と工程を標準化。建造・修理期間を12%短縮します。","effects":{"shipyard":0.12}},
+    {"id":"steam-pumps","name":"鉱山・製鉄への蒸気動力導入","category":"工業","domain":"industry","from":"1796-01-01","requires":["mechanized-spinning"],"points":220,
+      "detail":"蒸気動力で工場・炉の設備効率を改善。施設の鉄の産出が15%増えます。","effects":{"iron":0.15}},
+    {"id":"legal-code","name":"民法の編纂と登記","category":"行政","domain":"administration","from":"1800-01-01","requires":["cadastre"],"points":205,
+      "detail":"土地と相続の登記を整理。基礎税収がさらに3%増えます。","effects":{"tax":0.03}},
+    {"id":"national-bank","name":"発券銀行と公債市場","category":"金融","domain":"finance","from":"1791-01-01","requires":["public-credit"],"points":220,
+      "detail":"発券銀行に公債の取引・決済を集約。金利がさらに0.35ポイント下がり、公債の引受余力が増えます。","effects":{"interest":0.0035,"credit":0.12}},
+    {"id":"corps-doctrine","name":"諸兵科軍団の運用","category":"陸軍","domain":"army","from":"1800-01-01","requires":["staff-college"],"points":220,
+      "detail":"歩兵・騎兵・砲兵の連携教育を体系化。部隊編成と増援の訓練期間をさらに8%短縮します。","effects":{"training":0.08}},
+    {"id":"teacher-seminaries","name":"師範学校と教育監督","category":"教育","domain":"education","from":"1801-01-01","requires":["elementary"],"points":205,
+      "detail":"教員を継続的に養成。統治できる地域の識字率上昇がさらに1ポイント増えます。","effects":{"literacy":1}}
+  ],
+  "profiles": {
+    "fr":{"priorities":["cadastre","staff-college","legal-code","corps-doctrine"]},
+    "gb":{"priorities":["public-credit","mechanized-spinning","naval-dockyards","steam-pumps"]},
+    "es":{"priorities":["naval-dockyards","cadastre","elementary","public-credit"]},
+    "at":{"priorities":["cadastre","rotation","elementary","staff-college"]},
+    "pr":{"priorities":["elementary","staff-college","corps-doctrine","teacher-seminaries"]},
+    "ru":{"priorities":["rotation","cadastre","staff-college","elementary"]},
+    "pt":{"priorities":["naval-dockyards","public-credit","national-bank","elementary"]},
+    "nl":{"priorities":["public-credit","naval-dockyards","national-bank","mechanized-spinning"]},
+    "pl":{"priorities":["elementary","rotation","cadastre","staff-college"]}
+  }
+}

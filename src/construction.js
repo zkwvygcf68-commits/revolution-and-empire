@@ -26,7 +26,7 @@ export function setupConstruction(world, data, industry) {
         !positiveInteger(row.cost) || !positiveInteger(row.hours)) ||
       [...facilities.values()].some(row => !row.id || !row.name || !positiveInteger(row.cost) ||
         !positiveInteger(row.hours) || (row.id === 'warehouse'
-          ? !(row.relayFactor > 0 && row.relayFactor < 1) : (row.id !== 'barracks' && row.id !== 'fort' && !industry?.recipes[row.id] && !validOutput(row.output))))) {
+          ? !(row.relayFactor > 0 && row.relayFactor < 1) : (row.id !== 'barracks' && row.id !== 'fort' && row.id !== 'academy' && !industry?.recipes[row.id] && !validOutput(row.output))))) {
     throw new Error('建設データの定義が無効です。');
   }
   const sites = [...world.military.territory.values()].filter(row => row.ownerId === data.countryId).map(row => row.id);

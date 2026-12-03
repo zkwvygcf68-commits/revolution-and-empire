@@ -1,3 +1,6 @@
+import { developmentExpense, developmentView, supportDevelopment } from './development.js';
+import { nationalAccount } from './nations.js';
+import { executeWorldOrder } from './world-orders.js';
 import { commandNationalHistory, nationalHistoryView } from './history.js';
 import { HOUR_MS } from './world.js';
 import { economyView, fundPublicPolicy } from './economy.js';
@@ -5,13 +8,16 @@ import { applyPoliticalUnrest } from './society.js';
 
 export const STRATEGY_AI_MODES = ['adaptive', 'historical'];
 
-export function setupStrategy(world, rules) {
+export function setupStrategy(world, rules, stories) {
   const scenario = world.definitions.scenario.id;
   const player = world.military.playerCountryId;
   const people = player === 'fr' ? rules.people.filter(person => !person.scenario || person.scenario === scenario || (world.definitions.scenario.grand && person.id === "napoleon"))
     : [...world.military.generals.values()].filter(person => person.countryId === player)
       .map(person => ({ ...person, role: '将軍', influence: 8, general: true }));
-  const focuses = rules.focuses.filter(focus => !focus.scenario || focus.scenario === scenario);
+  const profile = stories?.profiles[player];
+  const focuses = [...rules.focuses.filter(focus => !focus.scenario || focus.scenario === scenario), ...(profile?.focuses ?? [])];
+  people.push(...(profile?.people ?? []).map(person => ({ ...person, start: Date.parse(person.fromDate),
+    end: person.untilDate ? Date.parse(person.untilDate) : Infinity })));
   const nationalEvents = rules.events.filter(event => event.scenario === scenario);
   if (!world.politics || new Set(focuses.map(focus => focus.id)).size !== focuses.length ||
       focuses.some(focus => focus.parent && !focuses.some(parent => parent.id === focus.parent)) ||
@@ -33,7 +39,9 @@ const strategyClamp = value => Math.max(0, Math.min(100, value));
 const nationalScenarioHour = world => (world.time.timestamp - Date.parse(world.definitions.scenario.start)) / HOUR_MS;
 
 function personAvailable(world, person) {
-  return !person.general || world.military.generals.has(person.id);
+  return (!person.general || world.military.generals.has(person.id)) &&
+    (person.start === undefined || (person.start <= world.time.timestamp && world.time.timestamp < person.end)) &&
+    (!person.regimes || person.regimes.includes(world.politics.regimeId));
 }
 
 export function nationalInfluence(world, id) {
@@ -93,9 +101,18 @@ function focusBlock(world, focus) {
   const { active, completed, focuses } = world.strategy;
   if (completed.includes(focus.id)) return '';
   if (world.time.ended) return 'キャンペーンは終了しています。';
+  if (focus.cost && nationalAccount(world, world.military.playerCountryId).treasury < focus.cost) return '方針を実行する国庫資金が不足しています。';
+  if (focus.whenChoice && world.history.events[focus.whenChoice[0]]?.choice !== focus.whenChoice[1]) {
+    const rule = world.historyRules.find(row => row.id === focus.whenChoice[0]);
+    const choice = rule.choices.find(row => row.id === focus.whenChoice[1]);
+    return `「${rule.title}」で「${choice.name}」を選ぶと実行できます。`;
+  }
+  if (focus.effect.study && world.development.nations[world.military.playerCountryId].completed[focus.effect.study] !== undefined && focus.cost) {
+    return '対象の技術・制度は導入済みです。';
+  }
   if (focus.regime && world.politics.regimeId !== focus.regime) return `${world.politics.rules.regimes[focus.regime].name}で実行できます。`;
   if (focus.parent && !completed.includes(focus.parent)) return `「${focuses.find(row => row.id === focus.parent).name}」の完了が必要です。`;
-  if (focus.track && focuses.some(row => completed.includes(row.id) && row.track && row.track !== focus.track)) return '対立するルートを選択済みです。';
+  if (focus.track && focuses.some(row => completed.includes(row.id) && row.track && Boolean(row.whenChoice) === Boolean(focus.whenChoice) && row.track !== focus.track)) return '対立するルートを選択済みです。';
   if (active) return '実行中の国家方針が完了すると選べます。';
   if (world.time.timestamp + focus.hours * HOUR_MS >= world.end) return 'キャンペーン終了までに完了できません。';
   return '';
@@ -121,6 +138,7 @@ export function advanceStrategy(world) {
       notes.push(strategyLog(world, `方針を中止　${focus.name}`, '前提となる政体が変わりました。'));
     } else {
       strategy.completed.push(focus.id);
+      if (focus.effect.study) supportDevelopment(world, world.military.playerCountryId, focus.effect.study, focus.effect.studyAmount ?? 28);
       applyStrategyEffect(world, focus.effect, focus.name, focus.text);
       notes.push(strategyLog(world, `方針を完了　${focus.name}`, focus.text));
     }
@@ -141,6 +159,8 @@ export function commandStrategy(world, command) {
   const error = text => ({ error: text });
   if (!strategy || time.ended) return error('現在は国家方針を変更できません。');
   switch (command.type) {
+    case 'strategy-development':
+      return executeWorldOrder(world, world.military.playerCountryId, command);
     case 'strategy-ai-mode':
       if (!STRATEGY_AI_MODES.includes(command.mode)) return error('AIの設定が無効です。');
       strategy.mode = command.mode;
@@ -150,12 +170,13 @@ export function commandStrategy(world, command) {
       if (!focus || strategy.completed.includes(focus.id)) return error('選べる方針が見つかりません。');
       const blocked = focusBlock(world, focus);
       if (blocked) return error(blocked);
+      if (focus.cost) developmentExpense(world, world.military.playerCountryId, focus.cost);
       strategy.active = { id: focus.id, finish: time.timestamp + focus.hours * HOUR_MS };
       return strategyLog(world, `方針を開始　${focus.name}`, `${focus.hours}時間で完了。`, false);
     }
     case 'strategy-advisor': {
       const person = strategy.people.find(row => row.id === command.id && row.appointment);
-      if (!person) return error('任命できる人物が見つかりません。');
+      if (!person || !personAvailable(world, person)) return error('現在登用できる人物を選んでください。');
       if (strategy.appointments[person.appointment] === person.id) return error('この人物は任命済みです。');
       strategy.appointments[person.appointment] = person.id;
       return strategyLog(world, `${person.name}を登用`,
@@ -182,8 +203,8 @@ export function strategyView(world) {
   const { strategy, time } = world;
   if (!strategy) return undefined;
   return {
-    mode: strategy.mode, active: strategy.active, stamp: time.timestamp, alert: strategy.alert, history: strategy.history,
-    focuses: strategy.focuses.map(focus => ({ ...focus, completed: strategy.completed.includes(focus.id), blocked: focusBlock(world, focus) })),
+    development: developmentView(world), mode: strategy.mode, active: strategy.active, stamp: time.timestamp, alert: strategy.alert, history: strategy.history,
+    focuses: strategy.focuses.map(focus => ({ ...focus, legacy: Boolean(world.development && focus.track && !focus.whenChoice), completed: strategy.completed.includes(focus.id), blocked: focusBlock(world, focus) })),
     people: strategy.people.map(person => ({
       ...person, available: personAvailable(world, person), influence: nationalInfluence(world, person.id),
       victories: strategy.merits[person.id]?.victories ?? 0, appointed: strategy.appointments[person.appointment] === person.id,

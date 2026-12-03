@@ -4,6 +4,7 @@ import { overseasPopulationDistribution } from './overseas.js';
 import { cabinetModifier, institutionalEffects } from './institutions.js';
 import { industryByController, industryFinancialFlows, nationalIndustryContext, processIndustries } from './industry.js';
 import { reconcilePopulation, removeRegionalPopulation } from './population.js';
+import { developmentEffect } from './development.js';
 import { HOUR_MS } from './world.js';
 import { forecastNavalRations, maritimeUpkeep } from './maritime.js';
 import { recordTurningPoint } from './campaign.js';
@@ -161,7 +162,9 @@ function prepareNationalDay(world, id, timestamp, indexed = industryByController
     (world.politics?.taxEnacted ? world.politics.rules.taxMultiplier : 1) : 1);
   return { profile, nation, soldiers, employment, atWar, militaryDemand, season: rates.foodSeasonMultipliers[month],
     occupiedPeople, occupiedLabor, totals, logistics: logistics?.[id] ?? (logistics ? [] : null), industry: nationalIndustryContext(world, id, indexed[id] ?? [], atWar, rates.foodSeasonMultipliers[month]),
-    taxPolicy, harvestPolicy: reforms.harvest, fiscalCabinet: cabinetModifier(world, id, 'finance'), navalUpkeep: maritimeUpkeep(world, id), infrastructure,
+    taxPolicy, technicalTax: 1 + developmentEffect(world, id, 'tax'),
+    harvestPolicy: reforms.harvest * (1 + developmentEffect(world, id, 'harvest')),
+    interestDiscount: developmentEffect(world, id, 'interest'), creditBonus: developmentEffect(world, id, 'credit'), fiscalCabinet: cabinetModifier(world, id, 'finance'), navalUpkeep: maritimeUpkeep(world, id), infrastructure,
     landTax: player ? treatyTax : 0, civilWar: player && world.society.civilWar,
     canRestructure: nation.defaultAt === null || timestamp - nation.defaultAt >= 180 * nationDay };
 }
@@ -178,7 +181,7 @@ export function calculateNationalDay(context, account) {
   const ruralLabor = Math.max(0, labor - sectorWorkers);
   const output = (industry ? Math.max(0, industry.employed - sectorWorkers) / .967 : labor) * productivity * capitalFactor;
   const income = Math.round(output * .9 + (industry?.wages ?? 0) + (industry?.constructionWorkers ?? 0) * .53);
-  const taxBase = income * nation.government.administration * nation.taxReform;
+  const taxBase = income * nation.government.administration * nation.taxReform * (context.technicalTax ?? 1);
   const baseTax = Math.round(taxBase * (profile.taxRate ?? .105));
   const tax = Math.max(0, Math.round(baseTax * context.taxPolicy) + Math.round(context.landTax * .12));
   const buildingRevenue = Math.round((industry ? Math.max(0, industry.profit) : totals.revenue * employment) * .12 * nation.government.administration);
@@ -187,7 +190,7 @@ export function calculateNationalDay(context, account) {
   const court = Math.round(administrative * (nation.regime === 'royal' ? .13 : .03));
   const publicWorks = Math.floor((output * .014 + context.infrastructure * 5) * nation.government.administration);
   const storage = Math.round((account.food + account.equipment * 4 + account.ore) * .00027);
-  const interestRate = .042 + (100 - nation.credit) * .00105;
+  const interestRate = .042 + (100 - nation.credit) * .00105 - (context.interestDiscount ?? 0);
   const interest = Math.round(nation.debt * interestRate / 365);
   const imports = nation.transfers.expense;
   const exports = nation.transfers.income;
@@ -198,14 +201,15 @@ export function calculateNationalDay(context, account) {
   const colonialIncome = nation.transfers.colonialIncome ?? 0;
   const convoyCost = nation.transfers.convoyCost ?? 0;
   const revenue = tax + buildingRevenue + exports + aidIn + indemnityIn + colonialIncome;
-  const spending = upkeep + context.navalUpkeep + administrative + court + publicWorks + storage + interest + imports + aidOut + indemnityOut + convoyCost;
-  const beforeTransfers = account.treasury - exports - aidIn - indemnityIn - colonialIncome + imports + aidOut + indemnityOut + convoyCost;
+  const reformExpense = nation.transfers.reformExpense ?? 0;
+  const spending = reformExpense + upkeep + context.navalUpkeep + administrative + court + publicWorks + storage + interest + imports + aidOut + indemnityOut + convoyCost;
+  const beforeTransfers = account.treasury - exports - aidIn - indemnityIn - colonialIncome + imports + aidOut + indemnityOut + convoyCost + reformExpense;
   const surplus = revenue - spending;
   const reserve = (administrative + upkeep + interest + 1) * 45;
   const investment = Math.floor(Math.min(Math.max(0, beforeTransfers + surplus - reserve) * .025, Math.max(0, surplus) * .85));
   const net = surplus - investment;
   const available = beforeTransfers + net;
-  const creditRoom = Math.max(0, Math.round(tax * 365 * (2.8 + (context.fiscalCabinet ?? 0) * .025) * nation.credit / 100) - nation.debt);
+  const creditRoom = Math.max(0, Math.round(tax * 365 * (2.8 + (context.fiscalCabinet ?? 0) * .025 + (context.creditBonus ?? 0)) * nation.credit / 100) - nation.debt);
   const borrowing = Math.min(creditRoom, Math.max(0, -available));
   const repayment = Math.min(nation.debt, Math.floor(Math.max(0, beforeTransfers - reserve) * .012), Math.max(0, surplus - investment));
   const unpaid = Math.max(0, -(available + borrowing));
@@ -286,7 +290,7 @@ export function calculateNationalDay(context, account) {
   const life = Math.round(nationLimit(89 * (foodForCivilians / Math.max(1, civilianFood)) -
     (market.food - 100) * .17 + (income / Math.max(1, account.civilianPopulation) - .45) * 12 + purchasingPower * 3, 0, 100));
   const budget = { tax, buildingRevenue, upkeep, navalUpkeep: context.navalUpkeep, administrative, court, publicWorks, storage,
-    interest, interestRate, imports, exports, aidIn, aidOut, colonialIncome, convoyCost, investment, borrowing, repayment, unpaid, debtReduction, revenue, spending, net,
+    interest, interestRate, imports, exports, aidIn, aidOut, colonialIncome, convoyCost, reformExpense, investment, borrowing, repayment, unpaid, debtReduction, revenue, spending, net,
     startingTreasury: beforeTransfers, endingTreasury: treasury, income, life, collection: nation.government.administration * employment,
     warTaxRevenue: tax - baseTax, treatyTax: Math.round(context.landTax * .12), foodProduced: production.food, farmOutput,
     civilianFood, armyFood, subsistence, foodNet: next.food - inventories.food.start, equipmentProduced: production.equipment,

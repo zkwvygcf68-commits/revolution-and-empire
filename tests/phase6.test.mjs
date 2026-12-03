@@ -21,6 +21,7 @@ function until(session, end, speed = 24) {
 function campaignDay(save, timestamp) {
   const today = Math.floor(timestamp / day);
   save.time.timestamp = timestamp;
+  save.development.month = new Date(save.time.timestamp).getUTCFullYear() * 12 + new Date(save.time.timestamp).getUTCMonth();
   save.economy.lastSettledDay = save.maritime.day = save.history.day = save.diplomacy.day = save.society.day = today;
   save.relations.day = today;
   save.population.month = new Date(timestamp).getUTCFullYear() * 12 + new Date(timestamp).getUTCMonth();

@@ -1,14 +1,16 @@
+import { developmentExpense, supportDevelopment } from './development.js';
 import { HOUR_MS } from './world.js';
 import { executeWorldOrder } from './world-orders.js';
 import { applyPoliticalUnrest } from './society.js';
 import { transitionNationalPolitics } from './politics.js';
 import { nationalAccount, nationalWar } from './nations.js';
-import { bilateral } from './relations.js';
+import { bilateral, worldDecision } from './relations.js';
 
 const historicalDay = 24 * HOUR_MS;
 const historyLimit = value => Math.max(0, Math.min(100, value));
 
 export function setupHistory(world, definitions) {
+  if (new Set(definitions.map(row => row.id)).size !== definitions.length) throw Error('歴史イベントIDが重複しています。');
   world.historyRules = definitions.map(row => ({ ...row, start: Date.parse(row.from), end: Date.parse(row.until) }));
   world.history = { events: {}, wars: {}, people: {}, day: Math.floor(world.time.timestamp / historicalDay) };
 }
@@ -24,16 +26,25 @@ function historyFacts(world, id) {
   const war = nationalWar(world, id);
   const instability = Math.max(0, unrest - 35) + Math.max(0, 74 - legitimacy) * .8 + (war ? 12 : 0) +
     (nation.government.lostAt === null ? 0 : 25);
-  return { regime: nation.regime, legitimacy, war, instability, credit: nation.credit,
+  return { regime: nation.regime, legitimacy, war, instability, credit: nation.credit, id, capitalLost: nation.government.lostAt !== null,
+    fatigue: nation.fatigue, losses: world.military.nationalCasualties.get(id) ?? 0, seat: nation.government.seat,
     debtPerWorker: nation.debt / Math.max(1, account.civilianWorkers), civilWar: player && world.society.civilWar,
     influence: (world.history.people.napoleon?.influence ?? 0) + (world.strategy.merits.napoleon?.influence ?? 0),
     restorationCrisis: nation.government.lostAt !== null || nation.fatigue > 45 || (nation.credit < 28 && legitimacy < 53) };
 }
 
-function matchesHistory(world, definition, facts) {
-  const when = definition.when;
+function matchesHistory(world, when, facts) {
   return (!when.regimes || when.regimes.includes(facts.regime)) &&
     (!when.after || when.after.every(id => world.history.events[id]?.choice)) &&
+    (!when.afterChoice || Object.entries(when.afterChoice).every(([id, choices]) => choices.includes(world.history.events[id]?.choice))) &&
+    (!when.controls || when.controls.every(id => historyControls(world, facts.id, id))) &&
+    (!when.technology || world.development.nations[facts.id].completed[when.technology] !== undefined) &&
+    (!when.opinionBelow || Object.entries(when.opinionBelow).every(([id, limit]) => bilateral(world, facts.id, id).opinion <= limit)) &&
+    (!when.any || when.any.some(requirements => matchesHistory(world, requirements, facts))) &&
+    (when.fatigue === undefined || facts.fatigue >= when.fatigue) &&
+    (when.losses === undefined || facts.losses >= when.losses) &&
+    (!when.capitalLost || facts.capitalLost) &&
+    (when.maxCredit === undefined || facts.credit <= when.maxCredit) &&
     (when.debtPerWorker === undefined || facts.debtPerWorker >= when.debtPerWorker) &&
     (when.instability === undefined || facts.instability >= when.instability) &&
     (when.minCredit === undefined || facts.credit >= when.minCredit) &&
@@ -43,11 +54,24 @@ function matchesHistory(world, definition, facts) {
     (!when.restorationCrisis || facts.restorationCrisis);
 }
 
+function historyControls(world, country, id) {
+  const area = world.military.territory.get(id);
+  return area?.ownerId === country && area.controllerId === country;
+}
+
+function historyChoiceBlock(world, country, choice) {
+  if (choice.cost && nationalAccount(world, country).treasury < choice.cost) return '決定に必要な国庫資金が不足しています。';
+  if (choice.capital && !historyControls(world, country, choice.capital)) return '移転先を自国が支配している必要があります。';
+  return '';
+}
+
 function selectHistoryChoice(world, definition, facts) {
   const mode = world.strategy.mode;
   const score = choice => choice[mode] + (choice.rivals ? (facts.credit - 60) / 18 - facts.instability / 35 : 0) +
-    (choice.regime === 'directory' && facts.regime === 'terror' ? 2 : 0);
-  return [...definition.choices].sort((a, b) => score(b) - score(a))[0];
+    (choice.regime === 'directory' && facts.regime === 'terror' ? 2 : 0) +
+    (mode === 'adaptive' ? (choice.cost ? -Math.min(5, 2 * choice.cost / Math.max(1, nationalAccount(world, facts.id).treasury)) : 0) +
+      (choice.capital && facts.capitalLost ? 5 : 0) + (choice.credit && facts.credit < 45 ? 3 : 0) : 0);
+  return definition.choices.filter(choice => !historyChoiceBlock(world, definition.country, choice)).sort((a, b) => score(b) - score(a))[0];
 }
 
 function applyHistoryChoice(world, definition, choice) {
@@ -56,6 +80,18 @@ function applyHistoryChoice(world, definition, choice) {
   const nation = world.nations.states[country];
   const state = world.history.events[definition.id];
   Object.assign(state, { choice: choice.id, resolvedAt: world.time.timestamp });
+  if (choice.cost) developmentExpense(world, country, choice.cost);
+  for (const [key, points] of Object.entries(choice.study ?? {})) supportDevelopment(world, country, key, points);
+  if (choice.law) world.institutions[country].laws[choice.law] ??= world.time.timestamp;
+  if (choice.credit) nation.credit = historyLimit(nation.credit + choice.credit);
+  if (choice.currency) nation.currency = Math.max(.5, Math.min(1, nation.currency + choice.currency));
+  for (const [other, change] of Object.entries(choice.opinion ?? {})) {
+    const pair = bilateral(world, country, other);
+    pair.opinion = Math.min(80, Math.max(-85, pair.opinion + change));
+    world.diplomacy.revision++;
+  }
+  if (choice.capital) Object.assign(nation.government, { capital: choice.capital, seat: choice.capital,
+    status: 'stable', administration: 1, lostAt: null, reopensAt: null, controller: null });
   if (choice.regime) {
     nation.regime = choice.regime;
     if (country === player) transitionNationalPolitics(world, choice.regime);
@@ -65,6 +101,7 @@ function applyHistoryChoice(world, definition, choice) {
     if (country === player) world.politics.legitimacy = historyLimit(world.politics.legitimacy + choice.legitimacy);
   }
   if (choice.unrest && country === player) applyPoliticalUnrest(world, { title, detail: choice.text, national: choice.unrest });
+  else if (choice.unrest) nation.historicalUnrest = Math.max(-12, Math.min(12, (nation.historicalUnrest ?? 0) + choice.unrest));
   if (choice.taxReform) {
     nation.taxReform = choice.taxReform;
     nation.credit = Math.min(100, nation.credit + 8);
@@ -86,6 +123,7 @@ function applyHistoryChoice(world, definition, choice) {
       if (!result.error) conflictId ??= bilateral(world, country, opponent).war.conflictId;
     }
   }
+  if (definition.text) worldDecision(world, 'historical-choice', [country], title + '。' + choice.name + '。' + choice.text);
   return logNationalHistory(world, title, choice.name + '。' + choice.text);
 }
 
@@ -110,7 +148,7 @@ export function advanceHistory(world) {
     const facts = historyFacts(world, definition.country);
     if (state && stamp >= state.expires) {
       notes.push(applyHistoryChoice(world, definition, selectHistoryChoice(world, definition, facts)));
-    } else if (!state && matchesHistory(world, definition, facts)) {
+    } else if (!state && facts.seat && matchesHistory(world, definition.when, facts)) {
       const isPlayer = world.military.playerCountryId === definition.country;
       world.history.events[definition.id] = { country: definition.country, opened: stamp,
         expires: Math.min(definition.end, stamp + 14 * historicalDay), choice: null };
@@ -131,7 +169,8 @@ export function nationalHistoryView(world) {
     const state = world.history.events[definition.id];
     if (!state || (!state.choice && state.country !== world.military.playerCountryId)) return [];
     return [{ id: definition.id, title: definition.title, text: world.definitions.countries.find(row => row.id === state.country).short,
-      selected: state.choice, choices: definition.choices, opened: state.opened, expires: state.expires }];
+      detail: definition.text, selected: state.choice, choices: definition.choices.map(choice =>
+        ({ ...choice, disabled: Boolean(historyChoiceBlock(world, state.country, choice)) })), opened: state.opened, expires: state.expires }];
   });
 }
 
@@ -142,5 +181,6 @@ export function commandNationalHistory(world, id, choiceId) {
   if (!state || state.country !== world.military.playerCountryId || state.choice || !choice || world.time.ended) {
     return { error: '現在選べる歴史イベントの決定を確認してください。' };
   }
-  return applyHistoryChoice(world, definition, choice);
+  const error = historyChoiceBlock(world, state.country, choice);
+  return error ? { error } : applyHistoryChoice(world, definition, choice);
 }

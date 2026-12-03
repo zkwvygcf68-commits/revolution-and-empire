@@ -1,3 +1,4 @@
+import { developmentEffect } from './development.js';
 import { areHostile } from './relations.js';
 import { apportion, nationalAccount } from './nations.js';
 
@@ -167,6 +168,7 @@ export function advancePopulation(world) {
     const account = nationalAccount(world, id);
     const state = world.nations.states[id];
     const prior = account.civilianPopulation;
+    const schooling = developmentEffect(world, id, 'literacy');
     const shortage = Math.min(1, (state.distribution?.civilianFoodShortage ?? 0) / Math.max(1, prior * .61));
     let births = 0, deaths = 0;
     for (const region of rows) {
@@ -192,7 +194,7 @@ export function advancePopulation(world) {
       const conversions = Math.min(jobseekers.size, Math.floor(Math.max(0, demand - crafts.workers) * .045));
       if (conversions) transferCohort(jobseekers, crafts, conversions);
       if (!occupied && !shortage && month % 12 === 0) {
-        for (const cohort of region.cohorts) cohort.literacy = Math.min(100, cohort.literacy + (cohort.workers ? 1 : 0));
+        for (const cohort of region.cohorts) cohort.literacy = Math.min(100, cohort.literacy + (cohort.workers ? 1 + schooling : 0));
       }
     }
     const open = rows.filter(region => world.military.territory.get(region.id).controllerId === id);

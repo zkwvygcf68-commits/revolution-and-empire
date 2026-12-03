@@ -7,6 +7,7 @@ import { setupIndustry } from './industry.js';
 import { setupPopulation } from './population.js';
 import { setupRelations } from './relations.js';
 import { grandOutcome, nationalRegions, setupNations } from './nations.js';
+import { setupDevelopment } from './development.js';
 import { setupHistory } from './history.js';
 import { initializeWorld } from './world.js';
 import { setupMilitary } from './military.js';
@@ -80,11 +81,11 @@ export function createCampaign(definitions, mode, seed) {
       world.politics.nextElection = world.time.timestamp + 365 * 24 * 3600000;
     }
   }
-  if (strategy) setupStrategy(world, strategy);
+  if (strategy) setupStrategy(world, strategy, grand ? definitions.nationalStories : null);
   if (maritime) setupMaritime(world, maritime);
   if (grand) {
     setupNations(world, definitions.nations, maritime);
-    setupHistory(world, definitions.history);
+    setupHistory(world, [...definitions.history, ...definitions.nationalStories.events]);
     setupRelations(world, definitions.relations, seed);
     setupIndustry(world, definitions.industry);
     setupPopulation(world, definitions.industry);
@@ -92,6 +93,7 @@ export function createCampaign(definitions, mode, seed) {
     setupInstitutions(world, definitions.institutions);
     setupNaval(world, definitions.navy);
     setupColonies(world, definitions.colonies);
+    setupDevelopment(world, definitions.development);
   }
   if (short || grand) {
     world.campaign = { outcome: null, opening: campaignMeasures(world), journal: [], nextEntry: 0 };

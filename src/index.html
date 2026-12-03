@@ -517,6 +517,7 @@
         <nav class="strategy-nav" aria-label="国家方針の画面">
           <button type="button" data-strategy-view="tree" aria-pressed="true">方針ツリー</button>
           <button type="button" data-strategy-view="people" aria-pressed="false">人物・イベント</button>
+          <button type="button" data-strategy-view="development" aria-controls="strategy-development" aria-pressed="false" hidden>技術・制度</button>
           <button type="button" data-strategy-view="ai" aria-pressed="false">国家AI</button>
         </nav>
       </header>
@@ -540,6 +541,23 @@
           <h3 id="strategy-events-heading">歴史イベント</h3>
           <div id="strategy-events" class="strategy-records"></div>
           <details class="strategy-journal"><summary>これまでの記録</summary><ul id="strategy-journal" class="society-events"></ul></details>
+        </section>
+      </div>
+      <div class="construction-body" id="strategy-development" hidden>
+        <section class="construction-column construction-plan">
+          <h3>研究と普及</h3>
+          <p class="society-meta">毎月、教育、産業や軍の経験、通商に応じて研究が進みます。計画を変えても進捗は保持されます。</p>
+          <div class="strategy-research-controls">
+            <button id="strategy-development-fund" type="button" aria-pressed="false">研究予算</button>
+            <button id="strategy-development-stop" type="button">研究を保留</button>
+          </div>
+          <p id="strategy-development-budget" class="society-meta"></p>
+          <p id="strategy-development-last" class="society-meta"></p>
+          <dl id="strategy-development-breakdown" class="strategy-budget"></dl>
+        </section>
+        <section class="construction-column construction-progress">
+          <h3>技術と制度</h3>
+          <div id="strategy-development-list" class="strategy-records"></div>
         </section>
       </div>
       <div class="construction-body" id="strategy-ai" hidden>
@@ -696,7 +714,7 @@
       <a id="campaign-directory" href="?scenario=directory">1799年の総裁政府</a>
       <div class="campaign-nations">
         <label for="grand-nation">全期間のプレイ国家</label>
-        <select id="grand-nation"><option value="fr">フランス</option><option value="gb">イギリス</option><option value="es">スペイン</option><option value="at">オーストリア</option><option value="pr">プロイセン</option><option value="ru">ロシア</option></select>
+        <select id="grand-nation"><option value="fr">フランス</option><option value="gb">イギリス</option><option value="es">スペイン</option><option value="at">オーストリア</option><option value="pr">プロイセン</option><option value="ru">ロシア</option><option value="pt">ポルトガル</option><option value="nl">オランダ</option><option value="pl">ポーランド＝リトアニア</option></select>
         <a id="grand-link" href="?scenario=grand&amp;nation=fr">1789–1815年を始める</a>
       </div>
     </footer>

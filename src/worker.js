@@ -1,3 +1,4 @@
+import { advanceDevelopment } from './development.js';
 import { advanceLandOperations, commandOperation } from './operations.js';
 import { commandInstitution } from './institutions.js';
 import { congressQuote } from './congress.js';
@@ -86,6 +87,9 @@ function scheduleTick() {
       const previousDiplomaticEvent = world.diplomacy.events[0];
       for (const note of advanceHistory(world)) recordTurningPoint(world, note.title, note.detail);
       for (const event of advanceMaritime(world)) recordTurningPoint(world, event.title, event.detail);
+      if (world.time.timestamp % (24 * HOUR_MS) === 0) {
+        for (const note of advanceDevelopment(world)) recordTurningPoint(world, note.title, note.detail);
+      }
       advanceEconomy(world);
       if (world.time.timestamp % (24 * HOUR_MS) === 0) advancePopulation(world);
       advanceSociety(world);
@@ -178,6 +182,7 @@ self.onmessage = ({ data: command }) => {
         economy: economyView(world), campaign: campaignView(world) });
       return;
     }
+    case 'strategy-development':
     case 'strategy-ai-mode':
     case 'strategy-advisor':
     case 'strategy-focus':
@@ -371,7 +376,7 @@ async function loadData(path) {
 
 async function boot({ mode, save, seed }) {
   try {
-    const [map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies] = await Promise.all([
+    const [map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies, development, nationalStories] = await Promise.all([
       loadData('./data/europe-1789.json'),
       loadData('./data/military-1789.json'),
       loadData('./data/economy-1789.json'),
@@ -392,8 +397,10 @@ async function boot({ mode, save, seed }) {
       loadData('./data/overseas-1789.json'),
       loadData('./data/navy-1789.json'),
       loadData('./data/colonies-1789.json'),
+      loadData('./data/development-1789.json'),
+      loadData('./data/national-stories-1789.json'),
     ]);
-    const definitionsByModule = { map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies };
+    const definitionsByModule = { map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies, development, nationalStories };
     world = createCampaign(definitionsByModule, mode, seed);
     let restoreError = '';
     if (save) {

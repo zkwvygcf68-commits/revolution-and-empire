@@ -1,3 +1,4 @@
+import { developmentEffect } from './development.js';
 import { nationalAccount } from './nations.js';
 
 const industryClamp = (value, lo, hi) => Math.max(lo, Math.min(hi, value));
@@ -70,7 +71,9 @@ export function nationalIndustryContext(world, country, sites, atWar, season) {
   });
   rows.sort((a, b) => Object.keys(a.recipe.input).length - Object.keys(b.recipe.input).length ||
     (a.recipe.output.iron ? -1 : 0) - (b.recipe.output.iron ? -1 : 0));
-  return { rules, rows, atWar, season, market: state.market, currency: state.currency,
+  const technology = { textiles: developmentEffect(world, country, 'textiles'), iron: developmentEffect(world, country, 'iron'),
+    food: developmentEffect(world, country, 'harvest') };
+  return { rules, rows, atWar, season, technology, market: state.market, currency: state.currency,
     reserve: state.householdFunds, projects: state.constructionLabor ?? 0 };
 }
 
@@ -118,7 +121,7 @@ export function processIndustries(context, account, controlledLabor, forecastLab
       cost += used * price(good);
     }
     for (const [good, quantity] of Object.entries(recipe.output)) {
-      const units = Math.floor(quantity * activity * (recipe.seasonal ? season : 1));
+      const units = Math.floor(quantity * activity * (recipe.seasonal ? season : 1) * (1 + (context.technology?.[good] ?? 0)));
       outputs[good] = units;
       remaining[good] += units;
       produced[good] = (produced[good] ?? 0) + units;

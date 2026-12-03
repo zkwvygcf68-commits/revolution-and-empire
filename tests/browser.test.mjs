@@ -73,7 +73,7 @@ test('phone landscape keeps the country and suspended date after save, reload, a
     assert.ok(await button('時間を進める').isVisible());
     const data = await page.evaluate(() => JSON.parse(localStorage.getItem('revolution-and-empire:save:grand-gb')));
     assert.equal(data.scenarioId, 'grand-gb');
-    assert.equal(data.version, 11);
+    assert.equal(data.version, 12);
     assert.equal(data.time.paused, true);
     assert.deepEqual(errors, []);
   } finally {
@@ -216,6 +216,42 @@ test('phone landscape opens overseas charts and manages a shipyard and colonial 
     assert.match(await page.locator('#colony-administration').textContent(), /奴隷制あり/);
     await page.getByRole('button', { name: '自治を拡大', exact: true }).click();
     await page.waitForFunction(() => document.querySelector('#colony-administration').textContent.includes('自治 31%'));
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test('phone landscape opens the Polish campaign and retains research policy after reload', async () => {
+  const { page, errors } = await open({ width: 844, height: 390 }, true);
+  const button = name => page.getByRole('button', { name, exact: true });
+  try {
+    await page.goto(url + '?scenario=grand&nation=pl');
+    await page.getByRole('heading', { name: /ポーランド.*1789–1815年/ }).waitFor();
+    assert.equal(await page.locator('#grand-nation option').count(), 9);
+    await button('作戦を立てる').click();
+    await page.getByRole('tab', { name: '国家方針', exact: true }).click();
+    assert.ok(await page.locator('[data-focus="pl-sejm"]').isVisible());
+    await button('人物・イベント').click();
+    await button('フーゴ・コウォンタイを登用').click();
+    await button('技術・制度').click();
+    await button('研究予算を承認').click();
+    await button('初等学校と教員養成を研究').click();
+    await page.getByText('研究中　0 / 145点', { exact: true }).waitFor();
+    const widths = await page.locator('#strategy-panel').evaluate(panel => ({
+      content: panel.scrollWidth,
+      viewport: document.documentElement.clientWidth,
+    }));
+    assert.ok(widths.content <= widths.viewport);
+    await button('シナリオ・保存').click();
+    await button('保存').click();
+    await page.waitForFunction(() => document.querySelector('#campaign-message')?.textContent.includes('保存しました'));
+    await page.reload();
+    await button('保存から再開').click();
+    await page.getByRole('tab', { name: '国家方針', exact: true }).click();
+    await button('技術・制度').click();
+    assert.equal(await button('研究予算を停止').getAttribute('aria-pressed'), 'true');
+    assert.ok(await page.getByText('研究中　0 / 145点', { exact: true }).isVisible());
     assert.deepEqual(errors, []);
   } finally {
     await page.close();
