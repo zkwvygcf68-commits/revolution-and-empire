@@ -1,0 +1,112 @@
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs
+
+✔ tests/phase1.test.mjs (29464.848824ms)
+✔ tests/phase2.test.mjs (27697.90718ms)
+✔ tests/phase3.test.mjs (82258.067859ms)
+✔ tests/phase4.test.mjs (26069.596179ms)
+✔ tests/phase5.test.mjs (16399.877701ms)
+✔ tests/phase6.test.mjs (40291.4096ms)
+✔ tests/regression.test.mjs (25601.391494ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 247827.061419
+
+Focused Worker cases
+
+> revolution-and-empire@0.0.0 test:phase6
+> node tests/phase6.test.mjs
+
+✔ the overseas atlas has known seats and resident POPs and keeps short scenarios on the European map (306.811813ms)
+✔ shipyards debit real materials and crews and complete after the specified days (8033.952499ms)
+✔ an expedition crosses the Atlantic and resumes its voyage from a saved position (4746.64049ms)
+✔ overseas cargo moves out of local stocks and reaches the national inventory exactly once (9895.530339ms)
+✔ raids remove measured cargo, and occupation stops a convoy from delivering (2489.422119ms)
+✔ colonial oppression can bring armed independence, while emancipation changes the outcome (1582.683661ms)
+✔ fleet engagements log damage for both sides (1923.640799ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 29037.469602
+
+Published-build regression rerun
+✔ module sources rebuild the deployed HTML byte for byte (431.599391ms)
+✔ manual periodic clock, auto-stop on the conditional 1792 war decision, and resume (679.206924ms)
+✔ map owns stable connected provinces and grand modes use their own ports and armies (513.149293ms)
+✔ first-day player treasury and food reconcile with daily net and flows (701.426467ms)
+✔ war interrupts a paid grain contract and affects inventory, price and supply (1411.135757ms)
+✔ route validation, blockade, and repeatable save/resume during sea transport (1003.558548ms)
+✔ construction, focus effects and branch locks use the Worker command and tick path (9650.282794ms)
+✔ v4 saves acquire maritime defaults and incompatible scenario saves are rejected (537.721257ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15081.585221
+
+
+> revolution-and-empire@0.0.0 test:diagnostics
+> node tests/phase0/diagnostics.test.mjs
+
+✔ P0-1: different countries inherit identical civilian population and productive labor (407.212081ms)
+✔ P0-1/P0-5: occupation leaves British tax unchanged and does not gate elections or survival (538.711148ms)
+✔ P0-2: state contains one complete economy and a player-relative opponent registry (276.552131ms)
+✔ P0-2: imports debit currency and credit goods but the foreign seller has no inventory ledger (1023.521655ms)
+✔ P0-3: grand campaigns load neither national events nor Napoleon succession paths (448.292049ms)
+✔ P0-4: enemy fatigue alone reaches defense, peace, and 100 without casualties or occupation (19756.567987ms)
+✔ phase report matches the externally supplied observations (82.776628ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22598.763735
+
+Chromium executable /usr/bin/chromium
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (3023.487211ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (2376.810728ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (2419.09493ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (2575.660592ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (5293.558288ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (5253.348407ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (2872.793614ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (3279.174494ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (2807.219206ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (2406.618126ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32458.405643
+
+Phase 5 release 8f24ed7 migration
+grand-fr v10 → v11 OK
+grand-gb v10 → v11 OK
+grand-es v10 → v11 OK
+grand-at v10 → v11 OK
+grand-pr v10 → v11 OK
+grand-ru v10 → v11 OK
+1792 v10 → v11 OK
+directory v10 → v11 OK
