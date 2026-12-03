@@ -1,0 +1,107 @@
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-isolation=none tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs
+
+✔ all 21 territorial countries have player-independent opening accounts and POP totals (1519.647312ms)
+✔ daily deficit issues bonds or restructures after the loss of credit (2672.535125ms)
+✔ England grain trade conserves goods and payments across two sovereign ledgers (902.751432ms)
+✔ temporary loss of London reduces tax and legitimacy, postpones elections, and changes the ending (889.792388ms)
+✔ France can change political institutions when the player governs Britain (1016.968001ms)
+✔ inactive dates alone leave war fatigue low while losses and occupation increase it (41480.658054ms)
+✔ revolution splits population and stores and can take over a government (1962.751621ms)
+✔ v5 save retains the player ledger and the new format retains pending events and constitutional state (1880.143073ms)
+✔ army AI marches to a weakly held front and the resulting battle records real losses (4205.789678ms)
+✔ the six campaigns have the same country-pair table, armies and fleets at opening (1278.241204ms)
+✔ world diplomacy authorizes the selected sovereign and exposes alliance and truce state (331.779364ms)
+✔ third-country AI fights, makes peace and pursues trade, construction and reform independently (24489.689684ms)
+✔ a bilateral settlement preserves a third party occupation and a separate war (699.054191ms)
+✔ world relations migrate from v6 and preserve identical seeded results on resume (16750.411904ms)
+✔ season change route forecast agrees with the hourly march (2642.491463ms)
+✔ the first census reconciles classified POPs, births, deaths, labor and national accounts (12060.490576ms)
+✔ military factories consume real intermediate goods and slow down when iron runs short (5102.150557ms)
+✔ new industrial goods cross a border once, with exact matching payments and quantities (1314.645477ms)
+✔ grand construction has physical duration, ordered work and material shortages (18432.772628ms)
+✔ a v7 migration adds census and product stocks while retaining the old balance and territory (999.821588ms)
+✔ a saved grand construction and population resume deterministically across two new censuses (41448.025657ms)
+✔ territorial cession transfers residents and workers exactly once after a recent mobilization (547.836838ms)
+✔ private investment funds a real project without charging the public treasury (980.109896ms)
+✔ food distress drives migration across a peaceful border without creating population (959.147698ms)
+✔ occupied households retain part of their harvest without restoring the lost tax base (1227.572494ms)
+✔ split, merge, refit and demobilization conserve soldiers and physical army stocks (415.384525ms)
+✔ the national ledger debits physical shipments and deliveries reconcile on resume (2998.723244ms)
+✔ an unresupplied force loses organization, morale and personnel during a winter expedition (2657.654815ms)
+✔ a corps gathers in friendly territory before advancing and can cancel its orders (11095.461063ms)
+✔ a hostile fort delays control until the siege is complete (2514.493351ms)
+✔ a river attack reports frontage and reserves, and combat consumes ammunition (998.933592ms)
+✔ crowding and supply shortfalls cause additional disease losses (635.821188ms)
+✔ module sources rebuild the deployed HTML byte for byte (952.89969ms)
+✔ manual periodic clock, auto-stop on the conditional 1792 war decision, and resume (498.004315ms)
+✔ map owns stable connected provinces and grand modes use their own ports and armies (338.864324ms)
+✔ first-day player treasury and food reconcile with daily net and flows (608.189241ms)
+✔ war interrupts a paid grain contract and affects inventory, price and supply (1250.126098ms)
+✔ route validation, blockade, and repeatable save/resume during sea transport (1037.750504ms)
+✔ construction, focus effects and branch locks use the Worker command and tick path (12481.38921ms)
+✔ v4 saves acquire maritime defaults and incompatible scenario saves are rejected (480.908193ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 226009.234294
+
+
+> revolution-and-empire@0.0.0 test:diagnostics
+> node tests/phase0/diagnostics.test.mjs
+
+✔ P0-1: different countries inherit identical civilian population and productive labor (304.471623ms)
+✔ P0-1/P0-5: occupation leaves British tax unchanged and does not gate elections or survival (272.884651ms)
+✔ P0-2: state contains one complete economy and a player-relative opponent registry (101.623007ms)
+✔ P0-2: imports debit currency and credit goods but the foreign seller has no inventory ledger (501.110485ms)
+✔ P0-3: grand campaigns load neither national events nor Napoleon succession paths (322.628281ms)
+✔ P0-4: enemy fatigue alone reaches defense, peace, and 100 without casualties or occupation (8750.901991ms)
+✔ phase report matches the externally supplied observations (39.815586ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10303.361161
+
+Chromium executable /usr/bin/chromium
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (5877.565588ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (7252.119405ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (6049.904392ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (3691.381237ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (14620.359195ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (12388.732747ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (9761.789005ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (15486.777746ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76107.080666
+
+Phase 3 release fd0f67f migration
+grand-fr v8 → v9 OK
+grand-gb v8 → v9 OK
+grand-es v8 → v9 OK
+grand-at v8 → v9 OK
+grand-pr v8 → v9 OK
+grand-ru v8 → v9 OK
+1792 v8 → v9 OK
+directory v8 → v9 OK
+
+A controlled occupation cuts the Paris–Lille route.
+Food dispatched 16560, lost on arrival 16560.

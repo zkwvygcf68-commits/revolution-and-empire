@@ -46,3 +46,8 @@ npm run test:browser
 
 - [人口・経済・産業の実装と検証](docs/audit/phase3.md)
 - [6か国の全期間シミュレーション](docs/audit/phase3-results.json)
+
+## Phase 4
+
+- [軍事・兵站の操作、実装と検証](docs/audit/phase4.md)
+- [6か国の全期間シミュレーション](docs/audit/phase4-results.json)
