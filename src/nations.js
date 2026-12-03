@@ -5,7 +5,7 @@ import { cabinetModifier, institutionalEffects } from './institutions.js';
 import { industryByController, industryFinancialFlows, nationalIndustryContext, processIndustries } from './industry.js';
 import { reconcilePopulation, removeRegionalPopulation } from './population.js';
 import { HOUR_MS } from './world.js';
-import { maritimeUpkeep } from './maritime.js';
+import { forecastNavalRations, maritimeUpkeep } from './maritime.js';
 import { recordTurningPoint } from './campaign.js';
 
 const nationDay = 24 * HOUR_MS;
@@ -301,7 +301,8 @@ export function calculateNationalDay(context, account) {
 }
 
 export function nationalForecast(world, account, soldiers, days = 1) {
-  const context = prepareNationalDay(world, world.military.playerCountryId, world.time.timestamp);
+  const player = world.military.playerCountryId;
+  const context = prepareNationalDay(world, player, world.time.timestamp);
   context.militaryDemand += (soldiers - context.soldiers) * (context.atWar ? 1.2 : 1);
   const previousSoldiers = context.soldiers;
   context.soldiers = soldiers;
@@ -314,7 +315,14 @@ export function nationalForecast(world, account, soldiers, days = 1) {
   let result;
   let first;
   let shortageDays = 0;
+  const dailyRations = forecastNavalRations(world, player);
   for (let day = 0; day < days; day++) {
+    if (dailyRations) {
+      const ration = Math.min(account.food, dailyRations);
+      account = { ...account, food: account.food - ration };
+      const { transfers } = context.nation;
+      context.nation = { ...context.nation, transfers: { ...transfers, navalFood: (transfers.navalFood ?? 0) + ration } };
+    }
     result = calculateNationalDay(context, account);
     first ??= result.budget;
     if (Object.values(result.distribution).some((value, index) => index < 2 ? value < 1 : value > 0)) shortageDays++;

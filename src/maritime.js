@@ -3,7 +3,7 @@ import { executeWorldOrder } from './world-orders.js';
 import { nationalAccount, transferNationalTrade } from './nations.js';
 import { HOUR_MS } from './world.js';
 import { cabinetModifier } from './institutions.js';
-import { advanceYards, flotillaPower, flotillaUpkeep, flotillaView, navalCapacity, orderYard, resolveFleetEngagement, sustainFlotillas } from './naval.js';
+import { advanceYards, flotillaPower, flotillaRations, flotillaUpkeep, flotillaView, navalCapacity, orderYard, resolveFleetEngagement, sustainFlotillas } from './naval.js';
 import { advanceColonies, coloniesView, colonyCommand } from './colonies.js';
 
 const maritimeDay = time => Math.floor(time / (24 * HOUR_MS));
@@ -125,6 +125,17 @@ function convoyRisk(world, zone, convoy) {
 
 function openYardPort(world, fleet, port) {
   return controlledBy(world, port) === fleet.countryId && world.maritime.zones.get(fleet.zone).ports.includes(port) && !blockedPort(world, fleet.zone, port);
+}
+
+function flotillaCanProvision(world, fleet) {
+  return !['transport', 'station'].includes(fleet.order?.kind) &&
+    world.maritime.zones.get(fleet.zone).ports.some(port => openYardPort(world, fleet, port));
+}
+
+export function forecastNavalRations(world, actor) {
+  if (!world.ocean) return 0;
+  return world.maritime.fleets.filter(fleet => fleet.countryId === actor && flotillaCanProvision(world, fleet))
+    .reduce((sum, fleet) => sum + flotillaRations(world, fleet), 0);
 }
 
 export function maritimeYardCommand(world, command) {
@@ -525,8 +536,7 @@ export function advanceMaritime(world) {
     maritime.day = day;
     if (world.ocean) {
       advanceYards(world, openYardPort);
-      sustainFlotillas(world, (state, fleet) => !['transport', 'station'].includes(fleet.order?.kind) &&
-        state.maritime.zones.get(fleet.zone).ports.some(port => openYardPort(state, fleet, port)));
+      sustainFlotillas(world, flotillaCanProvision);
       world.overseasControl = advanceColonies(world, colonyCourse, convoyRisk);
       if (world.overseasControl.length) invalidateSeaControl(world);
     }

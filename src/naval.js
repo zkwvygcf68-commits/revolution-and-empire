@@ -70,6 +70,10 @@ export function flotillaUpkeep(world, fleet) {
   return fleetManifest(world, fleet).upkeep;
 }
 
+export function flotillaRations(world, fleet) {
+  return Math.round(fleetManifest(world, fleet).crew * .07);
+}
+
 export function flotillaView(world, fleet) {
   if (!world.ocean) return fleet;
   const manifest = fleetManifest(world, fleet);
@@ -156,7 +160,7 @@ export function sustainFlotillas(world, resupply) {
     if (!fleet.ships) continue;
     const account = nationalAccount(world, fleet.countryId);
     const harbor = resupply(world, fleet);
-    const demand = Math.round(fleetManifest(world, fleet).crew * .07);
+    const demand = flotillaRations(world, fleet);
     const food = harbor ? Math.min(demand, account.food) : 0;
     account.food -= food;
     const transfers = world.nations.states[fleet.countryId].transfers;
