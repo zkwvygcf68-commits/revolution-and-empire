@@ -175,6 +175,17 @@
           <h3 id="ledger-heading">一日あたりの収支</h3>
           <dl class="economy-ledger" id="econ-ledger"></dl>
           <p id="econ-shortage" class="economy-callout" hidden></p>
+          <details id="industry-market" class="strategy-journal" hidden>
+            <summary>市場・生産</summary>
+            <label for="industry-region">地域市場<select id="industry-region"></select></label>
+            <p id="industry-access" class="society-meta"></p>
+            <p id="industry-income" class="society-meta"></p>
+            <div class="society-table-wrap"><table class="society-table" aria-label="商品市場">
+              <thead><tr><th scope="col">商品</th><th scope="col">価格指数</th><th scope="col">備蓄</th><th scope="col">日産・不足</th></tr></thead>
+              <tbody id="industry-goods"></tbody>
+            </table></div>
+            <h3>施設の稼働</h3><ul id="industry-sites" class="society-events"></ul>
+          </details>
         </section>
         <section class="economy-column economy-decision" aria-labelledby="levy-heading">
           <h3 id="levy-heading">徴兵</h3>
@@ -223,6 +234,14 @@
               <tbody id="society-pops"></tbody>
             </table>
           </div>
+          <details id="demographics" class="strategy-journal" hidden>
+            <summary>職業・雇用・暮らし</summary>
+            <p id="demographics-summary" class="society-meta"></p>
+            <div class="society-table-wrap"><table class="society-table" aria-label="職業別の人口と生活">
+              <thead><tr><th scope="col">職業</th><th scope="col">人口・労働力</th><th scope="col">識字</th><th scope="col">所得・生活</th></tr></thead>
+              <tbody id="demographics-pops"></tbody>
+            </table></div>
+          </details>
           <h3>利益集団</h3>
           <ul id="society-interests" class="society-interests"></ul>
         </section>

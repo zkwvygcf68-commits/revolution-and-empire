@@ -1,0 +1,3702 @@
+{
+  "htmlSha256": "2bd57e512804b92db32e2a713debc966da56f82f0af62e04593d6a082eb6fd59",
+  "workerSha256": "2a4214e1931d91e8cf9133eab06dfb97abb8daddb86182c5a505e2a2c45eeefe",
+  "orders": [
+    {
+      "command": {
+        "type": "start-construction",
+        "projectType": "farm",
+        "provinceId": "lille"
+      },
+      "response": "construction-result"
+    },
+    {
+      "command": {
+        "type": "start-construction",
+        "projectType": "weaving",
+        "provinceId": "paris"
+      },
+      "response": "construction-result"
+    },
+    {
+      "command": {
+        "type": "start-construction",
+        "projectType": "ironworks",
+        "provinceId": "lyon"
+      },
+      "response": "construction-result"
+    },
+    {
+      "command": {
+        "type": "trade-order",
+        "action": "contract",
+        "countryId": "gb",
+        "good": "coal",
+        "units": 100
+      },
+      "response": "maritime-result"
+    }
+  ],
+  "trial": {
+    "country": "fr",
+    "ai": "adaptive",
+    "hours": 236639,
+    "runtimeMs": 128049,
+    "initial": {
+      "date": "1789-01-01T00:00:00.000Z",
+      "treasury": 180000,
+      "food": 510000,
+      "equipment": 12000,
+      "ore": 0,
+      "population": 280000,
+      "workers": 173600,
+      "soldiers": 28800,
+      "losses": 0,
+      "unrest": 54,
+      "legitimacy": 70,
+      "regime": "royal",
+      "civilWar": false,
+      "capitalController": "fr",
+      "capital": "paris",
+      "fatigue": 0,
+      "ongoingWars": [],
+      "finance": {
+        "debt": 4700000,
+        "credit": 65,
+        "defaults": 0,
+        "collection": 1,
+        "inventoryCapacity": null
+      },
+      "government": {
+        "capital": "paris",
+        "seat": "paris",
+        "status": "stable",
+        "administration": 1,
+        "lostAt": null,
+        "reopensAt": null,
+        "legitimacy": 65,
+        "controller": null
+      },
+      "frenchRegime": "royal",
+      "worldWars": {},
+      "nationalEvents": {},
+      "labor": {
+        "employed": null,
+        "unemployment": null,
+        "industryWorkers": null
+      },
+      "monthPopulationChange": null,
+      "goods": {
+        "food": {
+          "stock": 510000,
+          "index": 100
+        },
+        "equipment": {
+          "stock": 12000,
+          "index": 100
+        },
+        "ore": {
+          "stock": 0,
+          "index": 100
+        },
+        "timber": {
+          "stock": 22568,
+          "index": 100
+        },
+        "iron": {
+          "stock": 5555,
+          "index": 100
+        },
+        "textiles": {
+          "stock": 9027,
+          "index": 100
+        },
+        "materials": {
+          "stock": 20832,
+          "index": 100
+        },
+        "coal": {
+          "stock": 9548,
+          "index": 100
+        }
+      },
+      "investment": 0,
+      "facilities": 5,
+      "eventsConfigured": [],
+      "eventsTriggered": [],
+      "lands": 14,
+      "taxPerDay": 17373,
+      "netPerDay": -2359,
+      "price": 100,
+      "ending": null
+    },
+    "final": {
+      "date": "1815-12-31T23:00:00.000Z",
+      "treasury": 2446830,
+      "food": 1774095,
+      "equipment": 109387,
+      "ore": 0,
+      "population": 350966,
+      "workers": 217589,
+      "soldiers": 28800,
+      "losses": 0,
+      "unrest": 60,
+      "legitimacy": 100,
+      "regime": "republic",
+      "civilWar": false,
+      "capitalController": "fr",
+      "capital": "paris",
+      "fatigue": 0,
+      "ongoingWars": [],
+      "finance": {
+        "debt": 0,
+        "credit": 100,
+        "defaults": 0,
+        "collection": 1,
+        "inventoryCapacity": 2162830
+      },
+      "government": {
+        "capital": "paris",
+        "seat": "paris",
+        "status": "stable",
+        "administration": 1,
+        "lostAt": null,
+        "reopensAt": null,
+        "legitimacy": 88,
+        "controller": null
+      },
+      "frenchRegime": "republic",
+      "worldWars": {},
+      "nationalEvents": {
+        "estates": {
+          "choice": "assembly",
+          "opened": "1789-05-05T00:00:00.000Z",
+          "resolvedAt": "1789-05-19T00:00:00.000Z"
+        },
+        "war1792": {
+          "choice": "negotiate",
+          "opened": "1792-04-20T00:00:00.000Z",
+          "resolvedAt": "1792-05-04T00:00:00.000Z"
+        },
+        "convention": {
+          "choice": "republic",
+          "opened": "1792-09-21T00:00:00.000Z",
+          "resolvedAt": "1792-10-05T00:00:00.000Z"
+        },
+        "directory": {
+          "choice": "representative",
+          "opened": "1795-11-02T00:00:00.000Z",
+          "resolvedAt": "1795-11-16T00:00:00.000Z"
+        },
+        "napoleon": {
+          "choice": "commission",
+          "opened": "1796-03-02T00:00:00.000Z",
+          "resolvedAt": "1796-03-16T00:00:00.000Z"
+        }
+      },
+      "labor": {
+        "employed": 212903,
+        "unemployment": 4686,
+        "industryWorkers": 7127
+      },
+      "monthPopulationChange": {
+        "births": 1002,
+        "deaths": 755,
+        "migrants": 0,
+        "crossBorder": 0
+      },
+      "goods": {
+        "food": {
+          "stock": 1774095,
+          "index": 83
+        },
+        "equipment": {
+          "stock": 109387,
+          "index": 83
+        },
+        "ore": {
+          "stock": 0,
+          "index": 172
+        },
+        "timber": {
+          "stock": 55172,
+          "index": 83
+        },
+        "iron": {
+          "stock": 37258,
+          "index": 83
+        },
+        "textiles": {
+          "stock": 31127,
+          "index": 84
+        },
+        "materials": {
+          "stock": 34814,
+          "index": 83
+        },
+        "coal": {
+          "stock": 40542,
+          "index": 83
+        }
+      },
+      "investment": 490680,
+      "facilities": 14,
+      "eventsConfigured": [],
+      "eventsTriggered": [],
+      "lands": 14,
+      "taxPerDay": 25636,
+      "netPerDay": 733,
+      "price": 83,
+      "ending": "survival"
+    },
+    "batchP95Ms": 253,
+    "finalSaveBytes": 436680,
+    "observedOpponentNames": [],
+    "observations": {
+      "autoResumes": 12,
+      "batches": 990,
+      "firstWarObserved": null,
+      "firstCapitalLossObserved": null,
+      "firstCivilWarObserved": null,
+      "capitalControlChanges": [],
+      "firstFatigue100Observed": null
+    },
+    "annual": [
+      {
+        "date": "1790-01-10T00:00:00.000Z",
+        "treasury": 204311,
+        "food": 1313152,
+        "equipment": 8997,
+        "ore": 0,
+        "population": 282356,
+        "workers": 175060,
+        "soldiers": 28800,
+        "losses": 0,
+        "unrest": 60,
+        "legitimacy": 82,
+        "regime": "constitutional",
+        "civilWar": false,
+        "capitalController": "fr",
+        "capital": "paris",
+        "fatigue": 0,
+        "ongoingWars": [],
+        "finance": {
+          "debt": 4886300,
+          "credit": 79.57999999999936,
+          "defaults": 0,
+          "collection": 1,
+          "inventoryCapacity": 1723780
+        },
+        "government": {
+          "capital": "paris",
+          "seat": "paris",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 77,
+          "controller": null
+        },
+        "frenchRegime": "constitutional",
+        "worldWars": {},
+        "nationalEvents": {
+          "estates": {
+            "choice": "assembly",
+            "opened": "1789-05-05T00:00:00.000Z",
+            "resolvedAt": "1789-05-19T00:00:00.000Z"
+          }
+        },
+        "labor": {
+          "employed": 170250,
+          "unemployment": 4810,
+          "industryWorkers": 2763
+        },
+        "monthPopulationChange": {
+          "births": 806,
+          "deaths": 607,
+          "migrants": 4,
+          "crossBorder": 0
+        },
+        "goods": {
+          "food": {
+            "stock": 1313152,
+            "index": 84
+          },
+          "equipment": {
+            "stock": 8997,
+            "index": 104
+          },
+          "ore": {
+            "stock": 0,
+            "index": 172
+          },
+          "timber": {
+            "stock": 34738,
+            "index": 83
+          },
+          "iron": {
+            "stock": 15925,
+            "index": 83
+          },
+          "textiles": {
+            "stock": 0,
+            "index": 172
+          },
+          "materials": {
+            "stock": 29035,
+            "index": 83
+          },
+          "coal": {
+            "stock": 33738,
+            "index": 83
+          }
+        },
+        "investment": 62980,
+        "facilities": 8,
+        "eventsConfigured": [],
+        "eventsTriggered": [],
+        "lands": 14,
+        "taxPerDay": 19992,
+        "netPerDay": 994,
+        "price": 84,
+        "ending": null
+      },
+      {
+        "date": "1791-01-04T00:00:00.000Z",
+        "treasury": 697810,
+        "food": 1367283,
+        "equipment": 8467,
+        "ore": 0,
+        "population": 284743,
+        "workers": 176542,
+        "soldiers": 28800,
+        "losses": 0,
+        "unrest": 60,
+        "legitimacy": 86,
+        "regime": "constitutional",
+        "civilWar": false,
+        "capitalController": "fr",
+        "capital": "paris",
+        "fatigue": 0,
+        "ongoingWars": [],
+        "finance": {
+          "debt": 4881962,
+          "credit": 92.14499999999813,
+          "defaults": 0,
+          "collection": 1,
+          "inventoryCapacity": 1747715
+        },
+        "government": {
+          "capital": "paris",
+          "seat": "paris",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 77,
+          "controller": null
+        },
+        "frenchRegime": "constitutional",
+        "worldWars": {},
+        "nationalEvents": {
+          "estates": {
+            "choice": "assembly",
+            "opened": "1789-05-05T00:00:00.000Z",
+            "resolvedAt": "1789-05-19T00:00:00.000Z"
+          }
+        },
+        "labor": {
+          "employed": 171948,
+          "unemployment": 4594,
+          "industryWorkers": 3521
+        },
+        "monthPopulationChange": {
+          "births": 813,
+          "deaths": 612,
+          "migrants": 3,
+          "crossBorder": 0
+        },
+        "goods": {
+          "food": {
+            "stock": 1367283,
+            "index": 84
+          },
+          "equipment": {
+            "stock": 8467,
+            "index": 105
+          },
+          "ore": {
+            "stock": 0,
+            "index": 172
+          },
+          "timber": {
+            "stock": 37469,
+            "index": 83
+          },
+          "iron": {
+            "stock": 23876,
+            "index": 83
+          },
+          "textiles": {
+            "stock": 0,
+            "index": 172
+          },
+          "materials": {
+            "stock": 29272,
+            "index": 83
+          },
+          "coal": {
+            "stock": 33975,
+            "index": 83
+          }
+        },
+        "investment": 144760,
+        "facilities": 9,
+        "eventsConfigured": [],
+        "eventsTriggered": [],
+        "lands": 14,
+        "taxPerDay": 20274,
+        "netPerDay": 1566,
+        "price": 84,
+        "ending": null
+      },
+      {
+        "date": "1792-01-09T00:00:00.000Z",
+        "treasury": 740066,
+        "food": 1325772,
+        "equipment": 9008,
+        "ore": 0,
+        "population": 287137,
+        "workers": 178027,
+        "soldiers": 28800,
+        "losses": 0,
+        "unrest": 60,
+        "legitimacy": 86,
+        "regime": "constitutional",
+        "civilWar": false,
+        "capitalController": "fr",
+        "capital": "paris",
+        "fatigue": 0,
+        "ongoingWars": [],
+        "finance": {
+          "debt": 4727716,
+          "credit": 100,
+          "defaults": 0,
+          "collection": 1,
+          "inventoryCapacity": 1771685
+        },
+        "government": {
+          "capital": "paris",
+          "seat": "paris",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 77,
+          "controller": null
+        },
+        "frenchRegime": "constitutional",
+        "worldWars": {},
+        "nationalEvents": {
+          "estates": {
+            "choice": "assembly",
+            "opened": "1789-05-05T00:00:00.000Z",
+            "resolvedAt": "1789-05-19T00:00:00.000Z"
+          }
+        },
+        "labor": {
+          "employed": 173537,
+          "unemployment": 4490,
+          "industryWorkers": 3958
+        },
+        "monthPopulationChange": {
+          "births": 818,
+          "deaths": 618,
+          "migrants": 2,
+          "crossBorder": 0
+        },
+        "goods": {
+          "food": {
+            "stock": 1325772,
+            "index": 83
+          },
+          "equipment": {
+            "stock": 9008,
+            "index": 104
+          },
+          "ore": {
+            "stock": 0,
+            "index": 172
+          },
+          "timber": {
+            "stock": 39040,
+            "index": 83
+          },
+          "iron": {
+            "stock": 30619,
+            "index": 83
+          },
+          "textiles": {
+            "stock": 0,
+            "index": 172
+          },
+          "materials": {
+            "stock": 29509,
+            "index": 83
+          },
+          "coal": {
+            "stock": 34212,
+            "index": 83
+          }
+        },
+        "investment": 207740,
+        "facilities": 9,
+        "eventsConfigured": [],
+        "eventsTriggered": [],
+        "lands": 14,
+        "taxPerDay": 20615,
+        "netPerDay": 287,
+        "price": 83,
+        "ending": null
+      },
+      {
+        "date": "1793-01-09T00:00:00.000Z",
+        "treasury": 758215,
+        "food": 1321657,
+        "equipment": 9342,
+        "ore": 0,
+        "population": 289572,
+        "workers": 179534,
+        "soldiers": 28800,
+        "losses": 0,
+        "unrest": 60,
+        "legitimacy": 91,
+        "regime": "republic",
+        "civilWar": false,
+        "capitalController": "fr",
+        "capital": "paris",
+        "fatigue": 0,
+        "ongoingWars": [],
+        "finance": {
+          "debt": 4546417,
+          "credit": 100,
+          "defaults": 0,
+          "collection": 1,
+          "inventoryCapacity": 1795860
+        },
+        "government": {
+          "capital": "paris",
+          "seat": "paris",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 82,
+          "controller": null
+        },
+        "frenchRegime": "republic",
+        "worldWars": {},
+        "nationalEvents": {
+          "estates": {
+            "choice": "assembly",
+            "opened": "1789-05-05T00:00:00.000Z",
+            "resolvedAt": "1789-05-19T00:00:00.000Z"
+          },
+          "war1792": {
+            "choice": "negotiate",
+            "opened": "1792-04-20T00:00:00.000Z",
+            "resolvedAt": "1792-05-04T00:00:00.000Z"
+          },
+          "convention": {
+            "choice": "republic",
+            "opened": "1792-09-21T00:00:00.000Z",
+            "resolvedAt": "1792-10-05T00:00:00.000Z"
+          }
+        },
+        "labor": {
+          "employed": 175260,
+          "unemployment": 4274,
+          "industryWorkers": 4716
+        },
+        "monthPopulationChange": {
+          "births": 823,
+          "deaths": 621,
+          "migrants": 2,
+          "crossBorder": 0
+        },
+        "goods": {
+          "food": {
+            "stock": 1321657,
+            "index": 83
+          },
+          "equipment": {
+            "stock": 9342,
+            "index": 101
+          },
+          "ore": {
+            "stock": 0,
+            "index": 172
+          },
+          "timber": {
+            "stock": 41833,
+            "index": 83
+          },
+          "iron": {
+            "stock": 31169,
+            "index": 83
+          },
+          "textiles": {
+            "stock": 0,
+            "index": 170
+          },
+          "materials": {
+            "stock": 29750,
+            "index": 83
+          },
+          "coal": {
+            "stock": 34453,
+            "index": 83
+          }
+        },
+        "investment": 289520,
+        "facilities": 10,
+        "eventsConfigured": [],
+        "eventsTriggered": [],
+        "lands": 14,
+        "taxPerDay": 20888,
+        "netPerDay": 392,
+        "price": 83,
+        "ending": null
+      },
+      {
+        "date": "1794-01-03T00:00:00.000Z",
+        "treasury": 765150,
+        "food": 1407860,
+        "equipment": 11446,
+        "ore": 0,
+        "population": 292026,
+        "workers": 181056,
+        "soldiers": 28800,
+        "losses": 0,
+        "unrest": 60,
+        "legitimacy": 98,
+        "regime": "republic",
+        "civilWar": false,
+        "capitalController": "fr",
+        "capital": "paris",
+        "fatigue": 0,
+        "ongoingWars": [],
+        "finance": {
+          "debt": 4332265,
+          "credit": 100,
+          "defaults": 0,
+          "collection": 1,
+          "inventoryCapacity": 1832130
+        },
+        "government": {
+          "capital": "paris",
+          "seat": "paris",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 82,
+          "controller": null
+        },
+        "frenchRegime": "republic",
+        "worldWars": {},
+        "nationalEvents": {
+          "estates": {
+            "choice": "assembly",
+            "opened": "1789-05-05T00:00:00.000Z",
+            "resolvedAt": "1789-05-19T00:00:00.000Z"
+          },
+          "war1792": {
+            "choice": "negotiate",
+            "opened": "1792-04-20T00:00:00.000Z",
+            "resolvedAt": "1792-05-04T00:00:00.000Z"
+          },
+          "convention": {
+            "choice": "republic",
+            "opened": "1792-09-21T00:00:00.000Z",
+            "resolvedAt": "1792-10-05T00:00:00.000Z"
+          }
+        },
+        "labor": {
+          "employed": 176997,
+          "unemployment": 4059,
+          "industryWorkers": 5474
+        },
+        "monthPopulationChange": {
+          "births": 833,
+          "deaths": 627,
+          "migrants": 1,
+          "crossBorder": 0
+        },
+        "goods": {
+          "food": {
+            "stock": 1407860,
+            "index": 83
+          },
+          "equipment": {
+            "stock": 11446,
+            "index": 87
+          },
+          "ore": {
+            "stock": 0,
+            "index": 172
+          },
+          "timber": {
+            "stock": 44542,
+            "index": 83
+          },
+          "iron": {
+            "stock": 31413,
+            "index": 83
+          },
+          "textiles": {
+            "stock": 0,
+            "index": 169
+          },
+          "materials": {
+            "stock": 28969,
+            "index": 83
+          },
+          "coal": {
+            "stock": 34697,
+            "index": 83
+          }
+        },
+        "investment": 335580,
+        "facilities": 11,
+        "eventsConfigured": [],
+        "eventsTriggered": [],
+        "lands": 14,
+        "taxPerDay": 21140,
+        "netPerDay": 392,
+        "price": 83,
+        "ending": null
+      },
+      {
+        "date": "1795-01-08T00:00:00.000Z",
+        "treasury": 765669,
+        "food": 1336659,
+        "equipment": 25425,
+        "ore": 0,
+        "population": 294460,
+        "workers": 182563,
+        "soldiers": 28800,
+        "losses": 0,
+        "unrest": 60,
+        "legitimacy": 98,
+        "regime": "republic",
+        "civilWar": false,
+        "capitalController": "fr",
+        "capital": "paris",
+        "fatigue": 0,
+        "ongoingWars": [],
+        "finance": {
+          "debt": 4149274,
+          "credit": 100,
+          "defaults": 0,
+          "collection": 1,
+          "inventoryCapacity": 1844300
+        },
+        "government": {
+          "capital": "paris",
+          "seat": "paris",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 82,
+          "controller": null
+        },
+        "frenchRegime": "republic",
+        "worldWars": {},
+        "nationalEvents": {
+          "estates": {
+            "choice": "assembly",
+            "opened": "1789-05-05T00:00:00.000Z",
+            "resolvedAt": "1789-05-19T00:00:00.000Z"
+          },
+          "war1792": {
+            "choice": "negotiate",
+            "opened": "1792-04-20T00:00:00.000Z",
+            "resolvedAt": "1792-05-04T00:00:00.000Z"
+          },
+          "convention": {
+            "choice": "republic",
+            "opened": "1792-09-21T00:00:00.000Z",
+            "resolvedAt": "1792-10-05T00:00:00.000Z"
+          }
+        },
+        "labor": {
+          "employed": 178643,
+          "unemployment": 3920,
+          "industryWorkers": 6012
+        },
+        "monthPopulationChange": {
+          "births": 838,
+          "deaths": 632,
+          "migrants": 1,
+          "crossBorder": 0
+        },
+        "goods": {
+          "food": {
+            "stock": 1336659,
+            "index": 83
+          },
+          "equipment": {
+            "stock": 25425,
+            "index": 83
+          },
+          "ore": {
+            "stock": 0,
+            "index": 172
+          },
+          "timber": {
+            "stock": 46436,
+            "index": 83
+          },
+          "iron": {
+            "stock": 31654,
+            "index": 83
+          },
+          "textiles": {
+            "stock": 0,
+            "index": 168
+          },
+          "materials": {
+            "stock": 30235,
+            "index": 83
+          },
+          "coal": {
+            "stock": 34938,
+            "index": 83
+          }
+        },
+        "investment": 417360,
+        "facilities": 12,
+        "eventsConfigured": [],
+        "eventsTriggered": [],
+        "lands": 14,
+        "taxPerDay": 21337,
+        "netPerDay": 423,
+        "price": 83,
+        "ending": null
+      },
+      {
+        "date": "1796-01-01T00:00:00.000Z",
+        "treasury": 765669,
+        "food": 1440556,
+        "equipment": 41330,
+        "ore": 0,
+        "population": 296985,
+        "workers": 184129,
+        "soldiers": 28800,
+        "losses": 0,
+        "unrest": 60,
+        "legitimacy": 100,
+        "regime": "republic",
+        "civilWar": false,
+        "capitalController": "fr",
+        "capital": "paris",
+        "fatigue": 0,
+        "ongoingWars": [],
+        "finance": {
+          "debt": 3983058,
+          "credit": 100,
+          "defaults": 0,
+          "collection": 1,
+          "inventoryCapacity": 1867850
+        },
+        "government": {
+          "capital": "paris",
+          "seat": "paris",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 88,
+          "controller": null
+        },
+        "frenchRegime": "republic",
+        "worldWars": {},
+        "nationalEvents": {
+          "estates": {
+            "choice": "assembly",
+            "opened": "1789-05-05T00:00:00.000Z",
+            "resolvedAt": "1789-05-19T00:00:00.000Z"
+          },
+          "war1792": {
+            "choice": "negotiate",
+            "opened": "1792-04-20T00:00:00.000Z",
+            "resolvedAt": "1792-05-04T00:00:00.000Z"
+          },
+          "convention": {
+            "choice": "republic",
+            "opened": "1792-09-21T00:00:00.000Z",
+            "resolvedAt": "1792-10-05T00:00:00.000Z"
+          },
+          "directory": {
+            "choice": "representative",
+            "opened": "1795-11-02T00:00:00.000Z",
+            "resolvedAt": "1795-11-16T00:00:00.000Z"
+          }
+        },
+        "labor": {
+          "employed": 180182,
+          "unemployment": 3814,
+          "industryWorkers": 6450
+        },
+        "monthPopulationChange": {
+          "births": 848,
+          "deaths": 633,
+          "migrants": 1,
+          "crossBorder": 0
+        },
+        "goods": {
+          "food": {
+            "stock": 1440556,
+            "index": 83
+          },
+          "equipment": {
+            "stock": 41330,
+            "index": 83
+          },
+          "ore": {
+            "stock": 0,
+            "index": 172
+          },
+          "timber": {
+            "stock": 47711,
+            "index": 83
+          },
+          "iron": {
+            "stock": 31883,
+            "index": 83
+          },
+          "textiles": {
+            "stock": 28343,
+            "index": 83
+          },
+          "materials": {
+            "stock": 29439,
+            "index": 83
+          },
+          "coal": {
+            "stock": 35167,
+            "index": 83
+          }
+        },
+        "investment": 453080,
+        "facilities": 12,
+        "eventsConfigured": [],
+        "eventsTriggered": [],
+        "lands": 14,
+        "taxPerDay": 21538,
+        "netPerDay": 405,
+        "price": 83,
+        "ending": null
+      },
+      {
+        "date": "1797-01-04T00:00:00.000Z",
+        "treasury": 765669,
+        "food": 1418410,
+        "equipment": 56533,
+        "ore": 0,
+        "population": 299458,
+        "workers": 185661,
+        "soldiers": 28800,
+        "losses": 0,
+        "unrest": 60,
+        "legitimacy": 100,
+        "regime": "republic",
+        "civilWar": false,
+        "capitalController": "fr",
+        "capital": "paris",
+        "fatigue": 0,
+        "ongoingWars": [],
+        "finance": {
+          "debt": 3830954,
+          "credit": 100,
+          "defaults": 0,
+          "collection": 1,
+          "inventoryCapacity": 1881290
+        },
+        "government": {
+          "capital": "paris",
+          "seat": "paris",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 88,
+          "controller": null
+        },
+        "frenchRegime": "republic",
+        "worldWars": {},
+        "nationalEvents": {
+          "estates": {
+            "choice": "assembly",
+            "opened": "1789-05-05T00:00:00.000Z",
+            "resolvedAt": "1789-05-19T00:00:00.000Z"
+          },
+          "war1792": {
+            "choice": "negotiate",
+            "opened": "1792-04-20T00:00:00.000Z",
+            "resolvedAt": "1792-05-04T00:00:00.000Z"
+          },
+          "convention": {
+            "choice": "republic",
+            "opened": "1792-09-21T00:00:00.000Z",
+            "resolvedAt": "1792-10-05T00:00:00.000Z"
+          },
+          "directory": {
+            "choice": "representative",
+            "opened": "1795-11-02T00:00:00.000Z",
+            "resolvedAt": "1795-11-16T00:00:00.000Z"
+          },
+          "napoleon": {
+            "choice": "commission",
+            "opened": "1796-03-02T00:00:00.000Z",
+            "resolvedAt": "1796-03-16T00:00:00.000Z"
+          }
+        },
+        "labor": {
+          "employed": 181792,
+          "unemployment": 3869,
+          "industryWorkers": 6452
+        },
+        "monthPopulationChange": {
+          "births": 849,
+          "deaths": 647,
+          "migrants": 0,
+          "crossBorder": 0
+        },
+        "goods": {
+          "food": {
+            "stock": 1418410,
+            "index": 83
+          },
+          "equipment": {
+            "stock": 56533,
+            "index": 83
+          },
+          "ore": {
+            "stock": 0,
+            "index": 172
+          },
+          "timber": {
+            "stock": 47391,
+            "index": 83
+          },
+          "iron": {
+            "stock": 32150,
+            "index": 83
+          },
+          "textiles": {
+            "stock": 58194,
+            "index": 83
+          },
+          "materials": {
+            "stock": 29706,
+            "index": 83
+          },
+          "coal": {
+            "stock": 35434,
+            "index": 83
+          }
+        },
+        "investment": 453080,
+        "facilities": 12,
+        "eventsConfigured": [],
+        "eventsTriggered": [],
+        "lands": 14,
+        "taxPerDay": 21751,
+        "netPerDay": 563,
+        "price": 83,
+        "ending": null
+      },
+      {
+        "date": "1798-01-09T00:00:00.000Z",
+        "treasury": 765669,
+        "food": 1373625,
+        "equipment": 70653,
+        "ore": 0,
+        "population": 301969,
+        "workers": 187219,
+        "soldiers": 28800,
+        "losses": 0,
+        "unrest": 60,
+        "legitimacy": 100,
+        "regime": "republic",
+        "civilWar": false,
+        "capitalController": "fr",
+        "capital": "paris",
+        "fatigue": 0,
+        "ongoingWars": [],
+        "finance": {
+          "debt": 3629207,
+          "credit": 100,
+          "defaults": 0,
+          "collection": 1,
+          "inventoryCapacity": 1893845
+        },
+        "government": {
+          "capital": "paris",
+          "seat": "paris",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 88,
+          "controller": null
+        },
+        "frenchRegime": "republic",
+        "worldWars": {},
+        "nationalEvents": {
+          "estates": {
+            "choice": "assembly",
+            "opened": "1789-05-05T00:00:00.000Z",
+            "resolvedAt": "1789-05-19T00:00:00.000Z"
+          },
+          "war1792": {
+            "choice": "negotiate",
+            "opened": "1792-04-20T00:00:00.000Z",
+            "resolvedAt": "1792-05-04T00:00:00.000Z"
+          },
+          "convention": {
+            "choice": "republic",
+            "opened": "1792-09-21T00:00:00.000Z",
+            "resolvedAt": "1792-10-05T00:00:00.000Z"
+          },
+          "directory": {
+            "choice": "representative",
+            "opened": "1795-11-02T00:00:00.000Z",
+            "resolvedAt": "1795-11-16T00:00:00.000Z"
+          },
+          "napoleon": {
+            "choice": "commission",
+            "opened": "1796-03-02T00:00:00.000Z",
+            "resolvedAt": "1796-03-16T00:00:00.000Z"
+          }
+        },
+        "labor": {
+          "employed": 183300,
+          "unemployment": 3919,
+          "industryWorkers": 6454
+        },
+        "monthPopulationChange": {
+          "births": 862,
+          "deaths": 648,
+          "migrants": 0,
+          "crossBorder": 0
+        },
+        "goods": {
+          "food": {
+            "stock": 1373625,
+            "index": 83
+          },
+          "equipment": {
+            "stock": 70653,
+            "index": 83
+          },
+          "ore": {
+            "stock": 0,
+            "index": 172
+          },
+          "timber": {
+            "stock": 47328,
+            "index": 83
+          },
+          "iron": {
+            "stock": 32399,
+            "index": 83
+          },
+          "textiles": {
+            "stock": 74221,
+            "index": 83
+          },
+          "materials": {
+            "stock": 29955,
+            "index": 83
+          },
+          "coal": {
+            "stock": 35683,
+            "index": 83
+          }
+        },
+        "investment": 453080,
+        "facilities": 12,
+        "eventsConfigured": [],
+        "eventsTriggered": [],
+        "lands": 14,
+        "taxPerDay": 21947,
+        "netPerDay": 733,
+        "price": 83,
+        "ending": null
+      },
+      {
+        "date": "1799-01-04T00:00:00.000Z",
+        "treasury": 767854,
+        "food": 1448836,
+        "equipment": 83537,
+        "ore": 0,
+        "population": 304532,
+        "workers": 188808,
+        "soldiers": 28800,
+        "losses": 0,
+        "unrest": 60,
+        "legitimacy": 100,
+        "regime": "republic",
+        "civilWar": false,
+        "capitalController": "fr",
+        "capital": "paris",
+        "fatigue": 0,
+        "ongoingWars": [],
+        "finance": {
+          "debt": 3373601,
+          "credit": 100,
+          "defaults": 0,
+          "collection": 1,
+          "inventoryCapacity": 1906660
+        },
+        "government": {
+          "capital": "paris",
+          "seat": "paris",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 88,
+          "controller": null
+        },
+        "frenchRegime": "republic",
+        "worldWars": {},
+        "nationalEvents": {
+          "estates": {
+            "choice": "assembly",
+            "opened": "1789-05-05T00:00:00.000Z",
+            "resolvedAt": "1789-05-19T00:00:00.000Z"
+          },
+          "war1792": {
+            "choice": "negotiate",
+            "opened": "1792-04-20T00:00:00.000Z",
+            "resolvedAt": "1792-05-04T00:00:00.000Z"
+          },
+          "convention": {
+            "choice": "republic",
+            "opened": "1792-09-21T00:00:00.000Z",
+            "resolvedAt": "1792-10-05T00:00:00.000Z"
+          },
+          "directory": {
+            "choice": "representative",
+            "opened": "1795-11-02T00:00:00.000Z",
+            "resolvedAt": "1795-11-16T00:00:00.000Z"
+          },
+          "napoleon": {
+            "choice": "commission",
+            "opened": "1796-03-02T00:00:00.000Z",
+            "resolvedAt": "1796-03-16T00:00:00.000Z"
+          }
+        },
+        "labor": {
+          "employed": 184837,
+          "unemployment": 3971,
+          "industryWorkers": 6456
+        },
+        "monthPopulationChange": {
+          "births": 865,
+          "deaths": 651,
+          "migrants": 0,
+          "crossBorder": 0
+        },
+        "goods": {
+          "food": {
+            "stock": 1448836,
+            "index": 83
+          },
+          "equipment": {
+            "stock": 83537,
+            "index": 83
+          },
+          "ore": {
+            "stock": 0,
+            "index": 172
+          },
+          "timber": {
+            "stock": 48761,
+            "index": 83
+          },
+          "iron": {
+            "stock": 32277,
+            "index": 83
+          },
+          "textiles": {
+            "stock": 78696,
+            "index": 83
+          },
+          "materials": {
+            "stock": 30209,
+            "index": 83
+          },
+          "coal": {
+            "stock": 35937,
+            "index": 83
+          }
+        },
+        "investment": 453080,
+        "facilities": 12,
+        "eventsConfigured": [],
+        "eventsTriggered": [],
+        "lands": 14,
+        "taxPerDay": 22142,
+        "netPerDay": 952,
+        "price": 83,
+        "ending": null
+      },
+      {
+        "date": "1800-01-09T00:00:00.000Z",
+        "treasury": 772463,
+        "food": 1405049,
+        "equipment": 94362,
+        "ore": 0,
+        "population": 307075,
+        "workers": 190385,
+        "soldiers": 28800,
+        "losses": 0,
+        "unrest": 60,
+        "legitimacy": 100,
+        "regime": "republic",
+        "civilWar": false,
+        "capitalController": "fr",
+        "capital": "paris",
+        "fatigue": 0,
+        "ongoingWars": [],
+        "finance": {
+          "debt": 3089919,
+          "credit": 100,
+          "defaults": 0,
+          "collection": 1,
+          "inventoryCapacity": 1919375
+        },
+        "government": {
+          "capital": "paris",
+          "seat": "paris",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 88,
+          "controller": null
+        },
+        "frenchRegime": "republic",
+        "worldWars": {},
+        "nationalEvents": {
+          "estates": {
+            "choice": "assembly",
+            "opened": "1789-05-05T00:00:00.000Z",
+            "resolvedAt": "1789-05-19T00:00:00.000Z"
+          },
+          "war1792": {
+            "choice": "negotiate",
+            "opened": "1792-04-20T00:00:00.000Z",
+            "resolvedAt": "1792-05-04T00:00:00.000Z"
+          },
+          "convention": {
+            "choice": "republic",
+            "opened": "1792-09-21T00:00:00.000Z",
+            "resolvedAt": "1792-10-05T00:00:00.000Z"
+          },
+          "directory": {
+            "choice": "representative",
+            "opened": "1795-11-02T00:00:00.000Z",
+            "resolvedAt": "1795-11-16T00:00:00.000Z"
+          },
+          "napoleon": {
+            "choice": "commission",
+            "opened": "1796-03-02T00:00:00.000Z",
+            "resolvedAt": "1796-03-16T00:00:00.000Z"
+          }
+        },
+        "labor": {
+          "employed": 186363,
+          "unemployment": 4022,
+          "industryWorkers": 6458
+        },
+        "monthPopulationChange": {
+          "births": 878,
+          "deaths": 662,
+          "migrants": 0,
+          "crossBorder": 0
+        },
+        "goods": {
+          "food": {
+            "stock": 1405049,
+            "index": 83
+          },
+          "equipment": {
+            "stock": 94362,
+            "index": 83
+          },
+          "ore": {
+            "stock": 0,
+            "index": 172
+          },
+          "timber": {
+            "stock": 49051,
+            "index": 83
+          },
+          "iron": {
+            "stock": 31589,
+            "index": 83
+          },
+          "textiles": {
+            "stock": 75694,
+            "index": 83
+          },
+          "materials": {
+            "stock": 30462,
+            "index": 83
+          },
+          "coal": {
+            "stock": 36190,
+            "index": 83
+          }
+        },
+        "investment": 453080,
+        "facilities": 12,
+        "eventsConfigured": [],
+        "eventsTriggered": [],
+        "lands": 14,
+        "taxPerDay": 22336,
+        "netPerDay": 708,
+        "price": 83,
+        "ending": null
+      },
+      {
+        "date": "1801-01-04T00:00:00.000Z",
+        "treasury": 774447,
+        "food": 1479768,
+        "equipment": 95038,
+        "ore": 0,
+        "population": 309669,
+        "workers": 191995,
+        "soldiers": 28800,
+        "losses": 0,
+        "unrest": 60,
+        "legitimacy": 100,
+        "regime": "republic",
+        "civilWar": false,
+        "capitalController": "fr",
+        "capital": "paris",
+        "fatigue": 0,
+        "ongoingWars": [],
+        "finance": {
+          "debt": 2824452,
+          "credit": 100,
+          "defaults": 0,
+          "collection": 1,
+          "inventoryCapacity": 1932345
+        },
+        "government": {
+          "capital": "paris",
+          "seat": "paris",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 88,
+          "controller": null
+        },
+        "frenchRegime": "republic",
+        "worldWars": {},
+        "nationalEvents": {
+          "estates": {
+            "choice": "assembly",
+            "opened": "1789-05-05T00:00:00.000Z",
+            "resolvedAt": "1789-05-19T00:00:00.000Z"
+          },
+          "war1792": {
+            "choice": "negotiate",
+            "opened": "1792-04-20T00:00:00.000Z",
+            "resolvedAt": "1792-05-04T00:00:00.000Z"
+          },
+          "convention": {
+            "choice": "republic",
+            "opened": "1792-09-21T00:00:00.000Z",
+            "resolvedAt": "1792-10-05T00:00:00.000Z"
+          },
+          "directory": {
+            "choice": "representative",
+            "opened": "1795-11-02T00:00:00.000Z",
+            "resolvedAt": "1795-11-16T00:00:00.000Z"
+          },
+          "napoleon": {
+            "choice": "commission",
+            "opened": "1796-03-02T00:00:00.000Z",
+            "resolvedAt": "1796-03-16T00:00:00.000Z"
+          }
+        },
+        "labor": {
+          "employed": 187920,
+          "unemployment": 4075,
+          "industryWorkers": 6460
+        },
+        "monthPopulationChange": {
+          "births": 881,
+          "deaths": 664,
+          "migrants": 0,
+          "crossBorder": 0
+        },
+        "goods": {
+          "food": {
+            "stock": 1479768,
+            "index": 83
+          },
+          "equipment": {
+            "stock": 95038,
+            "index": 83
+          },
+          "ore": {
+            "stock": 0,
+            "index": 172
+          },
+          "timber": {
+            "stock": 49308,
+            "index": 83
+          },
+          "iron": {
+            "stock": 32769,
+            "index": 83
+          },
+          "textiles": {
+            "stock": 67537,
+            "index": 83
+          },
+          "materials": {
+            "stock": 30719,
+            "index": 83
+          },
+          "coal": {
+            "stock": 36447,
+            "index": 83
+          }
+        },
+        "investment": 453080,
+        "facilities": 12,
+        "eventsConfigured": [],
+        "eventsTriggered": [],
+        "lands": 14,
+        "taxPerDay": 22532,
+        "netPerDay": 1062,
+        "price": 83,
+        "ending": null
+      },
+      {
+        "date": "1802-01-09T00:00:00.000Z",
+        "treasury": 777836,
+        "food": 1437211,
+        "equipment": 95720,
+        "ore": 0,
+        "population": 312289,
+        "workers": 193619,
+        "soldiers": 28800,
+        "losses": 0,
+        "unrest": 60,
+        "legitimacy": 100,
+        "regime": "republic",
+        "civilWar": false,
+        "capitalController": "fr",
+        "capital": "paris",
+        "fatigue": 0,
+        "ongoingWars": [],
+        "finance": {
+          "debt": 2525368,
+          "credit": 100,
+          "defaults": 0,
+          "collection": 1,
+          "inventoryCapacity": 1945445
+        },
+        "government": {
+          "capital": "paris",
+          "seat": "paris",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 88,
+          "controller": null
+        },
+        "frenchRegime": "republic",
+        "worldWars": {},
+        "nationalEvents": {
+          "estates": {
+            "choice": "assembly",
+            "opened": "1789-05-05T00:00:00.000Z",
+            "resolvedAt": "1789-05-19T00:00:00.000Z"
+          },
+          "war1792": {
+            "choice": "negotiate",
+            "opened": "1792-04-20T00:00:00.000Z",
+            "resolvedAt": "1792-05-04T00:00:00.000Z"
+          },
+          "convention": {
+            "choice": "republic",
+            "opened": "1792-09-21T00:00:00.000Z",
+            "resolvedAt": "1792-10-05T00:00:00.000Z"
+          },
+          "directory": {
+            "choice": "representative",
+            "opened": "1795-11-02T00:00:00.000Z",
+            "resolvedAt": "1795-11-16T00:00:00.000Z"
+          },
+          "napoleon": {
+            "choice": "commission",
+            "opened": "1796-03-02T00:00:00.000Z",
+            "resolvedAt": "1796-03-16T00:00:00.000Z"
+          }
+        },
+        "labor": {
+          "employed": 189491,
+          "unemployment": 4128,
+          "industryWorkers": 6460
+        },
+        "monthPopulationChange": {
+          "births": 890,
+          "deaths": 669,
+          "migrants": 0,
+          "crossBorder": 0
+        },
+        "goods": {
+          "food": {
+            "stock": 1437211,
+            "index": 83
+          },
+          "equipment": {
+            "stock": 95720,
+            "index": 83
+          },
+          "ore": {
+            "stock": 0,
+            "index": 172
+          },
+          "timber": {
+            "stock": 49568,
+            "index": 83
+          },
+          "iron": {
+            "stock": 33423,
+            "index": 83
+          },
+          "textiles": {
+            "stock": 54994,
+            "index": 83
+          },
+          "materials": {
+            "stock": 30979,
+            "index": 83
+          },
+          "coal": {
+            "stock": 36707,
+            "index": 83
+          }
+        },
+        "investment": 453080,
+        "facilities": 12,
+        "eventsConfigured": [],
+        "eventsTriggered": [],
+        "lands": 14,
+        "taxPerDay": 22729,
+        "netPerDay": 962,
+        "price": 83,
+        "ending": null
+      },
+      {
+        "date": "1803-01-04T00:00:00.000Z",
+        "treasury": 781844,
+        "food": 1511377,
+        "equipment": 96404,
+        "ore": 0,
+        "population": 314917,
+        "workers": 195247,
+        "soldiers": 28800,
+        "losses": 0,
+        "unrest": 60,
+        "legitimacy": 100,
+        "regime": "republic",
+        "civilWar": false,
+        "capitalController": "fr",
+        "capital": "paris",
+        "fatigue": 0,
+        "ongoingWars": [],
+        "finance": {
+          "debt": 2211453,
+          "credit": 100,
+          "defaults": 0,
+          "collection": 1,
+          "inventoryCapacity": 1958585
+        },
+        "government": {
+          "capital": "paris",
+          "seat": "paris",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 88,
+          "controller": null
+        },
+        "frenchRegime": "republic",
+        "worldWars": {},
+        "nationalEvents": {
+          "estates": {
+            "choice": "assembly",
+            "opened": "1789-05-05T00:00:00.000Z",
+            "resolvedAt": "1789-05-19T00:00:00.000Z"
+          },
+          "war1792": {
+            "choice": "negotiate",
+            "opened": "1792-04-20T00:00:00.000Z",
+            "resolvedAt": "1792-05-04T00:00:00.000Z"
+          },
+          "convention": {
+            "choice": "republic",
+            "opened": "1792-09-21T00:00:00.000Z",
+            "resolvedAt": "1792-10-05T00:00:00.000Z"
+          },
+          "directory": {
+            "choice": "representative",
+            "opened": "1795-11-02T00:00:00.000Z",
+            "resolvedAt": "1795-11-16T00:00:00.000Z"
+          },
+          "napoleon": {
+            "choice": "commission",
+            "opened": "1796-03-02T00:00:00.000Z",
+            "resolvedAt": "1796-03-16T00:00:00.000Z"
+          }
+        },
+        "labor": {
+          "employed": 191066,
+          "unemployment": 4181,
+          "industryWorkers": 6462
+        },
+        "monthPopulationChange": {
+          "births": 896,
+          "deaths": 678,
+          "migrants": 0,
+          "crossBorder": 0
+        },
+        "goods": {
+          "food": {
+            "stock": 1511377,
+            "index": 83
+          },
+          "equipment": {
+            "stock": 96404,
+            "index": 83
+          },
+          "ore": {
+            "stock": 0,
+            "index": 172
+          },
+          "timber": {
+            "stock": 49829,
+            "index": 83
+          },
+          "iron": {
+            "stock": 33542,
+            "index": 83
+          },
+          "textiles": {
+            "stock": 40042,
+            "index": 83
+          },
+          "materials": {
+            "stock": 31240,
+            "index": 83
+          },
+          "coal": {
+            "stock": 36968,
+            "index": 83
+          }
+        },
+        "investment": 453080,
+        "facilities": 12,
+        "eventsConfigured": [],
+        "eventsTriggered": [],
+        "lands": 14,
+        "taxPerDay": 22925,
+        "netPerDay": 957,
+        "price": 83,
+        "ending": null
+      },
+      {
+        "date": "1804-01-09T00:00:00.000Z",
+        "treasury": 787963,
+        "food": 1469598,
+        "equipment": 97095,
+        "ore": 0,
+        "population": 317571,
+        "workers": 196892,
+        "soldiers": 28800,
+        "losses": 0,
+        "unrest": 60,
+        "legitimacy": 100,
+        "regime": "republic",
+        "civilWar": false,
+        "capitalController": "fr",
+        "capital": "paris",
+        "fatigue": 0,
+        "ongoingWars": [],
+        "finance": {
+          "debt": 1895034,
+          "credit": 100,
+          "defaults": 0,
+          "collection": 1,
+          "inventoryCapacity": 1971855
+        },
+        "government": {
+          "capital": "paris",
+          "seat": "paris",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 88,
+          "controller": null
+        },
+        "frenchRegime": "republic",
+        "worldWars": {},
+        "nationalEvents": {
+          "estates": {
+            "choice": "assembly",
+            "opened": "1789-05-05T00:00:00.000Z",
+            "resolvedAt": "1789-05-19T00:00:00.000Z"
+          },
+          "war1792": {
+            "choice": "negotiate",
+            "opened": "1792-04-20T00:00:00.000Z",
+            "resolvedAt": "1792-05-04T00:00:00.000Z"
+          },
+          "convention": {
+            "choice": "republic",
+            "opened": "1792-09-21T00:00:00.000Z",
+            "resolvedAt": "1792-10-05T00:00:00.000Z"
+          },
+          "directory": {
+            "choice": "representative",
+            "opened": "1795-11-02T00:00:00.000Z",
+            "resolvedAt": "1795-11-16T00:00:00.000Z"
+          },
+          "napoleon": {
+            "choice": "commission",
+            "opened": "1796-03-02T00:00:00.000Z",
+            "resolvedAt": "1796-03-16T00:00:00.000Z"
+          }
+        },
+        "labor": {
+          "employed": 192657,
+          "unemployment": 4235,
+          "industryWorkers": 6464
+        },
+        "monthPopulationChange": {
+          "births": 905,
+          "deaths": 683,
+          "migrants": 0,
+          "crossBorder": 0
+        },
+        "goods": {
+          "food": {
+            "stock": 1469598,
+            "index": 83
+          },
+          "equipment": {
+            "stock": 97095,
+            "index": 83
+          },
+          "ore": {
+            "stock": 0,
+            "index": 172
+          },
+          "timber": {
+            "stock": 50092,
+            "index": 83
+          },
+          "iron": {
+            "stock": 33947,
+            "index": 83
+          },
+          "textiles": {
+            "stock": 28020,
+            "index": 85
+          },
+          "materials": {
+            "stock": 31503,
+            "index": 83
+          },
+          "coal": {
+            "stock": 37231,
+            "index": 83
+          }
+        },
+        "investment": 453080,
+        "facilities": 12,
+        "eventsConfigured": [],
+        "eventsTriggered": [],
+        "lands": 14,
+        "taxPerDay": 23125,
+        "netPerDay": 806,
+        "price": 83,
+        "ending": null
+      },
+      {
+        "date": "1805-01-03T00:00:00.000Z",
+        "treasury": 790007,
+        "food": 1555042,
+        "equipment": 97790,
+        "ore": 0,
+        "population": 320241,
+        "workers": 198548,
+        "soldiers": 28800,
+        "losses": 0,
+        "unrest": 60,
+        "legitimacy": 100,
+        "regime": "republic",
+        "civilWar": false,
+        "capitalController": "fr",
+        "capital": "paris",
+        "fatigue": 0,
+        "ongoingWars": [],
+        "finance": {
+          "debt": 1570564,
+          "credit": 100,
+          "defaults": 0,
+          "collection": 1,
+          "inventoryCapacity": 1985205
+        },
+        "government": {
+          "capital": "paris",
+          "seat": "paris",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 88,
+          "controller": null
+        },
+        "frenchRegime": "republic",
+        "worldWars": {},
+        "nationalEvents": {
+          "estates": {
+            "choice": "assembly",
+            "opened": "1789-05-05T00:00:00.000Z",
+            "resolvedAt": "1789-05-19T00:00:00.000Z"
+          },
+          "war1792": {
+            "choice": "negotiate",
+            "opened": "1792-04-20T00:00:00.000Z",
+            "resolvedAt": "1792-05-04T00:00:00.000Z"
+          },
+          "convention": {
+            "choice": "republic",
+            "opened": "1792-09-21T00:00:00.000Z",
+            "resolvedAt": "1792-10-05T00:00:00.000Z"
+          },
+          "directory": {
+            "choice": "representative",
+            "opened": "1795-11-02T00:00:00.000Z",
+            "resolvedAt": "1795-11-16T00:00:00.000Z"
+          },
+          "napoleon": {
+            "choice": "commission",
+            "opened": "1796-03-02T00:00:00.000Z",
+            "resolvedAt": "1796-03-16T00:00:00.000Z"
+          }
+        },
+        "labor": {
+          "employed": 194259,
+          "unemployment": 4289,
+          "industryWorkers": 6466
+        },
+        "monthPopulationChange": {
+          "births": 913,
+          "deaths": 689,
+          "migrants": 0,
+          "crossBorder": 0
+        },
+        "goods": {
+          "food": {
+            "stock": 1555042,
+            "index": 83
+          },
+          "equipment": {
+            "stock": 97790,
+            "index": 83
+          },
+          "ore": {
+            "stock": 0,
+            "index": 172
+          },
+          "timber": {
+            "stock": 50357,
+            "index": 83
+          },
+          "iron": {
+            "stock": 34044,
+            "index": 83
+          },
+          "textiles": {
+            "stock": 25155,
+            "index": 93
+          },
+          "materials": {
+            "stock": 31768,
+            "index": 83
+          },
+          "coal": {
+            "stock": 37496,
+            "index": 83
+          }
+        },
+        "investment": 453080,
+        "facilities": 12,
+        "eventsConfigured": [],
+        "eventsTriggered": [],
+        "lands": 14,
+        "taxPerDay": 23324,
+        "netPerDay": 1159,
+        "price": 83,
+        "ending": null
+      },
+      {
+        "date": "1806-01-08T00:00:00.000Z",
+        "treasury": 797467,
+        "food": 1513873,
+        "equipment": 98495,
+        "ore": 0,
+        "population": 322951,
+        "workers": 200225,
+        "soldiers": 28800,
+        "losses": 0,
+        "unrest": 60,
+        "legitimacy": 100,
+        "regime": "republic",
+        "civilWar": false,
+        "capitalController": "fr",
+        "capital": "paris",
+        "fatigue": 0,
+        "ongoingWars": [],
+        "finance": {
+          "debt": 1192760,
+          "credit": 100,
+          "defaults": 0,
+          "collection": 1,
+          "inventoryCapacity": 1998755
+        },
+        "government": {
+          "capital": "paris",
+          "seat": "paris",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 88,
+          "controller": null
+        },
+        "frenchRegime": "republic",
+        "worldWars": {},
+        "nationalEvents": {
+          "estates": {
+            "choice": "assembly",
+            "opened": "1789-05-05T00:00:00.000Z",
+            "resolvedAt": "1789-05-19T00:00:00.000Z"
+          },
+          "war1792": {
+            "choice": "negotiate",
+            "opened": "1792-04-20T00:00:00.000Z",
+            "resolvedAt": "1792-05-04T00:00:00.000Z"
+          },
+          "convention": {
+            "choice": "republic",
+            "opened": "1792-09-21T00:00:00.000Z",
+            "resolvedAt": "1792-10-05T00:00:00.000Z"
+          },
+          "directory": {
+            "choice": "representative",
+            "opened": "1795-11-02T00:00:00.000Z",
+            "resolvedAt": "1795-11-16T00:00:00.000Z"
+          },
+          "napoleon": {
+            "choice": "commission",
+            "opened": "1796-03-02T00:00:00.000Z",
+            "resolvedAt": "1796-03-16T00:00:00.000Z"
+          }
+        },
+        "labor": {
+          "employed": 195881,
+          "unemployment": 4344,
+          "industryWorkers": 6467
+        },
+        "monthPopulationChange": {
+          "births": 920,
+          "deaths": 694,
+          "migrants": 0,
+          "crossBorder": 0
+        },
+        "goods": {
+          "food": {
+            "stock": 1513873,
+            "index": 83
+          },
+          "equipment": {
+            "stock": 98495,
+            "index": 83
+          },
+          "ore": {
+            "stock": 0,
+            "index": 172
+          },
+          "timber": {
+            "stock": 50625,
+            "index": 83
+          },
+          "iron": {
+            "stock": 34189,
+            "index": 83
+          },
+          "textiles": {
+            "stock": 17254,
+            "index": 116
+          },
+          "materials": {
+            "stock": 32036,
+            "index": 83
+          },
+          "coal": {
+            "stock": 37764,
+            "index": 83
+          }
+        },
+        "investment": 453080,
+        "facilities": 12,
+        "eventsConfigured": [],
+        "eventsTriggered": [],
+        "lands": 14,
+        "taxPerDay": 23527,
+        "netPerDay": 1199,
+        "price": 83,
+        "ending": null
+      },
+      {
+        "date": "1807-01-03T00:00:00.000Z",
+        "treasury": 803562,
+        "food": 1586275,
+        "equipment": 102801,
+        "ore": 0,
+        "population": 325663,
+        "workers": 201906,
+        "soldiers": 28800,
+        "losses": 0,
+        "unrest": 60,
+        "legitimacy": 100,
+        "regime": "republic",
+        "civilWar": false,
+        "capitalController": "fr",
+        "capital": "paris",
+        "fatigue": 0,
+        "ongoingWars": [],
+        "finance": {
+          "debt": 830832,
+          "credit": 100,
+          "defaults": 0,
+          "collection": 1,
+          "inventoryCapacity": 2036315
+        },
+        "government": {
+          "capital": "paris",
+          "seat": "paris",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 88,
+          "controller": null
+        },
+        "frenchRegime": "republic",
+        "worldWars": {},
+        "nationalEvents": {
+          "estates": {
+            "choice": "assembly",
+            "opened": "1789-05-05T00:00:00.000Z",
+            "resolvedAt": "1789-05-19T00:00:00.000Z"
+          },
+          "war1792": {
+            "choice": "negotiate",
+            "opened": "1792-04-20T00:00:00.000Z",
+            "resolvedAt": "1792-05-04T00:00:00.000Z"
+          },
+          "convention": {
+            "choice": "republic",
+            "opened": "1792-09-21T00:00:00.000Z",
+            "resolvedAt": "1792-10-05T00:00:00.000Z"
+          },
+          "directory": {
+            "choice": "representative",
+            "opened": "1795-11-02T00:00:00.000Z",
+            "resolvedAt": "1795-11-16T00:00:00.000Z"
+          },
+          "napoleon": {
+            "choice": "commission",
+            "opened": "1796-03-02T00:00:00.000Z",
+            "resolvedAt": "1796-03-16T00:00:00.000Z"
+          }
+        },
+        "labor": {
+          "employed": 197731,
+          "unemployment": 4175,
+          "industryWorkers": 7109
+        },
+        "monthPopulationChange": {
+          "births": 930,
+          "deaths": 700,
+          "migrants": 0,
+          "crossBorder": 0
+        },
+        "goods": {
+          "food": {
+            "stock": 1586275,
+            "index": 83
+          },
+          "equipment": {
+            "stock": 102801,
+            "index": 83
+          },
+          "ore": {
+            "stock": 0,
+            "index": 172
+          },
+          "timber": {
+            "stock": 52663,
+            "index": 83
+          },
+          "iron": {
+            "stock": 34522,
+            "index": 83
+          },
+          "textiles": {
+            "stock": 56337,
+            "index": 83
+          },
+          "materials": {
+            "stock": 32305,
+            "index": 83
+          },
+          "coal": {
+            "stock": 38033,
+            "index": 83
+          }
+        },
+        "investment": 490680,
+        "facilities": 14,
+        "eventsConfigured": [],
+        "eventsTriggered": [],
+        "lands": 14,
+        "taxPerDay": 23720,
+        "netPerDay": 896,
+        "price": 83,
+        "ending": null
+      },
+      {
+        "date": "1808-01-08T00:00:00.000Z",
+        "treasury": 808421,
+        "food": 1542747,
+        "equipment": 103515,
+        "ore": 0,
+        "population": 328406,
+        "workers": 203607,
+        "soldiers": 28800,
+        "losses": 0,
+        "unrest": 60,
+        "legitimacy": 100,
+        "regime": "republic",
+        "civilWar": false,
+        "capitalController": "fr",
+        "capital": "paris",
+        "fatigue": 0,
+        "ongoingWars": [],
+        "finance": {
+          "debt": 451143,
+          "credit": 100,
+          "defaults": 0,
+          "collection": 1,
+          "inventoryCapacity": 2050030
+        },
+        "government": {
+          "capital": "paris",
+          "seat": "paris",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 88,
+          "controller": null
+        },
+        "frenchRegime": "republic",
+        "worldWars": {},
+        "nationalEvents": {
+          "estates": {
+            "choice": "assembly",
+            "opened": "1789-05-05T00:00:00.000Z",
+            "resolvedAt": "1789-05-19T00:00:00.000Z"
+          },
+          "war1792": {
+            "choice": "negotiate",
+            "opened": "1792-04-20T00:00:00.000Z",
+            "resolvedAt": "1792-05-04T00:00:00.000Z"
+          },
+          "convention": {
+            "choice": "republic",
+            "opened": "1792-09-21T00:00:00.000Z",
+            "resolvedAt": "1792-10-05T00:00:00.000Z"
+          },
+          "directory": {
+            "choice": "representative",
+            "opened": "1795-11-02T00:00:00.000Z",
+            "resolvedAt": "1795-11-16T00:00:00.000Z"
+          },
+          "napoleon": {
+            "choice": "commission",
+            "opened": "1796-03-02T00:00:00.000Z",
+            "resolvedAt": "1796-03-16T00:00:00.000Z"
+          }
+        },
+        "labor": {
+          "employed": 199377,
+          "unemployment": 4230,
+          "industryWorkers": 7111
+        },
+        "monthPopulationChange": {
+          "births": 936,
+          "deaths": 705,
+          "migrants": 0,
+          "crossBorder": 0
+        },
+        "goods": {
+          "food": {
+            "stock": 1542747,
+            "index": 83
+          },
+          "equipment": {
+            "stock": 103515,
+            "index": 83
+          },
+          "ore": {
+            "stock": 0,
+            "index": 172
+          },
+          "timber": {
+            "stock": 52935,
+            "index": 83
+          },
+          "iron": {
+            "stock": 35021,
+            "index": 83
+          },
+          "textiles": {
+            "stock": 85937,
+            "index": 83
+          },
+          "materials": {
+            "stock": 32577,
+            "index": 83
+          },
+          "coal": {
+            "stock": 38305,
+            "index": 83
+          }
+        },
+        "investment": 490680,
+        "facilities": 14,
+        "eventsConfigured": [],
+        "eventsTriggered": [],
+        "lands": 14,
+        "taxPerDay": 23926,
+        "netPerDay": 1217,
+        "price": 83,
+        "ending": null
+      },
+      {
+        "date": "1809-01-02T00:00:00.000Z",
+        "treasury": 813275,
+        "food": 1631490,
+        "equipment": 104237,
+        "ore": 0,
+        "population": 331182,
+        "workers": 205327,
+        "soldiers": 28800,
+        "losses": 0,
+        "unrest": 60,
+        "legitimacy": 100,
+        "regime": "republic",
+        "civilWar": false,
+        "capitalController": "fr",
+        "capital": "paris",
+        "fatigue": 0,
+        "ongoingWars": [],
+        "finance": {
+          "debt": 63085,
+          "credit": 100,
+          "defaults": 0,
+          "collection": 1,
+          "inventoryCapacity": 2063910
+        },
+        "government": {
+          "capital": "paris",
+          "seat": "paris",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 88,
+          "controller": null
+        },
+        "frenchRegime": "republic",
+        "worldWars": {},
+        "nationalEvents": {
+          "estates": {
+            "choice": "assembly",
+            "opened": "1789-05-05T00:00:00.000Z",
+            "resolvedAt": "1789-05-19T00:00:00.000Z"
+          },
+          "war1792": {
+            "choice": "negotiate",
+            "opened": "1792-04-20T00:00:00.000Z",
+            "resolvedAt": "1792-05-04T00:00:00.000Z"
+          },
+          "convention": {
+            "choice": "republic",
+            "opened": "1792-09-21T00:00:00.000Z",
+            "resolvedAt": "1792-10-05T00:00:00.000Z"
+          },
+          "directory": {
+            "choice": "representative",
+            "opened": "1795-11-02T00:00:00.000Z",
+            "resolvedAt": "1795-11-16T00:00:00.000Z"
+          },
+          "napoleon": {
+            "choice": "commission",
+            "opened": "1796-03-02T00:00:00.000Z",
+            "resolvedAt": "1796-03-16T00:00:00.000Z"
+          }
+        },
+        "labor": {
+          "employed": 201041,
+          "unemployment": 4286,
+          "industryWorkers": 7113
+        },
+        "monthPopulationChange": {
+          "births": 942,
+          "deaths": 714,
+          "migrants": 0,
+          "crossBorder": 0
+        },
+        "goods": {
+          "food": {
+            "stock": 1631490,
+            "index": 83
+          },
+          "equipment": {
+            "stock": 104237,
+            "index": 83
+          },
+          "ore": {
+            "stock": 0,
+            "index": 172
+          },
+          "timber": {
+            "stock": 53210,
+            "index": 83
+          },
+          "iron": {
+            "stock": 35296,
+            "index": 83
+          },
+          "textiles": {
+            "stock": 86631,
+            "index": 83
+          },
+          "materials": {
+            "stock": 32852,
+            "index": 83
+          },
+          "coal": {
+            "stock": 38580,
+            "index": 83
+          }
+        },
+        "investment": 490680,
+        "facilities": 14,
+        "eventsConfigured": [],
+        "eventsTriggered": [],
+        "lands": 14,
+        "taxPerDay": 24134,
+        "netPerDay": 1252,
+        "price": 83,
+        "ending": null
+      },
+      {
+        "date": "1810-01-07T00:00:00.000Z",
+        "treasury": 1017211,
+        "food": 1588382,
+        "equipment": 104961,
+        "ore": 0,
+        "population": 333965,
+        "workers": 207051,
+        "soldiers": 28800,
+        "losses": 0,
+        "unrest": 60,
+        "legitimacy": 100,
+        "regime": "republic",
+        "civilWar": false,
+        "capitalController": "fr",
+        "capital": "paris",
+        "fatigue": 0,
+        "ongoingWars": [],
+        "finance": {
+          "debt": 0,
+          "credit": 100,
+          "defaults": 0,
+          "collection": 1,
+          "inventoryCapacity": 2077825
+        },
+        "government": {
+          "capital": "paris",
+          "seat": "paris",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 88,
+          "controller": null
+        },
+        "frenchRegime": "republic",
+        "worldWars": {},
+        "nationalEvents": {
+          "estates": {
+            "choice": "assembly",
+            "opened": "1789-05-05T00:00:00.000Z",
+            "resolvedAt": "1789-05-19T00:00:00.000Z"
+          },
+          "war1792": {
+            "choice": "negotiate",
+            "opened": "1792-04-20T00:00:00.000Z",
+            "resolvedAt": "1792-05-04T00:00:00.000Z"
+          },
+          "convention": {
+            "choice": "republic",
+            "opened": "1792-09-21T00:00:00.000Z",
+            "resolvedAt": "1792-10-05T00:00:00.000Z"
+          },
+          "directory": {
+            "choice": "representative",
+            "opened": "1795-11-02T00:00:00.000Z",
+            "resolvedAt": "1795-11-16T00:00:00.000Z"
+          },
+          "napoleon": {
+            "choice": "commission",
+            "opened": "1796-03-02T00:00:00.000Z",
+            "resolvedAt": "1796-03-16T00:00:00.000Z"
+          }
+        },
+        "labor": {
+          "employed": 202709,
+          "unemployment": 4342,
+          "industryWorkers": 7115
+        },
+        "monthPopulationChange": {
+          "births": 952,
+          "deaths": 719,
+          "migrants": 0,
+          "crossBorder": 0
+        },
+        "goods": {
+          "food": {
+            "stock": 1588382,
+            "index": 83
+          },
+          "equipment": {
+            "stock": 104961,
+            "index": 83
+          },
+          "ore": {
+            "stock": 0,
+            "index": 172
+          },
+          "timber": {
+            "stock": 53486,
+            "index": 83
+          },
+          "iron": {
+            "stock": 35399,
+            "index": 83
+          },
+          "textiles": {
+            "stock": 86829,
+            "index": 83
+          },
+          "materials": {
+            "stock": 33128,
+            "index": 83
+          },
+          "coal": {
+            "stock": 38856,
+            "index": 83
+          }
+        },
+        "investment": 490680,
+        "facilities": 14,
+        "eventsConfigured": [],
+        "eventsTriggered": [],
+        "lands": 14,
+        "taxPerDay": 24349,
+        "netPerDay": 652,
+        "price": 83,
+        "ending": null
+      },
+      {
+        "date": "1811-01-02T00:00:00.000Z",
+        "treasury": 1241412,
+        "food": 1664799,
+        "equipment": 105694,
+        "ore": 0,
+        "population": 336777,
+        "workers": 208795,
+        "soldiers": 28800,
+        "losses": 0,
+        "unrest": 60,
+        "legitimacy": 100,
+        "regime": "republic",
+        "civilWar": false,
+        "capitalController": "fr",
+        "capital": "paris",
+        "fatigue": 0,
+        "ongoingWars": [],
+        "finance": {
+          "debt": 0,
+          "credit": 100,
+          "defaults": 0,
+          "collection": 1,
+          "inventoryCapacity": 2091885
+        },
+        "government": {
+          "capital": "paris",
+          "seat": "paris",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 88,
+          "controller": null
+        },
+        "frenchRegime": "republic",
+        "worldWars": {},
+        "nationalEvents": {
+          "estates": {
+            "choice": "assembly",
+            "opened": "1789-05-05T00:00:00.000Z",
+            "resolvedAt": "1789-05-19T00:00:00.000Z"
+          },
+          "war1792": {
+            "choice": "negotiate",
+            "opened": "1792-04-20T00:00:00.000Z",
+            "resolvedAt": "1792-05-04T00:00:00.000Z"
+          },
+          "convention": {
+            "choice": "republic",
+            "opened": "1792-09-21T00:00:00.000Z",
+            "resolvedAt": "1792-10-05T00:00:00.000Z"
+          },
+          "directory": {
+            "choice": "representative",
+            "opened": "1795-11-02T00:00:00.000Z",
+            "resolvedAt": "1795-11-16T00:00:00.000Z"
+          },
+          "napoleon": {
+            "choice": "commission",
+            "opened": "1796-03-02T00:00:00.000Z",
+            "resolvedAt": "1796-03-16T00:00:00.000Z"
+          }
+        },
+        "labor": {
+          "employed": 204396,
+          "unemployment": 4399,
+          "industryWorkers": 7117
+        },
+        "monthPopulationChange": {
+          "births": 957,
+          "deaths": 725,
+          "migrants": 0,
+          "crossBorder": 0
+        },
+        "goods": {
+          "food": {
+            "stock": 1664799,
+            "index": 83
+          },
+          "equipment": {
+            "stock": 105694,
+            "index": 83
+          },
+          "ore": {
+            "stock": 0,
+            "index": 172
+          },
+          "timber": {
+            "stock": 53765,
+            "index": 83
+          },
+          "iron": {
+            "stock": 35637,
+            "index": 83
+          },
+          "textiles": {
+            "stock": 85988,
+            "index": 83
+          },
+          "materials": {
+            "stock": 33407,
+            "index": 83
+          },
+          "coal": {
+            "stock": 39135,
+            "index": 83
+          }
+        },
+        "investment": 490680,
+        "facilities": 14,
+        "eventsConfigured": [],
+        "eventsTriggered": [],
+        "lands": 14,
+        "taxPerDay": 24565,
+        "netPerDay": 663,
+        "price": 83,
+        "ending": null
+      },
+      {
+        "date": "1812-01-07T00:00:00.000Z",
+        "treasury": 1477587,
+        "food": 1622763,
+        "equipment": 106433,
+        "ore": 0,
+        "population": 339617,
+        "workers": 210554,
+        "soldiers": 28800,
+        "losses": 0,
+        "unrest": 60,
+        "legitimacy": 100,
+        "regime": "republic",
+        "civilWar": false,
+        "capitalController": "fr",
+        "capital": "paris",
+        "fatigue": 0,
+        "ongoingWars": [],
+        "finance": {
+          "debt": 0,
+          "credit": 100,
+          "defaults": 0,
+          "collection": 1,
+          "inventoryCapacity": 2106085
+        },
+        "government": {
+          "capital": "paris",
+          "seat": "paris",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 88,
+          "controller": null
+        },
+        "frenchRegime": "republic",
+        "worldWars": {},
+        "nationalEvents": {
+          "estates": {
+            "choice": "assembly",
+            "opened": "1789-05-05T00:00:00.000Z",
+            "resolvedAt": "1789-05-19T00:00:00.000Z"
+          },
+          "war1792": {
+            "choice": "negotiate",
+            "opened": "1792-04-20T00:00:00.000Z",
+            "resolvedAt": "1792-05-04T00:00:00.000Z"
+          },
+          "convention": {
+            "choice": "republic",
+            "opened": "1792-09-21T00:00:00.000Z",
+            "resolvedAt": "1792-10-05T00:00:00.000Z"
+          },
+          "directory": {
+            "choice": "representative",
+            "opened": "1795-11-02T00:00:00.000Z",
+            "resolvedAt": "1795-11-16T00:00:00.000Z"
+          },
+          "napoleon": {
+            "choice": "commission",
+            "opened": "1796-03-02T00:00:00.000Z",
+            "resolvedAt": "1796-03-16T00:00:00.000Z"
+          }
+        },
+        "labor": {
+          "employed": 206097,
+          "unemployment": 4457,
+          "industryWorkers": 7119
+        },
+        "monthPopulationChange": {
+          "births": 970,
+          "deaths": 729,
+          "migrants": 0,
+          "crossBorder": 0
+        },
+        "goods": {
+          "food": {
+            "stock": 1622763,
+            "index": 83
+          },
+          "equipment": {
+            "stock": 106433,
+            "index": 83
+          },
+          "ore": {
+            "stock": 0,
+            "index": 172
+          },
+          "timber": {
+            "stock": 54047,
+            "index": 83
+          },
+          "iron": {
+            "stock": 36133,
+            "index": 83
+          },
+          "textiles": {
+            "stock": 77040,
+            "index": 83
+          },
+          "materials": {
+            "stock": 33689,
+            "index": 83
+          },
+          "coal": {
+            "stock": 39417,
+            "index": 83
+          }
+        },
+        "investment": 490680,
+        "facilities": 14,
+        "eventsConfigured": [],
+        "eventsTriggered": [],
+        "lands": 14,
+        "taxPerDay": 24782,
+        "netPerDay": 648,
+        "price": 83,
+        "ending": null
+      },
+      {
+        "date": "1813-01-01T00:00:00.000Z",
+        "treasury": 1713146,
+        "food": 1710517,
+        "equipment": 107115,
+        "ore": 0,
+        "population": 342478,
+        "workers": 212325,
+        "soldiers": 28800,
+        "losses": 0,
+        "unrest": 60,
+        "legitimacy": 100,
+        "regime": "republic",
+        "civilWar": false,
+        "capitalController": "fr",
+        "capital": "paris",
+        "fatigue": 0,
+        "ongoingWars": [],
+        "finance": {
+          "debt": 0,
+          "credit": 100,
+          "defaults": 0,
+          "collection": 1,
+          "inventoryCapacity": 2119215
+        },
+        "government": {
+          "capital": "paris",
+          "seat": "paris",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 88,
+          "controller": null
+        },
+        "frenchRegime": "republic",
+        "worldWars": {},
+        "nationalEvents": {
+          "estates": {
+            "choice": "assembly",
+            "opened": "1789-05-05T00:00:00.000Z",
+            "resolvedAt": "1789-05-19T00:00:00.000Z"
+          },
+          "war1792": {
+            "choice": "negotiate",
+            "opened": "1792-04-20T00:00:00.000Z",
+            "resolvedAt": "1792-05-04T00:00:00.000Z"
+          },
+          "convention": {
+            "choice": "republic",
+            "opened": "1792-09-21T00:00:00.000Z",
+            "resolvedAt": "1792-10-05T00:00:00.000Z"
+          },
+          "directory": {
+            "choice": "representative",
+            "opened": "1795-11-02T00:00:00.000Z",
+            "resolvedAt": "1795-11-16T00:00:00.000Z"
+          },
+          "napoleon": {
+            "choice": "commission",
+            "opened": "1796-03-02T00:00:00.000Z",
+            "resolvedAt": "1796-03-16T00:00:00.000Z"
+          }
+        },
+        "labor": {
+          "employed": 207669,
+          "unemployment": 4510,
+          "industryWorkers": 7121
+        },
+        "monthPopulationChange": {
+          "births": 973,
+          "deaths": 738,
+          "migrants": 0,
+          "crossBorder": 0
+        },
+        "goods": {
+          "food": {
+            "stock": 1710517,
+            "index": 83
+          },
+          "equipment": {
+            "stock": 107115,
+            "index": 83
+          },
+          "ore": {
+            "stock": 0,
+            "index": 172
+          },
+          "timber": {
+            "stock": 54307,
+            "index": 83
+          },
+          "iron": {
+            "stock": 36297,
+            "index": 83
+          },
+          "textiles": {
+            "stock": 61931,
+            "index": 83
+          },
+          "materials": {
+            "stock": 33949,
+            "index": 83
+          },
+          "coal": {
+            "stock": 39677,
+            "index": 83
+          }
+        },
+        "investment": 490680,
+        "facilities": 14,
+        "eventsConfigured": [],
+        "eventsTriggered": [],
+        "lands": 14,
+        "taxPerDay": 24981,
+        "netPerDay": 668,
+        "price": 83,
+        "ending": null
+      },
+      {
+        "date": "1814-01-06T00:00:00.000Z",
+        "treasury": 1963461,
+        "food": 1669126,
+        "equipment": 107925,
+        "ore": 0,
+        "population": 345352,
+        "workers": 214108,
+        "soldiers": 28800,
+        "losses": 0,
+        "unrest": 60,
+        "legitimacy": 100,
+        "regime": "republic",
+        "civilWar": false,
+        "capitalController": "fr",
+        "capital": "paris",
+        "fatigue": 0,
+        "ongoingWars": [],
+        "finance": {
+          "debt": 0,
+          "credit": 100,
+          "defaults": 0,
+          "collection": 1,
+          "inventoryCapacity": 2134760
+        },
+        "government": {
+          "capital": "paris",
+          "seat": "paris",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 88,
+          "controller": null
+        },
+        "frenchRegime": "republic",
+        "worldWars": {},
+        "nationalEvents": {
+          "estates": {
+            "choice": "assembly",
+            "opened": "1789-05-05T00:00:00.000Z",
+            "resolvedAt": "1789-05-19T00:00:00.000Z"
+          },
+          "war1792": {
+            "choice": "negotiate",
+            "opened": "1792-04-20T00:00:00.000Z",
+            "resolvedAt": "1792-05-04T00:00:00.000Z"
+          },
+          "convention": {
+            "choice": "republic",
+            "opened": "1792-09-21T00:00:00.000Z",
+            "resolvedAt": "1792-10-05T00:00:00.000Z"
+          },
+          "directory": {
+            "choice": "representative",
+            "opened": "1795-11-02T00:00:00.000Z",
+            "resolvedAt": "1795-11-16T00:00:00.000Z"
+          },
+          "napoleon": {
+            "choice": "commission",
+            "opened": "1796-03-02T00:00:00.000Z",
+            "resolvedAt": "1796-03-16T00:00:00.000Z"
+          }
+        },
+        "labor": {
+          "employed": 209535,
+          "unemployment": 4573,
+          "industryWorkers": 7123
+        },
+        "monthPopulationChange": {
+          "births": 986,
+          "deaths": 741,
+          "migrants": 0,
+          "crossBorder": 0
+        },
+        "goods": {
+          "food": {
+            "stock": 1669126,
+            "index": 83
+          },
+          "equipment": {
+            "stock": 107925,
+            "index": 83
+          },
+          "ore": {
+            "stock": 0,
+            "index": 172
+          },
+          "timber": {
+            "stock": 54615,
+            "index": 83
+          },
+          "iron": {
+            "stock": 36701,
+            "index": 83
+          },
+          "textiles": {
+            "stock": 42099,
+            "index": 83
+          },
+          "materials": {
+            "stock": 34257,
+            "index": 83
+          },
+          "coal": {
+            "stock": 39985,
+            "index": 83
+          }
+        },
+        "investment": 490680,
+        "facilities": 14,
+        "eventsConfigured": [],
+        "eventsTriggered": [],
+        "lands": 14,
+        "taxPerDay": 25216,
+        "netPerDay": 691,
+        "price": 83,
+        "ending": null
+      },
+      {
+        "date": "1815-01-01T00:00:00.000Z",
+        "treasury": 2206960,
+        "food": 1745069,
+        "equipment": 108630,
+        "ore": 0,
+        "population": 348294,
+        "workers": 215933,
+        "soldiers": 28800,
+        "losses": 0,
+        "unrest": 60,
+        "legitimacy": 100,
+        "regime": "republic",
+        "civilWar": false,
+        "capitalController": "fr",
+        "capital": "paris",
+        "fatigue": 0,
+        "ongoingWars": [],
+        "finance": {
+          "debt": 0,
+          "credit": 100,
+          "defaults": 0,
+          "collection": 1,
+          "inventoryCapacity": 2148275
+        },
+        "government": {
+          "capital": "paris",
+          "seat": "paris",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 88,
+          "controller": null
+        },
+        "frenchRegime": "republic",
+        "worldWars": {},
+        "nationalEvents": {
+          "estates": {
+            "choice": "assembly",
+            "opened": "1789-05-05T00:00:00.000Z",
+            "resolvedAt": "1789-05-19T00:00:00.000Z"
+          },
+          "war1792": {
+            "choice": "negotiate",
+            "opened": "1792-04-20T00:00:00.000Z",
+            "resolvedAt": "1792-05-04T00:00:00.000Z"
+          },
+          "convention": {
+            "choice": "republic",
+            "opened": "1792-09-21T00:00:00.000Z",
+            "resolvedAt": "1792-10-05T00:00:00.000Z"
+          },
+          "directory": {
+            "choice": "representative",
+            "opened": "1795-11-02T00:00:00.000Z",
+            "resolvedAt": "1795-11-16T00:00:00.000Z"
+          },
+          "napoleon": {
+            "choice": "commission",
+            "opened": "1796-03-02T00:00:00.000Z",
+            "resolvedAt": "1796-03-16T00:00:00.000Z"
+          }
+        },
+        "labor": {
+          "employed": 211158,
+          "unemployment": 4627,
+          "industryWorkers": 7125
+        },
+        "monthPopulationChange": {
+          "births": 990,
+          "deaths": 751,
+          "migrants": 0,
+          "crossBorder": 0
+        },
+        "goods": {
+          "food": {
+            "stock": 1745069,
+            "index": 83
+          },
+          "equipment": {
+            "stock": 108630,
+            "index": 83
+          },
+          "ore": {
+            "stock": 0,
+            "index": 172
+          },
+          "timber": {
+            "stock": 54884,
+            "index": 83
+          },
+          "iron": {
+            "stock": 36940,
+            "index": 83
+          },
+          "textiles": {
+            "stock": 32052,
+            "index": 83
+          },
+          "materials": {
+            "stock": 34526,
+            "index": 83
+          },
+          "coal": {
+            "stock": 40254,
+            "index": 83
+          }
+        },
+        "investment": 490680,
+        "facilities": 14,
+        "eventsConfigured": [],
+        "eventsTriggered": [],
+        "lands": 14,
+        "taxPerDay": 25420,
+        "netPerDay": 749,
+        "price": 83,
+        "ending": null
+      },
+      {
+        "date": "1815-12-31T23:00:00.000Z",
+        "treasury": 2446830,
+        "food": 1774095,
+        "equipment": 109387,
+        "ore": 0,
+        "population": 350966,
+        "workers": 217589,
+        "soldiers": 28800,
+        "losses": 0,
+        "unrest": 60,
+        "legitimacy": 100,
+        "regime": "republic",
+        "civilWar": false,
+        "capitalController": "fr",
+        "capital": "paris",
+        "fatigue": 0,
+        "ongoingWars": [],
+        "finance": {
+          "debt": 0,
+          "credit": 100,
+          "defaults": 0,
+          "collection": 1,
+          "inventoryCapacity": 2162830
+        },
+        "government": {
+          "capital": "paris",
+          "seat": "paris",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 88,
+          "controller": null
+        },
+        "frenchRegime": "republic",
+        "worldWars": {},
+        "nationalEvents": {
+          "estates": {
+            "choice": "assembly",
+            "opened": "1789-05-05T00:00:00.000Z",
+            "resolvedAt": "1789-05-19T00:00:00.000Z"
+          },
+          "war1792": {
+            "choice": "negotiate",
+            "opened": "1792-04-20T00:00:00.000Z",
+            "resolvedAt": "1792-05-04T00:00:00.000Z"
+          },
+          "convention": {
+            "choice": "republic",
+            "opened": "1792-09-21T00:00:00.000Z",
+            "resolvedAt": "1792-10-05T00:00:00.000Z"
+          },
+          "directory": {
+            "choice": "representative",
+            "opened": "1795-11-02T00:00:00.000Z",
+            "resolvedAt": "1795-11-16T00:00:00.000Z"
+          },
+          "napoleon": {
+            "choice": "commission",
+            "opened": "1796-03-02T00:00:00.000Z",
+            "resolvedAt": "1796-03-16T00:00:00.000Z"
+          }
+        },
+        "labor": {
+          "employed": 212903,
+          "unemployment": 4686,
+          "industryWorkers": 7127
+        },
+        "monthPopulationChange": {
+          "births": 1002,
+          "deaths": 755,
+          "migrants": 0,
+          "crossBorder": 0
+        },
+        "goods": {
+          "food": {
+            "stock": 1774095,
+            "index": 83
+          },
+          "equipment": {
+            "stock": 109387,
+            "index": 83
+          },
+          "ore": {
+            "stock": 0,
+            "index": 172
+          },
+          "timber": {
+            "stock": 55172,
+            "index": 83
+          },
+          "iron": {
+            "stock": 37258,
+            "index": 83
+          },
+          "textiles": {
+            "stock": 31127,
+            "index": 84
+          },
+          "materials": {
+            "stock": 34814,
+            "index": 83
+          },
+          "coal": {
+            "stock": 40542,
+            "index": 83
+          }
+        },
+        "investment": 490680,
+        "facilities": 14,
+        "eventsConfigured": [],
+        "eventsTriggered": [],
+        "lands": 14,
+        "taxPerDay": 25636,
+        "netPerDay": 733,
+        "price": 83,
+        "ending": "survival"
+      }
+    ],
+    "countries": [
+      {
+        "id": "fr",
+        "name": "フランス王国",
+        "ownedProvinces": 14,
+        "controlledProvinces": 14,
+        "soldiers": 28800,
+        "ships": 26,
+        "treasury": 2446830,
+        "population": 350966,
+        "fatigue": 0,
+        "atWarWithPlayer": null
+      },
+      {
+        "id": "rev",
+        "name": "フランス革命派",
+        "ownedProvinces": 0,
+        "controlledProvinces": 0,
+        "soldiers": 0,
+        "ships": 0,
+        "treasury": null,
+        "population": 0,
+        "fatigue": null,
+        "atWarWithPlayer": null
+      },
+      {
+        "id": "gb",
+        "name": "グレートブリテン王国",
+        "ownedProvinces": 4,
+        "controlledProvinces": 4,
+        "soldiers": 12600,
+        "ships": 36,
+        "treasury": 1683846,
+        "population": 121608,
+        "fatigue": 0,
+        "atWarWithPlayer": false
+      },
+      {
+        "id": "ie",
+        "name": "アイルランド王国",
+        "ownedProvinces": 1,
+        "controlledProvinces": 1,
+        "soldiers": 0,
+        "ships": 0,
+        "treasury": 470744,
+        "population": 52636,
+        "fatigue": 0,
+        "atWarWithPlayer": false
+      },
+      {
+        "id": "es",
+        "name": "スペイン王国",
+        "ownedProvinces": 8,
+        "controlledProvinces": 8,
+        "soldiers": 13400,
+        "ships": 19,
+        "treasury": 1599214,
+        "population": 131550,
+        "fatigue": 0,
+        "atWarWithPlayer": false
+      },
+      {
+        "id": "pt",
+        "name": "ポルトガル王国",
+        "ownedProvinces": 2,
+        "controlledProvinces": 2,
+        "soldiers": 0,
+        "ships": 6,
+        "treasury": 213484,
+        "population": 37591,
+        "fatigue": 0,
+        "atWarWithPlayer": false
+      },
+      {
+        "id": "nl",
+        "name": "ネーデルラント連邦共和国",
+        "ownedProvinces": 1,
+        "controlledProvinces": 1,
+        "soldiers": 0,
+        "ships": 6,
+        "treasury": 1041861,
+        "population": 25069,
+        "fatigue": 0,
+        "atWarWithPlayer": false
+      },
+      {
+        "id": "at",
+        "name": "ハプスブルク君主国",
+        "ownedProvinces": 10,
+        "controlledProvinces": 10,
+        "soldiers": 21000,
+        "ships": 0,
+        "treasury": 4882001,
+        "population": 288278,
+        "fatigue": 0,
+        "atWarWithPlayer": false
+      },
+      {
+        "id": "hre",
+        "name": "神聖ローマ帝国諸邦",
+        "ownedProvinces": 6,
+        "controlledProvinces": 6,
+        "soldiers": 3400,
+        "ships": 0,
+        "treasury": 3301267,
+        "population": 175521,
+        "fatigue": 0,
+        "atWarWithPlayer": false
+      },
+      {
+        "id": "pr",
+        "name": "プロイセン王国",
+        "ownedProvinces": 4,
+        "controlledProvinces": 4,
+        "soldiers": 12000,
+        "ships": 3,
+        "treasury": 1764917,
+        "population": 70209,
+        "fatigue": 0,
+        "atWarWithPlayer": false
+      },
+      {
+        "id": "ch",
+        "name": "スイス盟約者団",
+        "ownedProvinces": 1,
+        "controlledProvinces": 1,
+        "soldiers": 0,
+        "ships": 0,
+        "treasury": 482180,
+        "population": 20052,
+        "fatigue": 0,
+        "atWarWithPlayer": false
+      },
+      {
+        "id": "sa",
+        "name": "サルデーニャ王国",
+        "ownedProvinces": 2,
+        "controlledProvinces": 2,
+        "soldiers": 0,
+        "ships": 0,
+        "treasury": 572426,
+        "population": 42602,
+        "fatigue": 0,
+        "atWarWithPlayer": false
+      },
+      {
+        "id": "it",
+        "name": "イタリア諸邦",
+        "ownedProvinces": 4,
+        "controlledProvinces": 4,
+        "soldiers": 0,
+        "ships": 0,
+        "treasury": 901967,
+        "population": 81410,
+        "fatigue": 0,
+        "atWarWithPlayer": false
+      },
+      {
+        "id": "nap",
+        "name": "ナポリ王国",
+        "ownedProvinces": 7,
+        "controlledProvinces": 7,
+        "soldiers": 0,
+        "ships": 0,
+        "treasury": 1120036,
+        "population": 73879,
+        "fatigue": 0,
+        "atWarWithPlayer": false
+      },
+      {
+        "id": "dk",
+        "name": "デンマーク＝ノルウェー",
+        "ownedProvinces": 7,
+        "controlledProvinces": 7,
+        "soldiers": 0,
+        "ships": 0,
+        "treasury": 415957,
+        "population": 28648,
+        "fatigue": 0,
+        "atWarWithPlayer": false
+      },
+      {
+        "id": "se",
+        "name": "スウェーデン王国",
+        "ownedProvinces": 14,
+        "controlledProvinces": 14,
+        "soldiers": 7600,
+        "ships": 0,
+        "treasury": 0,
+        "population": 40172,
+        "fatigue": 0,
+        "atWarWithPlayer": false
+      },
+      {
+        "id": "pl",
+        "name": "ポーランド＝リトアニア共和国",
+        "ownedProvinces": 9,
+        "controlledProvinces": 9,
+        "soldiers": 8200,
+        "ships": 0,
+        "treasury": 238482,
+        "population": 108842,
+        "fatigue": 0,
+        "atWarWithPlayer": false
+      },
+      {
+        "id": "ru",
+        "name": "ロシア帝国",
+        "ownedProvinces": 19,
+        "controlledProvinces": 19,
+        "soldiers": 15934,
+        "ships": 14,
+        "treasury": 6378547,
+        "population": 412245,
+        "fatigue": 0,
+        "atWarWithPlayer": false
+      },
+      {
+        "id": "cu",
+        "name": "クールラント公国",
+        "ownedProvinces": 1,
+        "controlledProvinces": 1,
+        "soldiers": 0,
+        "ships": 0,
+        "treasury": 31808,
+        "population": 6796,
+        "fatigue": 0,
+        "atWarWithPlayer": false
+      },
+      {
+        "id": "md",
+        "name": "モルダヴィア公国",
+        "ownedProvinces": 1,
+        "controlledProvinces": 1,
+        "soldiers": 0,
+        "ships": 0,
+        "treasury": 59282,
+        "population": 8667,
+        "fatigue": 0,
+        "atWarWithPlayer": false
+      },
+      {
+        "id": "wa",
+        "name": "ワラキア公国",
+        "ownedProvinces": 1,
+        "controlledProvinces": 1,
+        "soldiers": 0,
+        "ships": 0,
+        "treasury": 48458,
+        "population": 18593,
+        "fatigue": 0,
+        "atWarWithPlayer": false
+      },
+      {
+        "id": "ot",
+        "name": "オスマン帝国",
+        "ownedProvinces": 6,
+        "controlledProvinces": 6,
+        "soldiers": 0,
+        "ships": 0,
+        "treasury": 5885269,
+        "population": 300309,
+        "fatigue": 0,
+        "atWarWithPlayer": false
+      }
+    ],
+    "seed": 1790,
+    "worldActions": {
+      "construction": 201,
+      "trade": 4875,
+      "war": 4,
+      "battle": 1,
+      "alliance": 4,
+      "reform": 25,
+      "peace": 4,
+      "reinforcement": 2
+    },
+    "thirdCountryPeace": [
+      [
+        "at",
+        "ot"
+      ],
+      [
+        "ru",
+        "se"
+      ],
+      [
+        "pl",
+        "ru"
+      ],
+      [
+        "ot",
+        "ru"
+      ]
+    ],
+    "worldWarsEnding": [],
+    "publicProjects": [
+      {
+        "provinceId": "lille",
+        "type": "farm",
+        "completedAt": "1789-02-12T00:00:00.000Z",
+        "consumed": 1800
+      },
+      {
+        "provinceId": "paris",
+        "type": "weaving",
+        "completedAt": "1789-03-10T00:00:00.000Z",
+        "consumed": 2800
+      },
+      {
+        "provinceId": "lyon",
+        "type": "ironworks",
+        "completedAt": "1789-05-06T00:00:00.000Z",
+        "consumed": 6300
+      }
+    ],
+    "finalSaveSha256": "67bcc70ffa54493d2c6e59667fa49f0e2764284b054ff76bc046dba69f7d08f0"
+  }
+}

@@ -134,6 +134,7 @@ export function createMaritimePanel(initial, send) {
   }
 
   function renderTrade() {
+    seaOptions(goodInput, Object.entries(state.goods).map(([id, good]) => [id, good.name]));
     const prior = partnerInput.value;
     seaOptions(partnerInput, state.markets.map(row => [row.id, row.name]));
     if (prior !== partnerInput.value || !units.value) setDefaultQuantity();

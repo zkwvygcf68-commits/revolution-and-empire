@@ -1,0 +1,107 @@
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-isolation=none tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs
+
+✔ all 21 territorial countries have player-independent opening accounts and POP totals (754.7656ms)
+✔ daily deficit issues bonds or restructures after the loss of credit (2110.60828ms)
+✔ England grain trade conserves goods and payments across two sovereign ledgers (931.618763ms)
+✔ temporary loss of London reduces tax and legitimacy, postpones elections, and changes the ending (989.946688ms)
+✔ France can change political institutions when the player governs Britain (877.787088ms)
+✔ inactive dates alone leave war fatigue low while losses and occupation increase it (38633.689903ms)
+✔ revolution splits population and stores and can take over a government (600.067986ms)
+✔ v5 save retains the player ledger and the new format retains pending events and constitutional state (610.844509ms)
+✔ army AI marches to a weakly held front and the resulting battle records real losses (1261.974319ms)
+✔ the six campaigns have the same country-pair table, armies and fleets at opening (533.447662ms)
+✔ world diplomacy authorizes the selected sovereign and exposes alliance and truce state (144.039ms)
+✔ third-country AI fights, makes peace and pursues trade, construction and reform independently (4708.322292ms)
+✔ a bilateral settlement preserves a third party occupation and a separate war (107.225464ms)
+✔ world relations migrate from v6 and preserve identical seeded results on resume (2690.490809ms)
+✔ season change route forecast agrees with the hourly march (522.402953ms)
+✔ the first census reconciles classified POPs, births, deaths, labor and national accounts (2709.898476ms)
+✔ military factories consume real intermediate goods and slow down when iron runs short (605.811779ms)
+✔ new industrial goods cross a border once, with exact matching payments and quantities (279.613958ms)
+✔ grand construction has physical duration, ordered work and material shortages (5527.143746ms)
+✔ a v7 migration adds census and product stocks while retaining the old balance and territory (489.935369ms)
+✔ a saved grand construction and population resume deterministically across two new censuses (18064.862661ms)
+✔ territorial cession transfers residents and workers exactly once after a recent mobilization (250.554246ms)
+✔ private investment funds a real project without charging the public treasury (372.02879ms)
+✔ food distress drives migration across a peaceful border without creating population (331.337671ms)
+✔ occupied households retain part of their harvest without restoring the lost tax base (453.719152ms)
+✔ module sources rebuild the deployed HTML byte for byte (1779.32621ms)
+✔ manual periodic clock, auto-stop on the conditional 1792 war decision, and resume (283.272391ms)
+✔ map owns stable connected provinces and grand modes use their own ports and armies (192.419523ms)
+✔ first-day player treasury and food reconcile with daily net and flows (313.13869ms)
+✔ war interrupts a paid grain contract and affects inventory, price and supply (703.898062ms)
+✔ route validation, blockade, and repeatable save/resume during sea transport (474.271877ms)
+✔ construction, focus effects and branch locks use the Worker command and tick path (5925.693526ms)
+✔ v4 saves acquire maritime defaults and incompatible scenario saves are rejected (281.951603ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 95386.17385
+
+> revolution-and-empire@0.0.0 test:diagnostics
+> node tests/phase0/diagnostics.test.mjs
+
+✔ P0-1: different countries inherit identical civilian population and productive labor (506.964186ms)
+✔ P0-1/P0-5: occupation leaves British tax unchanged and does not gate elections or survival (417.704717ms)
+✔ P0-2: state contains one complete economy and a player-relative opponent registry (168.399223ms)
+✔ P0-2: imports debit currency and credit goods but the foreign seller has no inventory ledger (731.355062ms)
+✔ P0-3: grand campaigns load neither national events nor Napoleon succession paths (500.3405ms)
+✔ P0-4: enemy fatigue alone reaches defense, peace, and 100 without casualties or occupation (10478.792749ms)
+✔ phase report matches the externally supplied observations (76.50062ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12918.200232
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (6054.589631ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (4783.658665ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (6404.379083ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (4100.411532ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (5792.942545ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (7807.524581ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (5348.101106ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 40691.804546
+
+旧公開コミット d02e702 で生成したv7セーブを移行
+grand-fr v7 → v8 OK
+
+旧公開コミット d02e702 で生成したv7セーブを移行
+grand-gb v7 → v8 OK
+
+旧公開コミット d02e702 で生成したv7セーブを移行
+grand-es v7 → v8 OK
+
+旧公開コミット d02e702 で生成したv7セーブを移行
+grand-at v7 → v8 OK
+
+旧公開コミット d02e702 で生成したv7セーブを移行
+grand-pr v7 → v8 OK
+
+旧公開コミット d02e702 で生成したv7セーブを移行
+grand-ru v7 → v8 OK
+
+旧公開コミット d02e702 で生成したv7セーブを移行
+1792 v7 → v8 OK
+
+旧公開コミット d02e702 で生成したv7セーブを移行
+directory v7 → v8 OK

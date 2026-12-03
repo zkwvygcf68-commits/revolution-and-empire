@@ -1,9 +1,11 @@
+import { initializeIndustryAssets, restoreOpeningIndustry } from './industry.js';
+import { restorePopulation } from './population.js';
 import { bilateral, synchronizeRelations, worldDay } from './relations.js';
 import { HOUR_MS, SPEEDS } from './world.js';
 import { ROAD_FACTORS } from './military.js';
 import { refreshPoliticalIdentity } from './politics.js';
 
-const SAVE_VERSION = 7;
+const SAVE_VERSION = 8;
 const militaryFields = ['depots', 'militaryHours', 'nextBattleId'];
 const economyFields = ['account', 'rates', 'treatyTax', 'lastSettledDay', 'distribution', 'revision'];
 const societyFields = ['day', 'laws', 'events', 'revision', 'civilWar', 'nextRebel'];
@@ -27,7 +29,7 @@ export function createSave(world) {
     politics: world.politics
       ? { regimeId: world.politics.regimeId, paths: world.politics.paths, ...pickSaveFields(world.politics, politicsFields) } : null,
     nationals: world.nations?.states ?? null, history: world.history ?? null,
-    relations: world.relations ?? null,
+    relations: world.relations ?? null, population: world.population ?? null,
     foreignConstruction: [...world.foreignConstruction].map(([id, projects]) => [id, [...projects]]),
     strategy: world.strategy ? pickSaveFields(world.strategy, strategyFields) : null,
     maritime: world.maritime ? pickSaveFields(world.maritime, maritimeFields) : null,
@@ -61,7 +63,7 @@ function restoreFields(target, saved, fields) {
 
 export function restoreSave(world, save) {
   const { military, economy, society, diplomacy, construction, formation } = world;
-  if (![1, 2, 3, 4, 5, 6, SAVE_VERSION].includes(save?.version) || save.scenarioId !== world.definitions.scenario.id ||
+  if (![1, 2, 3, 4, 5, 6, 7, SAVE_VERSION].includes(save?.version) || save.scenarioId !== world.definitions.scenario.id ||
       !Number.isSafeInteger(save.time?.timestamp) || save.time.timestamp % HOUR_MS ||
       save.time.timestamp < world.time.timestamp || save.time.timestamp > world.end ||
       !SPEEDS.includes(save.time.speed) || typeof save.time.ended !== 'boolean' ||
@@ -131,6 +133,13 @@ export function restoreSave(world, save) {
   }
   if (world.nations) restoreNationalState(world, save);
   if (world.relations) restoreRelations(world, save);
+  if (world.population) {
+    if (save.version < 8) {
+      initializeIndustryAssets(world);
+      restoreOpeningIndustry(world);
+    }
+    restorePopulation(world, save.version >= 8 ? save.population : null);
+  }
   const politics = world.politics;
   if (!politics) return;
   if (save.version === 1) {

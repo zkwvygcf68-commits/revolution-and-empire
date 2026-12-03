@@ -149,7 +149,9 @@ test('construction, focus effects and branch locks use the Worker command and ti
   assert.equal(session.message('tick').economy.account.treasury, treasury - 12400 + 4000);
   assert.ok(session.command({ type: 'strategy-focus', id: 'relief' }, 'strategy-result').result.title);
   advance(session, 36);
-  advance(session, 24);
+  session.command({ type: 'set-speed', speed: 24 });
+  const [[, project]] = session.snapshot().construction.projects;
+  advance(session, project.hours + 24);
   assert.ok(session.message('tick').economy.flows.farmOutput > 0);
   assert.match(session.command({ type: 'strategy-focus', id: 'defend' }, 'strategy-result').result.error, /対立するルート/);
 });
@@ -161,7 +163,7 @@ test('v4 saves acquire maritime defaults and incompatible scenario saves are rej
   delete old.maritime;
   const migrated = await open('grand-gb', old);
   assert.equal(migrated.ready.restored, true);
-  assert.equal(migrated.snapshot().version, 7);
+  assert.equal(migrated.snapshot().version, 8);
   assert.ok(migrated.ready.maritime.fleets.length);
   const foreign = await open('grand-es', old);
   assert.equal(foreign.ready.restored, false);

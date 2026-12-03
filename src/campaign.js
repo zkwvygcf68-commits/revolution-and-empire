@@ -1,3 +1,5 @@
+import { setupIndustry } from './industry.js';
+import { setupPopulation } from './population.js';
 import { setupRelations } from './relations.js';
 import { grandOutcome, nationalRegions, setupNations } from './nations.js';
 import { setupHistory } from './history.js';
@@ -63,7 +65,7 @@ export function createCampaign(definitions, mode, seed) {
     rates: { ...economy.rates, foodPerWorker: scenario.foodPerWorker } } : economy);
   setupSociety(world, short ? { ...society, regions: society.regions.map(region => region.id === 'paris-basin'
     ? { ...region, initial: scenario.parisInitialUnrest, baseline: scenario.parisUnrestBaseline } : region) } : society);
-  setupConstruction(world, construction);
+  setupConstruction(world, construction, grand ? definitions.industry : null);
   setupFormation(world, formation);
   setupDiplomacy(world, diplomacy);
   if (politics) {
@@ -79,6 +81,8 @@ export function createCampaign(definitions, mode, seed) {
     setupNations(world, definitions.nations, maritime);
     setupHistory(world, definitions.history);
     setupRelations(world, definitions.relations, seed);
+    setupIndustry(world, definitions.industry);
+    setupPopulation(world, definitions.industry);
   }
   if (short || grand) {
     world.campaign = { outcome: null, opening: campaignMeasures(world), journal: [], nextEntry: 0 };

@@ -34,8 +34,64 @@ function balance(value, formatter) {
   return { text: signed(value, formatter), negative: value < 0 };
 }
 
+function showIndustry(industry) {
+  const details = byId('industry-market');
+  details.hidden = !industry;
+  if (!industry) return;
+  const input = byId('industry-region');
+  const previous = input.value;
+  const signature = industry.regions.map(region => region.id).join('|');
+  if (input.dataset.regions !== signature) {
+    input.replaceChildren(new Option('国内市場', ''), ...industry.regions.map(region => new Option(region.name, region.id)));
+    if ([...input.options].some(option => option.value === previous)) input.value = previous;
+    input.dataset.regions = signature;
+  }
+  const render = () => {
+    const region = industry.regions.find(row => row.id === input.value);
+    const activity = industry.activity;
+    byId('industry-access').textContent = region ? '市場アクセス ' + region.access + '%。国の在庫で調達し、地域指数に輸送負担を反映します。' :
+      '価格指数の基準は100です。';
+    byId('industry-income').textContent = '就業 ' + numbers.format(activity?.employed ?? 0) + '・未就業 ' +
+      numbers.format(activity?.unemployment ?? 0) + '・産業賃金 ' + livres(activity?.wages ?? 0) +
+      '・家計資金 ' + livres(industry.householdFunds) + '・事業資金 ' + livres(industry.businessFunds) +
+      '・累計民間建設 ' + livres(industry.privateInvestments);
+    const table = byId('industry-goods');
+    table.replaceChildren(...Object.entries(industry.goods).map(([id, good]) => {
+      const row = document.createElement('tr');
+      const ledger = industry.inventories[id];
+      const shortage = ledger ? Math.max(0, ledger.demand - ledger.used) : 0;
+      const values = [good.name, region?.prices[id] ?? industry.market[id], numbers.format(industry.stocks[id]),
+        ledger ? numbers.format(ledger.produced) + ' / ' + numbers.format(shortage) : '—'];
+      for (const [index, value] of values.entries()) {
+        const cell = document.createElement(index ? 'td' : 'th');
+        if (!index) cell.scope = 'row';
+        cell.textContent = String(value);
+        row.append(cell);
+      }
+      return row;
+    }));
+    const sites = (activity?.sites ?? []).filter(site => (!region || site.provinceId === region.id));
+    const places = new Map(industry.regions.map(row => [row.id, row.name]));
+    byId('industry-sites').replaceChildren(...sites.map(site => {
+      const row = document.createElement('li');
+      const list = data => Object.entries(data).map(([id, amount]) => industry.goods[id].name + ' ' + numbers.format(amount)).join('・');
+      row.textContent = (places.get(site.provinceId) ?? site.provinceId) + '　' + site.name + (site.private ? '・民間' : '') +
+        '　稼働 ' + site.operation + '%、雇用 ' + numbers.format(site.workers) + ' / ' + numbers.format(site.jobs) +
+        (site.bottleneck ? '、不足要因 ' + site.bottleneck : '');
+      const detail = document.createElement('p');
+      detail.textContent = (Object.keys(site.inputs).length ? '投入 ' + list(site.inputs) + ' ／ ' : '') + '産出 ' + list(site.outputs);
+      row.append(detail);
+      return row;
+    }));
+  };
+  input.onchange = render;
+  if (details.open) render();
+  details.ontoggle = () => { if (details.open) render(); };
+}
+
 function overview(view) {
   const { account, flows, distribution, price, finance } = view;
+  showIndustry(view.industry);
   const treasury = byId('econ-treasury');
   treasury.textContent = livres(account.treasury);
   treasury.classList.toggle('negative', account.treasury < 0);
@@ -69,6 +125,7 @@ function overview(view) {
     ['国庫の増減', balance(flows.net, livres)],
     ['食料生産', kg(flows.foodProduced)],
     ...(flows.farmOutput ? [['うち農場', kg(flows.farmOutput)]] : []),
+    ...(flows.subsistence ? [['うち占領地の住民が自家消費', kg(flows.subsistence)]] : []),
     ['民間の食料需要', kg(flows.civilianFood)],
     ['軍の食料需要', kg(flows.armyFood)],
     ['食料の過不足', balance(flows.foodNet, kg)],

@@ -2,7 +2,7 @@ const node = id => document.getElementById(id);
 const socialNumbers = new Intl.NumberFormat('ja-JP');
 const format = value => socialNumbers.format(Math.round(value));
 const sign = value => `${value > 0 ? '+' : ''}${format(value)}`;
-const causeNames = { food: '食料', tax: '税', levy: '徴兵', law: '法律', backlash: '反発', war: '戦争疲弊' };
+const causeNames = { food: '食料', tax: '税', levy: '徴兵', law: '法律', backlash: '反発', war: '戦争疲弊', jobs: '失業' };
 const causeDescription = causes => Object.entries(causes).filter(([, value]) => Math.abs(Math.round(value)) > 0)
   .map(([key, value]) => `${causeNames[key]} ${sign(value)}`).join(' ／ ');
 
@@ -30,7 +30,29 @@ export function createSocietyPanel(initial, send) {
     notice.textContent = `内政・${state.phase}`;
   }
 
+  function renderDemographics(data) {
+    node('demographics').hidden = !data;
+    if (!data) return;
+    const changes = data.changes;
+    node('demographics-summary').textContent = data.culture + '・' + data.faith +
+      (changes ? ' ／ 前月の国内 出生 ' + format(changes.births) + '・死亡 ' + format(changes.deaths) +
+        '・国内移住 ' + format(changes.migrants) + '・国外純移動 ' + sign(changes.crossBorder ?? 0) : '');
+    node('demographics-pops').replaceChildren(...data.groups.map(group => {
+      const row = document.createElement('tr');
+      const values = [group.name, format(group.size) + ' / ' + format(group.workers),
+        group.literacy + '%', format(group.income) + ' / ' + group.living];
+      for (const [index, value] of values.entries()) {
+        const cell = document.createElement(index ? 'td' : 'th');
+        if (!index) cell.scope = 'row';
+        cell.textContent = value;
+        row.append(cell);
+      }
+      return row;
+    }));
+  }
+
   function renderPopulation(area) {
+    renderDemographics(area.demographics);
     node('society-pops').replaceChildren(...area.populations.map(pop => {
       const row = document.createElement('tr');
       const title = document.createElement('th');

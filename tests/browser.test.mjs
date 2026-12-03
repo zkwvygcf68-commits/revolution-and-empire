@@ -73,7 +73,7 @@ test('phone landscape keeps the country and suspended date after save, reload, a
     assert.ok(await button('時間を進める').isVisible());
     const data = await page.evaluate(() => JSON.parse(localStorage.getItem('revolution-and-empire:save:grand-gb')));
     assert.equal(data.scenarioId, 'grand-gb');
-    assert.equal(data.version, 7);
+    assert.equal(data.version, 8);
     assert.equal(data.time.paused, true);
     assert.deepEqual(errors, []);
   } finally {
@@ -96,6 +96,35 @@ test('phone landscape can open each new nation and conclude a defensive alliance
     await page.getByRole('button', { name: '防衛同盟', exact: true }).click();
     await page.waitForFunction(() => document.querySelector('#diplomacy-status')?.textContent === '防衛同盟');
     assert.match(await page.locator('#world-alliances').textContent(), /ハプスブルク領・ロシア/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test('phone landscape shows regional prices, occupations and a staged construction estimate', async () => {
+  const { page, errors } = await open({ width: 844, height: 390 }, true);
+  const tab = name => page.getByRole('tab', { name, exact: true });
+  try {
+    await page.goto(url + '?scenario=grand&nation=fr');
+    await page.getByRole('button', { name: '作戦を立てる', exact: true }).click();
+    await tab('財政・徴兵').click();
+    await page.getByText('市場・生産', { exact: true }).click();
+    assert.equal(await page.locator('#industry-goods tr').count(), 8);
+    await page.locator('#industry-region').selectOption('paris');
+    assert.match(await page.locator('#industry-access').textContent(), /市場アクセス/);
+    await tab('内政・革命').click();
+    await page.getByText('職業・雇用・暮らし', { exact: true }).click();
+    assert.equal(await page.locator('#demographics-pops tr').count(), 12);
+    await tab('建設').click();
+    await page.locator('#construction-kind').selectOption('ironworks');
+    assert.match(await page.locator('#construction-cost').textContent(), /125日.*建築資材.*作業員/);
+    assert.match(await page.locator('#construction-effect').textContent(), /鉄鉱石.*石炭/);
+    await tab('海軍・通商').click();
+    await page.getByRole('button', { name: '輸入と禁輸', exact: true }).click();
+    assert.equal(await page.locator('#sea-good option').count(), 8);
+    await page.locator('#sea-good').selectOption('iron');
+    assert.ok(await page.locator('#sea-units').isVisible());
     assert.deepEqual(errors, []);
   } finally {
     await page.close();

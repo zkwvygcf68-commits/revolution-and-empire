@@ -24,6 +24,16 @@ function checkpoint(session, frame) {
   assert.equal(latest.treasury, account.treasury);
   assert.equal(latest.food, account.food);
   assert.equal(state.military.militaryHours, (frame.time.timestamp - opening) / HOUR_MS);
+  if (state.population && state.nationals) {
+    for (const national of Object.values(state.nationals)) {
+      assert.ok(national.account.civilianPopulation >= national.account.civilianWorkers && national.account.civilianWorkers >= 0);
+      assert.ok(Object.values(national.account).every(value => Number.isFinite(value) && value >= 0));
+      for (const goods of Object.values(national.inventories)) {
+        assert.equal(goods.start + goods.produced + goods.imports - goods.exports - goods.used - goods.spoilage - goods.discarded, goods.end);
+        assert.ok(goods.end >= 0 && goods.end <= goods.capacity);
+      }
+    }
+  }
   return {
     date: iso(frame.time.timestamp),
     treasury: account.treasury,
@@ -51,6 +61,16 @@ function checkpoint(session, frame) {
       worldWars: state.history.wars,
       nationalEvents: Object.fromEntries(Object.entries(state.history.events).map(([id, row]) =>
         [id, { choice: row.choice, opened: iso(row.opened), resolvedAt: row.resolvedAt ? iso(row.resolvedAt) : null }])),
+    } : {}),
+    ...(state.population ? {
+      labor: { employed: state.nationals[player].industry?.employed ?? null,
+        unemployment: state.nationals[player].industry?.unemployment ?? null,
+        industryWorkers: state.nationals[player].industry?.industrialWorkers ?? null },
+      monthPopulationChange: state.population.changes[player] ?? null,
+      goods: Object.fromEntries(Object.keys(state.nationals[player].market).map(good => [good,
+        { stock: account[good], index: state.nationals[player].market[good] }])),
+      investment: state.nationals[player].privateInvestments ?? 0,
+      facilities: state.economy.industries.filter(([, site]) => site.countryId === player).length,
     } : {}),
     eventsConfigured: session.inspect('world.strategy.nationalEvents.map(event => event.id)'),
     eventsTriggered: Object.keys(state.strategy.events),
@@ -84,13 +104,17 @@ function allNationRows(session, state, militaryPlayer) {
   });
 }
 
-export async function runBaseline(artifact, country, ai, seed) {
+export async function runBaseline(artifact, country, ai, seed, orders = []) {
   const start = performance.now();
   const session = await openWorker(artifact, { mode: 'grand-' + country, seed });
   assert.equal(session.time.timestamp, opening);
   const initial = checkpoint(session, session.ready);
   session.command({ type: 'strategy-ai-mode', mode: ai }, 'strategy-result');
   session.command({ type: 'set-speed', speed: 2400 });
+  for (const { command, response } of orders) {
+    const result = session.command(command, response).result;
+    assert.ok(!result.error, command.type + ': ' + result.error);
+  }
   const annual = [];
   const opponents = new Set();
   const control = new Map(session.ready.territory.map(row => [row.id, row.controllerId]));
@@ -153,6 +177,10 @@ export async function runBaseline(artifact, country, ai, seed) {
     ...(finalState.relations ? { seed: finalState.relations.seed, worldActions: finalState.relations.counts,
       thirdCountryPeace: Object.values(finalState.relations.pairs).filter(pair => pair.lastPeace && !pair.countries.includes(country)).map(pair => pair.countries),
       worldWarsEnding: Object.values(finalState.relations.pairs).filter(pair => pair.war).map(pair => pair.countries) } : {}),
+    ...(orders.length ? { publicProjects: finalState.construction.projects.flatMap(([, row]) => row.private ? [] : [{
+      provinceId: row.provinceId, type: row.type, completedAt: row.completedAt ? iso(row.completedAt) : null,
+      consumed: row.consumed ?? null,
+    }]) } : {}),
     finalSaveSha256: sha256(JSON.stringify(finalState)),
   };
 }

@@ -1,3 +1,5 @@
+import { industryByController, industryFinancialFlows, nationalIndustryContext, processIndustries } from './industry.js';
+import { reconcilePopulation, removeRegionalPopulation } from './population.js';
 import { HOUR_MS } from './world.js';
 import { maritimeUpkeep } from './maritime.js';
 import { recordTurningPoint } from './campaign.js';
@@ -111,24 +113,36 @@ export function updateGovernments(world) {
   }
 }
 
-function prepareNationalDay(world, id, timestamp) {
-  const { states, profiles, provinces } = world.nations;
+function territorialEconomy(world) {
+  const result = {};
+  const get = id => result[id] ??= { owned: 0, operating: 0, occupiedPeople: 0, occupiedLabor: 0 };
+  for (const area of world.territory) {
+    const size = world.nations.provinces[area.id].population;
+    const owner = get(area.ownerId);
+    owner.owned += size;
+    const home = area.ownerId === area.controllerId;
+    get(area.controllerId).operating += size * (home ? 1 : area.controllerId === 'rev' ? .28 : .12);
+    if (!home) {
+      owner.occupiedPeople += size;
+      owner.occupiedLabor += world.population?.provinces[area.id].workers ?? 0;
+    }
+  }
+  return result;
+}
+
+function prepareNationalDay(world, id, timestamp, indexed = industryByController(world), economyByCountry = territorialEconomy(world)) {
+  const { states, profiles } = world.nations;
   const nation = states[id];
   const profile = profiles[id] ?? { productivity: .65, credit: .2, population: 0 };
   const player = id === world.military.playerCountryId;
-  let owned = 0;
-  let operating = 0;
-  for (const area of world.territory) {
-    const size = provinces[area.id].population;
-    if (area.ownerId === id) owned += size;
-    if (area.controllerId === id) operating += size * (area.ownerId === id ? 1 : id === 'rev' ? .28 : .12);
-  }
+  const { owned = 0, operating = 0, occupiedPeople = 0, occupiedLabor = 0 } = economyByCountry[id] ?? {};
   const employment = owned ? Math.min(1.08, operating / owned) : id === 'rev' ? nation.government.administration : 0;
-  const { rates, industries, treatyTax } = world.economy;
+  const { rates, treatyTax } = world.economy;
   const totals = { food: 0, equipment: 0, ore: 0, revenue: 0 };
-  for (const { provinceId, output } of industries.values()) {
-    if (world.military.territory.get(provinceId).controllerId !== id) continue;
-    for (const key of Object.keys(totals)) totals[key] += output[key] ?? 0;
+  if (!world.industryRules) {
+    for (const [, { output }] of indexed[id] ?? []) {
+      for (const key of Object.keys(totals)) totals[key] += output[key] ?? 0;
+    }
   }
   let soldiers = 0;
   for (const army of world.military.troops.values()) if (army.countryId === id) soldiers += army.soldiers;
@@ -140,7 +154,8 @@ function prepareNationalDay(world, id, timestamp) {
   const taxPolicy = player ? rates.taxPerWorker / world.economy.baseTaxPerWorker *
     (world.politics?.taxEnacted ? world.politics.rules.taxMultiplier : 1) : 1;
   return { profile, nation, soldiers, employment, atWar, militaryDemand, season: rates.foodSeasonMultipliers[month],
-    totals, taxPolicy, navalUpkeep: maritimeUpkeep(world, id), infrastructure,
+    occupiedPeople, occupiedLabor, totals, industry: nationalIndustryContext(world, id, indexed[id] ?? [], atWar, rates.foodSeasonMultipliers[month]),
+    taxPolicy, navalUpkeep: maritimeUpkeep(world, id), infrastructure,
     landTax: player ? treatyTax : 0, civilWar: player && world.society.civilWar,
     canRestructure: nation.defaultAt === null || timestamp - nation.defaultAt >= 180 * nationDay };
 }
@@ -151,12 +166,16 @@ export function calculateNationalDay(context, account) {
   const labor = account.civilianWorkers * employment;
   const capitalRatio = nation.privateCapital / Math.max(1, profile.population * 3);
   const capitalFactor = 1 + .12 * capitalRatio / (1 + capitalRatio);
-  const output = labor * productivity * capitalFactor;
-  const income = Math.round(output * .9);
+  const industry = context.industry ? processIndustries(context.industry, account, labor,
+    context.forecastLaborRatio ?? 1) : null;
+  const sectorWorkers = (industry?.industrialWorkers ?? 0) + (industry?.constructionWorkers ?? 0);
+  const ruralLabor = Math.max(0, labor - sectorWorkers);
+  const output = (industry ? Math.max(0, industry.employed - sectorWorkers) / .967 : labor) * productivity * capitalFactor;
+  const income = Math.round(output * .9 + (industry?.wages ?? 0) + (industry?.constructionWorkers ?? 0) * .53);
   const taxBase = income * nation.government.administration * nation.taxReform;
   const baseTax = Math.round(taxBase * (profile.taxRate ?? .105));
   const tax = Math.max(0, Math.round(baseTax * context.taxPolicy) + Math.round(context.landTax * .12));
-  const buildingRevenue = Math.round(totals.revenue * .12 * employment * nation.government.administration);
+  const buildingRevenue = Math.round((industry ? Math.max(0, industry.profit) : totals.revenue * employment) * .12 * nation.government.administration);
   const upkeep = Math.round(militaryDemand * .165);
   const administrative = Math.round(account.civilianPopulation * .033 * nation.government.administration);
   const court = Math.round(administrative * (nation.regime === 'royal' ? .13 : .03));
@@ -187,31 +206,45 @@ export function calculateNationalDay(context, account) {
   const newCredit = nationLimit(nation.credit + (defaulted ? context.canRestructure ? -15 : -.12 : borrowing ? -.035 : .035), 8, 100);
   const currency = nationLimit(nation.currency + (defaulted ? context.canRestructure ? -.045 : -.00035 :
     borrowing ? -.0002 : (1 - nation.currency) * .002), .5, 1);
-  const farmOutput = Math.round(totals.food * employment * season * .19);
-  const oreProduced = Math.round(totals.ore * employment);
+  const farmOutput = industry?.produced.food ?? Math.round(totals.food * employment * season * .19);
+  const oreProduced = industry?.produced.ore ?? Math.round(totals.ore * employment);
   const oreAvailable = account.ore + oreProduced;
-  const factoryOutput = Math.min(Math.round(totals.equipment * employment * .42), oreAvailable * 2);
-  const production = { food: Math.round(labor * (.83 + profile.productivity * .27 + (profile.agriculture ?? 0)) * season) + farmOutput,
+  const factoryOutput = industry?.produced.equipment ?? Math.min(Math.round(totals.equipment * employment * .42), oreAvailable * 2);
+  const farmingRate = (.83 + profile.productivity * .27 + (profile.agriculture ?? 0)) * season;
+  // Local harvest under occupation feeds the households that still live there.
+  // It never raises taxable output or creates extra army rations.
+  const subsistence = Math.min(Math.round(context.occupiedPeople * .61),
+    Math.round(context.occupiedLabor * farmingRate * .80));
+  const production = { ...industry?.produced, food: Math.round(ruralLabor * farmingRate) + farmOutput + subsistence,
     equipment: Math.round(output * .005 * (profile.armament ?? 1)) + factoryOutput, ore: oreProduced };
   const demand = { food: Math.round(account.civilianPopulation * .61 + militaryDemand * .62),
-    equipment: Math.round(militaryDemand * .028 + account.civilianWorkers * .0013), ore: Math.ceil(factoryOutput / 2) };
+    equipment: Math.round(militaryDemand * .028 + account.civilianWorkers * .0013), ore: industry ? 0 : Math.ceil(factoryOutput / 2) };
+  const clothes = industry ? industryFinancialFlows(context.industry, account, income, tax) : null;
+  if (clothes) demand.textiles = clothes.textiles;
   const capacity = { food: Math.round((account.civilianPopulation * 5 + soldiers * 10 + context.infrastructure * 12000)),
     equipment: Math.round(account.civilianWorkers * .42 + context.infrastructure * 1800), ore: Math.round(account.civilianWorkers * .45 + context.infrastructure * 1200) };
   const inventories = {};
   const market = {};
   const next = { ...account, treasury };
-  for (const good of nationalGoods) {
+  const goods = context.industry?.rules.goods;
+  for (const good of goods ? Object.keys(goods) : nationalGoods) {
     const brought = nation.transfers.imports[good] ?? 0;
     const sent = nation.transfers.exports[good] ?? 0;
-    const start = account[good] - brought + sent;
-    const stock = account[good] + production[good];
-    const used = Math.min(stock, demand[good]);
-    const spoilage = Math.floor((stock - used) * (good === 'food' ? .006 : .0007));
-    const discarded = Math.max(0, stock - used - spoilage - capacity[good]);
+    const construction = nation.transfers.construction?.[good] ?? 0;
+    const start = account[good] - brought + sent + construction;
+    const produced = production[good] ?? 0;
+    const stock = account[good] + produced;
+    const industryUsed = industry?.consumed[good] ?? 0;
+    const bought = Math.min(stock - industryUsed, demand[good] ?? 0);
+    const used = bought + industryUsed;
+    const wanted = (demand[good] ?? 0) + (industry?.desired[good] ?? 0) + construction;
+    const spoilage = Math.floor((stock - used) * (goods?.[good].decay ?? (good === 'food' ? .006 : .0007)));
+    const limit = capacity[good] ?? Math.max(50, Math.round(account.civilianWorkers * .16 + wanted * goods[good].reserve));
+    const discarded = Math.max(0, stock - used - spoilage - limit);
     next[good] = stock - used - spoilage - discarded;
-    inventories[good] = { start, produced: production[good], imports: brought, exports: sent, demand: demand[good], used,
-      spoilage, discarded, capacity: capacity[good], end: next[good] };
-    const scarcity = nationLimit(1 - (next[good] + production[good]) / Math.max(1, demand[good] * (good === 'food' ? 2.5 : 10)), -.25, 1);
+    inventories[good] = { start, produced, imports: brought, exports: sent, demand: wanted, used: used + construction,
+      industryUsed, construction, household: bought, spoilage, discarded, capacity: limit, end: next[good] };
+    const scarcity = nationLimit(1 - (next[good] + produced) / Math.max(1, wanted * (good === 'food' ? 2.5 : 10)), -.25, 1);
     market[good] = Math.round((100 + 74 * scarcity + (1 - currency) * 85) * .24 + (nation.market[good] ?? 100) * .76);
   }
   const civilianFood = Math.round(account.civilianPopulation * .61);
@@ -222,21 +255,29 @@ export function calculateNationalDay(context, account) {
     equipmentRate: demand.equipment ? inventories.equipment.used / demand.equipment : 1,
     civilianFoodShortage: civilianFood - foodForCivilians, armyFoodShortage: armyFood - actualArmyFood,
     equipmentShortage: demand.equipment - inventories.equipment.used };
-  const life = Math.round(nationLimit(92 * (foodForCivilians / Math.max(1, civilianFood)) -
-    (market.food - 100) * .17 + (income / Math.max(1, account.civilianPopulation) - .45) * 12, 0, 100));
+  const purchasingPower = clothes ? Math.min(1, inventories.textiles.household / Math.max(1, account.civilianPopulation * .008)) : 1;
+  const life = Math.round(nationLimit(89 * (foodForCivilians / Math.max(1, civilianFood)) -
+    (market.food - 100) * .17 + (income / Math.max(1, account.civilianPopulation) - .45) * 12 + purchasingPower * 3, 0, 100));
   const budget = { tax, buildingRevenue, upkeep, navalUpkeep: context.navalUpkeep, administrative, court, publicWorks, storage,
     interest, interestRate, imports, exports, aidIn, aidOut, investment, borrowing, repayment, unpaid, debtReduction, revenue, spending, net,
     startingTreasury: beforeTransfers, endingTreasury: treasury, income, life, collection: nation.government.administration * employment,
     warTaxRevenue: tax - baseTax, treatyTax: Math.round(context.landTax * .12), foodProduced: production.food, farmOutput,
-    civilianFood, armyFood, foodNet: next.food - inventories.food.start, equipmentProduced: production.equipment,
+    civilianFood, armyFood, subsistence, foodNet: next.food - inventories.food.start, equipmentProduced: production.equipment,
     factoryOutput, equipmentUsed: demand.equipment, equipmentNet: next.equipment - inventories.equipment.start, oreProduced: production.ore };
-  return { account: next, debt, credit: newCredit, currency, inventories, market, distribution, budget, defaulted };
+  const householdFunds = clothes ? Math.max(0, (nation.householdFunds ?? 0) + Math.round(
+    Math.max(0, income - tax) * .023 - inventories.textiles.household * clothes.price * .15 -
+    (nation.householdFunds ?? 0) * (life < 56 ? .004 : .0018))) : 0;
+  const businessFunds = industry ? Math.max(0, (nation.businessFunds ?? 0) + Math.round(
+    Math.max(0, income - tax) * .005 + industry.profit * .24 - (nation.businessFunds ?? 0) * .0015)) : 0;
+  return { account: next, debt, credit: newCredit, currency, inventories, market, distribution, budget, defaulted,
+    industry, householdFunds, businessFunds };
 }
 
 export function nationalForecast(world, account, soldiers, days = 1) {
   const context = prepareNationalDay(world, world.military.playerCountryId, world.time.timestamp);
   context.militaryDemand += (soldiers - context.soldiers) * (context.atWar ? 1.2 : 1);
   context.soldiers = soldiers;
+  context.forecastLaborRatio = account.civilianWorkers / Math.max(1, world.economy.account.civilianWorkers);
   let result;
   let first;
   let shortageDays = 0;
@@ -246,7 +287,7 @@ export function nationalForecast(world, account, soldiers, days = 1) {
     if (Object.values(result.distribution).some((value, index) => index < 2 ? value < 1 : value > 0)) shortageDays++;
     account = result.account;
     context.nation = { ...context.nation, debt: result.debt, credit: result.credit, currency: result.currency,
-      market: result.market, transfers: emptyTransfers() };
+      market: result.market, householdFunds: result.householdFunds, businessFunds: result.businessFunds, transfers: emptyTransfers() };
   }
   return { result, first, shortageDays };
 }
@@ -256,13 +297,18 @@ function emptyTransfers() {
 }
 
 export function settleNations(world, timestamp) {
+  if (world.population) {
+    for (const id of Object.keys(world.nations.profiles)) reconcilePopulation(world, id);
+  }
+  const indexed = industryByController(world);
+  const regional = territorialEconomy(world);
   for (const [id, nation] of Object.entries(world.nations.states)) {
     if (id === 'rev' && nation.government.status === 'inactive') continue;
-    const context = prepareNationalDay(world, id, timestamp);
+    const context = prepareNationalDay(world, id, timestamp, indexed, regional);
     const result = calculateNationalDay(context, nationalAccount(world, id));
-    const { account, debt, credit, currency, inventories, market, budget, distribution, defaulted } = result;
+    const { account, debt, credit, currency, inventories, market, budget, distribution, defaulted, industry, householdFunds, businessFunds } = result;
     Object.assign(nation, { account, debt, credit, currency, inventories, market, budget, soldiers: context.soldiers,
-      distribution, transfers: emptyTransfers(), warDays: context.atWar ? nation.warDays + 1 : 0 });
+      distribution, industry, householdFunds, businessFunds, transfers: emptyTransfers(), warDays: context.atWar ? nation.warDays + 1 : 0 });
     nation.privateCapital = Math.max(0, nation.privateCapital + Math.round(budget.income * .012) + budget.investment -
       Math.round(nation.privateCapital * (context.civilWar ? .0017 : .00075)));
     nation.investment += budget.investment;
@@ -325,7 +371,7 @@ export function establishRevolution(world, region) {
   const workers = Math.max(0, Math.min(account.civilianWorkers - soldiers, Math.round(civilian * .64)));
   const share = faction / Math.max(1, account.civilianPopulation);
   const assets = {};
-  for (const key of ['treasury', ...nationalGoods]) {
+  for (const key of ['treasury', ...(world.industryRules ? Object.keys(world.industryRules.goods) : nationalGoods)]) {
     const amount = Math.floor(account[key] * share);
     account[key] -= amount;
     rebels.account[key] += amount;
@@ -342,6 +388,8 @@ export function establishRevolution(world, region) {
   rebels.account.civilianPopulation += civilian;
   rebels.account.civilianWorkers += workers;
   region.pops.forEach((pop, index) => { pop.size -= sizes[index]; });
+  removeRegionalPopulation(world, region.definition, faction);
+  if (world.population) reconcilePopulation(world, world.military.playerCountryId);
   world.economy.revision++;
   return { soldiers, civilian, workers, sizes, assets };
 }
@@ -365,7 +413,7 @@ export function closeRevolution(world) {
   const rebels = world.nations.states.rev;
   const player = world.military.playerCountryId;
   const account = nationalAccount(world, player);
-  for (const key of ['treasury', ...nationalGoods]) {
+  for (const key of ['treasury', ...(world.industryRules ? Object.keys(world.industryRules.goods) : nationalGoods)]) {
     account[key] += rebels.account[key];
     rebels.account[key] = 0;
   }

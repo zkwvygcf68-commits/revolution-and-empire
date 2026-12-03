@@ -1,3 +1,4 @@
+import { industryView } from './industry.js';
 import { nationalForecast, settleNations } from './nations.js';
 import { HOUR_MS } from './world.js';
 import { maritimeUpkeep } from './maritime.js';
@@ -146,7 +147,7 @@ export function economyView(world) {
     dailyFlows(productionContext(world), account, soldiers, world.time.timestamp);
   const finance = nation ? { debt: nation.debt, credit: Math.round(nation.credit), defaults: nation.defaults,
     currency: Math.round(nation.currency * 100), capital: nation.privateCapital, inventories: nation.inventories, government: nation.government } : undefined;
-  return { account, flows, finance, soldiers, distribution, lastSettledDay, price: nation?.market.food ?? foodIndex(rates, account, flows),
+  return { account, flows, finance, industry: industryView(world, world.military.playerCountryId), soldiers, distribution, lastSettledDay, price: nation?.market.food ?? foodIndex(rates, account, flows),
     importCost: Object.values(world.maritime?.lastTrade ?? {}).reduce((cost, entry) => cost + entry.cost, 0),
     revision, levy: { step: levy.step, defaultSize: levy.defaultSize, maxPerOrder: levy.maxPerOrder } };
 }

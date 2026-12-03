@@ -41,3 +41,8 @@ npm run test:browser
 
 - [世界シミュレーションの実装と検証](docs/audit/phase2.md)
 - [6か国の全期間シミュレーション](docs/audit/phase2-results.json)
+
+## Phase 3
+
+- [人口・経済・産業の実装と検証](docs/audit/phase3.md)
+- [6か国の全期間シミュレーション](docs/audit/phase3-results.json)

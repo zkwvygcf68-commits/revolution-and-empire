@@ -1,3 +1,4 @@
+import { populationView, reconcilePopulation, removeRegionalPopulation } from './population.js';
 import { transitionNationalPolitics } from './politics.js';
 import { recordTurningPoint } from './campaign.js';
 import { closeRevolution, establishRevolution, reuniteRevolution } from './nations.js';
@@ -84,6 +85,7 @@ function causes(world, region, pop, price) {
     levy: 180 * (pop.drafted / pop.initial) * type.levy,
     law: tax.pressure[pop.id] + rights.pressure[pop.id],
     backlash: region.backlash,
+    jobs: world.industryRules ? Math.max(0, (world.nations.states[world.military.playerCountryId].industry?.unemployment ?? 0) / Math.max(1, economy.account.civilianWorkers) - .055) * 10 : 0,
     war: (world.diplomacy?.frenchFatigue ?? 0) * .09,
   };
 }
@@ -147,7 +149,7 @@ export function advanceSociety(world) {
   if (day <= society.day) return;
   for (const region of society.regions.values()) region.previousUnrest = regionalUnrest(society, region);
   society.day = day;
-  const { price } = economyView(world);
+  const price = world.nations?.states[world.military.playerCountryId].market.food ?? economyView(world).price;
   for (const region of society.regions.values()) {
     for (const pop of region.pops) {
       const pressure = Object.values(causes(world, region, pop, price)).reduce((sum, value) => sum + value, 0);
@@ -247,6 +249,8 @@ export function reconcileSociety(world) {
 export function recordSocialDraft(world, amount, { voluntary = false } = {}) {
   const { society } = world;
   const counter = voluntary ? 'volunteers' : 'drafted';
+  const previousRegional = world.population ? [...society.regions.values()].map(region =>
+    [region, region.pops.reduce((sum, pop) => sum + pop.size, 0)]) : [];
   const available = [...society.regions.values()].flatMap(region => region.pops.map(pop =>
     ({ pop, previous: pop.drafted, weight: society.types.get(pop.id).draftWeight * region.definition.draft })));
   let remaining = amount;
@@ -279,6 +283,11 @@ export function recordSocialDraft(world, amount, { voluntary = false } = {}) {
   for (const region of society.regions.values()) {
     if (!region.rebellion) setRegionStage(world, region, civicStage(society.definition.thresholds, regionalUnrest(society, region)));
   }
+  for (const [region, size] of previousRegional) {
+    const current = region.pops.reduce((sum, pop) => sum + pop.size, 0);
+    removeRegionalPopulation(world, region.definition, size - current);
+  }
+  if (world.population) reconcilePopulation(world, world.military.playerCountryId);
   society.revision++;
 }
 
@@ -351,7 +360,7 @@ function interestView(group, pops) {
 
 export function societyView(world) {
   const { society, economy, military } = world;
-  const { price } = economyView(world);
+  const price = world.nations?.states[world.military.playerCountryId].market.food ?? economyView(world).price;
   const regions = [...society.regions.values()].map(region => {
     const { id, name, provinces } = region.definition;
     const unrest = regionalUnrest(society, region);
@@ -361,6 +370,7 @@ export function societyView(world) {
       id, name, unrest, change: unrest - region.previousUnrest, stage: region.stage,
       stageLabel: stageNames[region.stage], highDays: region.highDays,
       suppressionDays: Math.max(0, region.suppressionUntil - society.day), rebelLand,
+      demographics: populationView(world, provinces),
       populations: region.pops.map(pop => ({
         id: pop.id, name: society.types.get(pop.id).name, size: pop.size, drafted: pop.drafted, volunteers: pop.volunteers,
         unrest: Math.round(pop.anger), causes: causes(world, region, pop, price),

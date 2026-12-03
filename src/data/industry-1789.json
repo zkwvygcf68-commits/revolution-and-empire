@@ -1,0 +1,67 @@
+{
+  "goods": {
+    "food": {"name":"穀物","price":0.42,"step":5000,"max":80000,"reserve":5,"decay":0.006},
+    "equipment": {"name":"軍需品","price":10,"step":100,"max":3000,"reserve":22,"decay":0.0007},
+    "ore": {"name":"鉄鉱石","price":2.1,"step":100,"max":4000,"reserve":24,"decay":0.0007},
+    "timber": {"name":"木材","price":1.4,"step":100,"max":4000,"reserve":29,"decay":0.001},
+    "iron": {"name":"製鉄","price":4.8,"step":50,"max":1600,"reserve":26,"decay":0.0007},
+    "textiles": {"name":"織物","price":2.7,"step":100,"max":3000,"reserve":20,"decay":0.001},
+    "materials": {"name":"建築資材","price":3.2,"step":100,"max":5000,"reserve":26,"decay":0.0008},
+    "coal": {"name":"石炭","price":1.6,"step":100,"max":4000,"reserve":32,"decay":0.0006}
+  },
+  "occupations": [
+    {"id":"owners","name":"自作農","group":"farmers","weight":261,"participation":71,"literacy":25,"wealth":0.65},
+    {"id":"tenants","name":"小作農","group":"farmers","weight":251,"participation":69,"literacy":14,"wealth":0.3},
+    {"id":"serfs","name":"農奴","group":"farmers","weight":87,"participation":65,"literacy":6,"wealth":0.12},
+    {"id":"artisans","name":"職人","group":"workers","weight":111,"participation":76,"literacy":32,"wealth":0.8},
+    {"id":"factory-hands","name":"工場労働者","group":"workers","weight":62,"participation":75,"literacy":24,"wealth":0.45},
+    {"id":"jobseekers","name":"失業者","group":"workers","weight":34,"participation":82,"literacy":19,"wealth":0.12},
+    {"id":"merchants","name":"商人","group":"merchants","weight":71,"participation":66,"literacy":58,"wealth":2.8},
+    {"id":"capitalists","name":"資本家","group":"merchants","weight":16,"participation":53,"literacy":68,"wealth":6},
+    {"id":"officials","name":"官僚","group":"notables","weight":34,"participation":61,"literacy":74,"wealth":1.5},
+    {"id":"clergy","name":"聖職者","group":"notables","weight":23,"participation":48,"literacy":68,"wealth":1.8},
+    {"id":"aristocrats","name":"貴族","group":"notables","weight":27,"participation":39,"literacy":66,"wealth":8},
+    {"id":"scholars","name":"知識人","group":"notables","weight":23,"participation":57,"literacy":83,"wealth":1.2}
+  ],
+  "identities": {
+    "fr":["フランス系","カトリック"],"gb":["ブリテン系","プロテスタント"],"es":["スペイン系","カトリック"],
+    "ie":["アイルランド系","カトリック"],"pt":["ポルトガル系","カトリック"],"nl":["オランダ系","プロテスタント"],
+    "at":["ハプスブルク諸領","カトリック"],"hre":["ドイツ諸邦","混合"],"pr":["プロイセン系","プロテスタント"],
+    "ch":["スイス諸州","混合"],"sa":["サルデーニャ諸領","カトリック"],"it":["イタリア系","カトリック"],
+    "nap":["南イタリア系","カトリック"],"dk":["デンマーク・ノルウェー系","プロテスタント"],
+    "se":["スウェーデン・フィンランド系","プロテスタント"],"pl":["ポーランド＝リトアニア諸地域","混合"],
+    "ru":["ロシア帝国諸地域","正教"],"cu":["バルト諸地域","プロテスタント"],"md":["モルダヴィア系","正教"],
+    "wa":["ワラキア系","正教"],"ot":["オスマン帝国諸地域","混合"]
+  },
+  "recipes": {
+    "farm":{"name":"農場","workers":600,"input":{},"output":{"food":2850},"seasonal":true},
+    "mine":{"name":"鉄鉱山","workers":220,"input":{},"output":{"ore":210}},
+    "woods":{"name":"伐採場","workers":220,"input":{},"output":{"timber":360}},
+    "colliery":{"name":"炭鉱","workers":250,"input":{"timber":15},"output":{"coal":290}},
+    "ironworks":{"name":"製鉄所","workers":360,"input":{"ore":190,"coal":110},"output":{"iron":145}},
+    "weaving":{"name":"織物工房","workers":320,"input":{"timber":40},"output":{"textiles":185}},
+    "materials":{"name":"資材工房","workers":280,"input":{"timber":110,"iron":28},"output":{"materials":220}},
+    "factory":{"name":"軍需工場","workers":420,"input":{"iron":75,"textiles":45,"timber":45},"output":{"equipment":140}}
+  },
+  "projects": {
+    "farm":{"days":42,"materials":1800},"mine":{"days":65,"materials":2500},"woods":{"days":40,"materials":1400},
+    "colliery":{"days":85,"materials":3600},"ironworks":{"days":125,"materials":6300},"weaving":{"days":68,"materials":2800},
+    "materials":{"days":60,"materials":2600},"factory":{"days":108,"materials":5400},
+    "barracks":{"days":78,"materials":3600},"warehouse":{"days":62,"materials":2800},"road":{"days":48,"materials":2250}
+  },
+  "additionalFacilities": [
+    {"id":"woods","name":"伐採場","cost":14000,"hours":48},
+    {"id":"colliery","name":"炭鉱","cost":24500,"hours":96,"terrain":["丘陵","山岳"]},
+    {"id":"ironworks","name":"製鉄所","cost":36000,"hours":96},
+    {"id":"weaving","name":"織物工房","cost":18800,"hours":72},
+    {"id":"materials","name":"資材工房","cost":19600,"hours":72}
+  ],
+  "openingSites": [
+    ["lille","weaving"],["paris","materials"],["dijon","woods"],["lyon","factory"],["strasbourg","ironworks"],
+    ["cardiff","colliery"],["york","ironworks"],["london","weaving"],["london","materials"],
+    ["barcelona","weaving"],["oviedo","mine"],["sevilla","materials"],
+    ["brussels","colliery"],["milan","weaving"],["vienna","materials"],
+    ["breslau","mine"],["berlin","weaving"],["stettin","materials"],
+    ["tula","ironworks"],["moscow","weaving"],["novgorod","woods"],["st-petersburg","materials"]
+  ]
+}

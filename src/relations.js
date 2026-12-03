@@ -1,3 +1,4 @@
+import { shiftProvincePopulation } from './population.js';
 import { HOUR_MS } from './world.js';
 import { mobilizeNationalArmy, nationalAccount } from './nations.js';
 
@@ -214,7 +215,10 @@ export function applyRelationCommand(world, actor, order) {
   const territory = [];
   for (const area of world.territory) {
     if (area.ownerId === area.controllerId || !row.countries.includes(area.ownerId) || !row.countries.includes(area.controllerId)) continue;
-    if (area === cession) area.ownerId = area.controllerId;
+    if (area === cession) {
+      if (world.population) shiftProvincePopulation(world, area.id, area.ownerId, area.controllerId);
+      else area.ownerId = area.controllerId;
+    }
     else area.controllerId = area.ownerId;
     territory.push(area);
   }

@@ -22,6 +22,12 @@ function effectLabel(plan) {
     return `既存拠点から届く補給の輸送損失を、倉庫までの区間で ${count((1 - plan.relayFactor) * 100)}% 減らします。`;
   }
   if (plan.type === 'barracks') return '新軍を編成する新兵と、既存軍の補充兵を訓練できます。';
+  if (plan.recipeId) {
+    const names = { food: '穀物', equipment: '軍需品', ore: '鉄鉱石', timber: '木材', coal: '石炭', iron: '製鉄', textiles: '織物', materials: '建築資材' };
+    const formatGoods = goods => Object.entries(goods ?? {}).map(([id, qty]) => names[id] + ' ' + count(qty)).join('・');
+    return '第' + plan.level + '段階。第1段階の基準日産 ' + formatGoods(plan.yields) +
+      (Object.keys(plan.inputs ?? {}).length ? ' ／ 基準原材料 ' + formatGoods(plan.inputs) : '');
+  }
   const output = plan.output ?? {};
   const increases = [
     output.food && `食料 +${count(output.food)} kg`,
@@ -91,6 +97,7 @@ export function createConstructionPanel(initial, send) {
     name.textContent = isRoad && plan?.nextQuality
       ? `${plan.currentQuality} → ${plan.nextQuality}` : plan?.name ?? '道路改良';
     cost.textContent = plan?.cost ? `費用 ${count(plan.cost)} リーヴル · 工期 ${duration(plan.hours)}` : '';
+    if (plan?.goods) cost.textContent += ' · 建築資材 ' + count(plan.goods.materials) + ' · 作業員 ' + count(plan.crew);
     byId('construction-effect').textContent = plan ? effectLabel(plan) : '';
     const reason = plan?.error || (plan ? '' : 'この建設地には選択できる接続先がありません。');
     error.textContent = reason;
@@ -107,15 +114,27 @@ export function createConstructionPanel(initial, send) {
       const title = document.createElement('strong');
       const status = document.createElement('p');
       const progress = document.createElement('progress');
-      title.textContent = `${project.location} · ${project.name}${project.nextQuality ? `（${project.nextQuality}）` : ''}`;
+      title.textContent = `${project.location} · ${project.name}${project.private ? '（民間）' : ''}${project.nextQuality ? `（${project.nextQuality}）` : ''}`;
       if (project.remaining) {
         progress.max = project.hours;
         progress.value = project.hours - project.remaining;
         progress.setAttribute('aria-label', `${title.textContent}の進捗`);
-        status.textContent = project.suspended
-          ? `支配を失ったため中断 · 残り ${duration(project.remaining)}`
-          : `施工中 · 残り ${duration(project.remaining)} · 完成見込み ${dateLabel(project.eta)}`;
+        const reason = project.suspended ? '支配を失ったため中断' : project.status ?? '施工中';
+        status.textContent = reason + ' · 残り ' + duration(project.remaining) +
+          (project.eta !== null ? ' · 最短の完成 ' + dateLabel(project.eta) : '');
         row.append(title, status, progress);
+        if (project.goods && !project.private && project.priority !== 2) {
+          const prioritize = document.createElement('button');
+          prioritize.type = 'button';
+          prioritize.className = 'path-button';
+          prioritize.textContent = 'この工事を優先';
+          prioritize.disabled = Boolean(pending);
+          prioritize.addEventListener('click', () => {
+            pending = ++sequence;
+            send({ type: 'construction-priority', requestId: pending, projectId: project.id });
+          });
+          row.append(prioritize);
+        }
       } else {
         status.textContent = `完成 ${dateLabel(project.completedAt)}${project.operational ? '' : ' · 占領中'}`;
         const effect = document.createElement('p');
@@ -162,7 +181,7 @@ export function createConstructionPanel(initial, send) {
       state = message.construction;
       if (message.type === 'construction-result' && message.requestId === pending) {
         pending = 0;
-        feedback.textContent = message.result.error ?? `${message.result.name}に着工しました。`;
+        feedback.textContent = message.result.error ?? message.result.title ?? `${message.result.name}に着工しました。`;
       }
       render();
     },

@@ -1,3 +1,4 @@
+import { advancePopulation } from './population.js';
 import { advanceWorldAi } from './world-ai.js';
 import { worldDecision, worldRelationsView } from './relations.js';
 import { executeWorldOrder } from './world-orders.js';
@@ -8,7 +9,7 @@ import { advanceHour, HOUR_MS, SPEEDS, TICK_MS } from './world.js';
 import { advanceEconomy, economyView, issueLevy, previewLevy, updateIndustryControl } from './economy.js';
 import { advanceDiplomacy, concludeTreaty, declareNavalWar, diplomacyView, previewTreaty } from './diplomacy.js';
 import { advanceFormation, formationView, issueFormation, previewFormation } from './formation.js';
-import { advanceConstruction, constructionView, startConstruction } from './construction.js';
+import { advancePrivateIndustry, prioritizeConstruction, advanceConstruction, constructionView, startConstruction } from './construction.js';
 import { advanceSociety, enactSocialPolicy, reconcileSociety, recordSocialDraft, societyView } from './society.js';
 import { advanceArmies, armyViews, assignGeneral, battleViews, isPlayerArmy, issueMarch, previewMarch, requestRetreat } from './military.js';
 import { campaignView, createCampaign, recordTurningPoint, resolveCampaign } from './campaign.js';
@@ -81,6 +82,7 @@ function scheduleTick() {
       for (const note of advanceHistory(world)) recordTurningPoint(world, note.title, note.detail);
       for (const event of advanceMaritime(world)) recordTurningPoint(world, event.title, event.detail);
       advanceEconomy(world);
+      if (world.time.timestamp % (24 * HOUR_MS) === 0) advancePopulation(world);
       advanceSociety(world);
       const territory = [...(world.revolutionControl ?? []), ...advanceArmies(world)];
       world.revolutionControl = null;
@@ -94,6 +96,7 @@ function scheduleTick() {
       advanceFormation(world);
       const entered = advanceDiplomacy(world);
       const settled = advanceWorldAi(world);
+      if (world.time.timestamp % (24 * HOUR_MS) === 0) advancePrivateIndustry(world);
       for (const row of settled) changed.set(row.id, row);
       if (settled.length) {
         updateGovernments(world);
@@ -216,6 +219,12 @@ self.onmessage = ({ data: command }) => {
         society: societyView(world), construction: constructionView(world) });
       return;
     }
+    case 'construction-priority': {
+      const result = prioritizeConstruction(world, command.projectId);
+      self.postMessage({ type: 'construction-result', requestId: command.requestId, result,
+        construction: constructionView(world), economy: economyView(world) });
+      return;
+    }
     case 'start-construction': {
       const result = world.relations ? executeWorldOrder(world, world.military.playerCountryId, { ...command, type: 'build' }) : startConstruction(world, command);
       self.postMessage({ type: 'construction-result', requestId: command.requestId, result,
@@ -315,7 +324,7 @@ async function loadData(path) {
 
 async function boot({ mode, save, seed }) {
   try {
-    const [map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations] = await Promise.all([
+    const [map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry] = await Promise.all([
       loadData('./data/europe-1789.json'),
       loadData('./data/military-1789.json'),
       loadData('./data/economy-1789.json'),
@@ -330,8 +339,9 @@ async function boot({ mode, save, seed }) {
       loadData('./data/nations-1789.json'),
       loadData('./data/history-1789.json'),
       loadData('./data/relations-1789.json'),
+      loadData('./data/industry-1789.json'),
     ]);
-    const definitionsByModule = { map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations };
+    const definitionsByModule = { map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry };
     world = createCampaign(definitionsByModule, mode, seed);
     let restoreError = '';
     if (save) {

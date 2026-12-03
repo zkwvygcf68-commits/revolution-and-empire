@@ -6,6 +6,7 @@ import { HOUR_MS } from './world.js';
 const maritimeDay = time => Math.floor(time / (24 * HOUR_MS));
 const nauticalTasks = { patrol: '哨戒', escort: '護衛', blockade: '封鎖' };
 const maritimeGoods = { food: { name: '穀物', step: 5000, max: 80000 }, equipment: { name: '軍需品', step: 100, max: 3000 } };
+const tradeGoods = world => world.industryRules?.goods ?? maritimeGoods;
 const maritimeFailure = error => ({ error });
 const hasPort = (world, id) => world.military.provinces.get(id)?.port;
 const controlledBy = (world, id) => world.military.territory.get(id)?.controllerId;
@@ -228,13 +229,16 @@ function tradeRoute(world, countryId, routes, player = world.military.playerCoun
       const escort = fleetsInZone(world, route.zone).some(fleet => fleet.countryId === player && fleet.mission === 'escort');
       return { route, reason: escort ? '護衛船団のある海路。' : '開かれた海路。', freight: escort ? 1.08 : 1.16 };
     }
-    return { route, reason: '陸路で輸入できます。', freight: 1 };
+    const edge = world.military.neighbors.get(route.from)?.find(link => link.to === route.to);
+    const freight = world.industryRules && edge ? 1 + edge.distanceKm * .00012 +
+      (edge.road === '幹線道路' ? 0 : edge.road === '地方道' ? .04 : .1) : 1;
+    return { route, reason: '陸路で輸入できます。', freight };
   }
   return { reason };
 }
 
 function tradeUnitPrice(world, country, good, freight, buyer = world.military.playerCountryId) {
-  const price = world.maritime.rules.markets[country]?.[good] ?? world.maritime.rules.defaults[good];
+  const price = world.maritime.rules.markets[country]?.[good] ?? world.maritime.rules.defaults[good] ?? tradeGoods(world)[good].price;
   const seller = world.nations?.states[country];
   return price * freight * (seller ? seller.market[good] / 100 / world.nations.states[buyer].currency : 1);
 }
@@ -259,7 +263,8 @@ function updateTradeContract(world, { action, countryId, good, units }, actor) {
     maritime.embargoes = ending ? maritime.embargoes.filter(id => id !== countryId) : [...maritime.embargoes, countryId];
     return navalEvent(world, ending ? '禁輸を解除' : '禁輸を発令', partner);
   }
-  const spec = Object.hasOwn(maritimeGoods, good) && maritimeGoods[good];
+  const goods = tradeGoods(world);
+  const spec = Object.hasOwn(goods, good) && goods[good];
   if (!spec || !Number.isSafeInteger(units) || units < 0 || units > spec.max || units % spec.step) {
     return maritimeFailure('品目と一日あたりの数量を確認してください。');
   }
@@ -284,14 +289,18 @@ export function planNationalImports(world) {
   for (const [id, nation] of Object.entries(world.nations.states)) {
     if (id === player || id === world.military.internalEnemyId || !nation.budget || nation.government.administration <= 0) continue;
     const neighbors = tradeConnections(world, id);
-    for (const [good, spec] of Object.entries(maritimeGoods)) {
+    let budget = Math.min(nation.account.treasury * .025, nation.budget.revenue * (world.industryRules ? .22 : 1));
+    for (const [good, spec] of Object.entries(tradeGoods(world))) {
       const ledger = nation.inventories[good];
       const previous = nation.contracts?.find(row => row.good === good);
       if (!ledger || ledger.end > ledger.demand * (good === 'food' ? 3 : 12) || nation.account.treasury < 24000 || nation.credit < 24) {
         if (previous) executeWorldOrder(world, id, { type: 'trade', target: previous.countryId, good, units: 0 });
         continue;
       }
-      if (ledger.demand <= ledger.produced && ledger.end >= ledger.demand) continue;
+      if (ledger.demand <= ledger.produced && ledger.end >= ledger.demand) {
+        if (previous) executeWorldOrder(world, id, { type: 'trade', target: previous.countryId, good, units: 0 });
+        continue;
+      }
       const seller = [...neighbors].flatMap(([country, routes]) => {
         const sellerAccount = nationalAccount(world, country);
         const verdict = tradeRoute(world, country, routes, id);
@@ -302,9 +311,14 @@ export function planNationalImports(world) {
       }).filter(candidate => candidate.stock >= spec.step).sort((a, b) => a.price - b.price)[0];
       if (!seller) continue;
       const limit = Math.min(spec.max, Math.max(spec.step, ledger.demand - ledger.produced), seller.stock,
-        Math.min(nation.account.treasury * .025, nation.budget.revenue * .2) / seller.price);
+        Math.min(budget, nation.budget.revenue * .2) / seller.price);
       const units = Math.floor(limit / spec.step) * spec.step;
-      if (!units || (previous?.countryId === seller.country && previous.units === units)) continue;
+      if (!units) {
+        if (previous) executeWorldOrder(world, id, { type: 'trade', target: previous.countryId, good, units: 0 });
+        continue;
+      }
+      budget -= units * seller.price;
+      if (previous?.countryId === seller.country && previous.units === units) continue;
       if (previous) executeWorldOrder(world, id, { type: 'trade', target: previous.countryId, good, units: 0 });
       executeWorldOrder(world, id, { type: 'trade', target: seller.country, good, units });
     }
@@ -336,7 +350,7 @@ function settleImports(world, buyer, contracts, previous) {
     if (world.relations && !previous?.[id]?.paid) {
       worldDecision(world, 'trade', [buyer, countryId],
         worldCountryName(world, buyer) + 'が' + worldCountryName(world, countryId) +
-        'から' + maritimeGoods[good].name + 'を輸入。日量 ' + units + '、費用 ' + cost + '。');
+        'から' + tradeGoods(world)[good].name + 'を輸入。日量 ' + units + '、費用 ' + cost + '。');
     }
   }
   return received;
@@ -457,13 +471,13 @@ export function maritimeView(world) {
     return { id, name: countries.get(id), embargo: maritime.embargoes.includes(id), atWar: enemiesAtSea(world, id, player),
       reason: verdict.reason, route: route ? portName(route.from) + ' → ' + portName(route.to) +
         '（' + (route.mode === 'land' ? '陸路' : maritime.zones.get(route.zone).name) + '）' : '',
-      prices: { food: unitPrice('food'), equipment: unitPrice('equipment') } };
+      prices: Object.fromEntries(Object.keys(tradeGoods(world)).map(good => [good, unitPrice(good)])) };
   });
   const fleets = maritime.fleets.filter(fleet => fleet.countryId === player);
   const armies = [...world.military.troops.values()].filter(army => army.countryId === player && army.soldiers &&
     !army.battleId && !army.embarked && !army.order && hasPort(world, army.provinceId))
     .map(army => ({ id: army.id, name: army.name, provinceId: army.provinceId, portName: portName(army.provinceId), soldiers: army.soldiers }));
-  return { player, markets, fleets, armies, goods: maritimeGoods, tasks: nauticalTasks, events: maritime.events,
+  return { player, markets, fleets, armies, goods: tradeGoods(world), tasks: nauticalTasks, events: maritime.events,
     zones: [...maritime.zones.values()].map(zone => ({ id: zone.id, name: zone.name, ...zoneBalance(world, zone.id, player),
       strongest: [...fleetsInZone(world, zone.id).reduce((shares, fleet) => shares.set(fleet.countryId,
         (shares.get(fleet.countryId) ?? 0) + navalPower(fleet)), new Map())].sort((a, b) => b[1] - a[1])
