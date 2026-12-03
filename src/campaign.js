@@ -1,4 +1,5 @@
 import { setupLandForces } from './landforces.js';
+import { setupInstitutions } from './institutions.js';
 import { setupIndustry } from './industry.js';
 import { setupPopulation } from './population.js';
 import { setupRelations } from './relations.js';
@@ -85,6 +86,7 @@ export function createCampaign(definitions, mode, seed) {
     setupIndustry(world, definitions.industry);
     setupPopulation(world, definitions.industry);
     setupLandForces(world, definitions.land);
+    setupInstitutions(world, definitions.institutions);
   }
   if (short || grand) {
     world.campaign = { outcome: null, opening: campaignMeasures(world), journal: [], nextEntry: 0 };

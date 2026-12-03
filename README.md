@@ -51,3 +51,8 @@ npm run test:browser
 
 - [軍事・兵站の操作、実装と検証](docs/audit/phase4.md)
 - [6か国の全期間シミュレーション](docs/audit/phase4-results.json)
+
+## Phase 5
+
+- [政治・革命・外交の操作と検証](docs/audit/phase5.md)
+- [6か国の全期間シミュレーション](docs/audit/phase5-results.json)

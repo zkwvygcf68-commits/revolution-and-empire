@@ -354,7 +354,7 @@ function start() {
       constructionPanel?.update(data);
       formationPanel?.update(data);
       diplomacyPanel?.update(data);
-    } else if (data.type === 'treaty-preview') {
+    } else if (data.type === 'treaty-preview' || data.type === 'congress-preview') {
       diplomacyPanel?.update(data);
     } else if (data.type === 'formation-preview') {
       formationPanel?.update(data);

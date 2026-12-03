@@ -73,7 +73,7 @@ test('phone landscape keeps the country and suspended date after save, reload, a
     assert.ok(await button('時間を進める').isVisible());
     const data = await page.evaluate(() => JSON.parse(localStorage.getItem('revolution-and-empire:save:grand-gb')));
     assert.equal(data.scenarioId, 'grand-gb');
-    assert.equal(data.version, 9);
+    assert.equal(data.version, 10);
     assert.equal(data.time.paused, true);
     assert.deepEqual(errors, []);
   } finally {
@@ -110,11 +110,13 @@ test('phone landscape shows regional prices, occupations and a staged constructi
     await page.getByRole('button', { name: '作戦を立てる', exact: true }).click();
     await tab('財政・徴兵').click();
     await page.getByText('市場・生産', { exact: true }).click();
+    await page.locator('#industry-goods tr').first().waitFor();
     assert.equal(await page.locator('#industry-goods tr').count(), 10);
     await page.locator('#industry-region').selectOption('paris');
     assert.match(await page.locator('#industry-access').textContent(), /市場アクセス/);
     await tab('内政・革命').click();
     await page.getByText('職業・雇用・暮らし', { exact: true }).click();
+    await page.locator('#demographics-pops tr').first().waitFor();
     assert.equal(await page.locator('#demographics-pops tr').count(), 12);
     await tab('建設').click();
     await page.locator('#construction-kind').selectOption('ironworks');
@@ -159,6 +161,34 @@ test('phone landscape can refit a formation and send two armies to a staging poi
     await page.waitForFunction(() => document.querySelector('#operation-status').textContent.includes('集結中'));
     await page.locator('#operation-status button').click();
     await page.waitForFunction(() => document.querySelector('#operation-status').textContent.includes('中止'));
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test('phone landscape can appoint a minister, arrange passage and preview a peace congress', async () => {
+  const { page, errors } = await open({ width: 844, height: 390 }, true);
+  try {
+    await page.goto(url + '?scenario=grand&nation=gb');
+    await page.getByRole('button', { name: '作戦を立てる', exact: true }).click();
+    await page.getByRole('tab', { name: '政治', exact: true }).click();
+    await page.locator('#pol-institutions summary').click();
+    assert.match(await page.locator('#pol-head').textContent(), /ハノーヴァー家/);
+    await page.locator('#pol-cabinet label').filter({ hasText: '財務大臣' }).locator('select').selectOption('aristocrats');
+    await page.waitForFunction(() => document.querySelector('#pol-institution-feedback').textContent.includes('閣僚を任命'));
+    assert.ok(await page.locator('#pol-laws').getByText('施行費', { exact: false }).count() > 0);
+    await page.getByRole('tab', { name: '外交', exact: true }).click();
+    await page.locator('#diplomacy-country').selectOption('pt');
+    await page.getByRole('button', { name: '軍事通行権', exact: true }).click();
+    await page.waitForFunction(() => document.querySelector('#treaty-agreements').textContent.includes('自国軍の通行権'));
+    await page.locator('#diplomacy-country').selectOption('fr');
+    page.once('dialog', dialog => dialog.accept());
+    await page.getByRole('button', { name: '宣戦布告', exact: true }).click();
+    await page.locator('#congress-panel summary').click();
+    await page.getByRole('button', { name: '署名を確認', exact: true }).click();
+    await page.waitForFunction(() => document.querySelector('#congress-votes').textContent.includes('拒否'));
+    assert.ok(await page.locator('#congress-sign').isDisabled());
     assert.deepEqual(errors, []);
   } finally {
     await page.close();

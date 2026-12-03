@@ -2,6 +2,7 @@ import { HOUR_MS } from './world.js';
 import { economyView, fundPublicPolicy } from './economy.js';
 import { applyPoliticalUnrest } from './society.js';
 import { advisorModifier, nationalInfluence } from './strategy.js';
+import { appointElectionCabinet, cabinetModifier, institutionalEffects, institutionsView, refreshInstitutions } from './institutions.js';
 
 const billNames = { tax: '戦時増税法', draft: '徴兵法' };
 const politicalBounds = value => Math.max(0, Math.min(100, value));
@@ -31,6 +32,7 @@ function partyStanding(world) {
   const { politics } = world;
   const pops = [...world.society.regions.values()].flatMap(region => region.pops);
   const broadFranchise = politics.regimeId === 'constitutional' && world.society.laws.rights === 'reformed';
+  const franchise = institutionalEffects(world, world.military.playerCountryId).franchise;
   return politics.rules.parties.map(party => {
     const group = politics.groups.get(party.id);
     let size = 0;
@@ -38,7 +40,7 @@ function partyStanding(world) {
     let dissent = 0;
     for (const pop of pops) {
       const members = pop.size * (group.members[pop.id] ?? 0);
-      const access = politics.regime.franchise[pop.id];
+      const access = Math.max(franchise, politics.regime.franchise[pop.id]);
       size += members;
       dissent += members * pop.anger;
       votes += members * (broadFranchise ? Math.max(access, .75) : access) * (1 - pop.anger * .005);
@@ -92,6 +94,7 @@ function holdElection(world) {
   }
   politics.seats = seats;
   politics.government = cabinet;
+  appointElectionCabinet(world);
   politics.legitimacy = politicalBounds(politics.legitimacy + (politics.regime.electiveCabinet ? 7 : 4));
   politics.lastElection = time.timestamp;
   politics.nextElection += politics.regime.termHours * HOUR_MS;
@@ -159,7 +162,7 @@ function assessPoliticalBill(world, bill, concessionId, context) {
   const costs = economy.account;
   const votes = parties.map(party => {
     const advisory = party.governing ? advisorModifier(world, 'political') : 0;
-    const cabinet = party.governing ? 8 + advisory : 0;
+    const cabinet = party.governing ? 8 + advisory + cabinetModifier(world, world.military.playerCountryId, 'premier') * 2 : 0;
     const conditions = bill === 'draft' && war ? 6 : 0;
     const deal = candidate?.id === party.id ? 36 : 0;
     const supportEffect = Math.round((party.approval - 50) * .7);
@@ -211,6 +214,7 @@ export function politicsView(world) {
     taxPercent: Math.round((politics.rules.taxMultiplier - 1) * 100),
     draftRemaining: politics.draftRemaining, draftQuota: politics.rules.draftQuota,
     governmentStatus: world.nations ? nationalGovernmentView(world) : undefined,
+    institutions: institutionsView(world, parties),
     nextElection: politics.nextElection, lastElection: politics.lastElection, backlash: politics.backlash,
     emergency: politics.rules.emergency, events: politics.events, ended: time.ended,
     countryName: world.definitions.countries.find(country => country.id === world.military.playerCountryId).name,
@@ -264,7 +268,10 @@ export function transitionNationalPolitics(world, regimeId) {
   state.seats = appointedSeats(state.rules, definition);
   state.government = [...definition.government];
   state.nextElection = definition.firstElectionHours ? world.time.timestamp + 365 * 24 * HOUR_MS : null;
+  refreshInstitutions(world, false);
 }
+
+export const politicalParties = partyStanding;
 
 export function refreshPoliticalIdentity(world) {
   const politics = world.politics;

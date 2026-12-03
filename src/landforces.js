@@ -2,6 +2,7 @@ import { HOUR_MS } from './world.js';
 import { apportion, nationalAccount } from './nations.js';
 import { areAllied, areHostile } from './relations.js';
 import { maritimeSupplyPorts } from './maritime.js';
+import { cabinetModifier } from './institutions.js';
 
 const landLimit = (n, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, n));
 export const landDay = 24 * HOUR_MS;
@@ -287,7 +288,7 @@ export function fieldReadiness(world, army) {
   const land = army.land;
   if (!land) return 1;
   const supply = land.fulfilled ?? {};
-  return (.65 + land.kit * .0035) * (.65 + land.organization * .0035) *
+  return (1 + .015 * cabinetModifier(world, army.countryId, 'army')) * (.65 + land.kit * .0035) * (.65 + land.organization * .0035) *
     (.8 + land.training * .002) * (1 - land.fatigue * .0017) *
     (.63 + .23 * (supply.food ?? 1) + .14 * Math.min(supply.ammunition ?? 1, land.roundAmmo ?? 1));
 }

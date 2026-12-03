@@ -3,6 +3,8 @@ import { nationalAccount, nationalWar } from './nations.js';
 import { bilateral, worldCountryName, worldDay, worldDecision } from './relations.js';
 import { executeWorldOrder } from './world-orders.js';
 import { planNationalImports } from './maritime.js';
+import { congressWars } from './congress.js';
+import { commandInstitution, refreshInstitutions } from './institutions.js';
 
 const weeksFromOpening = world => Math.floor((world.time.timestamp - Date.parse(world.definitions.scenario.start)) / (7 * 24 * HOUR_MS));
 
@@ -40,14 +42,17 @@ function meetPeaceConditions(world, pair, strength) {
 }
 
 function considerAllianceCall(world, war, strength) {
+  if (war.id !== (war.conflictId ?? war.id)) return;
   const defender = war.defender;
   const aggressor = war.attacker;
   const player = world.military.playerCountryId;
-  for (const ally of world.military.alliances.get(defender)) {
+  for (const ally of Object.keys(world.nations.profiles)) {
     if (ally === player || ally === aggressor || (strength[ally] ?? 0) < 3500 || world.nations.states[ally].credit < 30) continue;
     const relation = bilateral(world, ally, aggressor);
     if (relation.war || relation.alliance || nationalWar(world, ally)) continue;
-    executeWorldOrder(world, ally, { type: 'war', target: aggressor, reason: worldCountryName(world, defender) + 'の防衛同盟に基づく参戦。' });
+    const pact = bilateral(world, ally, defender);
+    if (!pact?.alliance && !pact?.guarantees?.includes(ally) && pact?.protector !== ally) continue;
+    executeWorldOrder(world, ally, { type: 'join-war', warId: war.id });
   }
 }
 
@@ -57,6 +62,13 @@ function advanceWorldDiplomacy(world) {
   const historical = world.strategy.mode === 'historical';
   const strength = nationalStrength(world);
   const changes = [];
+  for (const group of congressWars(world).values()) {
+    const participants = group.camps.flatMap(camp => [...camp]);
+    if (group.pairs.length < 2 || participants.includes(player) || !group.pairs.every(pair => meetPeaceConditions(world, pair, strength))) continue;
+    const host = [...participants].sort((a, b) => world.nations.states[a].fatigue - world.nations.states[b].fatigue)[0];
+    const result = executeWorldOrder(world, host, { type: 'congress', warId: group.id, clauses: [] });
+    if (result.territory) changes.push(...result.territory);
+  }
   for (const pair of Object.values(world.relations.pairs)) {
     if (!pair.war) continue;
     if (world.time.timestamp - pair.war.since < 28 * 24 * HOUR_MS) considerAllianceCall(world, pair.war, strength);
@@ -95,7 +107,7 @@ function advanceWorldDiplomacy(world) {
     const rivals = world.nations.states[target];
     const supply = Math.min(origin.distribution?.foodRate ?? 1, origin.distribution?.equipmentRate ?? 1);
     const ratio = (strength[actor] ?? 0) / Math.max(4000, (strength[target] ?? 0) * .65);
-    const score = -relation.opinion * .54 + goal.pressure + Math.min(13, ratio * 7) + (historical ? 8 : 0) -
+    const score = -relation.opinion * .54 + goal.pressure + (relation.balanceAlarm ?? 0) * .35 + Math.min(13, ratio * 7) + (historical ? 8 : 0) -
       (relation.lastPeace ? 12 : 0) - (1 - supply) * 29 - origin.fatigue * .55 +
       diplomacyVariation(world.relations.seed, actor + target, week);
     if (score < 52 || supply < .48 || ratio < .58 || rivals.government.status === 'annexed') continue;
@@ -117,6 +129,7 @@ function planAlliedAid(world) {
 }
 
 function planDomesticAi(world) {
+  refreshInstitutions(world);
   const player = world.military.playerCountryId;
   for (const [id, state] of Object.entries(world.nations.states)) {
     if (id === player || id === 'rev' || !state.government.seat || !state.budget) continue;
@@ -128,6 +141,11 @@ function planDomesticAi(world) {
     }
     if (state.budget.net < 0 && state.taxReform < 1.15) {
       executeWorldOrder(world, id, { type: 'fiscal-reform' });
+    }
+    if (account.treasury > 85000 && state.credit > 52) {
+      const law = state.budget.net < 0 ? 'equal-tax' : state.budget.life < 60 ? 'land-tenure' :
+        ['constitutional', 'republic', 'directory'].includes(state.regime) ? 'franchise' : null;
+      if (law) commandInstitution(world, id, { action: 'enact', law });
     }
     if (account.treasury > Math.max(62000, state.budget.spending * 32) && state.credit > 45) {
       const inventory = state.inventories.food;
@@ -149,6 +167,9 @@ export function advanceWorldAi(world) {
   const elapsed = (world.time.timestamp - Date.parse(world.definitions.scenario.start)) / (24 * HOUR_MS);
   if (elapsed % 7 !== 0) return [];
   if (elapsed % 28 === 0) planDomesticAi(world);
+  if (elapsed % 84 === 0) {
+    for (const pair of Object.values(world.relations.pairs)) if (pair.balanceAlarm > 0) pair.balanceAlarm--;
+  }
   if (elapsed >= 28) {
     planNationalImports(world);
     planAlliedAid(world);

@@ -2,6 +2,7 @@ import { areHostile, worldDecision, worldCountryName } from './relations.js';
 import { executeWorldOrder } from './world-orders.js';
 import { nationalAccount, transferNationalTrade } from './nations.js';
 import { HOUR_MS } from './world.js';
+import { cabinetModifier } from './institutions.js';
 
 const maritimeDay = time => Math.floor(time / (24 * HOUR_MS));
 const nauticalTasks = { patrol: '哨戒', escort: '護衛', blockade: '封鎖' };
@@ -435,8 +436,9 @@ export function advanceMaritime(world) {
 
 export function maritimeUpkeep(world, countryId = world.military.playerCountryId) {
   if (!world.maritime) return 0;
-  return world.maritime.fleets.reduce((cost, fleet) =>
+  const base = world.maritime.fleets.reduce((cost, fleet) =>
     cost + (fleet.countryId === countryId ? fleet.ships * 36 : 0), 0);
+  return Math.round(base * (1 - .015 * cabinetModifier(world, countryId, 'navy')));
 }
 
 export function maritimeSupplyPorts(world, countryId) {

@@ -1,0 +1,112 @@
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-isolation=none tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs
+
+✔ all 21 territorial countries have player-independent opening accounts and POP totals (127.660647ms)
+✔ daily deficit issues bonds or restructures after the loss of credit (348.945463ms)
+✔ England grain trade conserves goods and payments across two sovereign ledgers (117.961459ms)
+✔ temporary loss of London reduces tax and legitimacy, postpones elections, and changes the ending (118.910946ms)
+✔ France can change political institutions when the player governs Britain (159.642255ms)
+✔ inactive dates alone leave war fatigue low while losses and occupation increase it (6804.606076ms)
+✔ revolution splits population and stores and can take over a government (287.983532ms)
+✔ v5 save retains the player ledger and the new format retains pending events and constitutional state (239.525693ms)
+✔ army AI marches to a weakly held front and the resulting battle records real losses (539.862572ms)
+✔ the six campaigns have the same country-pair table, armies and fleets at opening (197.654162ms)
+✔ world diplomacy authorizes the selected sovereign and exposes alliance and truce state (70.245918ms)
+✔ third-country AI fights, makes peace and pursues trade, construction and reform independently (2484.309117ms)
+✔ a bilateral settlement preserves a third party occupation and a separate war (88.39094ms)
+✔ world relations migrate from v6 and preserve identical seeded results on resume (1856.414931ms)
+✔ season change route forecast agrees with the hourly march (311.765515ms)
+✔ the first census reconciles classified POPs, births, deaths, labor and national accounts (979.835707ms)
+✔ military factories consume real intermediate goods and slow down when iron runs short (179.332889ms)
+✔ new industrial goods cross a border once, with exact matching payments and quantities (70.350272ms)
+✔ grand construction has physical duration, ordered work and material shortages (1945.998248ms)
+✔ a v7 migration adds census and product stocks while retaining the old balance and territory (138.055457ms)
+✔ a saved grand construction and population resume deterministically across two new censuses (6318.306655ms)
+✔ territorial cession transfers residents and workers exactly once after a recent mobilization (72.138781ms)
+✔ private investment funds a real project without charging the public treasury (128.767356ms)
+✔ food distress drives migration across a peaceful border without creating population (116.15963ms)
+✔ occupied households retain part of their harvest without restoring the lost tax base (164.901961ms)
+✔ split, merge, refit and demobilization conserve soldiers and physical army stocks (47.399287ms)
+✔ the national ledger debits physical shipments and deliveries reconcile on resume (495.475685ms)
+✔ an unresupplied force loses organization, morale and personnel during a winter expedition (339.004555ms)
+✔ a corps gathers in friendly territory before advancing and can cancel its orders (1600.443772ms)
+✔ a hostile fort delays control until the siege is complete (478.273842ms)
+✔ a river attack reports frontage and reserves, and combat consumes ammunition (162.704226ms)
+✔ crowding and supply shortfalls cause additional disease losses (121.886203ms)
+✔ cabinet authority and a voted tax law persist, and the law changes actual tax receipts (301.428955ms)
+✔ court agreements, directional military access and occupation remain distinct (387.390218ms)
+✔ independence guarantees create a defense bloc and congress only settles that war (322.477238ms)
+✔ annexation transfers assets and territory after full surrender, and a later congress can free a former province (169.601059ms)
+✔ revolutionary independence conserves civilian population, debt and assets and survives reload (223.159565ms)
+✔ a congress can establish a protectorate or restore monarchy after a capital falls (121.005296ms)
+✔ reconciliation reunites factions, keeps soldiers and spends the quoted reconstruction cost (144.28475ms)
+✔ module sources rebuild the deployed HTML byte for byte (169.185932ms)
+✔ manual periodic clock, auto-stop on the conditional 1792 war decision, and resume (77.83158ms)
+✔ map owns stable connected provinces and grand modes use their own ports and armies (69.778193ms)
+✔ first-day player treasury and food reconcile with daily net and flows (106.778514ms)
+✔ war interrupts a paid grain contract and affects inventory, price and supply (234.135797ms)
+✔ route validation, blockade, and repeatable save/resume during sea transport (156.554707ms)
+✔ construction, focus effects and branch locks use the Worker command and tick path (2438.070656ms)
+✔ v4 saves acquire maritime defaults and incompatible scenario saves are rejected (94.008599ms)
+ℹ tests 47
+ℹ suites 0
+ℹ pass 47
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32247.868438
+
+
+> revolution-and-empire@0.0.0 test:diagnostics
+> node tests/phase0/diagnostics.test.mjs
+
+✔ P0-1: different countries inherit identical civilian population and productive labor (93.193701ms)
+✔ P0-1/P0-5: occupation leaves British tax unchanged and does not gate elections or survival (142.424635ms)
+✔ P0-2: state contains one complete economy and a player-relative opponent registry (38.811653ms)
+✔ P0-2: imports debit currency and credit goods but the foreign seller has no inventory ledger (252.149547ms)
+✔ P0-3: grand campaigns load neither national events nor Napoleon succession paths (132.580064ms)
+✔ P0-4: enemy fatigue alone reaches defense, peace, and 100 without casualties or occupation (4082.038305ms)
+✔ phase report matches the externally supplied observations (3.858355ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4752.527724
+
+Chromium executable /usr/bin/chromium
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (1306.162709ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (1067.524369ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (1210.784536ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (1018.111968ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (2173.911153ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (1983.210232ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (1281.969096ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (1362.132924ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (1230.785188ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12713.404874
+
+Phase 4 release b92b66d migration
+grand-fr v9 → v10 OK
+grand-gb v9 → v10 OK
+grand-es v9 → v10 OK
+grand-at v9 → v10 OK
+grand-pr v9 → v10 OK
+grand-ru v9 → v10 OK
+1792 v9 → v10 OK
+directory v9 → v10 OK

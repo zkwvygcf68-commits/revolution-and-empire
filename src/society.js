@@ -1,4 +1,6 @@
-import { populationView, reconcilePopulation, removeRegionalPopulation } from './population.js';
+import { populationView, reconcilePopulation, removeRegionalPopulation, shiftProvincePopulation, updatePopulationPolitics } from './population.js';
+import { cabinetModifier, institutionalUnrest } from './institutions.js';
+import { synchronizeRelations } from './relations.js';
 import { transitionNationalPolitics } from './politics.js';
 import { recordTurningPoint } from './campaign.js';
 import { closeRevolution, establishRevolution, reuniteRevolution } from './nations.js';
@@ -83,7 +85,7 @@ function causes(world, region, pop, price) {
     food: Math.max(0, price - 100) * .86 * region.definition.food * type.food,
     tax: 16 * region.definition.tax * type.tax * (economy.rates.taxPerWorker / economy.baseTaxPerWorker) * warTaxFactor(world),
     levy: 180 * (pop.drafted / pop.initial) * type.levy,
-    law: tax.pressure[pop.id] + rights.pressure[pop.id],
+    law: tax.pressure[pop.id] + rights.pressure[pop.id] + institutionalUnrest(world, world.military.playerCountryId, pop.id),
     backlash: region.backlash,
     jobs: world.industryRules ? Math.max(0, (world.nations.states[world.military.playerCountryId].industry?.unemployment ?? 0) / Math.max(1, economy.account.civilianWorkers) - .055) * 10 : 0,
     war: (world.diplomacy?.frenchFatigue ?? 0) * .09,
@@ -110,7 +112,7 @@ function setRegionStage(world, region, stage) {
 function startRebellion(world, region) {
   const { society, military, time } = world;
   const { rebelBase, rebelSoldiers, name, id } = region.definition;
-  if (military.territory.get(rebelBase)?.controllerId !== society.definition.countryId) return;
+  if (military.independentRevolution || military.territory.get(rebelBase)?.controllerId !== society.definition.countryId) return;
   const split = world.nations ? establishRevolution(world, region) : null;
   if (world.nations && !split) return;
   const armyId = `rebel-${id}-${++society.nextRebel}`;
@@ -124,6 +126,79 @@ function startRebellion(world, region) {
   time.paused = true;
   const baseName = military.provinces.get(rebelBase).name;
   logSocialEvent(world, `${name}で反乱`, `${baseName}で革命軍が蜂起。地図の軍から対応できます。`, id);
+}
+
+function revolutionaryTerms(world) {
+  if (!world.nations || !world.society.civilWar || world.military.independentRevolution) return undefined;
+  const { military, society } = world;
+  const player = military.playerCountryId;
+  const revolution = world.nations.states.rev;
+  const areas = world.territory.filter(area => area.ownerId === player && area.controllerId === military.internalEnemyId);
+  const capital = world.nations.states[player].government.capital;
+  const fight = [...military.battles.values()].some(battle => battle.endedAt === null &&
+    battle.armyIds.some(id => military.troops.get(id)?.countryId === military.internalEnemyId));
+  const rooted = [...society.regions.values()].some(region => region.rebellion &&
+    society.day - region.rebellion.started >= society.definition.thresholds.civilWarDays);
+  const common = world.time.ended ? 'キャンペーンは終了しています。' : fight ? '革命軍と会戦中は協定を結べません。' :
+    !areas.length ? '革命政府が統治する領土がありません。' : '';
+  const requirement = 45 - 4 * cabinetModifier(world, player, 'justice');
+  const unity = common || (areas.some(area => area.id === capital) ? '首都を革命政府が統治しており、旧政府による統合は受諾されません。' :
+    world.politics.legitimacy < requirement || !rooted ? '和解には継続中の支配と正統性' + requirement + '以上が必要です。' :
+      world.economy.account.treasury < 18000 ? '和解の再建費18,000が不足しています。' : '');
+  return { areas, treasury: revolution.account.treasury, debt: revolution.debt, seat: revolution.government.seat,
+    population: revolution.account.civilianPopulation, unity, independence: common };
+}
+
+export function settleRevolutionAccord(world, action) {
+  const terms = revolutionaryTerms(world);
+  if (!terms || !['unity', 'independence'].includes(action)) return { error: '交渉できる内戦を選んでください。' };
+  if (terms[action]) return { error: terms[action] };
+  const { military, society } = world;
+  const player = military.playerCountryId;
+  const revolution = world.nations.states.rev;
+  const changed = terms.areas;
+  if (action === 'unity') {
+    if (!fundPublicPolicy(world, { cost: 18000 })) return { error: '再建費18,000が不足しています。' };
+    for (const region of society.regions.values()) if (region.rebellion) reuniteRevolution(world, region);
+    for (const area of changed) area.controllerId = player;
+    for (const army of military.troops.values()) {
+      if (army.countryId === military.internalEnemyId && army.soldiers) {
+        Object.assign(army, { countryId: player, order: null, generalId: null, lastEvent: '和解後の国軍に統合。' });
+      }
+    }
+    closeRevolution(world);
+    reconcilePopulation(world, player);
+  } else {
+    for (const area of changed) {
+      shiftProvincePopulation(world, area.id, player, military.internalEnemyId);
+      for (const site of world.economy.industries.values()) if (site.provinceId === area.id) site.countryId = military.internalEnemyId;
+    }
+    delete world.population.revisions.rev;
+    reconcilePopulation(world, military.internalEnemyId);
+    const seat = changed.find(area => area.id === revolution.government.seat)?.id ?? changed[0].id;
+    Object.assign(revolution.government, { status: 'independent', capital: seat, seat, administration: .8 });
+    military.independentRevolution = true;
+    for (const army of military.troops.values()) {
+      if (army.countryId === military.internalEnemyId || army.order?.legs.some(edge => changed.some(area => area.id === edge.to))) army.order = null;
+    }
+    synchronizeRelations(world);
+  }
+  for (const region of society.regions.values()) {
+    if (!region.rebellion) continue;
+    region.rebellion = null;
+    region.highDays = 0;
+    for (const pop of region.pops) pop.anger = boundedUnrest(pop.anger - 16);
+    setRegionStage(world, region, civicStage(society.definition.thresholds, regionalUnrest(society, region)));
+  }
+  society.civilWar = false;
+  world.nations.states[player].revolutionSince = null;
+  updatePopulationPolitics(world);
+  world.economy.revision++;
+  const title = action === 'unity' ? '内戦を和解で終結' : '革命政府の独立を承認';
+  const detail = `${changed.length}地域の統治と、武装勢力の戦後処理に合意。`;
+  logSocialEvent(world, title, detail);
+  recordTurningPoint(world, title, detail);
+  return { title, detail, territory: changed };
 }
 
 function advanceCrisis(world) {
@@ -388,6 +463,7 @@ export function societyView(world) {
     description: law.description, cost: law.cost, enacted: society.laws[key] === 'reformed',
   }));
   return { regions, laws, events: society.events, civilWar: society.civilWar,
+    revolutionaryTerms: revolutionaryTerms(world),
     phase: society.civilWar ? '内戦' : highest.stageLabel, thresholds: society.definition.thresholds,
     price, treasury: economy.account.treasury, food: economy.account.food, ended: world.time.ended,
     rebelCapital: military.territory.get(world.definitions.scenario.defaultProvinceId)?.controllerId === society.definition.rebelCountryId,

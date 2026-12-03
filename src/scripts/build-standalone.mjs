@@ -18,7 +18,7 @@ function replaceOnce(text, marker, replacement) {
 }
 
 const data = {};
-for (const file of ['./data/europe-1789.json', './data/military-1789.json', './data/economy-1789.json', './data/society-1789.json', './data/construction-1789.json', './data/formation-1789.json', './data/diplomacy-1789.json', './data/campaign-1792.json', './data/politics-france.json', './data/strategy-france.json', './data/maritime.json', './data/nations-1789.json', './data/history-1789.json', './data/relations-1789.json', './data/industry-1789.json', './data/land-1789.json']) {
+for (const file of ['./data/europe-1789.json', './data/military-1789.json', './data/economy-1789.json', './data/society-1789.json', './data/construction-1789.json', './data/formation-1789.json', './data/diplomacy-1789.json', './data/campaign-1792.json', './data/politics-france.json', './data/strategy-france.json', './data/maritime.json', './data/nations-1789.json', './data/history-1789.json', './data/relations-1789.json', './data/industry-1789.json', './data/land-1789.json', './data/institutions-1789.json']) {
   data[file] = JSON.parse(await read(file));
 }
 
@@ -35,6 +35,8 @@ const workerCode = [
   await inlineModule('operations.js'),
   await inlineModule('industry.js'),
   await inlineModule('relations.js'),
+  await inlineModule('institutions.js'),
+  await inlineModule('congress.js'),
   await inlineModule('world-orders.js'),
   await inlineModule('world-ai.js'),
   await inlineModule('history.js'),

@@ -3,6 +3,7 @@ import { executeWorldOrder } from './world-orders.js';
 import { applyPoliticalUnrest } from './society.js';
 import { transitionNationalPolitics } from './politics.js';
 import { nationalAccount, nationalWar } from './nations.js';
+import { bilateral } from './relations.js';
 
 const historicalDay = 24 * HOUR_MS;
 const historyLimit = value => Math.max(0, Math.min(100, value));
@@ -79,8 +80,10 @@ function applyHistoryChoice(world, definition, choice) {
     }
   }
   if (choice.rivals) {
+    let conflictId;
     for (const opponent of choice.rivals) {
-      executeWorldOrder(world, country, { type: 'war', target: opponent, reason: title + '。' + choice.text });
+      const result = executeWorldOrder(world, country, { type: 'war', target: opponent, conflictId, reason: title + '。' + choice.text });
+      if (!result.error) conflictId ??= bilateral(world, country, opponent).war.conflictId;
     }
   }
   return logNationalHistory(world, title, choice.name + '。' + choice.text);

@@ -5,8 +5,9 @@ import { bilateral, synchronizeRelations, worldDay } from './relations.js';
 import { HOUR_MS, SPEEDS } from './world.js';
 import { ROAD_FACTORS } from './military.js';
 import { refreshPoliticalIdentity } from './politics.js';
+import { refreshInstitutions, restoreInstitutions } from './institutions.js';
 
-const SAVE_VERSION = 9;
+const SAVE_VERSION = 10;
 const militaryFields = ['depots', 'militaryHours', 'nextBattleId'];
 const economyFields = ['account', 'rates', 'treatyTax', 'lastSettledDay', 'distribution', 'revision'];
 const societyFields = ['day', 'laws', 'events', 'revision', 'civilWar', 'nextRebel'];
@@ -31,6 +32,7 @@ export function createSave(world) {
       ? { regimeId: world.politics.regimeId, paths: world.politics.paths, ...pickSaveFields(world.politics, politicsFields) } : null,
     nationals: world.nations?.states ?? null, history: world.history ?? null,
     relations: world.relations ?? null, population: world.population ?? null, land: world.land ?? null,
+    institutions: world.institutions ?? null, independentRevolution: Boolean(military.independentRevolution),
     foreignConstruction: [...world.foreignConstruction].map(([id, projects]) => [id, [...projects]]),
     strategy: world.strategy ? pickSaveFields(world.strategy, strategyFields) : null,
     maritime: world.maritime ? pickSaveFields(world.maritime, maritimeFields) : null,
@@ -64,7 +66,7 @@ function restoreFields(target, saved, fields) {
 
 export function restoreSave(world, save) {
   const { military, economy, society, diplomacy, construction, formation } = world;
-  if (![1, 2, 3, 4, 5, 6, 7, 8, SAVE_VERSION].includes(save?.version) || save.scenarioId !== world.definitions.scenario.id ||
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, SAVE_VERSION].includes(save?.version) || save.scenarioId !== world.definitions.scenario.id ||
       !Number.isSafeInteger(save.time?.timestamp) || save.time.timestamp % HOUR_MS ||
       save.time.timestamp < world.time.timestamp || save.time.timestamp > world.end ||
       !SPEEDS.includes(save.time.speed) || typeof save.time.ended !== 'boolean' ||
@@ -133,12 +135,18 @@ export function restoreSave(world, save) {
     world.maritime.day = Math.floor(world.time.timestamp / (24 * HOUR_MS));
   }
   if (world.nations) restoreNationalState(world, save);
+  if (save.version >= 10) {
+    if (typeof save.independentRevolution !== 'boolean') throw invalidSave();
+    if (save.independentRevolution) military.independentRevolution = true;
+  }
   if (world.relations) restoreRelations(world, save);
   if (world.population) {
     if (save.version < 9) initializeIndustryAssets(world);
     if (save.version < 8) restoreOpeningIndustry(world);
     restorePopulation(world, save.version >= 8 ? save.population : null);
     restoreLandForces(world, save);
+    if (save.version >= 10) restoreInstitutions(world, save.institutions);
+    else refreshInstitutions(world, false);
   }
   const politics = world.politics;
   if (!politics) return;
@@ -250,8 +258,13 @@ function restoreRelations(world, save) {
       const row = restored.pairs[key];
       if (!row || !Array.isArray(row.countries) || row.countries.join(':') !== defaults.countries.join(':') ||
           !Number.isFinite(row.opinion) || typeof row.alliance !== 'boolean' ||
+          ['access', 'guarantees'].some(key => row[key] !== undefined &&
+            (!Array.isArray(row[key]) || row[key].some(id => !row.countries.includes(id)))) ||
+          (row.protector != null && !row.countries.includes(row.protector)) ||
           (row.truce !== null && !Number.isSafeInteger(row.truce)) ||
           (row.war !== null && (!row.war || !Number.isSafeInteger(row.war.since) || row.war.since > stamp ||
+            (row.war.conflictId !== undefined && (!Number.isSafeInteger(row.war.conflictId) || row.war.conflictId < 1)) ||
+            (row.war.attackCamp !== undefined && ![0, 1].includes(row.war.attackCamp)) ||
             !row.countries.includes(row.war.attacker) || !row.countries.includes(row.war.defender) || row.war.attacker === row.war.defender))) {
         throw invalidSave();
       }

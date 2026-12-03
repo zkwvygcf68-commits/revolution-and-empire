@@ -6,14 +6,26 @@ import { applyRelationCommand, bilateral, worldCountryName, worldDecision } from
 import { startConstruction } from './construction.js';
 import { issueMarch } from './military.js';
 import { applyNationalTradeOrder } from './maritime.js';
+import { concludeCongress, joinWarConference } from './congress.js';
 
 export function executeWorldOrder(world, actor, order) {
   const state = world.nations?.states[actor];
   if (!state || actor === world.military.internalEnemyId || world.time.ended) return { error: '国家はこの命令を実行できません。' };
   switch (order.type) {
+    case 'join-war': {
+      const plan = joinWarConference(world, actor, order);
+      if (plan.error) return plan;
+      for (const target of plan.targets) applyRelationCommand(world, actor, { ...plan, target });
+      return { title: '防衛側に参戦', detail: plan.reason };
+    }
+    case 'congress':
+      return concludeCongress(world, actor, order);
     case 'war':
     case 'peace':
     case 'alliance':
+    case 'guarantee':
+    case 'access':
+    case 'dynasty':
     case 'improve':
       return applyRelationCommand(world, actor, order);
     case 'move': {

@@ -2,6 +2,8 @@ import { initializeLandArmy } from './landforces.js';
 import { shiftProvincePopulation } from './population.js';
 import { HOUR_MS } from './world.js';
 import { mobilizeNationalArmy, nationalAccount } from './nations.js';
+import { cabinetModifier, isMonarchy } from './institutions.js';
+import { congressView } from './congress.js';
 
 const relationDay = 24 * HOUR_MS;
 export const worldDay = time => Math.floor(time / relationDay);
@@ -24,6 +26,7 @@ export function setupRelations(world, rules, seed = rules.seed) {
   world.relationRules = rules;
   world.military.hostilities = new Map(ids.map(id => [id, new Set()]));
   world.military.alliances = new Map(ids.map(id => [id, new Set()]));
+  world.military.passage = new Map(ids.map(id => [id, new Set()]));
 }
 
 export function bilateral(world, a, b) {
@@ -32,6 +35,7 @@ export function bilateral(world, a, b) {
 
 export function areHostile(military, a, b) {
   if (a === b) return false;
+  if (military.independentRevolution && [a, b].includes(military.internalEnemyId)) return false;
   if (military.hostilities && a !== military.internalEnemyId && b !== military.internalEnemyId) {
     return military.hostilities.get(a)?.has(b) === true;
   }
@@ -47,6 +51,7 @@ export function synchronizeRelations(world) {
   const { military, relations, diplomacy } = world;
   for (const countries of military.hostilities.values()) countries.clear();
   for (const allies of military.alliances.values()) allies.clear();
+  for (const permits of military.passage.values()) permits.clear();
   for (const row of Object.values(relations.pairs)) {
     const [a, b] = row.countries;
     if (row.war) {
@@ -57,9 +62,10 @@ export function synchronizeRelations(world) {
       military.alliances.get(a).add(b);
       military.alliances.get(b).add(a);
     }
+    if (!row.war && row.access) for (const holder of row.access) military.passage.get(holder).add(holder === a ? b : a);
   }
   const player = military.playerCountryId;
-  military.enemies = new Set([military.internalEnemyId, ...military.hostilities.get(player)]);
+  military.enemies = new Set([...(military.independentRevolution ? [] : [military.internalEnemyId]), ...military.hostilities.get(player)]);
   for (const [id, row] of diplomacy.nations) {
     const pair = bilateral(world, player, id);
     row.atWar = Boolean(pair.war);
@@ -93,15 +99,18 @@ export function worldRelationsView(world) {
   const { pairs, events, counts, seed } = world.relations;
   return { wars: Object.values(pairs).filter(pair => pair.war).map(pair => ({ countries: pair.countries, ...pair.war })),
     alliances: Object.values(pairs).filter(pair => pair.alliance).map(pair => pair.countries),
-    events, counts, seed };
+    agreements: Object.values(pairs).filter(pair => pair.access?.length || pair.guarantees?.length || pair.dynasty || pair.protector)
+      .map(({ countries, access, guarantees, dynasty, protector }) => ({ countries, access, guarantees, dynasty, protector })),
+    conferences: congressView(world), events, counts, seed };
 }
 
-function clearBilateralMarches(world, a, b) {
+export function clearBilateralMarches(world, a, b) {
   const { military } = world;
   for (const army of military.troops.values()) {
     if (![a, b].includes(army.countryId) || army.battleId || army.embarked || !army.soldiers) continue;
     const local = military.territory.get(army.provinceId);
     const formerEnemy = army.countryId === a ? b : a;
+    if (areAllied(military, army.countryId, formerEnemy) || military.passage.get(army.countryId).has(formerEnemy)) continue;
     if (army.order?.legs.slice(army.order.index).some(edge =>
       military.territory.get(edge.to).controllerId === formerEnemy)) army.order = null;
     if (local.controllerId !== formerEnemy) continue;
@@ -128,13 +137,21 @@ function clearBilateralMarches(world, a, b) {
   }
 }
 
-function bilateralBattle(world, actor, target) {
+export function bilateralBattle(world, actor, target) {
   return [...world.military.battles.values()].some(battle => {
     if (battle.endedAt !== null) return false;
     if (battle.countries) return battle.countries.includes(actor) && battle.countries.includes(target);
     const countries = new Set(battle.armyIds.map(id => world.military.troops.get(id)?.countryId));
     return countries.has(actor) && countries.has(target);
   });
+}
+
+export function settleWarPair(world, row) {
+  const war = row.war;
+  row.war = null;
+  row.truce = worldDay(world.time.timestamp) + world.relationRules.truceDays;
+  row.opinion = Math.max(-36, row.opinion);
+  row.lastPeace = { ...war, endedAt: world.time.timestamp };
 }
 
 export function applyRelationCommand(world, actor, order) {
@@ -145,10 +162,18 @@ export function applyRelationCommand(world, actor, order) {
   const a = worldCountryName(world, actor);
   const b = worldCountryName(world, target);
   if (type === 'war') {
-    if (row.war || row.alliance || (row.truce !== null && row.truce > day)) {
+    const protector = world.nations.states[actor].government.protector;
+    if (protector && !order.conflictId && !bilateral(world, protector, target)?.war) return { error: '保護国の承認なしに宣戦できません。' };
+    if (row.war || row.alliance || row.protector || (row.truce !== null && row.truce > day) ||
+        [actor, target].some(id => world.nations.states[id].government.status === 'annexed')) {
       return { error: '交戦中・停戦中・同盟中の国には宣戦できません。' };
     }
-    row.war = { id: world.relations.nextWar++, attacker: actor, defender: target, since: world.time.timestamp };
+    const id = world.relations.nextWar++;
+    row.war = { id, conflictId: order.conflictId ?? id, attackCamp: order.attackCamp ?? 0,
+      attacker: actor, defender: target, since: world.time.timestamp };
+    row.access = [];
+    row.guarantees = [];
+    row.dynasty = false;
     row.opinion = Math.min(-45, row.opinion);
     for (const id of row.countries) {
       if (id === world.military.playerCountryId ||
@@ -171,6 +196,31 @@ export function applyRelationCommand(world, actor, order) {
     const detail = `${a}が${b}に宣戦。${reason ?? '両国の通商を停止しました。'}`;
     worldDecision(world, 'war', [actor, target], detail);
     return { title: a + 'と' + b + 'が開戦', detail };
+  }
+  if (['guarantee', 'access', 'dynasty'].includes(type)) {
+    const nation = world.nations.states[actor], counterpart = world.nations.states[target];
+    if (row.war || !nation.government.seat || !counterpart.government.seat) return { error: '両国に交渉できる政府と平和が必要です。' };
+    if (type === 'dynasty' && [nation, counterpart].some(state => !isMonarchy(state.regime))) {
+      return { error: '王朝協定は君主国同士で結べます。' };
+    }
+    const threshold = type === 'dynasty' ? 28 : type === 'access' ? 12 : 0;
+    const opinion = row.opinion + 3 * cabinetModifier(world, actor, 'foreign');
+    if (opinion < threshold) return { error: '交渉には友好度 ' + threshold + ' が必要です。' };
+    if (type === 'dynasty') {
+      if (row.dynasty) return { error: '王朝協定を締結済みです。' };
+      row.dynasty = true;
+      row.opinion = Math.min(80, row.opinion + 14);
+    } else {
+      const field = type === 'access' ? 'access' : 'guarantees';
+      row[field] ??= [];
+      if (row[field].includes(actor)) return { error: 'すでに同じ協定が有効です。' };
+      row[field].push(actor);
+    }
+    synchronizeRelations(world);
+    const title = type === 'access' ? '軍事通行権を取得' : type === 'guarantee' ? '独立を保障' : '王朝協定を締結';
+    const detail = a + 'と' + b + '。' + title + '。';
+    worldDecision(world, type, [actor, target], detail);
+    return { title, detail };
   }
   if (type === 'improve') {
     const origin = nationalAccount(world, actor);
@@ -207,11 +257,7 @@ export function applyRelationCommand(world, actor, order) {
         !row.countries.includes(cession.controllerId) || cession.ownerId === cession.controllerId))) {
     return { error: '賠償金または割譲地が無効です。' };
   }
-  const war = row.war;
-  row.war = null;
-  row.truce = day + world.relationRules.truceDays;
-  row.opinion = Math.max(-36, row.opinion);
-  row.lastPeace = { ...war, endedAt: world.time.timestamp };
+  settleWarPair(world, row);
   payer.treasury -= Math.abs(amount);
   recipient.treasury += Math.abs(amount);
   const territory = [];

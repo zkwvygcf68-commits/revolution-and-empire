@@ -144,7 +144,8 @@ function isFriendly(military, army, id) {
 
 function canEnter(military, army, id) {
   const { controllerId } = military.territory.get(id);
-  if (military.hostilities) return areAllied(military, army.countryId, controllerId) || areHostile(military, army.countryId, controllerId);
+  if (military.hostilities) return areAllied(military, army.countryId, controllerId) ||
+    areHostile(military, army.countryId, controllerId) || military.passage.get(army.countryId)?.has(controllerId);
   if (army.countryId === military.playerCountryId) return sideOf(military, controllerId) !== null;
   if (army.countryId === military.internalEnemyId) {
     return [military.playerCountryId, military.internalEnemyId].includes(controllerId) &&

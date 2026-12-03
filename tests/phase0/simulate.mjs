@@ -53,6 +53,22 @@ function checkpoint(session, frame) {
       if (army.order) assert.ok(Number.isSafeInteger(army.order.arrival), 'Army arrival must be finite');
     }
   }
+  if (state.institutions) {
+    for (const [id, civic] of Object.entries(state.institutions)) {
+      assert.equal(Object.values(civic.seats).reduce((sum, seats) => sum + seats, 0), 100, 'Political seats must reconcile for ' + id);
+    }
+    const conflicts = new Map();
+    for (const pair of Object.values(state.relations.pairs)) {
+      if (!pair.war) continue;
+      const { id, conflictId, attacker, defender, attackCamp = 0 } = pair.war;
+      const sides = conflicts.get(conflictId ?? id) ?? new Map();
+      for (const [country, side] of [[attacker, attackCamp], [defender, 1 - attackCamp]]) {
+        assert.ok(!sides.has(country) || sides.get(country) === side, 'A party cannot fight on both sides of the same war');
+        sides.set(country, side);
+      }
+      conflicts.set(conflictId ?? id, sides);
+    }
+  }
   return {
     date: iso(frame.time.timestamp),
     treasury: account.treasury,
@@ -94,6 +110,12 @@ function checkpoint(session, frame) {
     ...(state.land ? { land: { shipmentTotals: state.land.totals[player] ?? {},
       casualtyTypes: state.land.casualtyTypes[player] ?? {},
       sieges: Object.values(state.land.sieges).length } } : {}),
+    ...(state.institutions ? { politics: { laws: Object.keys(state.institutions[player].laws),
+      totalLaws: Object.values(state.institutions).reduce((sum, row) => sum + Object.keys(row.laws).length, 0),
+      independentRevolution: state.independentRevolution,
+      congresses: state.relations.counts.congress ?? 0,
+      agreements: Object.values(state.relations.pairs).filter(pair => pair.access?.length || pair.guarantees?.length || pair.dynasty || pair.protector).length,
+    } } : {}),
     eventsConfigured: session.inspect('world.strategy.nationalEvents.map(event => event.id)'),
     eventsTriggered: Object.keys(state.strategy.events),
     lands: latest.territory,

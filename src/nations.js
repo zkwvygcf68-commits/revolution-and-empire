@@ -1,5 +1,6 @@
 import { allocateMilitaryGood, collectMilitaryShipments, dispatchMilitaryShipments, receiveMilitaryShipments } from './landforces.js';
 import { supplyAt } from './military.js';
+import { cabinetModifier, institutionalEffects } from './institutions.js';
 import { industryByController, industryFinancialFlows, nationalIndustryContext, processIndustries } from './industry.js';
 import { reconcilePopulation, removeRegionalPopulation } from './population.js';
 import { HOUR_MS } from './world.js';
@@ -148,16 +149,17 @@ function prepareNationalDay(world, id, timestamp, indexed = industryByController
   }
   let soldiers = 0;
   for (const army of world.military.troops.values()) if (army.countryId === id) soldiers += army.soldiers;
-  const atWar = nationalWar(world, id);
+  const atWar = nationalWar(world, id) || (id === 'rev' && !world.military.independentRevolution);
   const militaryDemand = soldiers * (atWar ? 1.2 : 1);
   const month = new Date(timestamp).getUTCMonth();
   const infrastructure = [...world.construction.current.values()].filter(project =>
     project.remaining === 0 && world.military.territory.get(project.provinceId)?.controllerId === id).length;
-  const taxPolicy = player ? rates.taxPerWorker / world.economy.baseTaxPerWorker *
-    (world.politics?.taxEnacted ? world.politics.rules.taxMultiplier : 1) : 1;
+  const reforms = institutionalEffects(world, id);
+  const taxPolicy = reforms.tax * (player ? rates.taxPerWorker / world.economy.baseTaxPerWorker *
+    (world.politics?.taxEnacted ? world.politics.rules.taxMultiplier : 1) : 1);
   return { profile, nation, soldiers, employment, atWar, militaryDemand, season: rates.foodSeasonMultipliers[month],
     occupiedPeople, occupiedLabor, totals, logistics: logistics?.[id] ?? (logistics ? [] : null), industry: nationalIndustryContext(world, id, indexed[id] ?? [], atWar, rates.foodSeasonMultipliers[month]),
-    taxPolicy, navalUpkeep: maritimeUpkeep(world, id), infrastructure,
+    taxPolicy, harvestPolicy: reforms.harvest, fiscalCabinet: cabinetModifier(world, id, 'finance'), navalUpkeep: maritimeUpkeep(world, id), infrastructure,
     landTax: player ? treatyTax : 0, civilWar: player && world.society.civilWar,
     canRestructure: nation.defaultAt === null || timestamp - nation.defaultAt >= 180 * nationDay };
 }
@@ -189,15 +191,17 @@ export function calculateNationalDay(context, account) {
   const exports = nation.transfers.income;
   const aidIn = nation.transfers.aidIn ?? 0;
   const aidOut = nation.transfers.aidOut ?? 0;
-  const revenue = tax + buildingRevenue + exports + aidIn;
-  const spending = upkeep + context.navalUpkeep + administrative + court + publicWorks + storage + interest + imports + aidOut;
-  const beforeTransfers = account.treasury - exports - aidIn + imports + aidOut;
+  const indemnityIn = nation.transfers.indemnityIn ?? 0;
+  const indemnityOut = nation.transfers.indemnityOut ?? 0;
+  const revenue = tax + buildingRevenue + exports + aidIn + indemnityIn;
+  const spending = upkeep + context.navalUpkeep + administrative + court + publicWorks + storage + interest + imports + aidOut + indemnityOut;
+  const beforeTransfers = account.treasury - exports - aidIn - indemnityIn + imports + aidOut + indemnityOut;
   const surplus = revenue - spending;
   const reserve = (administrative + upkeep + interest + 1) * 45;
   const investment = Math.floor(Math.min(Math.max(0, beforeTransfers + surplus - reserve) * .025, Math.max(0, surplus) * .85));
   const net = surplus - investment;
   const available = beforeTransfers + net;
-  const creditRoom = Math.max(0, Math.round(tax * 365 * 2.8 * nation.credit / 100) - nation.debt);
+  const creditRoom = Math.max(0, Math.round(tax * 365 * (2.8 + (context.fiscalCabinet ?? 0) * .025) * nation.credit / 100) - nation.debt);
   const borrowing = Math.min(creditRoom, Math.max(0, -available));
   const repayment = Math.min(nation.debt, Math.floor(Math.max(0, beforeTransfers - reserve) * .012), Math.max(0, surplus - investment));
   const unpaid = Math.max(0, -(available + borrowing));
@@ -212,7 +216,7 @@ export function calculateNationalDay(context, account) {
   const oreProduced = industry?.produced.ore ?? Math.round(totals.ore * employment);
   const oreAvailable = account.ore + oreProduced;
   const factoryOutput = industry?.produced.equipment ?? Math.min(Math.round(totals.equipment * employment * .42), oreAvailable * 2);
-  const farmingRate = (.83 + profile.productivity * .27 + (profile.agriculture ?? 0)) * season;
+  const farmingRate = (.83 + profile.productivity * .27 + (profile.agriculture ?? 0)) * season * (context.harvestPolicy ?? 1);
   // Local harvest under occupation feeds the households that still live there.
   // It never raises taxable output or creates extra army rations.
   const subsistence = Math.min(Math.round(context.occupiedPeople * .61),
@@ -399,9 +403,11 @@ export function establishRevolution(world, region) {
     assets[key] = amount;
   }
   const capital = region.definition.rebelBase;
-  const capitalAssets = Math.floor(nation.privateCapital * share);
-  nation.privateCapital -= capitalAssets;
-  rebels.privateCapital += capitalAssets;
+  for (const key of ['privateCapital', 'householdFunds', 'businessFunds', 'debt']) {
+    const amount = Math.floor((nation[key] ?? 0) * share);
+    nation[key] = (nation[key] ?? 0) - amount;
+    rebels[key] = (rebels[key] ?? 0) + amount;
+  }
   Object.assign(rebels.government, { capital: rebels.government.capital ?? capital, seat: rebels.government.seat ?? capital,
     status: 'revolution', administration: .65, legitimacy: 55 });
   account.civilianPopulation -= faction;
@@ -438,8 +444,11 @@ export function closeRevolution(world) {
     account[key] += rebels.account[key];
     rebels.account[key] = 0;
   }
-  world.nations.states[player].privateCapital += rebels.privateCapital;
-  rebels.privateCapital = 0;
+  for (const key of ['privateCapital', 'householdFunds', 'businessFunds', 'debt']) {
+    const parent = world.nations.states[player];
+    parent[key] = (parent[key] ?? 0) + (rebels[key] ?? 0);
+    rebels[key] = 0;
+  }
   Object.assign(rebels.government, { capital: null, seat: null, status: 'inactive', administration: 0 });
   world.economy.revision++;
 }

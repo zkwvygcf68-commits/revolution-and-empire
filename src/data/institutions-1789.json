@@ -1,0 +1,24 @@
+{
+  "crowns": {
+    "fr": "ブルボン家", "gb": "ハノーヴァー家", "es": "スペイン・ブルボン家",
+    "at": "ハプスブルク＝ロートリンゲン家", "pr": "ホーエンツォレルン家", "ru": "ロマノフ家",
+    "pt": "ブラガンサ家", "se": "ホルシュタイン＝ゴットルプ家", "dk": "オルデンブルク家",
+    "sa": "サヴォイア家", "na": "ナポリ・ブルボン家"
+  },
+  "offices": [
+    {"id":"premier","name":"首席大臣","affinity":"constitutional"},
+    {"id":"finance","name":"財務大臣","affinity":"constitutional"},
+    {"id":"foreign","name":"外務大臣","affinity":"aristocrats"},
+    {"id":"justice","name":"内務・司法大臣","affinity":"rural"},
+    {"id":"army","name":"陸軍大臣","affinity":"aristocrats"},
+    {"id":"navy","name":"海軍大臣","affinity":"constitutional"}
+  ],
+  "laws": {
+    "equal-tax": {"name":"身分別の免税特権を縮小","cost":16000,"description":"日次の徴税を8%引き上げ、貴族に反発が生じます。","tax":1.08,
+      "votes":{"popular":66,"rural":67,"constitutional":74,"aristocrats":17},"unrest":{"notables":12,"farmers":-3}},
+    "land-tenure": {"name":"農民の身分的負担を廃止","cost":24000,"description":"農民の不満を下げ、地域の労働者と収穫への影響を緩和します。","harvest":1.045,
+      "votes":{"popular":82,"rural":86,"constitutional":55,"aristocrats":14},"unrest":{"farmers":-12,"notables":10}},
+    "franchise": {"name":"議会の選挙権を拡大","cost":10000,"description":"農民・労働者への選挙資格を広げ、次回の議席配分に反映します。","franchise":0.75,"legislature":true,
+      "votes":{"popular":89,"rural":76,"constitutional":50,"aristocrats":14},"unrest":{"workers":-7,"farmers":-5,"notables":5}}
+  }
+}

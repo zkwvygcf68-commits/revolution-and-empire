@@ -4,6 +4,7 @@ import { apportion, nationalAccount } from './nations.js';
 
 function populationByCountry(world) {
   const countries = Object.fromEntries(Object.keys(world.nations.profiles).map(id => [id, []]));
+  if (world.military.independentRevolution) countries.rev = [];
   for (const area of world.territory) {
     countries[area.ownerId]?.push(world.population.provinces[area.id]);
   }

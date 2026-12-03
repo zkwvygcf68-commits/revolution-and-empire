@@ -1,4 +1,8 @@
 import { advanceLandOperations, commandOperation } from './operations.js';
+import { commandInstitution } from './institutions.js';
+import { congressQuote } from './congress.js';
+import { politicalParties } from './politics.js';
+import { settleRevolutionAccord } from './society.js';
 import { advancePopulation } from './population.js';
 import { advanceWorldAi } from './world-ai.js';
 import { worldDecision, worldRelationsView } from './relations.js';
@@ -10,7 +14,7 @@ import { advanceHour, HOUR_MS, SPEEDS, TICK_MS } from './world.js';
 import { advanceEconomy, economyView, issueLevy, previewLevy, updateIndustryControl } from './economy.js';
 import { advanceDiplomacy, concludeTreaty, declareNavalWar, diplomacyView, previewTreaty } from './diplomacy.js';
 import { advanceFormation, formationView, issueFormation, previewFormation } from './formation.js';
-import { advancePrivateIndustry, prioritizeConstruction, advanceConstruction, constructionView, startConstruction } from './construction.js';
+import { advancePrivateIndustry, prioritizeConstruction, advanceConstruction, constructionView, refreshConstructionSites, startConstruction } from './construction.js';
 import { advanceSociety, enactSocialPolicy, reconcileSociety, recordSocialDraft, societyView } from './society.js';
 import { advanceArmies, armyViews, assignGeneral, battleViews, isPlayerArmy, issueMarch, previewMarch, requestRetreat } from './military.js';
 import { campaignView, createCampaign, recordTurningPoint, resolveCampaign } from './campaign.js';
@@ -103,6 +107,7 @@ function scheduleTick() {
       if (settled.length) {
         updateGovernments(world);
         updateIndustryControl(world, settled);
+        refreshConstructionSites(world);
       }
       depotsChanged ||= Boolean(territory.length || settled.length || completed || entered);
       recordBattles();
@@ -179,14 +184,32 @@ self.onmessage = ({ data: command }) => {
         economy: economyView(world), society: societyView(world), construction: constructionView(world), campaign: campaignView(world), strategy: strategyView(world) });
       return;
     }
-    case 'world-diplomatic-order': {
-      const result = executeWorldOrder(world, world.military.playerCountryId, {
-        type: ['alliance', 'improve', 'war'].includes(command.action) ? command.action : null,
-        target: command.countryId,
-      });
-      if (!result.error) recordTurningPoint(world, result.title, result.detail);
+    case 'institution-order': {
+      const result = commandInstitution(world, world.military.playerCountryId, command, politicalParties(world));
+      self.postMessage({ type: 'politics-result', requestId: command.requestId, result, politics: politicsView(world),
+        economy: economyView(world), society: societyView(world), campaign: campaignView(world) });
+      return;
+    }
+    case 'congress-preview':
+      self.postMessage({ type: 'congress-preview', requestId: command.requestId,
+        result: congressQuote(world, world.military.playerCountryId, command) });
+      return;
+    case 'world-diplomatic-order':
+    case 'revolution-accord': {
+      const result = command.type === 'revolution-accord' ? settleRevolutionAccord(world, command.action) :
+        executeWorldOrder(world, world.military.playerCountryId, {
+          type: ['alliance', 'improve', 'war', 'guarantee', 'access', 'dynasty', 'join-war', 'congress'].includes(command.action) ? command.action : null,
+          target: command.countryId, warId: command.warId, clauses: command.clauses,
+        });
+      if (!result.error && command.type !== 'revolution-accord') recordTurningPoint(world, result.title, result.detail);
+      if (result.territory?.length) {
+        updateGovernments(world);
+        updateIndustryControl(world, result.territory);
+        refreshConstructionSites(world);
+      }
       self.postMessage({ type: 'world-diplomatic-result', requestId: command.requestId, result, ...militaryState(),
-        economy: economyView(world), diplomacy: diplomacyView(world), maritime: maritimeView(world),
+        territory: result.territory, economy: economyView(world), diplomacy: diplomacyView(world), maritime: maritimeView(world),
+        society: societyView(world), politics: politicsView(world), construction: constructionView(world),
         worldRelations: worldRelationsView(world), campaign: campaignView(world), depots: world.military.depots });
       return;
     }
@@ -333,7 +356,7 @@ async function loadData(path) {
 
 async function boot({ mode, save, seed }) {
   try {
-    const [map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land] = await Promise.all([
+    const [map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions] = await Promise.all([
       loadData('./data/europe-1789.json'),
       loadData('./data/military-1789.json'),
       loadData('./data/economy-1789.json'),
@@ -350,8 +373,9 @@ async function boot({ mode, save, seed }) {
       loadData('./data/relations-1789.json'),
       loadData('./data/industry-1789.json'),
       loadData('./data/land-1789.json'),
+      loadData('./data/institutions-1789.json'),
     ]);
-    const definitionsByModule = { map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land };
+    const definitionsByModule = { map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions };
     world = createCampaign(definitionsByModule, mode, seed);
     let restoreError = '';
     if (save) {

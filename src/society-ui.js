@@ -123,6 +123,14 @@ export function createSocietyPanel(initial, send) {
     node('society-price').textContent = `食料価格指数 ${state.price}`;
     renderPopulation(area);
     renderPolicies(area);
+    const accord = state.revolutionaryTerms;
+    node('revolution-accord').hidden = !accord;
+    if (accord) {
+      node('revolution-faction').textContent = `革命政府の支配地 ${accord.areas.length} · 人口 ${format(accord.population)} · 国庫 ${format(accord.treasury)} · 債務 ${format(accord.debt)}`;
+      node('revolution-terms').textContent = accord.independence || [accord.unity, '独立を認めると革命政府が現在の支配地を引き継ぎます。'].filter(Boolean).join(' ');
+      node('revolution-unity').disabled = Boolean(pending || accord.unity);
+      node('revolution-independence').disabled = Boolean(pending || accord.independence);
+    }
     node('society-events').replaceChildren(...state.events.map(event => {
       const row = document.createElement('li');
       const date = new Date(event.timestamp);
@@ -151,6 +159,16 @@ export function createSocietyPanel(initial, send) {
     });
   }
   regionInput.addEventListener('change', render);
+  for (const action of ['unity', 'independence']) {
+    node('revolution-' + action).addEventListener('click', () => {
+      const message = action === 'unity' ? '国庫から18,000リーヴルを支払い、流血を止めて軍と領土を統合しますか？' : '現在の革命派支配地を譲り、独立を承認しますか？';
+      if (pending || !window.confirm(message)) return;
+      pending = true;
+      node('society-feedback').textContent = '';
+      send({ type: 'revolution-accord', action, requestId: ++requestId });
+      render();
+    });
+  }
   lawInput.addEventListener('change', render);
   refreshNotice();
   return {
@@ -161,7 +179,7 @@ export function createSocietyPanel(initial, send) {
     update(message) {
       if (!message.society) return;
       state = message.society;
-      if (message.type === 'social-result' && message.requestId === requestId) {
+      if (pending && ['social-result', 'world-diplomatic-result'].includes(message.type) && message.requestId === requestId) {
         pending = false;
         node('society-feedback').textContent = message.result.error ?? message.result.title;
       }

@@ -274,6 +274,15 @@
               <div class="social-confirm"><p id="repression-cost" class="social-cost"></p><button id="social-repression" type="button">弾圧する</button></div>
             </section>
           </div>
+          <details class="strategy-journal" id="revolution-accord" hidden>
+            <summary>革命政府との交渉</summary>
+            <p class="society-meta" id="revolution-faction"></p>
+            <p class="society-meta" id="revolution-terms"></p>
+            <div class="sea-actions">
+              <button type="button" class="path-button" id="revolution-unity">再建費を支払い和解</button>
+              <button type="button" class="path-button" id="revolution-independence">革命政府の独立を承認</button>
+            </div>
+          </details>
           <h3 class="social-history-heading">内政の記録</h3>
           <ul id="society-events" class="society-events"></ul>
         </section>
@@ -404,7 +413,26 @@
             <button type="button" class="path-button" data-world-order="improve">使節派遣</button>
             <button type="button" class="path-button" data-world-order="alliance">防衛同盟</button>
             <button type="button" class="path-button" data-world-order="war">宣戦布告</button>
+            <button type="button" class="path-button" data-world-order="guarantee">独立保障</button>
+            <button type="button" class="path-button" data-world-order="access">軍事通行権</button>
+            <button type="button" class="path-button" data-world-order="dynasty">王朝協定</button>
           </div>
+          <p class="society-meta" id="treaty-agreements" hidden></p>
+          <details class="strategy-journal" id="congress-panel" hidden>
+            <summary>多国間講和・防衛参戦</summary>
+            <label>戦争<select id="congress-war"></select></label>
+            <p id="congress-members" class="society-meta"></p>
+            <button type="button" class="path-button" id="congress-join" hidden>防衛側に参戦</button>
+            <div id="congress-terms">
+              <label>追加する条項<select id="congress-clause"></select></label>
+              <button type="button" class="path-button" id="congress-add">条項を追加</button>
+              <ul class="society-events" id="congress-selected"></ul>
+              <button type="button" class="path-button" id="congress-preview">署名を確認</button>
+              <button type="button" class="path-button" id="congress-sign" disabled>講和条約に署名</button>
+              <ul class="society-events" id="congress-votes"></ul>
+            </div>
+            <p id="congress-status" class="society-meta" role="status"></p>
+          </details>
           <div id="treaty-fields">
             <button class="path-button" type="button" id="treaty-use-offer" hidden>相手国の打診を確認する</button>
             <div class="build-controls treaty-controls">
@@ -435,6 +463,14 @@
           <p class="pol-government" id="pol-government"></p>
           <p class="society-meta" id="pol-election"></p>
           <p class="society-meta" id="pol-standing"></p>
+          <details class="strategy-journal" id="pol-institutions" hidden>
+            <summary>内閣と制度改革</summary>
+            <p class="society-meta" id="pol-head"></p>
+            <div class="build-controls" id="pol-cabinet"></div>
+            <h3 class="pol-subheading">制度改革</h3>
+            <ul class="society-events" id="pol-laws"></ul>
+            <p class="society-meta" id="pol-institution-feedback" role="status"></p>
+          </details>
           <table class="pol-table">
             <thead><tr><th scope="col">勢力と利益集団</th><th scope="col" id="pol-seats">議席</th><th scope="col">支持</th><th scope="col">法案</th></tr></thead>
             <tbody id="pol-parties"></tbody>

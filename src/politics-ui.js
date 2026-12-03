@@ -22,6 +22,8 @@ export function createPoliticsPanel(initial, send) {
   let pending = 0;
   let showingPaths = false;
   let previousPaths = '';
+  let institutionPending = false;
+  let institutionSignature;
   pathToggle.hidden = !state.branches;
 
   function populateDeals() {
@@ -135,6 +137,56 @@ export function createPoliticsPanel(initial, send) {
     enact.disabled = Boolean(blocked || pending);
     for (const input of [billInput, routeInput, dealInput]) input.disabled = Boolean(pending) || state.ended;
     showGovernment(quote);
+    renderInstitutions();
+  }
+
+  function renderInstitutions() {
+    const civic = state.institutions;
+    policyNode('pol-institutions').hidden = !civic;
+    if (!civic) return;
+    const coalition = state.parties.filter(party => party.governing);
+    const unavailable = Boolean(pending || state.ended || state.governmentStatus?.suspended);
+    const signature = JSON.stringify([civic, coalition.map(party => party.id), unavailable]);
+    if (signature === institutionSignature) return;
+    institutionSignature = signature;
+    policyNode('pol-head').textContent = '国家元首・執行機関 ' + civic.head;
+    policyNode('pol-cabinet').replaceChildren(...civic.offices.map(office => {
+      const row = document.createElement('label');
+      const select = document.createElement('select');
+      select.replaceChildren(...coalition.map(party => new Option(party.name, party.id)));
+      select.value = office.faction;
+      select.disabled = unavailable;
+      select.addEventListener('change', () => submitInstitution({ action: 'appoint', office: office.id, faction: select.value }));
+      row.append(office.name, select);
+      return row;
+    }));
+    policyNode('pol-laws').replaceChildren(...civic.laws.map(law => {
+      const row = document.createElement('li');
+      const title = document.createElement('strong');
+      title.textContent = law.name;
+      const detail = document.createElement('p');
+      detail.textContent = law.description + (law.active ? ' 施行済み。' : ` 施行費 ${policyNumber(law.cost)}、賛成 ${law.yes} / 必要 ${law.required}。 ${law.error}`);
+      row.append(title, detail);
+      if (!law.active) {
+        const commit = document.createElement('button');
+        commit.type = 'button';
+        commit.className = 'path-button';
+        commit.textContent = law.name + '法案を提出';
+        commit.disabled = Boolean(unavailable || law.error);
+        commit.addEventListener('click', () => submitInstitution({ action: 'enact', law: law.id }));
+        row.append(commit);
+      }
+      return row;
+    }));
+  }
+
+  function submitInstitution(order) {
+    if (pending) return;
+    institutionPending = true;
+    pending = ++sequence;
+    policyNode('pol-institution-feedback').textContent = '';
+    send({ type: 'institution-order', requestId: pending, ...order });
+    renderInstitutions();
   }
 
   function renderPaths() {
@@ -231,6 +283,10 @@ export function createPoliticsPanel(initial, send) {
       if (data.type === 'politics-result' && data.requestId === pending) {
         pending = 0;
         feedback.textContent = data.result.error ?? data.result.title;
+        if (institutionPending) {
+          institutionPending = false;
+          policyNode('pol-institution-feedback').textContent = feedback.textContent;
+        }
         if (showingPaths) pathFeedback.textContent = feedback.textContent;
         if (!data.result.error) dealInput.value = '';
       }
