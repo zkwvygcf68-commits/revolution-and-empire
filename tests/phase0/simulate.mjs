@@ -1,0 +1,213 @@
+import assert from 'node:assert/strict';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname } from 'node:path';
+import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
+import { parseArgs } from 'node:util';
+import { defaultArtifact, HOUR_MS, loadArtifact, openWorker, sha256 } from '../support/worker-harness.mjs';
+
+const opening = Date.UTC(1789, 0, 1);
+const ending = Date.UTC(1815, 11, 31, 23);
+const expectedHours = (ending - opening) / HOUR_MS;
+const iso = timestamp => new Date(timestamp).toISOString();
+
+function checkpoint(session, frame) {
+  const state = session.snapshot();
+  const player = session.ready.definitions.scenario.playerCountryId;
+  const capital = session.ready.definitions.scenario.defaultProvinceId;
+  const troops = state.military.troops.map(([, army]) => army);
+  const diplomacy = new Map(state.diplomacy.nations);
+  const { account } = state.economy;
+  const { latest } = frame.campaign;
+  assert.ok(Object.values(account).every(Number.isFinite), 'Non-finite player accounts');
+  assert.ok(troops.every(army => Number.isFinite(army.soldiers) && army.soldiers >= 0));
+  assert.equal(latest.soldiers, troops.filter(army => army.countryId === player).reduce((sum, army) => sum + army.soldiers, 0));
+  assert.equal(latest.treasury, account.treasury);
+  assert.equal(latest.food, account.food);
+  assert.equal(state.military.militaryHours, (frame.time.timestamp - opening) / HOUR_MS);
+  return {
+    date: iso(frame.time.timestamp),
+    treasury: account.treasury,
+    food: account.food,
+    equipment: account.equipment,
+    ore: account.ore,
+    population: account.civilianPopulation,
+    workers: account.civilianWorkers,
+    soldiers: latest.soldiers,
+    losses: latest.losses,
+    unrest: latest.unrest,
+    legitimacy: state.politics.legitimacy,
+    regime: state.politics.regimeId,
+    civilWar: state.society.civilWar,
+    capitalController: state.territory.find(province => province.id === capital).controllerId,
+    capital,
+    fatigue: state.diplomacy.frenchFatigue,
+    ongoingWars: [...diplomacy.values()].filter(nation => nation.atWar).map(nation => nation.id).sort(),
+    ...(state.nationals ? {
+      finance: { debt: state.nationals[player].debt, credit: state.nationals[player].credit,
+        defaults: state.nationals[player].defaults, collection: frame.economy.flows.collection,
+        inventoryCapacity: frame.economy.finance.inventories.food?.capacity ?? null },
+      government: state.nationals[player].government,
+      frenchRegime: state.nationals.fr.regime,
+      worldWars: state.history.wars,
+      nationalEvents: Object.fromEntries(Object.entries(state.history.events).map(([id, row]) =>
+        [id, { choice: row.choice, opened: iso(row.opened), resolvedAt: row.resolvedAt ? iso(row.resolvedAt) : null }])),
+    } : {}),
+    eventsConfigured: session.inspect('world.strategy.nationalEvents.map(event => event.id)'),
+    eventsTriggered: Object.keys(state.strategy.events),
+    lands: latest.territory,
+    taxPerDay: frame.economy.flows.tax,
+    netPerDay: frame.economy.flows.net,
+    price: latest.price,
+    ending: state.campaign.outcome?.kind ?? null,
+    state,
+  };
+}
+
+function allNationRows(session, state, militaryPlayer) {
+  const troops = state.military.troops.map(([, army]) => army);
+  const relations = new Map(state.diplomacy.nations);
+  return session.ready.definitions.countries.map(country => {
+    const player = country.id === militaryPlayer;
+    const foreign = relations.get(country.id);
+    return {
+      id: country.id,
+      name: country.name,
+      ownedProvinces: state.territory.filter(province => province.ownerId === country.id).length,
+      controlledProvinces: state.territory.filter(province => province.controllerId === country.id).length,
+      soldiers: troops.filter(army => army.countryId === country.id).reduce((total, army) => total + army.soldiers, 0),
+      ships: state.maritime.fleets.filter(fleet => fleet.countryId === country.id).reduce((total, fleet) => total + fleet.ships, 0),
+      treasury: player ? state.economy.account.treasury : (foreign?.treasury ?? null),
+      population: player ? state.economy.account.civilianPopulation : state.nationals?.[country.id]?.account.civilianPopulation ?? null,
+      fatigue: player ? state.diplomacy.frenchFatigue : (foreign?.fatigue ?? null),
+      atWarWithPlayer: foreign?.atWar ?? null,
+    };
+  });
+}
+
+export async function runBaseline(artifact, country, ai) {
+  const start = performance.now();
+  const session = await openWorker(artifact, { mode: 'grand-' + country });
+  assert.equal(session.time.timestamp, opening);
+  const initial = checkpoint(session, session.ready);
+  session.command({ type: 'strategy-ai-mode', mode: ai }, 'strategy-result');
+  session.command({ type: 'set-speed', speed: 2400 });
+  const annual = [];
+  const opponents = new Set();
+  const control = new Map(session.ready.territory.map(row => [row.id, row.controllerId]));
+  const observations = { autoResumes: 0, batches: 0, firstWarObserved: null, firstCapitalLossObserved: null,
+    firstCivilWarObserved: null, capitalControlChanges: [], firstFatigue100Observed: null };
+  let year = 1789;
+  let finalFrame;
+  const batchTimes = [];
+
+  while (!session.time.ended) {
+    if (session.time.paused) {
+      if (observations.batches) observations.autoResumes++;
+      session.command({ type: 'toggle-pause' });
+    }
+    const batchStart = performance.now();
+    const tick = session.tick();
+    batchTimes.push(performance.now() - batchStart);
+    const time = tick.time.timestamp;
+    assert.ok(time <= ending);
+    assert.ok(++observations.batches <= expectedHours, 'Worker did not reach the campaign end');
+    for (const member of tick.campaign.opponents) opponents.add(member);
+    for (const territory of tick.territory) {
+      if (territory.id === initial.capital && territory.controllerId !== control.get(initial.capital)) {
+        observations.capitalControlChanges.push({ observed: iso(time), controller: territory.controllerId });
+        if (territory.controllerId !== country) observations.firstCapitalLossObserved ??= iso(time);
+      }
+      control.set(territory.id, territory.controllerId);
+    }
+    if (opponents.size) observations.firstWarObserved ??= iso(time);
+    if (tick.economy.finance) {
+      const { finance, flows } = tick.economy;
+      for (const ledger of Object.values(finance.inventories)) {
+        assert.equal(ledger.start + ledger.produced + ledger.imports - ledger.exports - ledger.used - ledger.spoilage - ledger.discarded, ledger.end);
+        assert.ok(ledger.end >= 0 && ledger.end <= ledger.capacity);
+      }
+      if (Object.keys(finance.inventories).length) {
+        assert.equal(flows.startingTreasury + flows.net + flows.borrowing - flows.repayment + flows.unpaid, flows.endingTreasury);
+      }
+    }
+    if (tick.society?.civilWar) observations.firstCivilWarObserved ??= iso(time);
+    if (tick.diplomacy?.frenchFatigue === 100) observations.firstFatigue100Observed ??= iso(time);
+    if (new Date(time).getUTCFullYear() > year || tick.time.ended) {
+      const { state, ...sample } = checkpoint(session, tick);
+      annual.push(sample);
+      year = new Date(time).getUTCFullYear();
+    }
+    finalFrame = tick;
+  }
+  assert.equal(session.time.timestamp, ending);
+  assert.equal(session.pendingTimers, 0);
+  const { state: finalState, ...final } = checkpoint(session, finalFrame);
+  delete initial.state;
+  batchTimes.sort((a, b) => a - b);
+  return {
+    country, ai, hours: expectedHours, runtimeMs: Math.round(performance.now() - start), initial, final,
+    batchP95Ms: Math.round(batchTimes[Math.floor(batchTimes.length * .95)] * 10) / 10,
+    finalSaveBytes: Buffer.byteLength(JSON.stringify(finalState)),
+    observedOpponentNames: [...opponents].sort(), observations, annual,
+    countries: allNationRows(session, finalState, country),
+    finalSaveSha256: sha256(JSON.stringify(finalState)),
+  };
+}
+
+async function runMatrix(artifact, runs, jobs) {
+  let next = 0;
+  const results = [];
+  const work = async () => {
+    while (next < runs.length) {
+      const index = next++;
+      const [country, ai] = runs[index];
+      results[index] = await new Promise((resolve, reject) => {
+        const worker = new Worker(new URL(import.meta.url), { workerData: { artifact, country, ai } });
+        worker.once('message', resolve);
+        worker.once('error', reject);
+        worker.once('exit', code => {
+          if (code !== 0) reject(new Error('Simulation worker exited: ' + code));
+        });
+      });
+      const row = results[index];
+      process.stderr.write([country, ai, row.hours + 'h', row.final.treasury.toLocaleString('en-US'),
+        row.final.fatigue, row.final.ongoingWars.length].join(' · ') + '\n');
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(jobs, runs.length) }, work));
+  return results;
+}
+
+async function main() {
+  const { values } = parseArgs({ options: {
+    artifact: { type: 'string' }, revision: { type: 'string' }, out: { type: 'string' },
+    country: { type: 'string', multiple: true }, ai: { type: 'string', multiple: true }, jobs: { type: 'string', default: '2' },
+  }, strict: true });
+  const artifact = await loadArtifact(values.artifact ?? defaultArtifact);
+  const probe = await openWorker(artifact, { mode: '1792' });
+  const fullCountries = probe.inspect('Object.keys(world.maritime.rules.countries)');
+  const aiModes = probe.inspect('[...STRATEGY_AI_MODES].reverse()');
+  const countries = values.country ?? fullCountries;
+  const modes = values.ai ?? aiModes;
+  const jobs = Number(values.jobs);
+  assert.ok(countries.every(country => fullCountries.includes(country)), 'Playable countries: ' + fullCountries.join(', '));
+  assert.ok(modes.every(ai => aiModes.includes(ai)), 'AI modes: ' + aiModes.join(', '));
+  assert.ok(Number.isSafeInteger(jobs) && jobs > 0, 'jobs must be a positive integer');
+  const runs = countries.flatMap(country => modes.map(ai => [country, ai]));
+  const results = await runMatrix(artifact, runs, jobs);
+  const report = {
+    revision: values.revision ?? null, node: process.version, htmlSha256: artifact.htmlSha256, workerSha256: artifact.workerSha256,
+    protocol: 'Published Worker, virtual timers, speed 2400, no orders, resume on automatic pause. Samples are observed at Worker batch boundaries.',
+    results,
+  };
+  const json = JSON.stringify(report, null, 2) + '\n';
+  if (values.out) {
+    await mkdir(dirname(values.out), { recursive: true });
+    await writeFile(values.out, json);
+  } else process.stdout.write(json);
+}
+
+if (!isMainThread) {
+  const { artifact, country, ai } = workerData;
+  parentPort.postMessage(await runBaseline(artifact, country, ai));
+} else if (import.meta.main) await main();

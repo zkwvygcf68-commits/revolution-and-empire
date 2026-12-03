@@ -1,0 +1,49 @@
+{
+  "htmlSha256": "e31370354666b49228bc7a43604e669d6734eb86c02898668a1cde1c857807ee",
+  "revision": "08873d14278678cfd1d59bdfa6f3388bc99e410e",
+  "identicalExceptRuntime": true,
+  "runs": [
+    {
+      "country": "fr",
+      "ai": "historical",
+      "finalSaveSha256": "244d609884a2156d951190bbcfa9ba79f86f1333619b40a11ec55e5b6c665034",
+      "firstRuntimeMs": 12584,
+      "repeatRuntimeMs": 34255
+    },
+    {
+      "country": "fr",
+      "ai": "adaptive",
+      "finalSaveSha256": "b245d6471be0f2849f2075bcdc74aea165fc4096ed45f8e737826f1e2c59846f",
+      "firstRuntimeMs": 18712,
+      "repeatRuntimeMs": 30759
+    },
+    {
+      "country": "gb",
+      "ai": "historical",
+      "finalSaveSha256": "866289de875701b0e0bb2381932849adec87a2cb9891dc3838e9a95ef65e1905",
+      "firstRuntimeMs": 20298,
+      "repeatRuntimeMs": 23027
+    },
+    {
+      "country": "gb",
+      "ai": "adaptive",
+      "finalSaveSha256": "d2e08d87ca42845f8573fb7bfdc418a5bc982653fa57429f6a680c471f62a3a5",
+      "firstRuntimeMs": 21126,
+      "repeatRuntimeMs": 13710
+    },
+    {
+      "country": "es",
+      "ai": "historical",
+      "finalSaveSha256": "ca64bddfb212611a4440de71a1be0d1e6703883c9940f74a40a90bce3539c5ec",
+      "firstRuntimeMs": 16273,
+      "repeatRuntimeMs": 13567
+    },
+    {
+      "country": "es",
+      "ai": "adaptive",
+      "finalSaveSha256": "fc14ca2fdc8956e1223efda6a93c86fca1fd3cfcf3b7fe5ea8b85b077854bba2",
+      "firstRuntimeMs": 9869,
+      "repeatRuntimeMs": 10439
+    }
+  ]
+}

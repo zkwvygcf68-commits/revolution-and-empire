@@ -1,0 +1,395 @@
+import { createMap } from './map.js';
+import { createArmyPanel } from './army-ui.js';
+import { createEconomyPanel } from './economy-ui.js';
+import { createSocietyPanel } from './society-ui.js';
+import { createConstructionPanel } from './construction-ui.js';
+import { createFormationPanel } from './formation-ui.js';
+import { createDiplomacyPanel } from './diplomacy-ui.js';
+import { createPoliticsPanel } from './politics-ui.js';
+import { createStrategyPanel } from './strategy-ui.js';
+import { createMaritimePanel } from './maritime-ui.js';
+import { campaignLaunch, createCampaignPanel } from './campaign-ui.js';
+
+const byId = id => document.getElementById(id);
+const controls = [
+  ...document.querySelectorAll('#speeds button, .map-tools button'),
+  byId('toggle-time'), byId('province-picker'), byId('mobile-picker'), byId('army-picker'), byId('region-picker'), byId('economy-tab'), byId('society-tab'), byId('construction-tab'), byId('formation-tab'), byId('diplomacy-tab'),
+  byId('politics-tab'),
+  byId('strategy-tab'),
+  byId('maritime-tab'),
+];
+const pickers = [byId('province-picker'), byId('mobile-picker')];
+const speedButtons = [...document.querySelectorAll('#speeds button')];
+const longSpeed = byId('long-speed');
+const detailPanel = byId('details');
+const fold = byId('fold-detail');
+const toggle = byId('toggle-time');
+const playIcon = document.createElement('span');
+playIcon.className = 'play-icon';
+playIcon.setAttribute('aria-hidden', 'true');
+toggle.append(playIcon);
+
+function showError(message) {
+  const notice = byId('load-status');
+  notice.textContent = message;
+  notice.hidden = false;
+  controls.forEach(control => { control.disabled = true; });
+  byId('status-dot').classList.remove('running');
+  byId('time-status').textContent = '読み込みエラー';
+}
+
+function showTime({ timestamp, paused, speed, ended }) {
+  const date = new Date(timestamp);
+  const y = date.getUTCFullYear();
+  const m = date.getUTCMonth() + 1;
+  const d = date.getUTCDate();
+  const iso = date.toISOString();
+  byId('date').dateTime = iso.slice(0, 10);
+  byId('date').textContent = `${y}年${m}月${d}日`;
+  byId('hour').textContent = iso.slice(11, 16);
+
+  const label = paused ? '時間を進める' : '一時停止';
+  toggle.setAttribute('aria-label', label);
+  toggle.title = label;
+  toggle.disabled = ended;
+  playIcon.className = paused ? 'play-icon' : 'pause-icon';
+  byId('status-dot').classList.toggle('running', !paused);
+  byId('time-status').textContent = ended ? 'キャンペーン終了' : paused ? '一時停止中' : '進行中';
+  for (const button of speedButtons) {
+    button.disabled = ended;
+    button.setAttribute('aria-pressed', Number(button.dataset.speed) === speed);
+  }
+  longSpeed.value = String(speed > 4 ? speed : 4);
+  longSpeed.disabled = ended;
+}
+
+function setExpanded(expanded) {
+  fold.setAttribute('aria-expanded', expanded);
+  fold.setAttribute('aria-label', expanded ? '詳細を折りたたむ' : '詳細を開く');
+  byId('detail-body').hidden = !expanded;
+}
+
+function mountMap({ definitions, territory: territoryRows, armies, depots, generals }, send) {
+  byId('map-title').textContent = definitions.scenario.name;
+  byId('atlas-year').textContent = definitions.scenario.start.slice(0, 4);
+  const countries = new Map(definitions.countries.map(country => [country.id, country]));
+  const actor = countries.get(definitions.scenario.playerCountryId ?? 'fr');
+  const states = new Map(definitions.states.map(state => [state.id, state]));
+  const provinces = new Map(definitions.provinces.map(province => [province.id, province]));
+  const territory = new Map(territoryRows.map(item => [item.id, item]));
+  const neighbors = new Map(definitions.provinces.map(province => [province.id, []]));
+  for (const { fromId, toId, kind } of definitions.adjacencies) {
+    neighbors.get(fromId).push({ id: toId, kind });
+    neighbors.get(toId).push({ id: fromId, kind });
+  }
+  let selectedId;
+  const map = createMap(byId('map'), definitions, countries, territory,
+    id => selectMapDestination(id), (...view) => military.placeMarkers(...view));
+  const military = createArmyPanel({
+    rows: armies, depots, generals, provinces, countries, map, send, playerName: actor.short,
+    open(id) {
+      if (id) for (const picker of pickers) picker.value = id;
+      showMode('army');
+      setExpanded(true);
+      byId('detail-body').scrollTop = 0;
+    },
+    close(id) {
+      military.dismiss();
+      selectProvince(id);
+    },
+  });
+
+  function showMode(mode) {
+    const army = mode === 'army';
+    detailPanel.dataset.mode = mode;
+    byId('map').parentElement.dataset.mode = mode;
+    detailPanel.setAttribute('aria-label', army ? '選択した軍の詳細' : '選択したプロヴィンスの詳細');
+    byId('province-details').hidden = army;
+    byId('army-details').hidden = !army;
+    byId('army-actions').hidden = !army;
+  }
+
+  function selectMapDestination(id, center = false) {
+    if (!military.target(id, center)) {
+      military.dismiss();
+      selectProvince(id, { center });
+    }
+    for (const picker of pickers) picker.value = id;
+  }
+
+  const regionPicker = byId('region-picker');
+  for (const view of definitions.atlas.views) regionPicker.add(new Option(view.name, view.id));
+  regionPicker.addEventListener('change', () => {
+    map.showRegion(regionPicker.value);
+    setExpanded(false);
+  });
+
+  const legend = byId('legend');
+  for (const country of definitions.countries) {
+    const row = document.createElement('li');
+    const swatch = document.createElement('span');
+    swatch.className = 'swatch';
+    swatch.style.background = country.land;
+    row.append(swatch, country.short);
+    legend.append(row);
+  }
+
+  function refreshProvincePickers() {
+    const optionGroups = document.createDocumentFragment();
+    for (const country of definitions.countries) {
+      const group = document.createElement('optgroup');
+      group.label = country.short;
+      for (const province of definitions.provinces) {
+        if (territory.get(province.id).ownerId === country.id) {
+          group.append(new Option(province.name, province.id));
+        }
+      }
+      if (group.children.length) optionGroups.append(group);
+    }
+    for (const picker of pickers) {
+      const previous = picker.value;
+      picker.replaceChildren(optionGroups.cloneNode(true));
+      if (provinces.has(previous)) picker.value = previous;
+    }
+  }
+  refreshProvincePickers();
+  for (const picker of pickers) picker.addEventListener('change', () => selectMapDestination(picker.value, true));
+
+  function provinceButton(id, kind) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = provinces.get(id).name;
+    if (kind === 'sea') {
+      const label = document.createElement('span');
+      label.className = 'sea';
+      label.textContent = ' · 海路';
+      button.append(label);
+    }
+    button.addEventListener('click', () => {
+      selectProvince(id, { center: true });
+      fold.focus({ preventScroll: true });
+    });
+    return button;
+  }
+
+  function selectProvince(id, { center = false, expanded = true } = {}) {
+    const province = provinces.get(id);
+    if (!province) return;
+    selectedId = id;
+    showMode('province');
+    const state = states.get(province.stateId);
+    map.select(id, center);
+    for (const picker of pickers) picker.value = id;
+    byId('detail-category').textContent = province.port ? 'プロヴィンス · 港あり' : 'プロヴィンス';
+    byId('detail-title').textContent = province.name;
+    byId('detail-state').textContent = state.name;
+    updateController(id);
+    byId('detail-terrain').textContent = province.terrain;
+    const description = byId('detail-description');
+    description.textContent = province.description;
+    description.hidden = !province.description;
+    const sameState = state.provinceIds.filter(other => other !== id);
+    byId('state-provinces').hidden = !sameState.length;
+    byId('state-links').replaceChildren(...sameState.map(other => provinceButton(other)));
+    const connections = neighbors.get(id);
+    const links = byId('neighbors');
+    links.replaceChildren(...connections.map(link => provinceButton(link.id, link.kind)));
+    if (!connections.length) {
+      const empty = document.createElement('span');
+      empty.className = 'empty';
+      empty.textContent = '接続なし';
+      links.append(empty);
+    }
+    byId('detail-body').scrollTop = 0;
+    detailPanel.hidden = false;
+    setExpanded(expanded);
+  }
+
+  function updateController(id) {
+    const { ownerId, controllerId } = territory.get(id);
+    const owner = countries.get(ownerId);
+    byId('detail-owner').textContent = owner.name;
+    byId('detail-color').style.background = owner.land;
+    byId('detail-control-label').textContent = ownerId === controllerId ? '支配国' : '占領国';
+    byId('detail-controller').textContent = countries.get(controllerId).name;
+  }
+
+  fold.addEventListener('click', () => setExpanded(fold.getAttribute('aria-expanded') !== 'true'));
+  byId('zoom-in').addEventListener('click', () => map.zoom(1.32));
+  byId('zoom-out').addEventListener('click', () => map.zoom(1 / 1.32));
+  byId('reset-map').addEventListener('click', () => map.reset());
+  byId('map-counts').textContent = `${definitions.provinces.length} プロヴィンス · ${definitions.states.length} ステート`;
+  selectProvince(definitions.scenario.defaultProvinceId, {
+    expanded: !matchMedia('(max-width: 950px), (max-height: 620px)').matches,
+  });
+  return function updateMap(message) {
+    let ownershipChanged = false;
+    const player = actor;
+    const countryName = message.politics?.countryName;
+    const renamed = countryName && player.name !== countryName;
+    if (renamed) {
+      definitions.atlas.labels = definitions.atlas.labels.map(([name, ...label]) =>
+        [name === player.name ? countryName : name, ...label]);
+      player.name = countryName;
+    }
+    for (const province of message.territory ?? []) {
+      if (territory.get(province.id).ownerId !== province.ownerId) ownershipChanged = true;
+      territory.set(province.id, province);
+    }
+    if (ownershipChanged) refreshProvincePickers();
+    if (ownershipChanged || renamed) map.refreshOwnership();
+    if ((message.territory?.length || renamed) && detailPanel.dataset.mode === 'province') updateController(selectedId);
+    military.update(message);
+  };
+}
+
+function mountTabs(actions, showDraft) {
+  const tabs = [...document.querySelectorAll('.game-tabs [role="tab"]')];
+  const panels = tabs.map(tab => byId(tab.getAttribute('aria-controls')));
+
+  function selectTab(index) {
+    if (tabs[index].disabled || tabs[index].getAttribute('aria-selected') === 'true') return;
+    tabs.forEach((tab, position) => {
+      const active = position === index;
+      tab.setAttribute('aria-selected', active);
+      tab.tabIndex = active ? 0 : -1;
+      panels[position].hidden = !active;
+    });
+    actions[tabs[index].id]?.();
+  }
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => selectTab(index));
+    tab.addEventListener('keydown', event => {
+      const last = tabs.length - 1;
+      const to = {
+        ArrowLeft: (index + last) % tabs.length,
+        ArrowRight: (index + 1) % tabs.length,
+        Home: 0,
+        End: last,
+      }[event.key];
+      if (to === undefined || tabs[to].disabled) return;
+      event.preventDefault();
+      selectTab(to);
+      tabs[to].focus();
+    });
+  });
+  byId('society-notice').addEventListener('click', () => {
+    const index = tabs.findIndex(tab => tab.id === 'society-tab');
+    selectTab(index);
+    tabs[index].focus();
+  });
+  byId('levy-politics').addEventListener('click', () => {
+    const index = tabs.findIndex(tab => tab.id === 'politics-tab');
+    showDraft();
+    selectTab(index);
+    tabs[index].focus();
+  });
+}
+
+function start() {
+  const launch = campaignLaunch();
+  const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+  let updateMap;
+  let economyPanel;
+  let societyPanel;
+  let constructionPanel;
+  let formationPanel;
+  let diplomacyPanel;
+  let politicsPanel;
+  let strategyPanel;
+  let maritimePanel;
+  let updateCampaign;
+  worker.addEventListener('message', ({ data }) => {
+    if (data.type === 'ready') {
+      try {
+        const send = command => worker.postMessage(command);
+        updateMap = mountMap(data, send);
+        economyPanel = createEconomyPanel(data, send);
+        societyPanel = createSocietyPanel(data.society, send);
+        constructionPanel = createConstructionPanel(data.construction, send);
+        formationPanel = createFormationPanel(data, send);
+        diplomacyPanel = createDiplomacyPanel(data, send);
+        politicsPanel = createPoliticsPanel(data, send);
+        strategyPanel = createStrategyPanel(data, send);
+        maritimePanel = createMaritimePanel(data, send);
+        const scenario = data.definitions.scenario;
+        const country = data.definitions.countries.find(row => row.id === (scenario.playerCountryId ?? 'fr'));
+        byId('economy-heading').textContent = country.short + 'の財政と徴兵';
+        byId('society-nation').textContent = country.short + 'の内政';
+        longSpeed.hidden = !scenario.grand;
+        document.body.classList.toggle('grand', Boolean(scenario.grand));
+        mountTabs({ 'economy-tab': economyPanel.activate, 'society-tab': societyPanel.activate,
+          'construction-tab': constructionPanel.activate, 'formation-tab': formationPanel.activate, 'diplomacy-tab': diplomacyPanel.activate,
+          'politics-tab': politicsPanel.activate, 'strategy-tab': strategyPanel.activate, 'maritime-tab': maritimePanel.activate }, politicsPanel.showDraft);
+        controls.forEach(control => { control.disabled = false; });
+        showTime(data.time);
+        byId('load-status').hidden = true;
+        updateCampaign = createCampaignPanel(data, launch, send);
+        if (document.hidden) worker.postMessage({ type: 'pause' });
+      } catch (error) {
+        showError(error.message);
+        worker.terminate();
+      }
+    } else if (data.type === 'time' || data.type === 'tick') {
+      showTime(data.time);
+      if (data.type === 'tick') updateMap?.(data);
+      economyPanel?.update(data);
+      societyPanel?.update(data);
+      constructionPanel?.update(data);
+      formationPanel?.update(data);
+      diplomacyPanel?.update(data);
+    } else if (data.type === 'march-preview' || data.type === 'military-result' || data.type === 'economy-result' || data.type === 'formation-result' || data.type === 'treaty-result' || data.type === 'maritime-result') {
+      if (data.time) showTime(data.time);
+      updateMap?.(data);
+      economyPanel?.update(data);
+      societyPanel?.update(data);
+      constructionPanel?.update(data);
+      formationPanel?.update(data);
+      diplomacyPanel?.update(data);
+    } else if (data.type === 'social-result' || data.type === 'construction-result' || data.type === 'politics-result' || data.type === 'strategy-result') {
+      if (data.type === 'politics-result') updateMap?.(data);
+      economyPanel?.update(data);
+      societyPanel?.update(data);
+      constructionPanel?.update(data);
+      formationPanel?.update(data);
+      diplomacyPanel?.update(data);
+    } else if (data.type === 'treaty-preview') {
+      diplomacyPanel?.update(data);
+    } else if (data.type === 'formation-preview') {
+      formationPanel?.update(data);
+      diplomacyPanel?.update(data);
+    } else if (data.type === 'economy-preview') {
+      economyPanel?.update(data);
+    } else if (data.type === 'error') {
+      showError(data.message);
+    }
+    politicsPanel?.update(data);
+    strategyPanel?.update(data);
+    maritimePanel?.update(data);
+    updateCampaign?.(data);
+  });
+  worker.addEventListener('error', event => {
+    showError('時間進行の Worker を起動できませんでした。');
+    event.preventDefault();
+  });
+  toggle.addEventListener('click', () => worker.postMessage({ type: 'toggle-pause' }));
+  longSpeed.addEventListener('change', () => worker.postMessage({ type: 'set-speed', speed: Number(longSpeed.value) }));
+  for (const button of speedButtons) {
+    button.addEventListener('click', () => worker.postMessage({
+      type: 'set-speed',
+      speed: Number(button.dataset.speed),
+    }));
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) worker.postMessage({ type: 'pause' });
+  });
+  window.addEventListener('pagehide', () => worker.postMessage({ type: 'pause' }));
+  worker.postMessage({ type: 'start-campaign', mode: launch.mode, save: launch.save });
+}
+
+try {
+  start();
+} catch (error) {
+  showError(error.message);
+}

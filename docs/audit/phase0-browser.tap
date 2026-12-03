@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: desktop loads the published Worker and opens map, treasury and navy
+ok 1 - desktop loads the published Worker and opens map, treasury and navy
+  ---
+  duration_ms: 3794.185506
+  type: 'test'
+  ...
+# Subtest: tablet loads the published Worker and opens map, treasury and navy
+ok 2 - tablet loads the published Worker and opens map, treasury and navy
+  ---
+  duration_ms: 3385.588789
+  type: 'test'
+  ...
+# Subtest: phone landscape loads the published Worker and opens map, treasury and navy
+ok 3 - phone landscape loads the published Worker and opens map, treasury and navy
+  ---
+  duration_ms: 2721.435362
+  type: 'test'
+  ...
+# Subtest: phone portrait loads the published Worker and opens map, treasury and navy
+ok 4 - phone portrait loads the published Worker and opens map, treasury and navy
+  ---
+  duration_ms: 3188.478097
+  type: 'test'
+  ...
+# Subtest: phone landscape keeps the country and suspended date after save, reload, and resume
+ok 5 - phone landscape keeps the country and suspended date after save, reload, and resume
+  ---
+  duration_ms: 5345.168476
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21468.284203

@@ -1,0 +1,224 @@
+import { HOUR_MS, SPEEDS } from './world.js';
+import { ROAD_FACTORS } from './military.js';
+import { refreshPoliticalIdentity } from './politics.js';
+
+const SAVE_VERSION = 6;
+const militaryFields = ['depots', 'militaryHours', 'nextBattleId'];
+const economyFields = ['account', 'rates', 'treatyTax', 'lastSettledDay', 'distribution', 'revision'];
+const societyFields = ['day', 'laws', 'events', 'revision', 'civilWar', 'nextRebel'];
+const diplomacyFields = ['day', 'frenchFatigue', 'frenchLosses', 'events', 'revision'];
+const constructionFields = ['nextId'];
+const formationFields = ['nextArmy', 'nextJob'];
+const politicsFields = ['seats', 'government', 'legitimacy', 'taxEnacted', 'draftRemaining', 'nextDraft',
+  'nextEmergency', 'backlash', 'nextElection', 'lastElection', 'events'];
+const strategyFields = ['mode', 'completed', 'active', 'appointments', 'merits', 'recordedBattles', 'events', 'history', 'alert'];
+const maritimeFields = ['fleets', 'contracts', 'embargoes', 'lastTrade', 'events', 'day', 'historicWar'];
+
+const pickSaveFields = (state, fields) => Object.fromEntries(fields.map(field => [field, state[field]]));
+const saveEntries = map => [...map];
+const invalidSave = () => new Error('セーブデータが壊れているか、このシナリオに対応していません。');
+
+export function createSave(world) {
+  const { military, economy, society, diplomacy, construction, formation } = world;
+  return {
+    version: SAVE_VERSION, scenarioId: world.definitions.scenario.id,
+    time: { ...world.time, paused: true }, territory: world.territory, campaign: world.campaign ?? null,
+    politics: world.politics
+      ? { regimeId: world.politics.regimeId, paths: world.politics.paths, ...pickSaveFields(world.politics, politicsFields) } : null,
+    nationals: world.nations?.states ?? null, history: world.history ?? null,
+    strategy: world.strategy ? pickSaveFields(world.strategy, strategyFields) : null,
+    maritime: world.maritime ? pickSaveFields(world.maritime, maritimeFields) : null,
+    military: { ...pickSaveFields(military, militaryFields),
+      troops: saveEntries(military.troops), battles: saveEntries(military.battles),
+      enemies: [...military.enemies], nationalCasualties: saveEntries(military.nationalCasualties),
+      roads: [...military.neighbors.values()].flatMap(edges => edges.filter(edge => edge.from < edge.to)
+        .map(({ from, to, road }) => [from, to, road])) },
+    economy: { ...pickSaveFields(economy, economyFields), industries: saveEntries(economy.industries) },
+    society: { ...pickSaveFields(society, societyFields), regions: [...society.regions].map(([id, region]) => {
+      const { definition, ...state } = region;
+      return [id, state];
+    }) },
+    diplomacy: { ...pickSaveFields(diplomacy, diplomacyFields), nations: [...diplomacy.nations].map(([id, nation]) => {
+      const { profile, proximity, name, ...state } = nation;
+      return [id, state];
+    }) },
+    construction: { ...pickSaveFields(construction, constructionFields),
+      projects: saveEntries(construction.projects), current: [...construction.current].map(([key, project]) => [key, project.id]) },
+    formation: { ...pickSaveFields(formation, formationFields), jobs: saveEntries(formation.jobs) },
+  };
+}
+
+function restoreFields(target, saved, fields) {
+  for (const field of fields) {
+    if (!Object.hasOwn(saved, field) || typeof saved[field] !== typeof target[field] ||
+        (typeof saved[field] === 'number' && !Number.isFinite(saved[field]))) throw invalidSave();
+    target[field] = saved[field];
+  }
+}
+
+export function restoreSave(world, save) {
+  const { military, economy, society, diplomacy, construction, formation } = world;
+  if (![1, 2, 3, 4, 5, SAVE_VERSION].includes(save?.version) || save.scenarioId !== world.definitions.scenario.id ||
+      !Number.isSafeInteger(save.time?.timestamp) || save.time.timestamp % HOUR_MS ||
+      save.time.timestamp < world.time.timestamp || save.time.timestamp > world.end ||
+      !SPEEDS.includes(save.time.speed) || typeof save.time.ended !== 'boolean' ||
+      Boolean(world.campaign) !== Boolean(save.campaign) ||
+      (world.campaign && (!Array.isArray(save.campaign.journal) || !save.campaign.opening ||
+        Boolean(save.campaign.outcome) !== save.time.ended)) ||
+      save.territory?.length !== world.territory.length) throw invalidSave();
+
+  const countryIds = new Set(world.definitions.countries.map(row => row.id));
+  for (const [index, row] of world.territory.entries()) {
+    const { id, ownerId, controllerId } = save.territory[index];
+    if (id !== row.id || !countryIds.has(ownerId) || !countryIds.has(controllerId)) throw invalidSave();
+    Object.assign(row, { ownerId, controllerId });
+  }
+  Object.assign(world.time, save.time, { paused: true });
+  if (world.campaign) world.campaign = save.campaign;
+  restoreFields(military, save.military, militaryFields);
+  military.troops = new Map(save.military.troops);
+  military.battles = new Map(save.military.battles);
+  military.enemies = new Set(save.military.enemies);
+  military.nationalCasualties = new Map(save.military.nationalCasualties);
+  for (const [from, to, road] of save.military.roads) {
+    const forward = military.neighbors.get(from)?.find(edge => edge.to === to);
+    const reverse = military.neighbors.get(to)?.find(edge => edge.to === from);
+    if (!forward || !reverse || !Object.hasOwn(ROAD_FACTORS, road)) throw invalidSave();
+    forward.road = reverse.road = road;
+  }
+
+  restoreFields(economy, save.economy, economyFields);
+  economy.industries = new Map(save.economy.industries);
+  restoreFields(society, save.society, societyFields);
+  for (const [id, state] of new Map(save.society.regions)) {
+    const region = society.regions.get(id);
+    if (!region || !Array.isArray(state.pops)) throw invalidSave();
+    const { definition } = region;
+    Object.assign(region, state, { definition });
+  }
+  restoreFields(diplomacy, save.diplomacy, diplomacyFields);
+  for (const [id, state] of new Map(save.diplomacy.nations)) {
+    const nation = diplomacy.nations.get(id);
+    if (!nation) throw invalidSave();
+    const { profile, proximity, name } = nation;
+    Object.assign(nation, state, { profile, proximity, name });
+  }
+  restoreFields(construction, save.construction, constructionFields);
+  construction.projects = new Map(save.construction.projects);
+  construction.current = new Map(save.construction.current.map(([key, id]) => {
+    const project = construction.projects.get(id);
+    if (!project || project.key !== key) throw invalidSave();
+    return [key, project];
+  }));
+  construction.sites = world.territory.filter(row => row.ownerId === construction.countryId).map(row => row.id);
+  restoreFields(formation, save.formation, formationFields);
+  formation.jobs = new Map(save.formation.jobs);
+
+  if (world.maritime && save.version >= 5) {
+    const state = save.maritime;
+    if (!state || !Array.isArray(state.fleets) || !Array.isArray(state.contracts) || !Array.isArray(state.embargoes) ||
+        !Array.isArray(state.events) || !state.lastTrade || !Number.isSafeInteger(state.day) ||
+        typeof state.historicWar !== 'boolean' || state.fleets.some(row =>
+          !world.maritime.fleets.some(fleet => fleet.id === row.id && fleet.countryId === row.countryId) ||
+          !world.maritime.zones.has(row.zone) || !Number.isSafeInteger(row.ships) || row.ships < 0 ||
+          (row.order?.kind === 'transport' && military.troops.get(row.order.armyId)?.embarked !== row.id))) throw invalidSave();
+    Object.assign(world.maritime, pickSaveFields(state, maritimeFields));
+  } else if (world.maritime) {
+    world.maritime.day = Math.floor(world.time.timestamp / (24 * HOUR_MS));
+  }
+  if (world.nations) restoreNationalState(world, save);
+  const politics = world.politics;
+  if (!politics) return;
+  if (save.version === 1) {
+    if (politics.nextElection !== null) {
+      politics.nextElection = Math.max(politics.nextElection, world.time.timestamp + HOUR_MS);
+    }
+    return;
+  }
+  const saved = save.politics;
+  const parties = politics.rules.parties.map(party => party.id);
+  const validTime = value => Number.isSafeInteger(value) && value % HOUR_MS === 0;
+  const allowedRegimes = politics.paths ? ['directory', 'consulate', 'empire', 'socialist'] : world.nations && save.version >= 6 ? Object.keys(politics.rules.regimes) : [politics.regimeId];
+  if (!allowedRegimes.includes(saved?.regimeId) || !Array.isArray(saved.government) ||
+      !saved.government.length || saved.government.some(id => !parties.includes(id)) ||
+      parties.some(id => !Number.isSafeInteger(saved.seats?.[id]) || saved.seats[id] < 0) ||
+      parties.reduce((sum, id) => sum + saved.seats[id], 0) !== 100 ||
+      !Number.isSafeInteger(saved.draftRemaining) || saved.draftRemaining < 0 || saved.draftRemaining > politics.rules.draftQuota ||
+      typeof saved.taxEnacted !== 'boolean' || !Number.isFinite(saved.legitimacy) || !Array.isArray(saved.events) ||
+      !validTime(saved.nextDraft) || !validTime(saved.nextEmergency) ||
+      (saved.nextElection !== null && !validTime(saved.nextElection)) ||
+      (saved.lastElection !== null && !validTime(saved.lastElection)) ||
+      (saved.backlash !== null && (!validTime(saved.backlash?.at) || !['tax', 'draft'].includes(saved.backlash.bill)))) throw invalidSave();
+  Object.assign(politics, pickSaveFields(saved, politicsFields));
+  if (world.nations && save.version >= 6) {
+    politics.regimeId = saved.regimeId;
+    politics.regime = { ...politics.rules.regimes[saved.regimeId], termHours: 365 * 24 * 4 };
+  }
+  if (politics.paths) {
+    const paths = saved.paths;
+    if (typeof paths?.napoleon !== 'boolean' || !Array.isArray(paths.victories) ||
+        paths.victories.some(id => !Number.isSafeInteger(id) || id < 1) ||
+        ['platformAt', 'changedAt', 'rationAt'].some(key => paths[key] !== null && !validTime(paths[key])) ||
+        (saved.regimeId !== 'directory' && paths.changedAt === null)) throw invalidSave();
+    politics.paths = paths;
+    politics.regimeId = saved.regimeId;
+    politics.regime = politics.rules.regimes[saved.regimeId];
+    refreshPoliticalIdentity(world);
+  }
+  const strategy = world.strategy;
+  if (strategy && save.version >= 4) {
+    const data = save.strategy;
+    const knowsFocus = id => strategy.focuses.some(row => row.id === id);
+    if (!data || !['adaptive', 'historical'].includes(data.mode) || !Array.isArray(data.completed) ||
+        !data.completed.every(knowsFocus) || !Array.isArray(data.history) || !Array.isArray(data.recordedBattles) ||
+        !Number.isSafeInteger(data.alert) || !data.merits || !data.appointments || !data.events ||
+        (data.active !== null && (!knowsFocus(data.active?.id) || !validTime(data.active.finish))) ||
+        Object.entries(data.events).some(([id, entry]) => {
+          const branch = strategy.nationalEvents.find(row => row.id === id)?.branches.find(row => row.id === entry?.branch);
+          return !branch || (entry.choice !== null && !branch.choices.some(choice => choice.id === entry.choice));
+        })) throw invalidSave();
+    Object.assign(strategy, pickSaveFields(data, strategyFields));
+  }
+}
+
+function restoreNationalState(world, save) {
+  const states = world.nations.states;
+  const player = world.military.playerCountryId;
+  if (save.version < 6) {
+    states[player].account = world.economy.account;
+    states[player].fatigue = world.diplomacy.frenchFatigue;
+    for (const [id, row] of world.diplomacy.nations) {
+      states[id].account.treasury = Math.max(0, row.treasury);
+      states[id].fatigue = row.fatigue;
+    }
+    world.history.day = Math.floor(world.time.timestamp / (24 * HOUR_MS));
+    return;
+  }
+  if (!save.nationals || Object.keys(save.nationals).length !== Object.keys(states).length ||
+      !save.history?.events || !save.history.wars || !save.history.people || !Number.isSafeInteger(save.history.day)) throw invalidSave();
+  for (const id of Object.keys(states)) {
+    const saved = save.nationals[id];
+    const goodNumber = value => Number.isFinite(value) && value >= 0;
+    const validProvince = value => value === null || world.military.provinces.has(value);
+    if (!saved || !world.politics.rules.regimes[saved.regime] || !saved.account || !saved.market || !saved.transfers ||
+        !saved.government || !validProvince(saved.government.capital) || !validProvince(saved.government.seat) ||
+        !['debt', 'credit', 'currency', 'taxReform', 'privateCapital', 'investment', 'defaults', 'fatigue', 'warDays', 'soldiers'].every(key => goodNumber(saved[key])) ||
+        !['treasury', 'food', 'equipment', 'ore', 'civilianPopulation', 'civilianWorkers'].every(key => goodNumber(saved.account[key])) ||
+        saved.account.civilianWorkers > saved.account.civilianPopulation ||
+        !['income', 'expense'].every(key => goodNumber(saved.transfers[key])) ||
+        !saved.transfers.imports || !saved.transfers.exports) throw invalidSave();
+    states[id] = saved;
+  }
+  states[player].account = world.economy.account;
+  for (const [id, state] of Object.entries(save.history.events)) {
+    const definition = world.historyRules.find(row => row.id === id);
+    if (!definition || state.country !== definition.country ||
+        (state.choice !== null && !definition.choices.some(choice => choice.id === state.choice)) ||
+        !Number.isSafeInteger(state.opened) || !Number.isSafeInteger(state.expires)) throw invalidSave();
+  }
+  world.history = save.history;
+  if (world.history.people.napoleon) {
+    const general = world.politics.rules.branches.napoleon;
+    world.military.generals.set(general.id, general);
+  }
+}

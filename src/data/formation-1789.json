@@ -1,0 +1,11 @@
+{
+  "minimumArmySize": 500,
+  "maximumPerTraining": 10000,
+  "cashPerRecruit": 19,
+  "equipmentPerRecruit": 1,
+  "trainedMorale": 68,
+  "training": {
+    "raise": {"baseHours": 32, "hoursPerBlock": 8, "blockSize": 500},
+    "reinforce": {"baseHours": 16, "hoursPerBlock": 6, "blockSize": 500}
+  }
+}

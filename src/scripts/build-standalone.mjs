@@ -1,0 +1,83 @@
+import { readFile, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { Script } from 'node:vm';
+
+const root = new URL('../', import.meta.url);
+const read = file => readFile(new URL(file, root), 'utf8');
+const output = process.argv[2];
+if (!output) throw new Error('Usage: node scripts/build-standalone.mjs /path/to/index.html');
+
+// This app uses one-line module imports. Inline known modules in dependency order.
+async function inlineModule(file) {
+  return (await read(file)).replace(/^import [^\n]+\n|^export /gm, '');
+}
+
+function replaceOnce(text, marker, replacement) {
+  if (!text.includes(marker)) throw new Error(`Standalone build marker missing: ${marker}`);
+  return text.replace(marker, () => replacement);
+}
+
+const data = {};
+for (const file of ['./data/europe-1789.json', './data/military-1789.json', './data/economy-1789.json', './data/society-1789.json', './data/construction-1789.json', './data/formation-1789.json', './data/diplomacy-1789.json', './data/campaign-1792.json', './data/politics-france.json', './data/strategy-france.json', './data/maritime.json', './data/nations-1789.json', './data/history-1789.json']) {
+  data[file] = JSON.parse(await read(file));
+}
+
+const worker = await inlineModule('worker.js');
+const loader = worker.indexOf('async function loadData(');
+const boot = worker.indexOf('async function boot(', loader);
+if (loader < 0 || boot < 0) throw new Error('Standalone build could not find the Worker data loader');
+const embeddedData = `const embeddedData = ${JSON.stringify(data)};\nconst loadData = path => embeddedData[path];\n`;
+const workerCode = [
+  await inlineModule('world.js'),
+  await inlineModule('nations.js'),
+  await inlineModule('history.js'),
+  await inlineModule('battle.js'),
+  await inlineModule('military.js'),
+  await inlineModule('economy.js'),
+  await inlineModule('society.js'),
+  await inlineModule('construction.js'),
+  await inlineModule('formation.js'),
+  await inlineModule('diplomacy.js'),
+  await inlineModule('politics.js'),
+  await inlineModule('strategy.js'),
+  await inlineModule('maritime.js'),
+  await inlineModule('campaign.js'),
+  await inlineModule('save.js'),
+  worker.slice(0, loader) + embeddedData + worker.slice(boot),
+].join('\n');
+const armyPanel = await inlineModule('army-ui.js');
+const economyPanel = await inlineModule('economy-ui.js');
+const societyPanel = await inlineModule('society-ui.js');
+const constructionPanel = await inlineModule('construction-ui.js');
+const formationPanel = await inlineModule('formation-ui.js');
+const diplomaticPanel = await inlineModule('diplomacy-ui.js');
+const app = replaceOnce(
+  await inlineModule('app.js'),
+  "new Worker(new URL('./worker.js', import.meta.url), { type: 'module' })",
+  "new Worker(URL.createObjectURL(new Blob([workerCode], { type: 'text/javascript' })))",
+);
+const bundle = [
+  `const workerCode = ${JSON.stringify(workerCode).replaceAll('<', '\\u003c')};`,
+  await inlineModule('map.js'),
+  `const createArmyPanel = (() => {\n${armyPanel}\nreturn createArmyPanel;\n})();`,
+  `const createEconomyPanel = (() => {\n${economyPanel}\nreturn createEconomyPanel;\n})();`,
+  `const createSocietyPanel = (() => {\n${societyPanel}\nreturn createSocietyPanel;\n})();`,
+  `const createConstructionPanel = (() => {\n${constructionPanel}\nreturn createConstructionPanel;\n})();`,
+  `const createFormationPanel = (() => {\n${formationPanel}\nreturn createFormationPanel;\n})();`,
+  `const createDiplomacyPanel = (() => {\n${diplomaticPanel}\nreturn createDiplomacyPanel;\n})();`,
+  await inlineModule('politics-ui.js'),
+  await inlineModule('strategy-ui.js'),
+  await inlineModule('maritime-ui.js'),
+  await inlineModule('campaign-ui.js'),
+  app,
+].join('\n');
+
+new Script(workerCode, { filename: 'embedded-worker.js' });
+new Script(bundle, { filename: 'embedded-client.js' });
+
+const html = replaceOnce(
+  replaceOnce(await read('index.html'), '<link rel="stylesheet" href="./style.css">', `<style>\n${await read('style.css')}\n</style>`),
+  '<script type="module" src="./app.js"></script>',
+  `<script type="module">\n${bundle}\n</script>`,
+);
+await writeFile(resolve(output), html);

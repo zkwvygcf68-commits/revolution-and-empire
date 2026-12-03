@@ -1,0 +1,16 @@
+{
+  "countryId": "fr",
+  "defaultProvinceId": "lille",
+  "existingBarracks": ["paris", "lille"],
+  "roads": {
+    "未整備路": {"next": "地方道", "cost": 9000, "hours": 48},
+    "地方道": {"next": "幹線道路", "cost": 16800, "hours": 72}
+  },
+  "facilities": [
+    {"id": "barracks", "name": "兵舎", "cost": 17200, "hours": 72},
+    {"id": "warehouse", "name": "補給倉庫", "cost": 15500, "hours": 72, "relayFactor": 0.55},
+    {"id": "factory", "name": "軍需工場", "cost": 23500, "hours": 96, "output": {"equipment": 170, "revenue": 1300}},
+    {"id": "farm", "name": "農場", "cost": 12400, "hours": 48, "output": {"food": 15000, "revenue": 450}},
+    {"id": "mine", "name": "鉱山", "cost": 18600, "hours": 72, "terrain": ["丘陵", "山岳"], "output": {"ore": 160, "revenue": 2400}}
+  ]
+}

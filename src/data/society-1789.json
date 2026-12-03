@@ -1,0 +1,43 @@
+{
+  "countryId": "fr",
+  "rebelCountryId": "rev",
+  "rebelGeneralId": "revolutionary-committee",
+  "thresholds": {"petition": 60, "riot": 71, "rebellion": 79, "sustainedDays": 2, "civilWarDays": 3},
+  "populationTypes": [
+    {"id":"farmers","name":"農民","food":0.85,"tax":1.2,"levy":1.25,"draftWeight":1.35},
+    {"id":"workers","name":"職人・日雇い","food":1.35,"tax":1,"levy":1.05,"draftWeight":1},
+    {"id":"merchants","name":"商人・市民","food":0.6,"tax":0.85,"levy":0.5,"draftWeight":0.48},
+    {"id":"notables","name":"土地貴族","food":0.25,"tax":0.35,"levy":0.2,"draftWeight":0.08}
+  ],
+  "interestGroups": [
+    {"id":"rural","name":"農村共同体","demand":"食料の確保と徴兵負担の軽減","members":{"farmers":1,"workers":0.08}},
+    {"id":"popular","name":"都市民衆","demand":"パン価格の抑制と生活救済","members":{"workers":1,"farmers":0.1}},
+    {"id":"constitutional","name":"立憲派","demand":"参政権の拡大","members":{"merchants":1,"workers":0.4,"notables":0.12}},
+    {"id":"aristocrats","name":"特権層","demand":"既存の身分特権の維持","members":{"notables":1,"merchants":0.08}}
+  ],
+  "regions": [
+    {"id":"paris-basin","name":"パリ圏","provinces":["paris","melun"],"seat":"paris","rebelBase":"melun","rebelSoldiers":13800,"baseline":47,"initial":62,"food":1.24,"tax":1.06,"draft":0.86,"population":{"farmers":6500,"workers":12500,"merchants":3500,"notables":1500}},
+    {"id":"north","name":"北部・ノルマンディー","provinces":["lille","rouen"],"seat":"lille","rebelBase":"rouen","rebelSoldiers":8500,"baseline":37,"initial":49,"food":1.04,"tax":1.02,"draft":1.04,"population":{"farmers":11500,"workers":6000,"merchants":2500,"notables":1000}},
+    {"id":"west","name":"ロワール・西部","provinces":["brest","tours","bordeaux"],"seat":"tours","rebelBase":"bordeaux","rebelSoldiers":7700,"baseline":36,"initial":46,"food":0.88,"tax":1.17,"draft":1.33,"population":{"farmers":13500,"workers":3500,"merchants":1300,"notables":700}},
+    {"id":"east","name":"東部","provinces":["reims","strasbourg","dijon"],"seat":"dijon","rebelBase":"reims","rebelSoldiers":7600,"baseline":35,"initial":43,"food":0.93,"tax":1.05,"draft":1.04,"population":{"farmers":10500,"workers":4200,"merchants":1600,"notables":700}},
+    {"id":"south","name":"南部","provinces":["lyon","toulouse","marseille","corsica"],"seat":"marseille","rebelBase":"lyon","rebelSoldiers":8100,"baseline":35,"initial":45,"food":1.02,"tax":0.95,"draft":0.94,"population":{"farmers":10000,"workers":5700,"merchants":2500,"notables":800}}
+  ],
+  "laws": {
+    "tax": {
+      "name":"税制",
+      "initial":{"name":"身分別課税","taxMultiplier":1,"pressure":{"farmers":3,"workers":2,"merchants":1,"notables":-3}},
+      "reformed":{"name":"税負担の平等化","taxMultiplier":0.94,"pressure":{"farmers":-6,"workers":-5,"merchants":-2,"notables":10},"relief":{"farmers":12,"workers":9,"merchants":5,"notables":-13}},
+      "cost":18000,
+      "description":"農民と職人の負担感を抑え、特権層は反発。税収は6%減。"
+    },
+    "rights": {
+      "name":"参政権",
+      "initial":{"name":"身分別の代表制","pressure":{"farmers":4,"workers":7,"merchants":10,"notables":-4}},
+      "reformed":{"name":"納税者への参政権","pressure":{"farmers":-1,"workers":-5,"merchants":-6,"notables":8},"relief":{"farmers":5,"workers":12,"merchants":18,"notables":-11}},
+      "cost":16000,
+      "description":"都市民衆と立憲派の不満が下がり、特権層が反発。"
+    }
+  },
+  "concession":{"cost":12000,"food":40000,"relief":19,"cooldown":4,"description":"地域に穀物を放出し、不満を和らげる。全国の備蓄は減る。"},
+  "repression":{"cost":9000,"suppression":19,"backlash":12,"days":3,"description":"騒乱を3日間抑える。反発が残り、抑制が切れると再燃しやすい。"}
+}

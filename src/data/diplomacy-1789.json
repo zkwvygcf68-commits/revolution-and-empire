@@ -1,0 +1,22 @@
+{
+  "truceDays": 30,
+  "territoryTax": 1800,
+  "indemnities": [0, 18000, 36000, -18000, -36000],
+  "defaults": {
+    "baseThreat": 12, "interest": 9, "threshold": 79, "resolve": 14,
+    "treasury": 42000, "motive": "自国の安全と周辺の勢力均衡を重視します。"
+  },
+  "countries": {
+    "at": {"baseThreat": 31, "interest": 21, "threshold": 62, "resolve": 14, "treasury": 92000, "concerns": ["brussels", "milan"], "motive": "オーストリア領ネーデルラントとイタリアの領土を守ろうとします。"},
+    "hre": {"baseThreat": 27, "interest": 21, "threshold": 62, "resolve": 12, "treasury": 65000, "concerns": ["cologne", "stuttgart"], "motive": "ライン川周辺の諸邦と通商の安全を重視します。"},
+    "pr": {"baseThreat": 26, "interest": 22, "threshold": 62, "treasury": 63000, "concerns": ["brussels", "cologne"], "motive": "低地地方とライン川の勢力均衡を重視します。", "army":{"home":"berlin","name":"プロイセン遠征軍","objective":"cologne","soldiers":7600}},
+    "gb": {"baseThreat": 28, "interest": 22, "threshold": 65, "treasury": 115000, "concerns": ["brussels", "amsterdam"], "dailyAid":1500, "motive": "海峡に近い港と大陸の勢力均衡を重視し、参戦時は同盟国に資金を送ります。"},
+    "nl": {"baseThreat": 23, "interest": 22, "threshold": 66, "treasury": 58000, "concerns": ["brussels", "amsterdam"], "motive": "南方の緩衝地帯と低地地方の港を守ろうとします。", "army":{"home":"amsterdam","name":"ネーデルラント防衛軍","objective":"amsterdam","soldiers":5400}},
+    "es": {"baseThreat": 19, "interest": 17, "threshold": 67, "treasury": 67000, "concerns": ["zaragoza", "barcelona"], "motive": "ピレネーの国境と王政の安定を重視します。", "army":{"home":"zaragoza","name":"スペイン国境軍","objective":"zaragoza","soldiers":6800}},
+    "sa": {"baseThreat": 22, "interest": 24, "threshold": 67, "treasury": 47000, "concerns": ["turin", "milan"], "motive": "アルプスの峠とピエモンテの安全を重視します。", "army":{"home":"turin","name":"サルデーニャ国境軍","objective":"turin","soldiers":5100}},
+    "ch": {"baseThreat":14,"interest":6,"threshold":91,"motive":"国境の安全を優先し、対仏参戦には慎重です。"},
+    "ru": {"baseThreat":15,"interest":17,"threshold":85,"motive":"欧州全体の勢力均衡を気にかけますが、西部戦線から離れています。"},
+    "dk": {"baseThreat":12,"interest":8,"threshold":87,"motive":"バルト海と北海の通商を重視し、参戦には慎重です。"},
+    "se": {"baseThreat":14,"interest":10,"threshold":82,"motive":"バルト海の安全と北欧の均衡を重視します。"}
+  }
+}

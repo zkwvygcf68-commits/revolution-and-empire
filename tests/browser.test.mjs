@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_EXECUTABLE || undefined,
+});
+const url = 'http://127.0.0.1:3000/';
+const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const open = async (viewport, touch = false) => {
+  const page = await browser.newPage({ viewport, hasTouch: touch, isMobile: touch });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route('http://127.0.0.1:3000/**', route =>
+    route.fulfill({ body: html, contentType: 'text/html; charset=UTF-8' }));
+  return { page, errors };
+};
+
+test.after(() => browser.close());
+
+for (const [label, width, height, touch] of [
+  ['desktop', 1440, 900, false],
+  ['tablet', 768, 1024, true],
+  ['phone landscape', 844, 390, true],
+  ['phone portrait', 390, 844, true],
+]) {
+  test(label + ' loads the published Worker and opens map, treasury and navy', async () => {
+    const { page, errors } = await open({ width, height }, touch);
+    try {
+      await page.goto(url);
+      await page.getByRole('button', { name: '作戦を立てる', exact: true }).click();
+      await page.waitForFunction(() => document.querySelector('#date')?.textContent.includes('1792年4月20日'));
+      assert.ok(await page.locator('canvas').first().isVisible());
+      await page.getByRole('tab', { name: '財政・徴兵', exact: true }).click();
+      assert.match(await page.locator('#economy-heading').textContent(), /フランス/);
+      await page.getByRole('tab', { name: '海軍・通商', exact: true }).click();
+      await page.getByRole('button', { name: '輸入と禁輸', exact: true }).click();
+      assert.ok(await page.locator('#sea-partner').isVisible());
+      assert.ok((await page.locator('#sea-partner option').count()) > 1);
+      const limits = await page.evaluate(() => {
+        const nav = document.querySelector('#maritime-tab').getBoundingClientRect();
+        const clock = document.querySelector('.clock').getBoundingClientRect();
+        return { nav: nav.right, clock: clock.right, viewport: document.documentElement.clientWidth };
+      });
+      assert.ok(limits.nav <= limits.viewport);
+      assert.ok(limits.clock <= limits.viewport);
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  });
+}
+
+test('phone landscape keeps the country and suspended date after save, reload, and resume', async () => {
+  const { page, errors } = await open({ width: 844, height: 390 }, true);
+  const button = name => page.getByRole('button', { name, exact: true });
+  try {
+    await page.goto(url + '?scenario=grand&nation=gb');
+    await page.getByRole('heading', { name: 'イギリス 1789–1815年', exact: true }).waitFor();
+    await button('作戦を立てる').click();
+    await button('シナリオ・保存').click();
+    await button('保存').click();
+    await page.waitForFunction(() => document.querySelector('#campaign-message')?.textContent.includes('保存しました'));
+    await page.reload();
+    await button('保存から再開').click();
+    await page.getByRole('tab', { name: '財政・徴兵', exact: true }).click();
+    assert.match(await page.locator('#economy-heading').textContent(), /イギリス/);
+    assert.match(await page.locator('#econ-ledger').textContent(), /国家債務[\s\S]*2,350,000/);
+    assert.match(await page.locator('#date').textContent(), /1789年1月1日/);
+    assert.ok(await button('時間を進める').isVisible());
+    const data = await page.evaluate(() => JSON.parse(localStorage.getItem('revolution-and-empire:save:grand-gb')));
+    assert.equal(data.scenarioId, 'grand-gb');
+    assert.equal(data.version, 6);
+    assert.equal(data.time.paused, true);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});

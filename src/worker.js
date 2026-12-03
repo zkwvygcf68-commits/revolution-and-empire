@@ -1,0 +1,325 @@
+import { updateGovernments } from './nations.js';
+import { advanceHistory } from './history.js';
+import { advanceHour, HOUR_MS, SPEEDS, TICK_MS } from './world.js';
+
+import { advanceEconomy, economyView, issueLevy, previewLevy, updateIndustryControl } from './economy.js';
+import { advanceDiplomacy, concludeTreaty, declareNavalWar, diplomacyView, previewTreaty } from './diplomacy.js';
+import { advanceFormation, formationView, issueFormation, previewFormation } from './formation.js';
+import { advanceConstruction, constructionView, startConstruction } from './construction.js';
+import { advanceSociety, enactSocialPolicy, reconcileSociety, recordSocialDraft, societyView } from './society.js';
+import { advanceArmies, armyViews, assignGeneral, battleViews, isPlayerArmy, issueMarch, previewMarch, requestRetreat } from './military.js';
+import { campaignView, createCampaign, recordTurningPoint, resolveCampaign } from './campaign.js';
+import { createSave, restoreSave } from './save.js';
+import { advancePolitics, enactPoliticalBill, enactPoliticalPath, politicsView, recognizeNapoleonVictory } from './politics.js';
+import { advanceStrategy, commandStrategy, recognizeNationalVictory, strategyView } from './strategy.js';
+import { advanceMaritime, cancelTransport, commandTrade, issueFleetMission, issueTransport, maritimeView } from './maritime.js';
+
+let world;
+let nextTick;
+
+function sendTime() {
+  self.postMessage({ type: 'time', time: world.time });
+}
+
+function militaryState() {
+  return { armies: armyViews(world), battles: battleViews(world), time: world.time,
+    generals: [...world.military.generals.values()] };
+}
+
+function provinceName(id) {
+  return world.military.provinces.get(id)?.name;
+}
+
+function recordBattles() {
+  for (const battle of world.military.battles.values()) {
+    if (battle.endedAt !== world.time.timestamp) continue;
+    const player = world.definitions.countries.find(row => row.id === world.military.playerCountryId).short;
+    const outcome = battle.winner === 'player' ? player + '軍の勝利' : battle.winner === 'enemy' ? '敵軍の勝利' : '双方撤退';
+    recordTurningPoint(world, `${provinceName(battle.provinceId)}の会戦`, outcome, battle.id);
+    const merit = recognizeNapoleonVictory(world, battle);
+    if (merit) recordTurningPoint(world, merit.title, merit.detail);
+    for (const note of recognizeNationalVictory(world, battle)) recordTurningPoint(world, note.title, note.detail);
+  }
+}
+
+function scheduleTick() {
+  clearTimeout(nextTick);
+  if (world.time.paused) return;
+
+  const batch = Math.max(1, Math.floor(world.time.speed / 10));
+  // High speeds group hourly updates, with a stop after any hour that triggers a pause.
+  nextTick = setTimeout(() => {
+    const revision = world.society.revision;
+    const economyRevision = world.economy.revision;
+    const diplomacyRevision = world.diplomacy.revision;
+    const changed = new Map();
+    let building = false;
+    let depotsChanged = false;
+    for (let index = 0; index < batch && advanceHour(world); index++) {
+      if (world.time.timestamp % (24 * HOUR_MS) === 0) updateGovernments(world);
+      for (const event of advancePolitics(world)) recordTurningPoint(world, event.title, event.detail);
+      const previousSocialEvent = world.society.events[0];
+      const previousDiplomaticEvent = world.diplomacy.events[0];
+      for (const note of advanceHistory(world)) recordTurningPoint(world, note.title, note.detail);
+      for (const event of advanceMaritime(world)) recordTurningPoint(world, event.title, event.detail);
+      advanceEconomy(world);
+      advanceSociety(world);
+      const territory = [...(world.revolutionControl ?? []), ...advanceArmies(world)];
+      world.revolutionControl = null;
+      for (const row of territory) changed.set(row.id, row);
+      if (territory.length) world.maritime?.supplyCache.clear();
+      if (territory.length) updateGovernments(world);
+      reconcileSociety(world);
+      updateIndustryControl(world, territory);
+      building ||= [...world.construction.current.values()].some(project => project.remaining > 0);
+      const completed = advanceConstruction(world);
+      advanceFormation(world);
+      const entered = advanceDiplomacy(world);
+      depotsChanged ||= Boolean(territory.length || completed || entered);
+      recordBattles();
+      for (const note of advanceStrategy(world)) recordTurningPoint(world, note.title, note.detail);
+      if (world.campaign) {
+        for (const [events, previous] of [[world.society.events, previousSocialEvent], [world.diplomacy.events, previousDiplomaticEvent]]) {
+          const earlier = previous ? events.indexOf(previous) : events.length;
+          for (const event of events.slice(0, earlier < 0 ? events.length : earlier).reverse()) {
+            recordTurningPoint(world, event.title, event.detail);
+          }
+        }
+        resolveCampaign(world);
+      }
+    }
+    const territory = [...changed.values()];
+    const diplomacy = diplomacyRevision !== world.diplomacy.revision || territory.length ? diplomacyView(world) : undefined;
+    const society = revision !== world.society.revision || territory.length || diplomacy ? societyView(world) : undefined;
+    const construction = building || territory.length || economyRevision !== world.economy.revision || world.time.ended
+      ? constructionView(world) : undefined;
+    self.postMessage({ type: 'tick', ...militaryState(), territory, society, construction, diplomacy, campaign: campaignView(world), politics: politicsView(world), strategy: strategyView(world), maritime: maritimeView(world),
+      depots: depotsChanged ? world.military.depots : undefined, economy: economyView(world), formation: formationView(world) });
+    scheduleTick();
+  }, TICK_MS * batch / world.time.speed);
+}
+
+self.onmessage = ({ data: command }) => {
+  if (!command || typeof command !== 'object') return;
+  if (command.type === 'start-campaign' && !world) {
+    boot(command);
+    return;
+  }
+  if (!world) return;
+  const { time } = world;
+  switch (command.type) {
+    case 'save-campaign':
+      self.postMessage({ type: 'campaign-save', save: createSave(world) });
+      return;
+    case 'fleet-mission':
+    case 'fleet-transport':
+    case 'fleet-cancel':
+    case 'trade-order':
+    case 'naval-war': {
+      const actions = {
+        'fleet-mission': () => issueFleetMission(world, command),
+        'fleet-transport': () => issueTransport(world, command),
+        'fleet-cancel': () => cancelTransport(world, command.fleetId),
+        'trade-order': () => commandTrade(world, command),
+        'naval-war': () => declareNavalWar(world, command.countryId),
+      };
+      const result = actions[command.type]();
+      if (!result.error) recordTurningPoint(world, result.title, result.detail);
+      self.postMessage({ type: 'maritime-result', requestId: command.requestId, result, ...militaryState(),
+        maritime: maritimeView(world), diplomacy: diplomacyView(world), depots: world.military.depots,
+        economy: economyView(world), campaign: campaignView(world) });
+      return;
+    }
+    case 'strategy-ai-mode':
+    case 'strategy-advisor':
+    case 'strategy-focus':
+    case 'strategy-event': {
+      const result = commandStrategy(world, command);
+      if (!result.error && result.detail) recordTurningPoint(world, result.title, result.detail);
+      self.postMessage({ type: 'strategy-result', requestId: command.requestId, result,
+        strategy: strategyView(world), economy: economyView(world), diplomacy: diplomacyView(world),
+        politics: politicsView(world), society: societyView(world), campaign: campaignView(world), construction: constructionView(world) });
+      return;
+    }
+    case 'political-path':
+    case 'political-bill': {
+      const result = command.type === 'political-path' ? enactPoliticalPath(world, command.action) : enactPoliticalBill(world, command);
+      if (!result.error) recordTurningPoint(world, result.title, result.detail);
+      self.postMessage({ type: 'politics-result', requestId: command.requestId, result, politics: politicsView(world),
+        economy: economyView(world), society: societyView(world), construction: constructionView(world), campaign: campaignView(world), strategy: strategyView(world) });
+      return;
+    }
+    case 'preview-treaty':
+      self.postMessage({ type: 'treaty-preview', requestId: command.requestId, result: previewTreaty(world, command) });
+      return;
+    case 'conclude-treaty': {
+      const result = concludeTreaty(world, command);
+      if (result.territory?.length) {
+        updateGovernments(world);
+        updateIndustryControl(world, result.territory);
+      }
+      if (!result.error) world.maritime?.supplyCache.clear();
+      if (!result.error && world.campaign) {
+        recordTurningPoint(world, result.title, world.diplomacy.events[0]?.detail);
+        resolveCampaign(world);
+      }
+      self.postMessage({ type: 'treaty-result', requestId: command.requestId,
+        result, territory: result.territory, ...militaryState(), economy: economyView(world),
+        diplomacy: diplomacyView(world), society: societyView(world), formation: formationView(world),
+        construction: constructionView(world), campaign: campaignView(world), politics: politicsView(world), strategy: strategyView(world), maritime: maritimeView(world) });
+      if (time.paused) clearTimeout(nextTick);
+      return;
+    }
+    case 'preview-formation':
+      self.postMessage({ type: 'formation-preview', requestId: command.requestId, result: previewFormation(world, command) });
+      return;
+    case 'issue-formation': {
+      const result = issueFormation(world, command);
+      self.postMessage({ type: 'formation-result', requestId: command.requestId, result,
+        ...militaryState(), economy: economyView(world), formation: formationView(world), politics: politicsView(world),
+        society: societyView(world), construction: constructionView(world) });
+      return;
+    }
+    case 'start-construction': {
+      const result = startConstruction(world, command);
+      self.postMessage({ type: 'construction-result', requestId: command.requestId, result,
+        construction: constructionView(world), economy: economyView(world), society: societyView(world), politics: politicsView(world) });
+      return;
+    }
+    case 'preview-levy':
+      self.postMessage({ type: 'economy-preview', requestId: command.requestId,
+        result: previewLevy(world, command.armyId, command.amount) });
+      return;
+    case 'issue-levy': {
+      const result = issueLevy(world, command);
+      if (!result.error) recordSocialDraft(world, result.amount);
+      if (!result.error) recordTurningPoint(world, `${result.armyName}を徴兵で増強`, `${result.amount}人を配属しました。`);
+      self.postMessage({ type: 'economy-result', requestId: command.requestId,
+        result, ...militaryState(), economy: economyView(world), society: societyView(world), construction: constructionView(world), campaign: campaignView(world), politics: politicsView(world) });
+      return;
+    }
+    case 'social-policy': {
+      const result = enactSocialPolicy(world, command);
+      if (!result.error) {
+        const event = world.society.events[0];
+        recordTurningPoint(world, event.title, event.detail);
+      }
+      self.postMessage({ type: 'social-result', requestId: command.requestId,
+        result, economy: economyView(world), society: societyView(world), construction: constructionView(world), campaign: campaignView(world), politics: politicsView(world) });
+      return;
+    }
+    case 'preview-march': {
+      const result = isPlayerArmy(world, command.armyId)
+        ? previewMarch(world, command.armyId, command.destinationId, HOUR_MS)
+        : { error: '味方の軍を選んでください。' };
+      self.postMessage({ type: 'march-preview', requestId: command.requestId, result });
+      return;
+    }
+    case 'issue-march':
+    case 'retreat-army':
+    case 'assign-general': {
+      let result = { error: '味方の軍を選んでください。' };
+      if (isPlayerArmy(world, command.armyId)) {
+        if (command.type === 'issue-march') {
+          result = issueMarch(world, command.armyId, command.destinationId, HOUR_MS, command.group === true);
+        } else if (command.type === 'retreat-army') {
+          result = requestRetreat(world, command.armyId);
+        } else {
+          result = assignGeneral(world, command.armyId, command.generalId);
+        }
+      }
+      if (result.territory?.length) {
+        updateGovernments(world);
+        reconcileSociety(world);
+        updateIndustryControl(world, result.territory);
+      }
+      const controlChanged = Boolean(result.territory?.length);
+      if (!result.error) {
+        if (command.type === 'issue-march') {
+          recordTurningPoint(world, `${world.military.troops.get(command.armyId).name}に進軍を命令`, `目的地 ${provinceName(command.destinationId)}`);
+        } else if (command.type === 'retreat-army') {
+          recordBattles();
+        }
+        resolveCampaign(world);
+      }
+      self.postMessage({ type: 'military-result', requestId: command.requestId, error: result.error,
+        territory: result.territory, ...militaryState(), society: controlChanged ? societyView(world) : undefined,
+        construction: controlChanged ? constructionView(world) : undefined,
+        economy: controlChanged ? economyView(world) : undefined,
+        diplomacy: controlChanged ? diplomacyView(world) : undefined, campaign: campaignView(world), politics: politicsView(world), strategy: strategyView(world) });
+      if (time.paused) clearTimeout(nextTick);
+      return;
+    }
+    case 'toggle-pause':
+      if (time.ended) return;
+      time.paused = !time.paused;
+      break;
+    case 'pause':
+      if (time.paused) return;
+      time.paused = true;
+      break;
+    case 'set-speed':
+      if (time.ended || !SPEEDS.includes(command.speed) || time.speed === command.speed) return;
+      if (command.speed > 4 && !world.definitions.scenario.grand) return;
+      time.speed = command.speed;
+      break;
+    default:
+      return;
+  }
+  sendTime();
+  scheduleTick();
+};
+
+async function loadData(path) {
+  const response = await fetch(new URL(path, import.meta.url));
+  if (!response.ok) throw new Error(`シナリオデータを読み込めませんでした（HTTP ${response.status}）。`);
+  return response.json();
+}
+
+async function boot({ mode, save }) {
+  try {
+    const [map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history] = await Promise.all([
+      loadData('./data/europe-1789.json'),
+      loadData('./data/military-1789.json'),
+      loadData('./data/economy-1789.json'),
+      loadData('./data/society-1789.json'),
+      loadData('./data/construction-1789.json'),
+      loadData('./data/formation-1789.json'),
+      loadData('./data/diplomacy-1789.json'),
+      loadData('./data/campaign-1792.json'),
+      loadData('./data/politics-france.json'),
+      loadData('./data/strategy-france.json'),
+      loadData('./data/maritime.json'),
+      loadData('./data/nations-1789.json'),
+      loadData('./data/history-1789.json'),
+    ]);
+    const definitionsByModule = { map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history };
+    world = createCampaign(definitionsByModule, mode);
+    let restoreError = '';
+    if (save) {
+      try {
+        restoreSave(world, save);
+        campaignView(world);
+        armyViews(world);
+        battleViews(world);
+        diplomacyView(world);
+        constructionView(world);
+        formationView(world);
+        politicsView(world);
+        strategyView(world);
+        maritimeView(world);
+      } catch {
+        world = createCampaign(definitionsByModule, mode);
+        restoreError = '保存データを読み込めませんでした。新しいプレイを用意しました。';
+      }
+    }
+    const { definitions, territory } = world;
+    self.postMessage({ type: 'ready', definitions, territory, ...militaryState(),
+      depots: world.military.depots, economy: economyView(world), society: societyView(world),
+      construction: constructionView(world), formation: formationView(world), diplomacy: diplomacyView(world),
+      campaign: campaignView(world), politics: politicsView(world), strategy: strategyView(world), maritime: maritimeView(world), restored: Boolean(save && !restoreError), restoreError });
+  } catch (error) {
+    self.postMessage({ type: 'error', message: error.message });
+  }
+}
+

@@ -1,0 +1,171 @@
+import { HOUR_MS } from './world.js';
+import { assignGeneral, isPlayerArmy } from './military.js';
+import { commitRecruitment, recruitmentFunding } from './economy.js';
+import { hasBarracks } from './construction.js';
+import { recordSocialDraft } from './society.js';
+
+const validFormationCount = value => Number.isSafeInteger(value) && value > 0;
+
+export function setupFormation(world, rules) {
+  if (['minimumArmySize', 'maximumPerTraining', 'cashPerRecruit', 'equipmentPerRecruit'].some(key => !validFormationCount(rules[key])) ||
+      rules.minimumArmySize > rules.maximumPerTraining || !Number.isFinite(rules.trainedMorale) ||
+      rules.trainedMorale < 0 || rules.trainedMorale > 100 || ['raise', 'reinforce'].some(kind =>
+        ['baseHours', 'hoursPerBlock', 'blockSize'].some(key => !validFormationCount(rules.training?.[kind]?.[key])))) {
+    throw new Error('軍編成データの定義が無効です。');
+  }
+  world.formation = { rules, nextArmy: 1, nextJob: 1, jobs: new Map() };
+}
+
+function ownBarracks(world, id) {
+  return hasBarracks(world, id) &&
+    world.military.territory.get(id)?.controllerId === world.military.playerCountryId;
+}
+
+function recruitHours(rules, type, amount) {
+  const duration = rules.training[type];
+  return duration.baseHours + Math.ceil(amount / duration.blockSize) * duration.hoursPerBlock;
+}
+
+function activeReinforcement(world, armyId) {
+  return [...world.formation.jobs.values()].some(job => job.armyId === armyId && job.completedAt === null);
+}
+
+export function previewFormation(world, command) {
+  const { action, armyId, amount } = command;
+  const { jobs, rules } = world.formation;
+  const { troops, playerCountryId } = world.military;
+  const army = troops.get(armyId);
+  if (world.time.ended) return { error: 'キャンペーンは終了しています。' };
+  if (action !== 'raise') {
+    if (!army?.soldiers || army.countryId !== playerCountryId) return { error: '自国軍の部隊を選んでください。' };
+    if (army.order || army.battleId || army.embarked) return { error: '部隊が駐留中に実行できます。' };
+  }
+  if (action === 'assign') {
+    const general = world.military.generals.get(command.generalId);
+    if (command.generalId !== null && (!general || general.countryId !== playerCountryId ||
+        [...troops.values()].some(other => other.id !== armyId && other.soldiers > 0 && other.generalId === command.generalId))) {
+      return { error: 'この将軍は任命できません。' };
+    }
+    return { action, armyId, generalId: command.generalId };
+  }
+  if (!validFormationCount(amount)) return { error: '人数は正の整数で指定してください。' };
+  if (action === 'split') {
+    const minimum = rules.minimumArmySize;
+    if (amount < minimum || army.soldiers - amount < minimum) {
+      return { error: `分割後の両軍に最低 ${minimum} 人が必要です。` };
+    }
+    return { action, armyId, amount, provinceId: army.provinceId, left: army.soldiers - amount };
+  }
+  if (action !== 'raise' && action !== 'reinforce') return { error: '編成方法を選んでください。' };
+  const provinceId = action === 'reinforce' ? army.provinceId : command.provinceId;
+  if (!ownBarracks(world, provinceId)) {
+    return { error: action === 'reinforce' ? '補充する軍を自軍支配下の兵舎へ移動してください。' : '自軍支配下の兵舎を選んでください。' };
+  }
+  if (action === 'raise' && amount < rules.minimumArmySize) {
+    return { error: `新軍には最低 ${rules.minimumArmySize} 人が必要です。` };
+  }
+  if (amount > rules.maximumPerTraining) {
+    return { error: `一度に訓練できる上限は ${rules.maximumPerTraining} 人です。` };
+  }
+  if (action === 'reinforce') {
+    if (activeReinforcement(world, armyId)) return { error: 'この軍の補充は手配済みです。' };
+    if (amount > army.authorizedStrength - army.soldiers) {
+      return { error: `補充できるのは不足分の ${army.authorizedStrength - army.soldiers} 人までです。` };
+    }
+  }
+  if ([...jobs.values()].some(job => job.provinceId === provinceId && job.remaining > 0)) {
+    return { error: 'この兵舎では別の訓練が進行中です。' };
+  }
+  const hours = recruitHours(rules, action, amount);
+  if (world.time.timestamp + hours * HOUR_MS > world.end) {
+    return { error: 'キャンペーン終了までに訓練が完了しません。' };
+  }
+  return { action, armyId: action === 'reinforce' ? armyId : null, provinceId, amount, hours,
+    ...recruitmentFunding(world, amount, rules) };
+}
+
+function createPlayerArmy(world, { provinceId, amount, morale, detached }) {
+  const serial = world.formation.nextArmy++;
+  const army = {
+    id: `formed-${serial}`, name: `第${serial}${detached ? '別働軍' : '新編軍'}`,
+    countryId: world.military.playerCountryId, provinceId, soldiers: amount, authorizedStrength: amount,
+    morale, generalId: null, order: null, battleId: null, lastBattleId: null, lastEvent: '編成が完了しました。',
+  };
+  world.military.troops.set(army.id, army);
+  return army;
+}
+
+export function issueFormation(world, command) {
+  const plan = previewFormation(world, command);
+  if (plan.error) return plan;
+  const { action, amount, provinceId, armyId } = plan;
+  const troops = world.military.troops;
+  if (action === 'assign') {
+    const result = assignGeneral(world, armyId, plan.generalId);
+    return result.error ? result : { title: plan.generalId ? '将軍を任命しました。' : '将軍の任命を解除しました。' };
+  }
+  if (action === 'split') {
+    const army = troops.get(armyId);
+    const detached = createPlayerArmy(world, { provinceId, amount, morale: army.morale, detached: true });
+    army.soldiers -= amount;
+    army.authorizedStrength -= amount;
+    army.lastEvent = `${detached.name}を分離しました。`;
+    return { title: `${detached.name}を編成しました。`, newArmyId: detached.id };
+  }
+  commitRecruitment(world, amount, plan);
+  recordSocialDraft(world, amount, { voluntary: true });
+  const job = { ...plan, id: world.formation.nextJob++, remaining: plan.hours, completedAt: null, result: '' };
+  world.formation.jobs.set(job.id, job);
+  return { title: action === 'raise' ? '新軍の訓練を開始しました。' : '補充兵の訓練を開始しました。' };
+}
+
+function trainingStatus(world, job) {
+  if (job.completedAt !== null) return 'complete';
+  if (!ownBarracks(world, job.provinceId)) return 'suspended';
+  if (job.remaining > 0) return 'training';
+  return 'waiting';
+}
+
+export function advanceFormation(world) {
+  const { troops } = world.military;
+  for (const job of world.formation.jobs.values()) {
+    const status = trainingStatus(world, job);
+    if (status === 'suspended' || status === 'complete') continue;
+    if (job.remaining > 0 && --job.remaining > 0) continue;
+    const target = job.armyId && troops.get(job.armyId);
+    if (target?.soldiers && (target.order || target.battleId || target.provinceId !== job.provinceId)) continue;
+    const morale = world.formation.rules.trainedMorale;
+    if (target?.soldiers) {
+      target.morale = (target.soldiers * target.morale + job.amount * morale) / (target.soldiers + job.amount);
+      target.soldiers += job.amount;
+      target.lastEvent = `${job.amount.toLocaleString('ja-JP')} 人が補充されました。`;
+      job.result = `${target.name}に補充しました。`;
+    } else if (target) {
+      target.provinceId = job.provinceId;
+      target.soldiers = job.amount;
+      target.morale = morale;
+      target.generalId = null;
+      target.lastEvent = '兵舎で部隊を再編成しました。';
+      job.result = `${target.name}を兵舎で再編成しました。`;
+    } else {
+      const army = createPlayerArmy(world, { provinceId: job.provinceId, amount: job.amount, morale });
+      job.result = `${army.name}を編成しました。`;
+    }
+    job.completedAt = world.time.timestamp;
+  }
+}
+
+export function formationView(world) {
+  const { rules, jobs } = world.formation;
+  return {
+    minimumArmySize: rules.minimumArmySize,
+    barracks: world.construction.sites.filter(id => hasBarracks(world, id)).map(id => ({
+      id, name: world.military.provinces.get(id).name, available: ownBarracks(world, id),
+    })),
+    jobs: [...jobs.values()].reverse().map(job => ({
+      ...job, status: trainingStatus(world, job),
+      location: world.military.provinces.get(job.provinceId).name,
+      targetName: world.military.troops.get(job.armyId)?.name,
+    })),
+  };
+}

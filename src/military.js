@@ -1,0 +1,767 @@
+import { mobilizeNationalArmy } from './nations.js';
+import { HOUR_MS } from './world.js';
+import { BATTLE_SIDES, MAX_ROUNDS, RETREAT_MORALE, ROUND_HOURS, battleStrength, fightRound } from './battle.js';
+import { maritimeSupplyPorts } from './maritime.js';
+
+export const ROAD_FACTORS = {
+  幹線道路: { speed: 1, supplyLoss: 1 },
+  地方道: { speed: .78, supplyLoss: 1.35 },
+  未整備路: { speed: .55, supplyLoss: 1.9 },
+};
+
+function seasonAt(timestamp) {
+  const month = new Date(timestamp).getUTCMonth() + 1;
+  if (month >= 12 || month <= 2) return { name: '冬', march: .72, localLoss: 10, distanceLoss: 1.4 };
+  if (month <= 5) return { name: '春', march: .88, localLoss: 0, distanceLoss: 1.15 };
+  if (month <= 8) return { name: '夏', march: 1, localLoss: 0, distanceLoss: 1 };
+  return { name: '秋', march: .9, localLoss: 0, distanceLoss: 1.1 };
+}
+
+export function setupMilitary(world, data) {
+  const troops = new Map();
+  const neighbors = new Map(world.territory.map(row => [row.id, []]));
+  const territory = new Map(world.territory.map(row => [row.id, row]));
+  const countries = new Set(world.definitions.countries.map(row => row.id));
+  const { playerCountryId, internalEnemyId, enemyCountryIds, depots, armies } = data;
+  const generals = new Map();
+  for (const general of data.generals) {
+    if (!general.id || generals.has(general.id) || !countries.has(general.countryId) ||
+        !Number.isInteger(general.command) || general.command < 1 || general.command > 5) {
+      throw new Error('将軍の定義が無効です。');
+    }
+    generals.set(general.id, general);
+  }
+  const enemies = new Set(internalEnemyId ? [...enemyCountryIds, internalEnemyId] : enemyCountryIds);
+  if (!countries.has(playerCountryId) || enemies.has(playerCountryId) ||
+      [...enemies].some(id => !countries.has(id))) {
+    throw new Error('軍事シナリオの交戦国が無効です。');
+  }
+  const assigned = new Set();
+  for (const army of armies) {
+    if (!army.id || troops.has(army.id) || (!data.allowNeutralArmies && army.countryId !== playerCountryId && !enemies.has(army.countryId)) ||
+        territory.get(army.provinceId)?.controllerId !== army.countryId ||
+        generals.get(army.generalId)?.countryId !== army.countryId || assigned.has(army.generalId) ||
+        !Number.isInteger(army.soldiers) || army.soldiers <= 0 ||
+        !Number.isFinite(army.morale) || army.morale < 0 || army.morale > 100 ||
+        (army.objectiveId && !territory.has(army.objectiveId))) {
+      throw new Error('軍の初期配置が無効です。');
+    }
+    assigned.add(army.generalId);
+    troops.set(army.id, { ...army, authorizedStrength: army.soldiers, order: null, lastEvent: '', battleId: null, lastBattleId: null });
+  }
+  for (const depot of depots) {
+    if (!territory.has(depot.provinceId) || !countries.has(depot.countryId)) {
+      throw new Error('補給拠点の定義が無効です。');
+    }
+  }
+  for (const { fromId, toId, kind, distanceKm, road } of world.definitions.adjacencies) {
+    if (kind !== 'land') continue;
+    if (!Object.hasOwn(ROAD_FACTORS, road) || !Number.isFinite(distanceKm) || distanceKm <= 0) {
+      throw new Error('陸路に無効な道路または距離があります。');
+    }
+    neighbors.get(fromId).push({ from: fromId, to: toId, distanceKm, road });
+    neighbors.get(toId).push({ from: toId, to: fromId, distanceKm, road });
+  }
+  const provinces = new Map(world.definitions.provinces.map(province => [province.id, province]));
+  world.military = {
+    troops, territory, neighbors, depots: [...depots], provinces, enemies, generals, playerCountryId, internalEnemyId,
+    battles: new Map(), nationalCasualties: new Map(), nextBattleId: 0, militaryHours: 0,
+  };
+}
+
+function marchRate(edge, time) {
+  return 3 * ROAD_FACTORS[edge.road].speed * seasonAt(time).march;
+}
+
+// Reuse hourly movement rules for estimates, including a change of season mid-leg.
+function estimateLeg(edge, begin, hourMs, remaining = edge.distanceKm) {
+  let elapsed = 0;
+  while (remaining > 1e-7) {
+    elapsed++;
+    remaining -= marchRate(edge, begin + elapsed * hourMs);
+  }
+  return elapsed;
+}
+
+function shortestPaths(neighbors, starts, cost, startingCosts = new Map()) {
+  const distances = new Map(starts.map(id => [id, startingCosts.get(id) ?? 0]));
+  const pending = new Set(starts);
+  const settled = new Set();
+  const cameFrom = new Map();
+  while (pending.size) {
+    let current;
+    for (const id of pending) {
+      if (current === undefined || distances.get(id) < distances.get(current)) current = id;
+    }
+    pending.delete(current);
+    settled.add(current);
+    const currentCost = distances.get(current);
+    for (const edge of neighbors.get(current)) {
+      if (settled.has(edge.to)) continue;
+      const nextCost = currentCost + cost(edge, currentCost);
+      if (nextCost >= (distances.get(edge.to) ?? Infinity)) continue;
+      distances.set(edge.to, nextCost);
+      cameFrom.set(edge.to, edge);
+      pending.add(edge.to);
+    }
+  }
+  return { distances, cameFrom };
+}
+
+function tracedLegs(cameFrom, end) {
+  const result = [];
+  for (let edge = cameFrom.get(end); edge; edge = cameFrom.get(edge.from)) result.push(edge);
+  return result.reverse();
+}
+
+function sideOf(military, countryId) {
+  if (countryId === military.playerCountryId) return 'player';
+  if (military.enemies.has(countryId)) return 'enemy';
+  return null;
+}
+
+function isFriendly(military, army, id) {
+  const { controllerId } = military.territory.get(id);
+  if (controllerId === military.internalEnemyId || army.countryId === military.internalEnemyId) {
+    return controllerId === army.countryId;
+  }
+  return sideOf(military, controllerId) === sideOf(military, army.countryId);
+}
+
+function canEnter(military, army, id) {
+  const { controllerId } = military.territory.get(id);
+  if (army.countryId === military.playerCountryId) return sideOf(military, controllerId) !== null;
+  if (army.countryId === military.internalEnemyId) {
+    return [military.playerCountryId, military.internalEnemyId].includes(controllerId) &&
+      !troopsAt(military, id).some(other =>
+        other.countryId !== military.playerCountryId && other.countryId !== military.internalEnemyId);
+  }
+  return controllerId !== military.internalEnemyId && sideOf(military, controllerId) !== null &&
+    !troopsAt(military, id).some(other => other.countryId === military.internalEnemyId);
+}
+
+export function raiseRebelArmy(world, { id, name, countryId, provinceId, soldiers, generalId }) {
+  const military = world.military;
+  military.troops.set(id, {
+    id, name, countryId, provinceId, soldiers, authorizedStrength: soldiers, morale: 77, generalId,
+    order: null, lastEvent: '武装蜂起しました。', battleId: null, lastBattleId: null,
+  });
+  if (!military.depots.some(depot => depot.provinceId === provinceId && depot.countryId === countryId)) {
+    military.depots.push({ provinceId, countryId });
+  }
+}
+
+function troopsAt(military, provinceId) {
+  return [...military.troops.values()].filter(army =>
+    army.provinceId === provinceId && army.soldiers > 0 && !army.embarked && army.order?.kind !== 'retreat' && sideOf(military, army.countryId));
+}
+
+function marchOrigins(world, army) {
+  const order = army.order;
+  const active = order?.legs[order.index];
+  if (!active || order.remainingKm >= active.distanceKm - 1e-7) {
+    return { origins: [army.provinceId], prefixes: new Map() };
+  }
+  const traveled = active.distanceKm - order.remainingKm;
+  const options = [
+    { from: active.from, to: active.to, road: active.road, distanceKm: active.distanceKm, travelKm: order.remainingKm },
+    { from: active.to, to: active.from, road: active.road, distanceKm: active.distanceKm, travelKm: traveled },
+  ].filter(edge => canEnter(world.military, army, edge.to));
+  const prefixes = new Map(options.map(edge => [edge.to, edge]));
+  return { origins: [...prefixes.keys()], prefixes };
+}
+
+export function previewMarch(world, armyId, destinationId, hourMs) {
+  const { military, time, end } = world;
+  const army = military.troops.get(armyId);
+  const rejected = error => ({ error });
+  if (!army || !military.territory.has(destinationId)) return rejected('軍または目的地が見つかりません。');
+  if (!army.soldiers) return rejected('この軍は解散しています。');
+  if (army.embarked) return rejected('海上輸送中です。上陸してから陸上命令を出してください。');
+  if (army.battleId) return rejected('会戦中です。離脱するには撤退を命令してください。');
+  if (army.order?.kind === 'retreat') return rejected('撤退中は行先を変更できません。');
+  if (time.ended) return rejected('キャンペーンは終了しています。');
+  if (army.order?.destinationId === destinationId) return rejected('すでにこの行先に向かっています。');
+  if (!canEnter(military, army, destinationId)) return rejected('中立領です。通行できません。');
+
+  const { origins, prefixes } = marchOrigins(world, army);
+  const startingCosts = new Map([...prefixes].map(([id, edge]) =>
+    [id, estimateLeg(edge, time.timestamp, hourMs, edge.travelKm)]));
+  const cost = (edge, elapsed) => canEnter(military, army, edge.to)
+    ? estimateLeg(edge, time.timestamp + elapsed * hourMs, hourMs) : Infinity;
+  const { distances, cameFrom } = shortestPaths(military.neighbors, origins, cost, startingCosts);
+  const hours = distances.get(destinationId);
+  if (hours === undefined) return rejected('通行可能な陸路がありません。');
+  if (hours === 0) return rejected('すでにこのプロヴィンスにいます。');
+  if (time.timestamp + hours * hourMs > end) return rejected('キャンペーン終了までに到着できません。');
+  const path = tracedLegs(cameFrom, destinationId);
+  const prefix = prefixes.get(path[0]?.from ?? destinationId);
+  if (prefix) path.unshift(prefix);
+  let departure = time.timestamp;
+  const legs = path.map(edge => {
+    const hours = estimateLeg(edge, departure, hourMs, edge.travelKm ?? edge.distanceKm);
+    const season = seasonAt(departure + hourMs);
+    departure += hours * hourMs;
+    const finish = seasonAt(departure);
+    return {
+      ...edge, hours,
+      season: season.name === finish.name ? season.name : `${season.name}から${finish.name}`,
+      roadSpeed: ROAD_FACTORS[edge.road].speed,
+      seasonSpeed: finish.name === season.name ? season.march : null,
+    };
+  });
+  return {
+    destinationId, legs, hours,
+    arrival: departure,
+    distanceKm: Math.round(legs.reduce((sum, edge) => sum + (edge.travelKm ?? edge.distanceKm), 0)),
+    willOccupy: !isFriendly(military, army, destinationId),
+    battleRiskId: legs.find(edge => troopsAt(military, edge.to).some(other =>
+      sideOf(military, other.countryId) !== sideOf(military, army.countryId)))?.to ?? null,
+  };
+}
+
+export function issueMarch(world, armyId, destinationId, hourMs, group = false) {
+  const plan = previewMarch(world, armyId, destinationId, hourMs);
+  if (plan.error) return plan;
+  const army = world.military.troops.get(armyId);
+  const members = group && !army.order ? readyFormation(world.military, army) : [army];
+  for (const member of members) {
+    member.order = { ...plan, kind: 'march', index: 0, remainingKm: plan.legs[0].travelKm ?? plan.legs[0].distanceKm };
+    member.lastEvent = '';
+  }
+  return plan;
+}
+
+function readyFormation(military, army) {
+  return troopsAt(military, army.provinceId).filter(member =>
+    member.countryId === army.countryId && !member.order && !member.battleId);
+}
+
+function advanceMovement(world) {
+  for (const army of world.military.troops.values()) {
+    if (!army.order) continue;
+    const { order } = army;
+    const edge = order.legs[order.index];
+    const passable = order.kind === 'retreat' ? safeRetreat(world.military, army, edge.to) : canEnter(world.military, army, edge.to);
+    if (!passable) {
+      army.order = null;
+      if (order.kind === 'retreat') beginRetreat(world, army);
+      else army.lastEvent = '次の区間が通行できなくなり、行軍を中断しました。';
+      continue;
+    }
+    order.remainingKm -= marchRate(edge, world.time.timestamp);
+    if (order.remainingKm > 1e-7) continue;
+
+    army.provinceId = edge.to;
+    order.index++;
+    if (order.index < order.legs.length) {
+      order.remainingKm = order.legs[order.index].distanceKm;
+    } else {
+      army.order = null;
+      army.lastEvent = order.kind === 'retreat' ? '撤退先に到着しました。' : '目的地に到着しました。';
+    }
+  }
+}
+
+function supplyAt(world, army) {
+  const { depots, neighbors } = world.military;
+  const friendly = id => isFriendly(world.military, army, id);
+  const controlledDepots = depots.filter(depot => depot.countryId === army.countryId && friendly(depot.provinceId));
+  const sources = controlledDepots.filter(depot => depot.kind !== 'warehouse').map(depot => depot.provinceId);
+  const season = seasonAt(world.time.timestamp);
+  const national = world.economy?.countryId === army.countryId ? world.economy.distribution :
+    world.nations?.states[army.countryId].distribution ?? null;
+  const loss = (edge, roadFactor = 1, seasonFactor = 1) => edge.distanceKm * .12 * roadFactor * seasonFactor;
+  const cost = edge => friendly(edge.from) && (friendly(edge.to) || (army.battleId && edge.to === army.provinceId))
+    ? loss(edge, ROAD_FACTORS[edge.road].supplyLoss, season.distanceLoss) : Infinity;
+  const portCosts = new Map(maritimeSupplyPorts(world, army.countryId).filter(id => !sources.includes(id)).map(id => [id, 29]));
+  const allSources = [...sources, ...portCosts.keys()];
+  const primary = shortestPaths(neighbors, allSources, cost, portCosts);
+  if (!primary.distances.has(army.provinceId)) {
+    return { level: 0, season: season.name, legs: [], sourceId: null, national };
+  }
+
+  const warehouses = controlledDepots.filter(depot =>
+    depot.kind === 'warehouse' && primary.distances.has(depot.provinceId));
+  const startingCosts = new Map(warehouses.map(depot => [
+    depot.provinceId, primary.distances.get(depot.provinceId) * depot.relayFactor,
+  ]));
+  const route = startingCosts.size
+    ? shortestPaths(neighbors, [...allSources, ...startingCosts.keys()], cost, new Map([...portCosts, ...startingCosts]))
+    : primary;
+  const onward = tracedLegs(route.cameFrom, army.provinceId);
+  const from = onward[0]?.from ?? army.provinceId;
+  const warehouseId = startingCosts.has(from) ? from : null;
+  const inbound = warehouseId ? tracedLegs(primary.cameFrom, warehouseId) : [];
+  const legs = [...inbound, ...onward];
+  const warehouseBonus = warehouseId ? primary.distances.get(warehouseId) - startingCosts.get(warehouseId) : 0;
+  let distanceKm = 0;
+  const seaLoss = portCosts.get(legs[0]?.from ?? from) ?? 0;
+  let distanceLoss = seaLoss;
+  let roadLoss = 0;
+  let seasonLoss = season.localLoss;
+  let bottleneck = null;
+  for (const edge of legs) {
+    const baseline = loss(edge);
+    const withRoad = loss(edge, ROAD_FACTORS[edge.road].supplyLoss);
+    const total = loss(edge, ROAD_FACTORS[edge.road].supplyLoss, season.distanceLoss);
+    distanceKm += edge.distanceKm;
+    distanceLoss += baseline;
+    roadLoss += withRoad - baseline;
+    seasonLoss += total - withRoad;
+    if (!bottleneck || total > bottleneck.loss) bottleneck = { ...edge, loss: total };
+  }
+  const routeLevel = Math.round(Math.max(0, 100 - distanceLoss - roadLoss - seasonLoss + warehouseBonus));
+  const provision = national ? Math.min(national.foodRate, national.equipmentRate) : 1;
+  return {
+    level: Math.round(routeLevel * provision), national,
+    season: season.name, legs, bottleneck, warehouseId, warehouseBonus,
+    sourceId: legs[0]?.from ?? army.provinceId, distanceKm, distanceLoss, roadLoss, seasonLoss, seaLoss,
+  };
+}
+
+function safeRetreat(military, army, id) {
+  return isFriendly(military, army, id) && !troopsAt(military, id).some(other =>
+    sideOf(military, army.countryId) !== sideOf(military, other.countryId));
+}
+
+function retreatEdge(world, army) {
+  const military = world.military;
+  let best = null;
+  let fastest = Infinity;
+  for (const edge of military.neighbors.get(army.provinceId)) {
+    if (!safeRetreat(military, army, edge.to)) continue;
+    const hours = estimateLeg(edge, world.time.timestamp, HOUR_MS);
+    if (hours < fastest) {
+      best = edge;
+      fastest = hours;
+    }
+  }
+  return best && { ...best, hours: fastest };
+}
+
+function beginRetreat(world, army, edge = retreatEdge(world, army)) {
+  army.battleId = null;
+  if (!edge) {
+    const surrendered = army.soldiers;
+    army.soldiers = 0;
+    army.order = null;
+    army.lastEvent = '撤退路を失い、降伏しました。';
+    return surrendered;
+  }
+  army.order = {
+    kind: 'retreat', destinationId: edge.to, legs: [{ ...edge, season: seasonAt(world.time.timestamp).name,
+      roadSpeed: ROAD_FACTORS[edge.road].speed, seasonSpeed: null }],
+    index: 0, remainingKm: edge.distanceKm, hours: edge.hours,
+    distanceKm: edge.distanceKm, arrival: world.time.timestamp + edge.hours * HOUR_MS,
+  };
+  army.lastEvent = '会戦から離脱しました。';
+  return 0;
+}
+
+function teamAt(military, provinceId) {
+  const team = { player: [], enemy: [] };
+  for (const army of troopsAt(military, provinceId)) team[sideOf(military, army.countryId)].push(army);
+  return team;
+}
+
+function snapshot(world, battle, team) {
+  return Object.fromEntries(BATTLE_SIDES.map(side => [
+    side,
+    battleStrength(team[side], battle.terrain, side === battle.defender,
+      army => supplyAt(world, army), id => world.military.generals.get(id)),
+  ]));
+}
+
+function markRetreat(world, battle, army, edge) {
+  const side = sideOf(world.military, army.countryId);
+  const surrendered = beginRetreat(world, army, edge);
+  battle.surrendered[side] += surrendered;
+  if (surrendered) addNationalCasualties(world.military, army.countryId, surrendered);
+  battle.retreats.push({ armyName: army.name, side, destinationId: army.order?.destinationId ?? null });
+}
+
+function finishBattle(world, battle, winner, reason) {
+  battle.winner = winner;
+  battle.reason = reason;
+  battle.endedAt = world.time.timestamp;
+  for (const army of world.military.troops.values()) {
+    if (army.battleId !== battle.id) continue;
+    if (!army.soldiers) {
+      army.battleId = null;
+      army.lastEvent = '会戦で部隊が解散しました。';
+    } else if (sideOf(world.military, army.countryId) !== winner || army.morale <= RETREAT_MORALE) {
+      markRetreat(world, battle, army, retreatEdge(world, army));
+    } else {
+      army.battleId = null;
+      army.lastEvent = '会戦に勝利しました。';
+    }
+  }
+  world.time.paused = true;
+}
+
+function resolveBattle(world, battle, team) {
+  if (!team.player.length || !team.enemy.length) {
+    const winner = team.player.length ? 'player' : team.enemy.length ? 'enemy' : null;
+    finishBattle(world, battle, winner, 'retreat');
+    return;
+  }
+  if (world.time.timestamp < battle.nextRoundAt) return;
+
+  const strength = snapshot(world, battle, team);
+  battle.factors = strength;
+  battle.rounds++;
+  battle.nextRoundAt += ROUND_HOURS * HOUR_MS;
+  for (const side of BATTLE_SIDES) {
+    const opponent = side === 'player' ? 'enemy' : 'player';
+    battle.losses[side] += fightRound(team[side], strength[side], strength[opponent],
+      (countryId, count) => addNationalCasualties(world.military, countryId, count));
+  }
+
+  const remaining = Object.fromEntries(BATTLE_SIDES.map(side => [
+    side, team[side].filter(army => army.soldiers > 0 && army.morale > RETREAT_MORALE),
+  ]));
+  if (!remaining.player.length || !remaining.enemy.length) {
+    const winner = remaining.player.length ? 'player' : remaining.enemy.length ? 'enemy' : null;
+    finishBattle(world, battle, winner, 'morale');
+  } else if (battle.rounds >= MAX_ROUNDS) {
+    const final = snapshot(world, battle, remaining);
+    const winner = final.player.power === final.enemy.power
+      ? null : final.player.power > final.enemy.power ? 'player' : 'enemy';
+    battle.factors = final;
+    finishBattle(world, battle, winner, 'power');
+  } else {
+    for (const side of BATTLE_SIDES) {
+      for (const army of team[side]) {
+        if (!army.soldiers) {
+          army.battleId = null;
+          army.lastEvent = '会戦で部隊が解散しました。';
+        } else if (army.morale <= RETREAT_MORALE) {
+          markRetreat(world, battle, army, retreatEdge(world, army));
+        }
+      }
+    }
+  }
+}
+
+function meetArmies(world) {
+  const { military, time } = world;
+  const active = new Map([...military.battles.values()]
+    .filter(battle => battle.endedAt === null).map(battle => [battle.provinceId, battle]));
+  const occupied = new Set([...military.troops.values()].map(army => army.provinceId));
+  for (const id of occupied) {
+    const team = teamAt(military, id);
+    let battle = active.get(id);
+    let joined = false;
+    if (!battle && team.player.length && team.enemy.length) {
+      battle = {
+        id: ++military.nextBattleId,
+        provinceId: id,
+        terrain: military.provinces.get(id).terrain,
+        defender: sideOf(military, military.territory.get(id).controllerId),
+        startedAt: time.timestamp,
+        nextRoundAt: time.timestamp + ROUND_HOURS * HOUR_MS,
+        endedAt: null,
+        rounds: 0,
+        armyIds: [],
+        losses: { player: 0, enemy: 0 },
+        surrendered: { player: 0, enemy: 0 },
+        retreats: [],
+        winner: null,
+      };
+      military.battles.set(battle.id, battle);
+      time.paused = true;
+    }
+    if (!battle) continue;
+    for (const army of [...team.player, ...team.enemy]) {
+      if (army.battleId === battle.id) continue;
+      army.order = null;
+      army.battleId = army.lastBattleId = battle.id;
+      if (!battle.armyIds.includes(army.id)) battle.armyIds.push(army.id);
+      joined = true;
+    }
+    if (joined) battle.factors = snapshot(world, battle, team);
+    resolveBattle(world, battle, team);
+  }
+}
+
+function updateControl(world) {
+  const military = world.military;
+  const changed = [];
+  const locations = new Set([...military.troops.values()].map(army => army.provinceId));
+  for (const id of locations) {
+    const team = teamAt(military, id);
+    if (Boolean(team.player.length) === Boolean(team.enemy.length)) continue;
+    const armies = team.player.length ? team.player : team.enemy;
+    const province = military.territory.get(id);
+    if (isFriendly(military, armies[0], id)) continue;
+    const liberator = armies.find(army => army.countryId === province.ownerId) ?? armies[0];
+    province.controllerId = liberator.countryId;
+    changed.push(province);
+    for (const army of armies) {
+      const occupation = province.ownerId === province.controllerId ? '支配を回復しました。' : '敵領を占領しました。';
+      army.lastEvent = army.lastEvent === '会戦に勝利しました。' ? army.lastEvent + occupation : occupation;
+    }
+  }
+  return changed;
+}
+
+function applyCampaignAttrition(world) {
+  for (const army of world.military.troops.values()) {
+    const { military } = world;
+    if (!army.soldiers || army.embarked || army.battleId ||
+        (army.countryId !== military.playerCountryId && !military.enemies.has(army.countryId))) continue;
+    const territory = military.territory.get(army.provinceId);
+    if (territory.ownerId === army.countryId && territory.controllerId === army.countryId) continue;
+    const { level, season } = supplyAt(world, army);
+    if (level >= 34) continue;
+    const losses = Math.min(army.soldiers, Math.ceil(army.soldiers * (34 - level) * (season === '冬' ? .00031 : .00017)));
+    army.soldiers -= losses;
+    army.morale = Math.max(10, army.morale - (34 - level) * .032);
+    addNationalCasualties(military, army.countryId, losses);
+    army.lastEvent = `補給不足で ${losses} 人が脱落しました。`;
+  }
+}
+
+function recoverMorale(world, hours = 1) {
+  for (const army of world.military.troops.values()) {
+    if (!army.soldiers || army.order || army.battleId || army.embarked || army.morale >= 90) continue;
+    const supply = supplyAt(world, army).level;
+    army.morale = Math.min(90, army.morale + supply * .003 * hours);
+  }
+}
+
+function planEnemyMovement(world) {
+  const military = world.military;
+  for (const army of military.troops.values()) {
+    if (!military.enemies.has(army.countryId) || !army.soldiers || army.order || army.battleId || army.embarked) continue;
+    if (world.nations && army.countryId !== military.internalEnemyId) {
+      planNationalArmy(world, army);
+      continue;
+    }
+    if (army.morale < 48) continue;
+    let target = army.objectiveId;
+    const stance = world.diplomacy?.nations.get(army.countryId)?.budget?.stance;
+    if (stance === 'defend' || stance === 'peace') {
+      if (military.territory.get(army.provinceId).controllerId === army.countryId) continue;
+      target = military.neighbors.get(army.provinceId).find(edge =>
+        military.territory.get(edge.to).controllerId === army.countryId)?.to;
+    } else if (stance === 'advance') {
+      const lost = military.neighbors.get(army.provinceId).find(({ to }) => {
+        const area = military.territory.get(to);
+        return area.ownerId === army.countryId && area.controllerId === military.playerCountryId;
+      });
+      if (lost) target = lost.to;
+    }
+    if (!target || army.provinceId === target) continue;
+    const team = teamAt(military, target);
+    const friendly = team.enemy.filter(ally =>
+      (ally.countryId === military.internalEnemyId) === (army.countryId === military.internalEnemyId))
+      .reduce((sum, ally) => sum + ally.soldiers, army.soldiers);
+    const hostile = team.player.reduce((sum, opponent) => sum + opponent.soldiers, 0);
+    if (friendly < hostile * .85) continue;
+    issueMarch(world, army.id, target, HOUR_MS);
+  }
+}
+
+function planNationalArmy(world, army) {
+  const { military } = world;
+  const state = world.nations.states[army.countryId];
+  const stance = world.diplomacy.nations.get(army.countryId)?.budget?.stance;
+  const supply = supplyAt(world, army).level;
+  const province = military.territory.get(army.provinceId);
+  if (army.morale < 43 || supply < 20) {
+    const better = military.neighbors.get(army.provinceId).filter(edge => safeRetreat(military, army, edge.to))
+      .map(edge => ({ edge, level: supplyAt(world, { ...army, provinceId: edge.to }).level }))
+      .sort((a, b) => b.level - a.level)[0];
+    if (better?.level > supply + 4) beginRetreat(world, army, better.edge);
+    return;
+  }
+  if (province.controllerId === army.countryId && supply >= 65 && army.soldiers < army.authorizedStrength * .75 &&
+      state.credit >= 35 && state.account.treasury > 16000 && military.militaryHours % (7 * 24) === 0) {
+    const recruits = mobilizeNationalArmy(world, army.countryId, Math.min(550, army.authorizedStrength - army.soldiers));
+    if (recruits) {
+      army.soldiers += recruits;
+      army.lastEvent = '備蓄と国庫を使って増援を配属しました。';
+    }
+  }
+  const capacity = army.soldiers * army.morale / 75 * (.85 + supply / 450);
+  const adjacent = military.neighbors.get(army.provinceId);
+  const coalitionAllies = [...military.troops.values()].filter(unit =>
+    unit.countryId !== military.internalEnemyId && military.enemies.has(unit.countryId) &&
+    unit.soldiers && !unit.embarked && unit !== army);
+  const presentStrength = coalitionAllies.filter(unit => unit.provinceId === army.provinceId && !unit.order)
+    .reduce((sum, unit) => sum + unit.soldiers * unit.morale / 75, 0);
+  const targets = adjacent.flatMap(edge => {
+    const area = military.territory.get(edge.to);
+    const own = area.ownerId === army.countryId;
+    const enemy = area.controllerId === military.playerCountryId;
+    if ((!enemy && !own) || !canEnter(military, army, edge.to)) return [];
+    if (enemy && !own && (stance === 'defend' || stance === 'peace' || supply < 45)) return [];
+    const hostile = troopsAt(military, edge.to).filter(unit => unit.countryId === military.playerCountryId)
+      .reduce((sum, unit) => sum + unit.soldiers * unit.morale / 75, 0);
+    if (enemy && capacity + presentStrength * .82 < hostile * (own ? 1.04 : 1.10)) return [];
+    const terrain = military.provinces.get(edge.to).terrain;
+    const score = (enemy ? own ? 75 : 46 : 0) + (edge.to === army.objectiveId ? 15 : 0) -
+      edge.distanceKm * .12 - hostile * .0018 - (['山地', '高地'].includes(terrain) ? 9 : 0);
+    return [{ target: edge.to, score }];
+  });
+  targets.sort((a, b) => b.score - a.score);
+  if (targets[0]?.score > 0) {
+    if (presentStrength > 0) {
+      for (const ally of coalitionAllies) {
+        if (ally.provinceId === army.provinceId && !ally.order && !ally.battleId && ally.morale >= 55 &&
+            supplyAt(world, ally).level >= 35) issueMarch(world, ally.id, targets[0].target, HOUR_MS);
+      }
+    }
+    issueMarch(world, army.id, targets[0].target, HOUR_MS);
+    return;
+  }
+  if (stance === 'peace') return;
+  const capital = state.government.seat;
+  const friendly = id => safeRetreat(military, army, id);
+  const paths = shortestPaths(military.neighbors, [army.provinceId],
+    edge => friendly(edge.to) ? estimateLeg(edge, world.time.timestamp, HOUR_MS) : Infinity);
+  const staging = [...paths.distances].flatMap(([id, hours]) => {
+    if (!hours || hours > 450) return [];
+    const fellow = coalitionAllies.some(unit => unit.provinceId === id && !unit.order);
+    const onFront = military.neighbors.get(id).some(({ to }) => {
+      const area = military.territory.get(to);
+      return area.controllerId === military.playerCountryId &&
+        (stance === 'advance' || area.ownerId === army.countryId);
+    });
+    if (!onFront && id !== army.objectiveId) return [];
+    const combatValue = onFront * 35 + (id === army.objectiveId) * 28 + fellow * 20;
+    return [{ id, score: combatValue - hours * .1 }];
+  }).sort((a, b) => b.score - a.score).find(({ id, score }) =>
+    score > 0 && supplyAt(world, { ...army, provinceId: id }).level >= 38);
+  if (staging) issueMarch(world, army.id, staging.id, HOUR_MS);
+  else if (stance === 'defend' && capital && province.ownerId !== army.countryId && paths.distances.has(capital)) {
+    issueMarch(world, army.id, capital, HOUR_MS);
+  }
+}
+
+export function advanceArmies(world) {
+  const military = world.military;
+  military.militaryHours++;
+  advanceMovement(world);
+  meetArmies(world);
+  const lastBattles = new Set([...military.troops.values()].map(army => army.lastBattleId));
+  for (const [id, battle] of military.battles) {
+    if (battle.endedAt !== null && !lastBattles.has(id)) military.battles.delete(id);
+  }
+  const territory = updateControl(world);
+  if (world.nations && military.militaryHours % 24 === 0) applyCampaignAttrition(world);
+  if (!world.nations || military.militaryHours % 6 === 0) recoverMorale(world, world.nations ? 6 : 1);
+  const planningInterval = world.nations ? 24 : 6;
+  if (military.militaryHours % planningInterval === 0 && !world.time.ended && !world.time.paused) {
+    planEnemyMovement(world);
+  }
+  return territory;
+}
+
+export function isPlayerArmy(world, id) {
+  return world.military.troops.get(id)?.countryId === world.military.playerCountryId;
+}
+
+export function requestRetreat(world, id) {
+  const army = world.military.troops.get(id);
+  const battle = army && world.military.battles.get(army.battleId);
+  if (world.time.ended || !battle) return { error: '会戦中の軍を選んでください。' };
+  const edge = retreatEdge(world, army);
+  if (!edge) return { error: '隣接する安全な撤退先がありません。' };
+  markRetreat(world, battle, army, edge);
+  // A retreat can decide a battle even while the clock is paused.
+  const team = teamAt(world.military, battle.provinceId);
+  if (!team.player.length || !team.enemy.length) resolveBattle(world, battle, team);
+  return { territory: updateControl(world) };
+}
+
+export function assignGeneral(world, id, generalId) {
+  const army = world.military.troops.get(id);
+  const general = world.military.generals.get(generalId);
+  if (world.time.ended || !army?.soldiers || army.order || army.battleId || army.embarked) {
+    return { error: '駐留中の軍で将軍を交代できます。' };
+  }
+  if (generalId !== null && (!general || general.countryId !== army.countryId || [...world.military.troops.values()].some(other =>
+    army.id !== other.id && other.soldiers > 0 && other.generalId === generalId))) {
+    return { error: 'この将軍は任命できません。' };
+  }
+  army.generalId = generalId;
+  return {};
+}
+
+export function armyViews(world) {
+  const military = world.military;
+  return Array.from(military.troops.values(), army => ({
+    ...army,
+    player: isPlayerArmy(world, army.id),
+    atWar: military.enemies.has(army.countryId),
+    supply: supplyAt(world, army),
+    formation: readyFormation(military, army).map(member => member.id),
+    retreatTo: army.battleId ? retreatEdge(world, army)?.to ?? null : null,
+  }));
+}
+
+export function battleViews(world) {
+  return [...world.military.battles.values()];
+}
+
+function addNationalCasualties(military, countryId, count) {
+  military.nationalCasualties.set(countryId, (military.nationalCasualties.get(countryId) ?? 0) + count);
+}
+
+export function enterCoalition(world, countryId, mobilization) {
+  const military = world.military;
+  military.enemies.add(countryId);
+  if (!mobilization) return;
+  const id = `coalition-${countryId}`;
+  const { home, objective, name } = mobilization;
+  if (military.troops.has(id) || military.territory.get(home).controllerId !== countryId) return;
+  const soldiers = world.nations ? mobilizeNationalArmy(world, countryId, mobilization.soldiers) : mobilization.soldiers;
+  if (!soldiers) return;
+  military.troops.set(id, {
+    id, name, countryId, provinceId: home, objectiveId: objective, soldiers, authorizedStrength: soldiers,
+    morale: 75, generalId: null, order: null, lastEvent: '大同盟に参戦しました。', battleId: null, lastBattleId: null,
+  });
+  if (!military.depots.some(depot => depot.provinceId === home && depot.countryId === countryId && depot.kind !== 'warehouse')) {
+    military.depots.push({ provinceId: home, countryId });
+  }
+}
+
+export function withdrawTreatyArmies(world, countryId) {
+  const military = world.military;
+  military.enemies.delete(countryId);
+  for (const army of military.troops.values()) {
+    if (!army.soldiers || army.embarked) continue;
+    const local = military.territory.get(army.provinceId);
+    const neutralized = local.controllerId === countryId;
+    if (army.countryId === countryId || (neutralized && !army.battleId)) {
+      army.order = null;
+      if (local.controllerId === army.countryId) continue;
+      const origin = military.provinces.get(army.provinceId).center;
+      let nearest = Infinity;
+      let home = null;
+      for (const province of military.territory.values()) {
+        if (province.ownerId !== army.countryId || province.controllerId !== army.countryId) continue;
+        const point = military.provinces.get(province.id).center;
+        const distance = Math.hypot(point[0] - origin[0], point[1] - origin[1]);
+        if (distance < nearest) {
+          nearest = distance;
+          home = province.id;
+        }
+      }
+      if (home) {
+        army.provinceId = home;
+        army.lastEvent = '講和により自国領へ帰還しました。';
+      } else {
+        army.soldiers = 0;
+        army.lastEvent = '講和により部隊を解散しました。';
+      }
+    } else if (!army.battleId && army.order?.legs.slice(army.order.index).some(edge =>
+      !canEnter(military, army, edge.to))) {
+      army.order = null;
+      army.lastEvent = '講和により通行条件が変わり、行軍を中断しました。';
+    }
+  }
+}

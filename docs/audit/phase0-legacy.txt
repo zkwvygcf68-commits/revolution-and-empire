@@ -1,0 +1,34 @@
+モデル回帰試験（作業環境に残っていた従来の検証スクリプト）
+
+check-atlas-maritime.mjs
+PASS maritime: three playable nations, land and sea imports, actual payment, war and embargo interruptions, price/supply, blockade, landing, refit, saves and 1815 ending
+
+check-atlas-strategy.mjs
+PASS strategy: real route locks and timed effects, save migration, AI timing/budgets/movement/offers, advisors and victories, conditional historical branches
+
+check-atlas-politics.mjs
+PASS politics: vote and concession, tax, quota gate and consumption, emergency+backlash, election coalition, monarchy, legacy and current saves
+
+check-atlas-branches.mjs
+PASS branch outcomes, actual commander victory, cabinet changes, political costs, post-peace continuation and save/restore
+
+check-atlas-branches-with-strategy.mjs
+PASS branch outcomes, actual commander victory, cabinet changes, political costs, post-peace continuation and save/restore
+
+check-atlas-diplomacy.mjs
+PASS diplomacy: bilateral truce, real coalition members, fatigue and budgets, battle block, annexation, lost territory, redeployment, tax and unrest
+
+check-atlas-campaign.mjs
+PASS 1792 scenarios, paid and military peace, crisis, and deterministic march, battle and construction resumption
+
+check-atlas-construction.mjs
+PASS construction model: cost once, hourly and suspended work, road speed and supply, connected depot relay, factory/farm/mine settlements and occupied production
+
+check-atlas-society.mjs
+PASS society: POP distribution and interest demands, pressure causes, reform and ledger, relief, repression and backlash, rebellion, civil war, map occupation and combat
+
+check-formation-model.mjs
+PASS model: conserved splits, commanders, volunteer accounting, barracks, training suspension and delivery, reinforcements, no-teleport rerouting
+
+atlas-industry-economy-regression.mjs
+PASS model: day-boundary accounting, immutable forecasts, atomic levy, 7-day verification, stock shortages, supply impact

@@ -1,0 +1,27 @@
+{
+  "playerCountryId": "fr",
+  "enemyCountryIds": ["at", "hre"],
+  "internalEnemyId": "rev",
+  "generals": [
+    { "id": "lafayette", "name": "ラファイエット", "countryId": "fr", "command": 4 },
+    { "id": "rochambeau", "name": "ロシャンボー", "countryId": "fr", "command": 5 },
+    { "id": "luckner", "name": "リュックネル", "countryId": "fr", "command": 3 },
+    { "id": "kellermann", "name": "ケレルマン", "countryId": "fr", "command": 4 },
+    { "id": "albert", "name": "アルベルト公", "countryId": "at", "command": 4 },
+    { "id": "revolutionary-committee", "name": "革命軍の現地委員", "countryId": "rev", "command": 3 },
+    { "id": "hohenlohe", "name": "ホーエンローエ公", "countryId": "hre", "command": 3 }
+  ],
+  "armies": [
+    { "id": "north", "name": "北部軍", "countryId": "fr", "provinceId": "lille", "soldiers": 9200, "morale": 78, "generalId": "lafayette" },
+    { "id": "rhine", "name": "ライン軍", "countryId": "fr", "provinceId": "strasbourg", "soldiers": 8400, "morale": 75, "generalId": "rochambeau" },
+    { "id": "reserve", "name": "予備軍", "countryId": "fr", "provinceId": "paris", "soldiers": 11200, "morale": 83, "generalId": "luckner" },
+    { "id": "brabant", "name": "ブラバント守備軍", "countryId": "at", "provinceId": "brussels", "soldiers": 10000, "morale": 82, "generalId": "albert", "objectiveId": "brussels" },
+    { "id": "imperial", "name": "帝国援軍", "countryId": "hre", "provinceId": "cologne", "soldiers": 3400, "morale": 73, "generalId": "hohenlohe", "objectiveId": "brussels" }
+  ],
+  "depots": [
+    { "provinceId": "paris", "countryId": "fr" },
+    { "provinceId": "dijon", "countryId": "fr" },
+    { "provinceId": "brussels", "countryId": "at" },
+    { "provinceId": "cologne", "countryId": "hre" }
+  ]
+}

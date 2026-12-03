@@ -1,0 +1,149 @@
+const node = id => document.getElementById(id);
+const socialNumbers = new Intl.NumberFormat('ja-JP');
+const format = value => socialNumbers.format(Math.round(value));
+const sign = value => `${value > 0 ? '+' : ''}${format(value)}`;
+const causeNames = { food: '食料', tax: '税', levy: '徴兵', law: '法律', backlash: '反発', war: '戦争疲弊' };
+const causeDescription = causes => Object.entries(causes).filter(([, value]) => Math.abs(Math.round(value)) > 0)
+  .map(([key, value]) => `${causeNames[key]} ${sign(value)}`).join(' ／ ');
+
+export function createSocietyPanel(initial, send) {
+  const panel = node('society-panel');
+  const regionInput = node('society-region');
+  const lawInput = node('society-law');
+  const choices = [...panel.querySelectorAll('[data-social-choice]')];
+  const details = [...panel.querySelectorAll('[data-social-action]')];
+  let state = initial;
+  let requestId = 0;
+  let pending = false;
+
+  for (const region of state.regions) regionInput.add(new Option(region.name, region.id));
+  for (const law of state.laws) lawInput.add(new Option(law.name, law.id));
+
+  function region() {
+    return state.regions.find(row => row.id === regionInput.value);
+  }
+
+  function refreshNotice() {
+    const notice = node('society-notice');
+    const risk = state.regions.some(area => ['riot', 'rebellion'].includes(area.stage));
+    notice.hidden = !risk && !state.civilWar;
+    notice.textContent = `内政・${state.phase}`;
+  }
+
+  function renderPopulation(area) {
+    node('society-pops').replaceChildren(...area.populations.map(pop => {
+      const row = document.createElement('tr');
+      const title = document.createElement('th');
+      const counts = document.createElement('span');
+      title.scope = 'row';
+      title.textContent = pop.name;
+      counts.className = 'pop-count';
+      counts.textContent = `${format(pop.size)}人 · 徴兵 ${format(pop.drafted)}人${pop.volunteers ? ` · 志願 ${format(pop.volunteers)}人` : ''}`;
+      title.append(counts);
+      const unrest = document.createElement('td');
+      unrest.textContent = String(pop.unrest);
+      const reasons = document.createElement('td');
+      reasons.textContent = causeDescription(pop.causes);
+      row.append(title, unrest, reasons);
+      return row;
+    }));
+    node('society-interests').replaceChildren(...area.interests.map(group => {
+      const row = document.createElement('li');
+      row.textContent = `${group.name} · 政権支持 ${group.support}%`;
+      const detail = document.createElement('p');
+      detail.textContent = group.demand;
+      row.append(detail);
+      return row;
+    }));
+  }
+
+  function renderPolicies(area) {
+    const law = state.laws.find(row => row.id === lawInput.value);
+    node('law-current').textContent = law.enacted ? `施行中　${law.active}` : `${law.active} → ${law.proposed}`;
+    node('law-effect').textContent = law.description;
+    node('law-cost').textContent = law.enacted ? '施行済み' : `${format(law.cost)} リーヴル`;
+    node('social-reform').disabled = pending || state.ended || law.enacted || law.cost > state.treasury;
+
+    for (const action of ['concession', 'repression']) {
+      const policy = area.policies[action];
+      node(`${action}-effect`).textContent = policy.description ?? policy.error;
+      node(`${action}-cost`).textContent = policy.cost
+        ? `${format(policy.cost)} リーヴル${policy.food ? `・食料 ${format(policy.food)} kg` : ''}`
+        : '';
+      node(`social-${action}`).disabled = Boolean(pending || policy.error || policy.cost > state.treasury || policy.food > state.food);
+    }
+  }
+
+  function render() {
+    refreshNotice();
+    if (panel.hidden) return;
+    const area = region();
+    const phase = node('society-phase');
+    phase.textContent = state.phase;
+    phase.dataset.danger = state.civilWar || state.regions.some(row => row.stage === 'rebellion');
+    const latest = state.events[0];
+    node('society-alert').textContent = state.rebelCapital
+      ? '革命軍がパリを支配しています。'
+      : latest?.title ?? '食料価格と徴兵の影響は地域や人口集団によって異なります。';
+    node('regional-stage').textContent = area.stageLabel;
+    node('regional-unrest').textContent = `${area.unrest} / 100（前日比 ${sign(area.change)}）`;
+    node('unrest-meter').value = area.unrest;
+    const warning = [];
+    if (area.rebelLand.length) warning.push(`革命派が支配　${area.rebelLand.join('・')}`);
+    if (area.highDays && area.stage !== 'rebellion') {
+      warning.push(`反乱水準が ${area.highDays} 日継続（${state.thresholds.sustainedDays} 日で蜂起）`);
+    }
+    if (area.suppressionDays) warning.push(`抑制の残り ${area.suppressionDays} 日`);
+    node('regional-warning').textContent = warning.length
+      ? warning.join(' ／ ')
+      : `不満 ${state.thresholds.riot} で騒乱、${state.thresholds.rebellion} 以上が ${state.thresholds.sustainedDays} 日続くと反乱。`;
+    node('society-treasury').textContent = `国庫 ${format(state.treasury)} リーヴル`;
+    node('society-price').textContent = `食料価格指数 ${state.price}`;
+    renderPopulation(area);
+    renderPolicies(area);
+    node('society-events').replaceChildren(...state.events.map(event => {
+      const row = document.createElement('li');
+      const date = new Date(event.timestamp);
+      row.textContent = `${date.getUTCMonth() + 1}月${date.getUTCDate()}日 · ${event.title}`;
+      const detail = document.createElement('p');
+      detail.textContent = event.detail;
+      row.append(detail);
+      return row;
+    }));
+  }
+
+  for (const choice of choices) {
+    choice.addEventListener('click', () => {
+      const action = choice.dataset.socialChoice;
+      for (const button of choices) button.setAttribute('aria-pressed', button === choice);
+      for (const detail of details) detail.hidden = detail.dataset.socialAction !== action;
+    });
+  }
+  for (const action of ['reform', 'concession', 'repression']) {
+    node(`social-${action}`).addEventListener('click', () => {
+      if (pending) return;
+      pending = true;
+      node('society-feedback').textContent = '';
+      send({ type: 'social-policy', action, regionId: regionInput.value, lawKey: lawInput.value, requestId: ++requestId });
+      render();
+    });
+  }
+  regionInput.addEventListener('change', render);
+  lawInput.addEventListener('change', render);
+  refreshNotice();
+  return {
+    activate() {
+      send({ type: 'pause' });
+      render();
+    },
+    update(message) {
+      if (!message.society) return;
+      state = message.society;
+      if (message.type === 'social-result' && message.requestId === requestId) {
+        pending = false;
+        node('society-feedback').textContent = message.result.error ?? message.result.title;
+      }
+      render();
+    },
+  };
+}

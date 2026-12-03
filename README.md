@@ -1,2 +1,38 @@
-# revolution-and-empire
-ナポレオンのゲーム
+# 革命と帝国
+
+1789年から1815年を舞台とする、ブラウザ向けの歴史グランドストラテジーです。[公開版](https://zkwvygcf68-commits.github.io/revolution-and-empire/)
+
+## 開発
+
+Node.js 24 以上を使用します。`src/` がモジュール単位の編集元で、ルートの `index.html` が GitHub Pages 用の生成物です。生成物にはスタイル、ゲームデータ、Worker が含まれます。
+
+```sh
+npm run build
+npm test
+npm run test:diagnostics
+npm run audit -- --jobs 2 --out /tmp/revolution-audit.json
+```
+
+`npm test` は配布物の再生成、Worker の時計、収支、通商、輸送、建設、セーブの回帰テストです。`test:diagnostics` は監査時の問題を再現する観測テストです。Phase 0 の配布版を固定して実行します。Phase 1 の修正後の挙動は `npm test` で検証します。
+
+ブラウザスモークテストは Playwright と Chromium を使います。
+
+```sh
+npm ci
+npx playwright install chromium
+npm run test:browser
+```
+
+インストール済みの Chromium を使う場合は `CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser` で指定できます。
+
+## Phase 0
+
+- [監査結果と再現手順](docs/audit/phase0.md)
+- [機能の棚卸しと依存関係](docs/audit/architecture.md)
+- [Phase 1 の実装計画と開発ロードマップ](docs/roadmap.md)
+- [長期シミュレーションの結果データ](docs/audit/phase0-baseline.json)
+
+## Phase 1
+
+- [変更内容、検証、セーブ移行](docs/audit/phase1.md)
+- [全期間シミュレーションの結果](docs/audit/phase1-results.json)

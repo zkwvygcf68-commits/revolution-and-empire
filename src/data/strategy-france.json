@@ -1,0 +1,60 @@
+{
+  "ai": {
+    "countries": ["at", "hre", "pr", "gb", "nl", "es", "sa"],
+    "defaults": {"revenue": 2100, "warCost": 3700, "reserve": 24000},
+    "profiles": {
+      "at": {"revenue": 2850, "warCost": 4700, "reserve": 28000, "bias": 8, "after": "1792-04-20"},
+      "hre": {"revenue": 1950, "bias": 5, "after": "1793-03-22"},
+      "pr": {"revenue": 2750, "bias": 13, "after": "1792-08-19"},
+      "gb": {"revenue": 5100, "warCost": 3900, "reserve": 32000, "bias": 13, "after": "1793-02-01"},
+      "nl": {"revenue": 2450, "bias": 8, "after": "1793-02-01"},
+      "es": {"revenue": 2600, "bias": 9, "after": "1793-03-07"},
+      "sa": {"revenue": 1650, "bias": 8, "after": "1792-09-22"}
+    }
+  },
+  "people": [
+    {"id":"napoleon","name":"ナポレオン・ボナパルト","role":"将軍","influence":12,"general":true,"scenario":"directory-1799","risk":true},
+    {"id":"kellermann","name":"ケレルマン","role":"将軍","influence":8,"general":true},
+    {"id":"lafayette","name":"ラファイエット","role":"将軍","influence":9,"general":true},
+    {"id":"rochambeau","name":"ロシャンボー","role":"将軍","influence":7,"general":true},
+    {"id":"talleyrand","name":"タレーラン","role":"外交家","influence":13,"appointment":"diplomatic","scenario":"directory-1799"},
+    {"id":"sieyes","name":"シェイエス","role":"総裁・憲政家","influence":14,"appointment":"political","scenario":"directory-1799"}
+  ],
+  "focuses": [
+    {"id":"root","name":"国家の方針を定める","hours":12,"text":"危機対応を調整し、国庫に4,000リーヴルを確保。","effect":{"treasury":4000}},
+    {"id":"defend","name":"国境防衛に集中","track":"historical","parent":"root","hours":18,"text":"軍需品を1,200箱確保し、軍の備えを整える。","effect":{"equipment":1200}},
+    {"id":"consolidate","name":"戦時行政を再編","track":"historical","parent":"defend","hours":24,"text":"行政の調整で正統性が5上がる。","effect":{"legitimacy":5}},
+    {"id":"empire","name":"帝政の制度を整える","track":"historical","parent":"consolidate","hours":24,"regime":"empire","scenario":"directory-1799","text":"帝政成立後、財政整理で国庫に12,000リーヴルを確保。","effect":{"treasury":12000}},
+    {"id":"relief","name":"市民の食料を確保","track":"alternate","parent":"root","hours":18,"text":"国内調達で食料を24,000kg確保し、不満を3下げる。","effect":{"food":24000,"unrest":-3}},
+    {"id":"accord","name":"地域の協議会を広げる","track":"alternate","parent":"relief","hours":24,"text":"利益集団の参加を広げ、全国の不満を5下げる。","effect":{"unrest":-5}},
+    {"id":"communes","name":"協同組合の配給網","track":"alternate","parent":"accord","hours":24,"regime":"socialist","scenario":"directory-1799","text":"社会主義政権の下で食料を36,000kg確保し、不満を4下げる。","effect":{"food":36000,"unrest":-4}}
+  ],
+  "events": [
+    {"id":"war1792","scenario":"france-1792","hours":24,"title":"対オーストリア開戦の余波","branches":[
+      {"id":"expandedRights","when":{"rightsReformed":true},"text":"開戦直後に参政権を広げました。新たに代表を得た市民は、戦時予算の審議への参加を求めています。","choices":[
+        {"id":"hearing","name":"市民の公聴会を開く","text":"正統性 +3、全国の不満 −2。","effect":{"legitimacy":3,"unrest":-2}},
+        {"id":"review","name":"戦時予算を公開する","text":"正統性 +2。","effect":{"legitimacy":2}}]},
+      {"id":"breadPrices","when":{"priceAtLeast":143},"text":"パン価格が上がり、軍需と食料救済のどちらに財源を回すか問われています。","choices":[
+        {"id":"food","name":"食料調達を優先","text":"食料 +18,000kg、国庫 −8,000。","cost":8000,"effect":{"food":18000}},
+        {"id":"army","name":"軍需を優先","text":"軍需品 +800箱、全国の不満 +2。","effect":{"equipment":800,"unrest":2}}]},
+      {"id":"ordinaryBudget","text":"食料備蓄に余裕があります。議会は戦時の負担をどう分けるか議論しています。","choices":[
+        {"id":"tax","name":"臨時の公債を引き受ける","text":"国庫 +6,000、正統性 −2。","effect":{"treasury":6000,"legitimacy":-2}},
+        {"id":"review","name":"予算を公開する","text":"正統性 +2。","effect":{"legitimacy":2}}]}
+    ]},
+    {"id":"convention","scenario":"republic-1792","hours":24,"title":"国民公会の共和国宣言","branches":[
+      {"id":"weakLegitimacy","when":{"legitimacyAtMost":65},"text":"非常権限の行使で公会への信任が揺れています。共和国は、戦争と市民生活の釣り合いを問われています。","choices":[
+        {"id":"unity","name":"市民の団結を訴える","text":"全国の不満 −3。","effect":{"unrest":-3}},
+        {"id":"fund","name":"国境防衛の予算を組む","text":"国庫 +5,000、全国の不満 +2。","effect":{"treasury":5000,"unrest":2}}]},
+      {"id":"confidence","text":"公会への信任が保たれています。共和国は宣言を受け、新政体の安定を優先します。","choices":[
+        {"id":"law","name":"公会の信任を確認する","text":"正統性 +4。","effect":{"legitimacy":4}}]}
+    ]},
+    {"id":"brumaire","scenario":"directory-1799","hours":48,"deadline":120,"title":"ブリュメールの政局","branches":[
+      {"id":"militarySupport","when":{"napoleonVictory":true,"legitimacyAtMost":59},"text":"軍功を得たナポレオンとシェイエスが、総裁政府の改革を求めています。","choices":[
+        {"id":"consult","name":"統領派と協議する","text":"ナポレオンの影響力 +5。","effect":{"influence":{"napoleon":5}}},
+        {"id":"assembly","name":"総裁政府を支持する","text":"正統性 +5。","effect":{"legitimacy":5}}]},
+      {"id":"deferred","afterDeadline":true,"text":"政変の条件がそろわず、立法院は総裁政府の今後を討議します。","choices":[
+        {"id":"assembly","name":"立法院の支持を固める","text":"正統性 +4。","effect":{"legitimacy":4}},
+        {"id":"popular","name":"請願を受け入れる","text":"全国の不満 −4。","effect":{"unrest":-4}}]}
+    ]}
+  ]
+}

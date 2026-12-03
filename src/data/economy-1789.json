@@ -1,0 +1,28 @@
+{
+  "countryId": "fr",
+  "civilianPopulation": 100000,
+  "civilianWorkers": 85000,
+  "treasury": 132000,
+  "food": 420000,
+  "equipment": 9000,
+  "ore": 0,
+  "rates": {
+    "taxPerWorker": 0.75,
+    "foodPerWorker": 1.53,
+    "equipmentPerWorker": 0.009,
+    "civilianFoodPerPerson": 0.75,
+    "armyFoodPerSoldier": 1.5,
+    "armyEquipmentPerSoldier": 0.022,
+    "upkeepPerSoldier": 1.78,
+    "targetFoodReserveDays": 5,
+    "foodSeasonMultipliers": [0.91, 0.91, 1, 1, 1, 1.14, 1.14, 1.14, 1.05, 1.05, 1.05, 0.91]
+  },
+  "levy": {
+    "step": 500,
+    "defaultSize": 2500,
+    "maxPerOrder": 10000,
+    "cashPerRecruit": 13,
+    "equipmentPerRecruit": 1,
+    "recruitMorale": 65
+  }
+}

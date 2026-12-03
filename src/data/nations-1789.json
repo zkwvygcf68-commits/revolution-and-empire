@@ -1,0 +1,247 @@
+{
+  "countries": {
+    "fr": {
+      "capital": "paris",
+      "agriculture": 0.095,
+      "population": 280000,
+      "laborShare": 0.62,
+      "treasury": 180000,
+      "debt": 4700000,
+      "regime": "royal",
+      "productivity": 1,
+      "credit": 1
+    },
+    "gb": {
+      "capital": "london",
+      "taxRate": 0.114,
+      "population": 97000,
+      "laborShare": 0.66,
+      "treasury": 320000,
+      "debt": 2350000,
+      "regime": "westminster",
+      "productivity": 1.24,
+      "credit": 1.32
+    },
+    "es": {
+      "capital": "madrid",
+      "agriculture": 0.25,
+      "taxRate": 0.168,
+      "armament": 1.43,
+      "population": 105000,
+      "laborShare": 0.58,
+      "treasury": 220000,
+      "debt": 1080000,
+      "regime": "royal",
+      "productivity": 0.81,
+      "credit": 0.83
+    },
+    "ie": {
+      "capital": "dublin",
+      "population": 42000,
+      "laborShare": 0.62,
+      "treasury": 65000,
+      "debt": 180000,
+      "regime": "royal",
+      "productivity": 0.72,
+      "credit": 0.8
+    },
+    "pt": {
+      "capital": "lisbon",
+      "population": 30000,
+      "laborShare": 0.6,
+      "treasury": 95000,
+      "debt": 390000,
+      "regime": "royal",
+      "productivity": 0.8,
+      "credit": 0.85
+    },
+    "nl": {
+      "capital": "amsterdam",
+      "population": 20000,
+      "laborShare": 0.68,
+      "treasury": 155000,
+      "debt": 510000,
+      "regime": "republic",
+      "productivity": 1.3,
+      "credit": 1.22
+    },
+    "at": {
+      "capital": "vienna",
+      "population": 230000,
+      "laborShare": 0.61,
+      "treasury": 225000,
+      "debt": 2380000,
+      "regime": "royal",
+      "productivity": 0.87,
+      "credit": 0.93
+    },
+    "hre": {
+      "capital": "dresden",
+      "population": 140000,
+      "laborShare": 0.61,
+      "treasury": 150000,
+      "debt": 650000,
+      "regime": "royal",
+      "productivity": 0.88,
+      "credit": 0.95
+    },
+    "pr": {
+      "capital": "berlin",
+      "population": 56000,
+      "laborShare": 0.64,
+      "treasury": 125000,
+      "debt": 410000,
+      "regime": "royal",
+      "productivity": 0.91,
+      "credit": 0.98
+    },
+    "ch": {
+      "capital": "bern",
+      "population": 16000,
+      "laborShare": 0.65,
+      "treasury": 65000,
+      "debt": 50000,
+      "regime": "republic",
+      "productivity": 0.96,
+      "credit": 1.02
+    },
+    "sa": {
+      "capital": "turin",
+      "population": 34000,
+      "laborShare": 0.63,
+      "treasury": 78000,
+      "debt": 230000,
+      "regime": "royal",
+      "productivity": 0.87,
+      "credit": 0.94
+    },
+    "it": {
+      "capital": "rome",
+      "population": 65000,
+      "laborShare": 0.59,
+      "treasury": 90000,
+      "debt": 290000,
+      "regime": "royal",
+      "productivity": 0.85,
+      "credit": 0.84
+    },
+    "nap": {
+      "capital": "naples",
+      "population": 59000,
+      "laborShare": 0.59,
+      "treasury": 82000,
+      "debt": 390000,
+      "regime": "royal",
+      "productivity": 0.78,
+      "credit": 0.79
+    },
+    "dk": {
+      "capital": "zealand",
+      "population": 23000,
+      "laborShare": 0.64,
+      "treasury": 78000,
+      "debt": 220000,
+      "regime": "royal",
+      "productivity": 0.96,
+      "credit": 1.02
+    },
+    "se": {
+      "capital": "stockholm",
+      "population": 33000,
+      "laborShare": 0.62,
+      "treasury": 94000,
+      "debt": 280000,
+      "regime": "royal",
+      "productivity": 0.92,
+      "credit": 1
+    },
+    "pl": {
+      "capital": "warsaw",
+      "population": 87000,
+      "laborShare": 0.6,
+      "treasury": 102000,
+      "debt": 390000,
+      "regime": "royal",
+      "productivity": 0.7,
+      "credit": 0.77
+    },
+    "ru": {
+      "capital": "st-petersburg",
+      "population": 330000,
+      "laborShare": 0.61,
+      "treasury": 330000,
+      "debt": 1560000,
+      "regime": "royal",
+      "productivity": 0.7,
+      "credit": 0.76
+    },
+    "cu": {
+      "capital": "jelgava",
+      "population": 5500,
+      "laborShare": 0.61,
+      "treasury": 28000,
+      "debt": 52000,
+      "regime": "royal",
+      "productivity": 0.7,
+      "credit": 0.76
+    },
+    "md": {
+      "capital": "iasi",
+      "population": 7000,
+      "laborShare": 0.61,
+      "treasury": 24000,
+      "debt": 44000,
+      "regime": "royal",
+      "productivity": 0.68,
+      "credit": 0.73
+    },
+    "wa": {
+      "capital": "bucharest",
+      "population": 15000,
+      "laborShare": 0.6,
+      "treasury": 29000,
+      "debt": 48000,
+      "regime": "royal",
+      "productivity": 0.68,
+      "credit": 0.7
+    },
+    "ot": {
+      "capital": "constantinople",
+      "population": 240000,
+      "laborShare": 0.57,
+      "treasury": 235000,
+      "debt": 1320000,
+      "regime": "royal",
+      "productivity": 0.78,
+      "credit": 0.82
+    }
+  },
+  "provinceWeights": {
+    "paris": 19,
+    "melun": 7,
+    "rouen": 8,
+    "lille": 8,
+    "reims": 6,
+    "strasbourg": 6,
+    "brest": 8,
+    "tours": 8,
+    "dijon": 6,
+    "bordeaux": 7,
+    "lyon": 9,
+    "toulouse": 7,
+    "marseille": 7,
+    "corsica": 2,
+    "london": 41,
+    "york": 30,
+    "cardiff": 12,
+    "edinburgh": 17,
+    "madrid": 17,
+    "zaragoza": 10,
+    "galicia-es": 14,
+    "oviedo": 9,
+    "barcelona": 14,
+    "valencia": 14,
+    "sevilla": 18,
+    "mallorca": 4
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "taxMultiplier": 1.15,
+  "draftQuota": 5000,
+  "draftCooldownHours": 48,
+  "emergency": {"cooldownHours": 72, "delayHours": 24, "legitimacyCost": 9, "unrest": 9},
+  "branches": {
+    "napoleon": {"id": "napoleon", "name": "ナポレオン・ボナパルト", "countryId": "fr", "command": 5},
+    "arrivalHours": 24,
+    "victoriesRequired": 1,
+    "directoryLegitimacy": 48,
+    "directoryLegitimacyMaximum": 58,
+    "consulateLegitimacy": 56,
+    "empireWaitHours": 24,
+    "empireSupport": 42,
+    "platform": {"cost": 12000, "food": 12000, "relief": 6, "electoralMultiplier": 1.85},
+    "rationing": {"cost": 13000, "food": 24000, "relief": 8, "cooldownHours": 48}
+  },
+  "regimes": {
+    "westminster": {
+      "name": "イギリスの立憲君主政", "legislature": "ウェストミンスター議会", "executive": "内閣",
+      "approvalName": "国王の裁可", "emergencyName": "戦時の王令",
+      "government": ["constitutional", "aristocrats"], "initialSeats": [19, 16, 38, 27],
+      "franchise": {"farmers": 0.3, "workers": 0.3, "merchants": 1, "notables": 1},
+      "crownThreshold": 47, "emergencyThreshold": 32, "firstElectionHours": 72, "termHours": 96
+    },
+    "royal": {
+      "name": "絶対王政", "legislature": null, "executive": "国王と王室評議会",
+      "approvalName": "国王への支持", "emergencyName": "国王の勅令",
+      "government": ["aristocrats"], "initialSeats": [30, 16, 18, 36],
+      "franchise": {"farmers": 0.25, "workers": 0.35, "merchants": 0.8, "notables": 1},
+      "crownThreshold": 52, "emergencyThreshold": 30
+    },
+    "constitutional": {
+      "name": "立憲君主政", "legislature": "立法議会", "executive": "国王と内閣",
+      "approvalName": "国王の裁可", "emergencyName": "戦時の王令",
+      "government": ["constitutional"], "initialSeats": [28, 25, 32, 15],
+      "franchise": {"farmers": 0.45, "workers": 0.45, "merchants": 1, "notables": 1},
+      "crownThreshold": 50, "emergencyThreshold": 32, "firstElectionHours": 72, "termHours": 96
+    },
+    "republic": {
+      "name": "共和政・代表民主制", "legislature": "国民公会", "executive": "公会多数派の内閣",
+      "approvalName": null, "emergencyName": "公会の非常委任",
+      "government": ["constitutional", "rural"], "initialSeats": [23, 34, 33, 10],
+      "franchise": {"farmers": 1, "workers": 1, "merchants": 1, "notables": 1},
+      "electiveCabinet": true, "emergencyThreshold": 26, "firstElectionHours": 48, "termHours": 96
+    },
+    "terror": {"name":"革命政府・公安委員会","legislature":"国民公会","executive":"公安委員会","approvalName":null,"emergencyName":"公会の非常委任","government":["constitutional","rural"],"initialSeats":[23,34,33,10],"franchise":{"farmers":1,"workers":1,"merchants":1,"notables":1},"electiveCabinet":false,"emergencyThreshold":26,"firstElectionHours":0,"termHours":0},
+    "directory": {
+      "name": "総裁政府", "legislature": "立法院", "executive": "総裁会議",
+      "approvalName": null, "emergencyName": "立法院の非常委任",
+      "government": ["constitutional", "rural"], "initialSeats": [23, 34, 33, 10],
+      "franchise": {"farmers": 1, "workers": 1, "merchants": 1, "notables": 1},
+      "electiveCabinet": true, "emergencyThreshold": 26, "firstElectionHours": 48, "termHours": 96
+    },
+    "consulate": {
+      "name": "統領政府", "legislature": "元老院", "executive": "第一統領 ナポレオン",
+      "approvalName": "統領の権威", "emergencyName": "統領令",
+      "government": ["constitutional", "aristocrats"], "initialSeats": [18, 13, 42, 27],
+      "franchise": {"farmers": 0.4, "workers": 0.4, "merchants": 0.8, "notables": 1},
+      "crownThreshold": 45, "emergencyThreshold": 31
+    },
+    "empire": {
+      "name": "フランス帝政", "legislature": "元老院", "executive": "皇帝 ナポレオン1世",
+      "approvalName": "皇帝の権威", "emergencyName": "皇帝の勅令",
+      "government": ["constitutional", "aristocrats"], "initialSeats": [17, 11, 38, 34],
+      "franchise": {"farmers": 0.25, "workers": 0.3, "merchants": 0.7, "notables": 1},
+      "crownThreshold": 46, "emergencyThreshold": 28
+    },
+    "socialist": {
+      "name": "社会主義政権（架空）", "legislature": "労働者・農民公会", "executive": "民衆派の連立政府",
+      "approvalName": null, "emergencyName": "公会の民生非常委任",
+      "government": ["popular", "rural"], "initialSeats": [27, 36, 28, 9],
+      "franchise": {"farmers": 1, "workers": 1, "merchants": 1, "notables": 1},
+      "electiveCabinet": true, "emergencyThreshold": 30, "termHours": 96
+    }
+  },
+  "parties": [
+    {"id": "rural", "name": "農村派", "affinity": 1, "tax": 29, "draft": 35,
+      "concession": {"name":"農村減免", "cost": 3200, "food": 0, "relief": 6}},
+    {"id": "popular", "name": "民衆派", "affinity": 0, "tax": 38, "draft": 52,
+      "concession": {"name":"パン価格支援", "cost": 3800, "food": 9000, "relief": 8}},
+    {"id": "constitutional", "name": "立憲派", "affinity": 2, "tax": 57, "draft": 50,
+      "concession": {"name":"市民の請願を採択", "cost": 2400, "food": 0, "relief": 6}},
+    {"id": "aristocrats", "name": "王党派", "affinity": 4, "tax": 42, "draft": 43,
+      "concession": {"name":"地代・債権を保証", "cost": 5200, "food": 0, "relief": 8}}
+  ]
+}

@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#172120">
+  <title>革命と帝国</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">⚜︎</span>
+      <div><h1>革命と帝国</h1><p>REVOLUTION &amp; EMPIRE</p></div>
+    </div>
+    <div class="game-tabs" role="tablist" aria-label="ゲーム画面">
+      <button id="map-tab" type="button" role="tab" aria-selected="true" aria-controls="map-panel">地図</button>
+      <button id="economy-tab" type="button" role="tab" aria-selected="false" aria-controls="economy-panel" tabindex="-1" disabled>財政・徴兵</button>
+      <button id="society-tab" type="button" role="tab" aria-selected="false" aria-controls="society-panel" tabindex="-1" disabled>内政・革命</button>
+      <button id="construction-tab" type="button" role="tab" aria-selected="false" aria-controls="construction-panel" tabindex="-1" disabled>建設</button>
+      <button id="formation-tab" type="button" role="tab" aria-selected="false" aria-controls="formation-panel" tabindex="-1" disabled>軍編成</button>
+      <button id="diplomacy-tab" type="button" role="tab" aria-selected="false" aria-controls="diplomacy-panel" tabindex="-1" disabled>外交</button>
+      <button id="politics-tab" type="button" role="tab" aria-selected="false" aria-controls="politics-panel" tabindex="-1" disabled>政治</button>
+      <button id="strategy-tab" type="button" role="tab" aria-selected="false" aria-controls="strategy-panel" tabindex="-1" disabled>国家方針</button>
+      <button id="maritime-tab" type="button" role="tab" aria-selected="false" aria-controls="maritime-panel" tabindex="-1" disabled>海軍・通商</button>
+    </div>
+    <div class="clock">
+      <div class="calendar" aria-label="ゲーム内日時">
+        <time id="date">—</time><span id="hour">--:--</span>
+      </div>
+      <div class="clock-controls" aria-label="時間の操作">
+        <button id="toggle-time" type="button" disabled aria-label="時間を進める" title="時間を進める"></button>
+        <div class="speeds" id="speeds" role="group" aria-label="進行速度">
+          <button type="button" data-speed="1" aria-pressed="true" disabled>×1</button>
+          <button type="button" data-speed="2" aria-pressed="false" disabled>×2</button>
+          <button type="button" data-speed="4" aria-pressed="false" disabled>×4</button>
+        </div>
+        <select id="long-speed" aria-label="長期進行速度" hidden><option value="4">長期</option><option value="24">×24</option><option value="240">×240</option><option value="2400">×2400</option></select>
+      </div>
+    </div>
+  </header>
+
+  <main class="game-content">
+    <section class="workspace" id="map-panel" role="tabpanel" aria-labelledby="map-tab" tabindex="0">
+      <aside class="atlas-sidebar" aria-label="地図の案内">
+        <div class="sidebar-heading">
+          <div class="eyebrow">CAMPAIGN ATLAS</div>
+          <h2>ヨーロッパ<span id="atlas-year">1792</span></h2>
+          <p id="coverage">西欧・北欧・東欧</p>
+        </div>
+        <div class="sidebar-menu">
+          <div class="legend-heading"><span class="layer-icon" aria-hidden="true"><i></i><i></i><i></i></span><h3>政治地図</h3></div>
+          <ul class="legend" id="legend" aria-label="国・地域の凡例"></ul>
+          <div class="legend-note"><span class="border-symbol"></span>プロヴィンス境界</div>
+          <div class="legend-note occupation-key"><span class="occupation-symbol"></span>占領地</div>
+        </div>
+        <div class="sidebar-end">
+          <label for="province-picker">プロヴィンスを選択</label>
+          <div class="select-wrap"><select id="province-picker" disabled><option>地図を読み込み中</option></select></div>
+        </div>
+      </aside>
+
+      <section class="map-area" aria-label="ヨーロッパの政治地図">
+        <canvas id="map" aria-label="地図。プロヴィンスと軍はそれぞれの選択一覧からも参照できます。"></canvas>
+        <div id="army-markers" class="army-markers" aria-label="地図上の軍"></div>
+        <div class="map-frame" aria-hidden="true"></div>
+        <div class="map-caption"><span class="map-caption-icon" aria-hidden="true">✧</span><span id="map-title">ヨーロッパ</span></div>
+
+        <div class="map-selectors">
+          <div class="select-wrap"><select id="region-picker" aria-label="表示地域" disabled></select></div>
+          <div class="select-wrap"><select id="army-picker" aria-label="軍を選択" disabled><option value="">軍を選択</option></select></div>
+        </div>
+        <button id="battle-notice" class="battle-notice" type="button" hidden></button>
+        <div class="map-tools" aria-label="地図の操作">
+          <button id="zoom-in" type="button" aria-label="拡大" title="拡大" disabled>+</button>
+          <button id="zoom-out" type="button" aria-label="縮小" title="縮小" disabled>−</button>
+          <button id="reset-map" type="button" aria-label="初期表示へ戻す" title="初期表示へ戻す" disabled><span class="target-icon" aria-hidden="true"></span></button>
+        </div>
+        <div class="map-key">
+          <span class="compass" aria-hidden="true"><b>N</b><i></i></span>
+          <span class="map-instructions">ドラッグで移動 · ピンチ／ホイールで拡大縮小</span>
+          <label class="mobile-picker" for="mobile-picker"><span class="sr-only">プロヴィンスを選択</span><select id="mobile-picker" disabled><option>プロヴィンスを選択</option></select></label>
+        </div>
+
+        <aside class="details" id="details" aria-label="選択したプロヴィンスの詳細" hidden>
+          <div class="detail-heading">
+            <div>
+              <div class="detail-overline"><span id="detail-color" class="swatch"></span><span id="detail-category"></span></div>
+              <h2 id="detail-title"></h2>
+            </div>
+            <button type="button" id="fold-detail" class="fold-button" aria-controls="detail-body" aria-expanded="true" aria-label="詳細を折りたたむ"><span aria-hidden="true"></span></button>
+          </div>
+          <div class="detail-body" id="detail-body">
+            <div id="province-details">
+              <p id="detail-description" class="description"></p>
+              <dl class="facts">
+                <div><dt>ステート</dt><dd id="detail-state"></dd></div>
+                <div><dt>所有国</dt><dd id="detail-owner"></dd></div>
+                <div><dt id="detail-control-label">支配国</dt><dd id="detail-controller"></dd></div>
+                <div><dt>地形</dt><dd id="detail-terrain"></dd></div>
+              </dl>
+              <div id="state-provinces" class="connection-section" hidden><h3>ステート内のプロヴィンス</h3><div class="connections" id="state-links"></div></div>
+              <div class="connection-section"><h3>隣接プロヴィンス</h3><div class="connections" id="neighbors"></div></div>
+            </div>
+            <div id="army-details" hidden>
+              <p id="army-status" class="description"></p>
+              <p class="military-meta" id="army-strength"></p>
+              <section class="military-section battle-report" id="battle-report" aria-labelledby="battle-heading" hidden>
+                <div class="battle-report-heading">
+                  <h3 id="battle-heading" tabindex="-1"></h3>
+                  <p class="military-summary" id="battle-result"></p>
+                </div>
+                <table class="battle-table">
+                  <caption id="battle-round"></caption>
+                  <thead><tr><th scope="col">要因</th><th scope="col" id="battle-player-title">フランス軍</th><th scope="col">敵軍</th></tr></thead>
+                  <tbody id="battle-factors"></tbody>
+                </table>
+                <p class="military-meta" id="battle-reason"></p>
+                <p class="military-meta" id="battle-comparison"></p>
+                <p class="military-meta" id="battle-generals"></p>
+                <p class="military-meta" id="battle-retreats" hidden></p>
+              </section>
+              <section class="military-section" aria-label="行軍経路">
+                <h3><span class="route-key"></span>行軍経路</h3>
+                <p id="march-summary" class="military-summary"></p>
+                <p id="march-hint" class="military-meta" hidden>地図で別の目的地を選ぶと、行軍先を変更できます。</p>
+                <ul id="march-legs" class="march-legs"></ul>
+              </section>
+              <section class="military-section" aria-label="将軍と集結">
+                <h3>将軍と集結</h3>
+                <p class="military-summary" id="army-general"></p>
+                <label id="general-assignment" hidden>将軍を任命
+                  <select id="general-picker"></select>
+                </label>
+                <p class="military-meta" id="army-formation"></p>
+              </section>
+              <section class="military-section" aria-labelledby="supply-heading">
+                <h3 id="supply-heading" tabindex="-1"><span class="route-key supply-key"></span>補給充足率 <strong id="supply-level"></strong></h3>
+                <p id="supply-source" class="military-summary"></p>
+                <p id="supply-factors" class="military-meta"></p>
+                <p id="supply-national" class="military-meta" hidden></p>
+                <p id="supply-warehouse" class="military-meta" hidden></p>
+                <p id="supply-bottleneck" class="military-meta"></p>
+              </section>
+            </div>
+          </div>
+          <div id="army-actions" class="army-actions" hidden>
+            <label class="formation-option" id="formation-option" hidden>
+              <input type="checkbox" id="march-together">
+              <span id="formation-label"></span>
+            </label>
+            <div class="army-action-buttons">
+              <button id="dismiss-army" type="button">領土を見る</button>
+              <button id="show-supply" type="button">補給を見る</button>
+              <button id="issue-march" type="button" disabled>移動を命令</button>
+            </div>
+          </div>
+        </aside>
+        <p id="load-status" class="load-status" role="status">地図を読み込み中…</p>
+        <noscript><p class="load-status">地図を表示するには JavaScript を有効にしてください。</p></noscript>
+      </section>
+    </section>
+    <section class="economy-panel" id="economy-panel" role="tabpanel" aria-labelledby="economy-tab" tabindex="0" hidden>
+      <header class="economy-header">
+        <h2 id="economy-heading">フランスの財政と徴兵</h2>
+      </header>
+      <div class="economy-body">
+        <section class="economy-column economy-overview" aria-labelledby="ledger-heading">
+          <dl class="economy-stocks">
+            <div><dt>国庫</dt><dd id="econ-treasury"></dd></div>
+            <div><dt>食料備蓄</dt><dd id="econ-food"></dd></div>
+            <div><dt>軍需品備蓄</dt><dd id="econ-equipment"></dd></div>
+            <div><dt>食料価格指数 <small>基準100</small></dt><dd id="econ-price"></dd></div>
+          </dl>
+          <h3 id="ledger-heading">一日あたりの収支</h3>
+          <dl class="economy-ledger" id="econ-ledger"></dl>
+          <p id="econ-shortage" class="economy-callout" hidden></p>
+        </section>
+        <section class="economy-column economy-decision" aria-labelledby="levy-heading">
+          <h3 id="levy-heading">徴兵</h3>
+          <p class="forecast-note" id="levy-authorization"></p>
+          <div class="levy-inputs">
+            <label for="levy-army">配属先<select id="levy-army"></select></label>
+            <label for="levy-size">徴兵人数<input id="levy-size" type="number" inputmode="numeric"></label>
+          </div>
+          <p id="levy-impact" class="levy-impact"></p>
+          <p id="levy-cost" class="economy-cost"></p>
+          <p id="levy-validation" class="economy-callout" hidden></p>
+          <button id="levy-politics" class="levy-politics" type="button" hidden>徴兵法を確認する</button>
+          <div id="levy-comparison" hidden>
+            <dl class="levy-quick" id="levy-quick"></dl>
+            <table class="economy-table" aria-label="徴兵ありと徴兵なしの比較">
+              <thead><tr><th scope="col">主な影響</th><th scope="col">徴兵なし</th><th scope="col">徴兵あり</th></tr></thead>
+              <tbody id="levy-rows"></tbody>
+            </table>
+            <p class="forecast-note">7日後の見通しは、徴兵直後の兵数と国内の収支で計算します。今後の輸入は含みません。</p>
+          </div>
+        </section>
+      </div>
+      <footer class="economy-footer">
+        <p id="levy-feedback" role="status"></p>
+        <button type="button" class="levy-confirm" id="confirm-levy" disabled>徴兵を実行</button>
+      </footer>
+    </section>
+    <section class="society-panel" id="society-panel" role="tabpanel" aria-labelledby="society-tab" tabindex="0" hidden>
+      <header class="society-header">
+        <div><h2 id="society-nation">フランスの内政</h2><p id="society-alert" role="status"></p></div>
+        <div class="society-phase" id="society-phase"></div>
+      </header>
+      <div class="society-body">
+        <section class="society-column society-regional" aria-labelledby="society-region-heading">
+          <div class="society-region-heading">
+            <h3 id="society-region-heading">地域の不満</h3>
+            <label><span class="sr-only">地域を選択</span><select id="society-region"></select></label>
+          </div>
+          <div class="regional-summary"><strong id="regional-stage"></strong><span id="regional-unrest"></span></div>
+          <meter id="unrest-meter" min="0" max="100" low="60" high="79" optimum="0" aria-label="地域の不満"></meter>
+          <p id="regional-warning" class="society-meta"></p>
+          <h3>人口集団</h3>
+          <div class="society-table-wrap">
+            <table class="society-table" aria-label="人口集団ごとの不満と要因">
+              <thead><tr><th scope="col">人口集団</th><th scope="col">不満</th><th scope="col">要因の内訳</th></tr></thead>
+              <tbody id="society-pops"></tbody>
+            </table>
+          </div>
+          <h3>利益集団</h3>
+          <ul id="society-interests" class="society-interests"></ul>
+        </section>
+        <section class="society-column society-governance" aria-labelledby="society-policy-heading">
+          <div class="society-policy-heading"><h3 id="society-policy-heading">政策を決める</h3><span id="society-treasury"></span></div>
+          <div class="social-strategies" role="group" aria-label="政策の種類">
+            <button type="button" data-social-choice="reform" aria-pressed="true">改革</button>
+            <button type="button" data-social-choice="concession" aria-pressed="false">譲歩</button>
+            <button type="button" data-social-choice="repression" aria-pressed="false">弾圧</button>
+          </div>
+          <div id="society-actions" class="society-actions">
+            <section class="social-action" data-social-action="reform">
+              <div><label for="society-law" class="sr-only">変更する法律</label><select id="society-law"></select>
+              <p id="law-current" class="society-meta"></p><p id="law-effect" class="society-meta"></p></div>
+              <div class="social-confirm"><p id="law-cost" class="social-cost"></p><button id="social-reform" type="button">改革を施行</button></div>
+            </section>
+            <section class="social-action" data-social-action="concession" hidden>
+              <div><h4>食料救済</h4><p id="concession-effect" class="society-meta"></p></div>
+              <div class="social-confirm"><p id="concession-cost" class="social-cost"></p><button id="social-concession" type="button">譲歩する</button></div>
+            </section>
+            <section class="social-action" data-social-action="repression" hidden>
+              <div><h4>騒乱の抑制</h4><p id="repression-effect" class="society-meta"></p></div>
+              <div class="social-confirm"><p id="repression-cost" class="social-cost"></p><button id="social-repression" type="button">弾圧する</button></div>
+            </section>
+          </div>
+          <h3 class="social-history-heading">内政の記録</h3>
+          <ul id="society-events" class="society-events"></ul>
+        </section>
+      </div>
+      <footer class="society-footer"><span id="society-feedback" role="status"></span><span id="society-price"></span></footer>
+    </section>
+    <section class="construction-panel" id="construction-panel" role="tabpanel" aria-labelledby="construction-tab" tabindex="0" hidden>
+      <header class="construction-header">
+        <h2>建設・インフラ整備</h2><p id="construction-treasury"></p>
+      </header>
+      <div class="construction-body">
+        <section class="construction-column construction-plan" aria-labelledby="construction-plan-heading">
+          <h3 id="construction-plan-heading">工事を選ぶ</h3>
+          <div class="build-controls">
+            <label>建設地<select id="construction-province"></select></label>
+            <label>工事の種類<select id="construction-kind"></select></label>
+          </div>
+          <label class="construction-destination" id="construction-road-row">接続先<select id="construction-destination"></select></label>
+          <div class="build-estimate">
+            <strong id="construction-plan-name"></strong>
+            <p id="construction-cost"></p>
+            <p id="construction-effect"></p>
+            <p id="construction-error" hidden></p>
+          </div>
+        </section>
+        <section class="construction-column construction-progress" aria-labelledby="construction-progress-heading">
+          <div class="progress-heading"><h3 id="construction-progress-heading">工事一覧</h3><span id="construction-total"></span></div>
+          <p class="construction-empty" id="construction-empty">着工済みの工事はありません。</p>
+          <ul class="construction-projects" id="construction-projects"></ul>
+        </section>
+      </div>
+      <footer class="construction-footer">
+        <p id="construction-feedback" role="status"></p>
+        <button type="button" id="construction-start" disabled>着工する</button>
+      </footer>
+    </section>
+    <section class="construction-panel formation-panel" id="formation-panel" role="tabpanel" aria-labelledby="formation-tab" tabindex="0" hidden>
+      <header class="construction-header">
+        <h2>軍編成・兵舎</h2><p id="formation-treasury"></p>
+      </header>
+      <div class="construction-body">
+        <section class="construction-column construction-plan" aria-labelledby="formation-orders-heading">
+          <h3 id="formation-orders-heading" class="sr-only">編成・配属</h3>
+          <div class="formation-modes" role="group" aria-label="編成方法">
+            <button type="button" data-formation-action="split" aria-pressed="true">軍を分割</button>
+            <button type="button" data-formation-action="raise" aria-pressed="false">新軍の訓練</button>
+            <button type="button" data-formation-action="reinforce" aria-pressed="false">補充</button>
+            <button type="button" data-formation-action="assign" aria-pressed="false">将軍任命</button>
+          </div>
+          <div class="build-controls formation-fields">
+            <label id="formation-army-row">対象の軍<select id="formation-army"></select></label>
+            <label id="formation-barracks-row" hidden>兵舎<select id="formation-barracks"></select></label>
+            <label id="formation-amount-row">人数<input id="formation-amount" type="number" inputmode="numeric" min="1" step="1"></label>
+            <label id="formation-general-row" hidden>将軍<select id="formation-general"></select></label>
+          </div>
+          <div class="build-estimate">
+            <strong id="formation-summary"></strong>
+            <p id="formation-effect"></p>
+          </div>
+        </section>
+        <section class="construction-column construction-progress" aria-labelledby="training-heading">
+          <div class="progress-heading"><h3 id="training-heading">兵舎の訓練</h3><span id="formation-barracks-count"></span></div>
+          <p class="construction-empty" id="formation-empty">訓練を開始すると、ここで進捗を確認できます。</p>
+          <ul class="construction-projects" id="formation-jobs"></ul>
+        </section>
+      </div>
+      <footer class="construction-footer">
+        <div class="formation-footer-info">
+          <p id="formation-cost" hidden></p>
+          <p class="formation-error" id="formation-error" hidden></p>
+          <p id="formation-feedback" role="status"></p>
+        </div>
+        <button type="button" class="levy-confirm" id="formation-confirm" disabled>分割する</button>
+      </footer>
+    </section>
+    <section class="construction-panel diplomacy-panel" id="diplomacy-panel" role="tabpanel" aria-labelledby="diplomacy-tab" tabindex="0" hidden>
+      <header class="construction-header diplomacy-header">
+        <h2>外交・大同盟</h2><p id="diplomacy-coalition"></p>
+      </header>
+      <div class="construction-body">
+        <section class="construction-column construction-plan" aria-labelledby="diplomacy-countries-heading">
+          <div class="progress-heading"><h3 id="diplomacy-countries-heading">各国の判断</h3><span id="diplomacy-status"></span></div>
+          <label><span class="sr-only">外交相手</span><select id="diplomacy-country"></select></label>
+          <div class="diplomacy-scores">
+            <div><span>脅威度</span><strong id="diplomacy-threat"></strong></div>
+            <div><span>参戦判断</span><strong id="diplomacy-score"></strong></div>
+            <div><span>相手国の疲弊</span><strong id="diplomacy-fatigue"></strong></div>
+          </div>
+          <p class="society-meta" id="diplomacy-motive"></p>
+          <p class="society-meta" id="diplomacy-factors"></p>
+          <p class="society-meta" id="diplomacy-aid" hidden></p>
+          <p class="society-meta" id="diplomacy-ai-plan" hidden></p>
+          <h3 class="social-history-heading">外交の記録</h3>
+          <ul class="society-events" id="diplomacy-history"></ul>
+        </section>
+        <section class="construction-column construction-progress" aria-labelledby="treaty-heading">
+          <div class="progress-heading"><h3 id="treaty-heading">個別講和</h3><span id="diplomacy-french-fatigue"></span></div>
+          <p class="society-meta" id="treaty-neutral" hidden>交戦中の相手国を選ぶと、講和条件を交渉できます。</p>
+          <div id="treaty-fields">
+            <button class="path-button" type="button" id="treaty-use-offer" hidden>相手国の打診を確認する</button>
+            <div class="build-controls treaty-controls">
+              <label>賠償<select id="treaty-indemnity"></select></label>
+              <label>領土割譲<select id="treaty-province"></select></label>
+            </div>
+            <p class="treaty-acceptance" id="treaty-acceptance"></p>
+            <p class="society-meta" id="treaty-detail"></p>
+          </div>
+        </section>
+      </div>
+      <footer class="construction-footer diplomacy-footer">
+        <div>
+          <p id="treaty-effect" hidden></p>
+          <p id="treaty-feedback" role="status"></p>
+        </div>
+        <button type="button" class="levy-confirm" id="treaty-submit" disabled>講和を提案</button>
+      </footer>
+    </section>
+    <section class="construction-panel politics-panel" id="politics-panel" role="tabpanel" aria-labelledby="politics-tab" tabindex="0" hidden>
+      <header class="construction-header">
+        <h2>政治・政権</h2><p id="pol-regime"></p>
+        <button id="pol-path-open" class="path-button" type="button" aria-pressed="false" hidden>政体の分岐</button>
+      </header>
+      <div class="construction-body" id="pol-legislation">
+        <section class="construction-column construction-plan" aria-labelledby="pol-government-heading">
+          <h3 id="pol-government-heading" class="sr-only">政府</h3>
+          <p class="pol-government" id="pol-government"></p>
+          <p class="society-meta" id="pol-election"></p>
+          <p class="society-meta" id="pol-standing"></p>
+          <table class="pol-table">
+            <thead><tr><th scope="col">勢力と利益集団</th><th scope="col" id="pol-seats">議席</th><th scope="col">支持</th><th scope="col">法案</th></tr></thead>
+            <tbody id="pol-parties"></tbody>
+          </table>
+          <h3 class="pol-subheading">政治の記録</h3>
+          <ul class="society-events" id="pol-news"></ul>
+        </section>
+        <section class="construction-column construction-progress" aria-labelledby="pol-bill-heading">
+          <div class="progress-heading"><h3 id="pol-bill-heading">法案</h3><span id="pol-quota"></span></div>
+          <div class="build-controls pol-controls">
+            <label>提出する法案<select id="pol-bill"><option value="tax">戦時増税法</option><option value="draft">徴兵法</option></select></label>
+            <label>提出方法<select id="pol-route"><option value="regular">通常手続き</option><option value="emergency">非常権限</option></select></label>
+            <label id="pol-deal-label">譲歩<select id="pol-deal"></select></label>
+          </div>
+          <p class="society-meta" id="pol-effects"></p>
+          <p class="society-meta" id="pol-cost"></p>
+          <p class="society-meta" id="pol-backlash"></p>
+          <details class="pol-reasons"><summary>各勢力の賛否の内訳</summary><ul id="pol-reasons"></ul></details>
+        </section>
+      </div>
+      <footer class="construction-footer pol-footer" id="pol-legislation-footer">
+        <div><p class="pol-votes" id="pol-votes"></p><p id="pol-eligibility"></p><p id="pol-feedback" role="status"></p></div>
+        <button type="button" class="levy-confirm" id="pol-enact" disabled>法案を提出</button>
+      </footer>
+      <div class="construction-body path-body" id="pol-paths" hidden>
+        <section class="construction-column construction-plan" aria-labelledby="pol-empire-heading">
+          <h3 id="pol-empire-heading">ナポレオンと帝政</h3>
+          <p class="society-meta" id="pol-napoleon"></p>
+          <div id="pol-empire-path"></div>
+        </section>
+        <section class="construction-column construction-progress" aria-labelledby="pol-social-heading">
+          <h3 id="pol-social-heading">民衆派と社会主義政権（架空）</h3>
+          <p class="society-meta" id="pol-path-election"></p>
+          <div id="pol-social-path"></div>
+        </section>
+      </div>
+      <footer class="construction-footer path-footer" id="pol-path-footer" hidden>
+        <p id="pol-path-feedback" role="status"></p>
+      </footer>
+    </section>
+    <section class="construction-panel strategy-panel" id="strategy-panel" role="tabpanel" aria-labelledby="strategy-tab" tabindex="0" hidden>
+      <header class="construction-header strategy-header">
+        <h2>国家方針</h2>
+        <nav class="strategy-nav" aria-label="国家方針の画面">
+          <button type="button" data-strategy-view="tree" aria-pressed="true">方針ツリー</button>
+          <button type="button" data-strategy-view="people" aria-pressed="false">人物・イベント</button>
+          <button type="button" data-strategy-view="ai" aria-pressed="false">国家AI</button>
+        </nav>
+      </header>
+      <section class="strategy-body" id="strategy-tree">
+        <div id="strategy-root" class="strategy-root"></div>
+        <div class="strategy-forks">
+          <section aria-labelledby="strategy-history-heading">
+            <h3 id="strategy-history-heading">史実ルート</h3><ol id="strategy-historical" class="strategy-nodes"></ol>
+          </section>
+          <section aria-labelledby="strategy-if-heading">
+            <h3 id="strategy-if-heading">ifルート</h3><ol id="strategy-alternate" class="strategy-nodes"></ol>
+          </section>
+        </div>
+      </section>
+      <div class="construction-body" id="strategy-people" hidden>
+        <section class="construction-column construction-plan" aria-labelledby="strategy-people-heading">
+          <h3 id="strategy-people-heading">人物と政治的影響力</h3>
+          <div id="strategy-roster" class="strategy-records"></div>
+        </section>
+        <section class="construction-column construction-progress" aria-labelledby="strategy-events-heading">
+          <h3 id="strategy-events-heading">歴史イベント</h3>
+          <div id="strategy-events" class="strategy-records"></div>
+          <details class="strategy-journal"><summary>これまでの記録</summary><ul id="strategy-journal" class="society-events"></ul></details>
+        </section>
+      </div>
+      <div class="construction-body" id="strategy-ai" hidden>
+        <section class="construction-column construction-plan" aria-labelledby="strategy-ai-heading">
+          <h3 id="strategy-ai-heading">AIの行動方針</h3>
+          <label for="strategy-ai-mode">設定<select id="strategy-ai-mode"><option value="adaptive">情勢AI</option><option value="historical">史実AI</option></select></label>
+          <p class="society-meta" id="strategy-ai-explanation"></p>
+        </section>
+        <section class="construction-column construction-progress" aria-labelledby="strategy-budget-heading">
+          <h3 id="strategy-budget-heading">各国の財政と判断</h3>
+          <label for="strategy-country"><span class="sr-only">確認する国家</span><select id="strategy-country"></select></label>
+          <dl class="strategy-budget" id="strategy-budget"></dl>
+          <p class="society-meta" id="strategy-plan"></p>
+        </section>
+      </div>
+      <footer class="construction-footer strategy-footer">
+        <div><p id="strategy-focus-detail"></p><p id="strategy-feedback" role="status"></p></div>
+        <button type="button" class="levy-confirm" id="strategy-focus-start" disabled>方針を開始</button>
+      </footer>
+    </section>
+    <section class="construction-panel maritime-panel" id="maritime-panel" role="tabpanel" aria-labelledby="maritime-tab" tabindex="0" hidden>
+      <header class="construction-header maritime-header">
+        <h2>海軍・通商</h2>
+        <nav class="strategy-nav" aria-label="海軍・通商の画面">
+          <button type="button" data-sea-view="fleet" aria-pressed="true">艦隊と海域</button>
+          <button type="button" data-sea-view="trade" aria-pressed="false">輸入と禁輸</button>
+        </nav>
+      </header>
+      <div class="construction-body" id="sea-fleet">
+        <section class="construction-column construction-plan">
+          <h3>艦隊への命令</h3>
+          <div class="build-controls">
+            <label>艦隊<select id="sea-fleet-id"></select></label>
+            <label>任務<select id="sea-mission">
+              <option value="patrol">哨戒</option><option value="escort">護衛</option><option value="blockade">封鎖</option><option value="transport">海上輸送</option><option value="refit">艦隊増強</option>
+            </select></label>
+            <label>海域<select id="sea-zone"></select></label>
+            <label id="sea-port-row" hidden>目標の港<select id="sea-port"></select></label>
+            <label id="sea-army-row" hidden>乗船する軍<select id="sea-army"></select></label>
+          </div>
+          <p class="society-meta" id="sea-order"></p>
+        </section>
+        <section class="construction-column construction-progress">
+          <h3>制海権と港</h3>
+          <div id="sea-control" class="strategy-records"></div>
+          <details class="strategy-journal"><summary>航海の記録</summary><ul id="sea-news" class="society-events"></ul></details>
+        </section>
+      </div>
+      <div class="construction-body" id="sea-trade" hidden>
+        <section class="construction-column construction-plan">
+          <h3>日ごとの輸入契約</h3>
+          <div class="build-controls">
+            <label>取引相手<select id="sea-partner"></select></label>
+            <label>品目<select id="sea-good"><option value="food">穀物</option><option value="equipment">軍需品</option></select></label>
+            <label>一日あたりの数量<input type="number" id="sea-units" inputmode="numeric"></label>
+          </div>
+          <p class="society-meta" id="sea-trade-route"></p>
+        </section>
+        <section class="construction-column construction-progress">
+          <h3>契約と直近の入荷</h3>
+          <div id="sea-contracts" class="strategy-records"></div>
+        </section>
+      </div>
+      <footer class="construction-footer sea-footer">
+        <div><p id="sea-estimate"></p><p id="sea-feedback" role="status"></p></div>
+        <div class="sea-actions">
+          <button type="button" class="path-button" id="sea-embargo" hidden>禁輸を発令</button>
+          <button type="button" class="path-button" id="sea-war" hidden>宣戦布告</button>
+          <button type="button" id="sea-submit" class="levy-confirm">任務を命令</button>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <footer class="statusbar">
+    <div><span id="status-dot" class="status-dot"></span><span id="time-status">読み込み中</span></div>
+    <button type="button" id="society-notice" class="society-notice" hidden></button>
+    <button type="button" id="open-campaign" class="campaign-menu" disabled>シナリオ・保存</button>
+    <div id="map-counts"></div>
+  </footer>
+
+  <dialog id="campaign-dialog" aria-labelledby="campaign-title">
+    <header class="campaign-heading">
+      <h2 id="campaign-title" tabindex="-1"></h2>
+      <button type="button" id="close-campaign" aria-label="閉じる">×</button>
+    </header>
+    <div class="campaign-content">
+      <div id="campaign-brief">
+        <p id="campaign-intro"></p>
+        <p id="campaign-objective"></p>
+        <p id="campaign-guidance"></p>
+        <p id="campaign-opponents"></p>
+      </div>
+      <div id="campaign-review" hidden>
+        <p id="campaign-ending"></p>
+        <table class="campaign-table">
+          <thead><tr><th scope="col" id="campaign-stat-country">フランス</th><th scope="col">開始時</th><th scope="col">終了時</th></tr></thead>
+          <tbody id="campaign-metrics"></tbody>
+        </table>
+        <section class="campaign-turning" aria-labelledby="campaign-turning-heading">
+          <h3 id="campaign-turning-heading">主な転機</h3>
+          <ol id="campaign-journal"></ol>
+        </section>
+      </div>
+    </div>
+    <div class="campaign-save-info">
+      <p id="campaign-saved"></p>
+      <p id="campaign-message" role="status"></p>
+    </div>
+    <footer class="campaign-actions">
+      <button type="button" id="campaign-start" class="campaign-primary">作戦を立てる</button>
+      <button type="button" id="campaign-save">保存</button>
+      <button type="button" id="campaign-resume">保存から再開</button>
+      <button type="button" id="campaign-restart">最初から</button>
+      <a id="campaign-other" href="?scenario=1789">1789年の地図</a>
+      <a id="campaign-republic" href="?scenario=republic">1792年の共和政</a>
+      <a id="campaign-directory" href="?scenario=directory">1799年の総裁政府</a>
+      <div class="campaign-nations">
+        <label for="grand-nation">全期間のプレイ国家</label>
+        <select id="grand-nation"><option value="fr">フランス</option><option value="gb">イギリス</option><option value="es">スペイン</option></select>
+        <a id="grand-link" href="?scenario=grand&amp;nation=fr">1789–1815年を始める</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

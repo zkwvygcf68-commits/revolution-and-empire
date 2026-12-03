@@ -1,0 +1,72 @@
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-isolation=none tests/regression.test.mjs tests/phase1.test.mjs
+
+✔ all 21 territorial countries have player-independent opening accounts and POP totals (194.04224ms)
+✔ daily deficit issues bonds or restructures after the loss of credit (485.636992ms)
+✔ England grain trade conserves goods and payments across two sovereign ledgers (233.843304ms)
+✔ temporary loss of London reduces tax and legitimacy, postpones elections, and changes the ending (165.670451ms)
+✔ France can change political institutions when the player governs Britain (194.622252ms)
+✔ inactive dates alone leave war fatigue low while losses and occupation increase it (5210.869838ms)
+✔ revolution splits population and stores and can take over a government (618.372475ms)
+✔ v5 save retains the player ledger and v6 retains pending events and constitutional state (363.449916ms)
+✔ army AI marches to a weakly held front and the resulting battle records real losses (918.802163ms)
+✔ module sources rebuild the deployed HTML byte for byte (312.295635ms)
+✔ manual periodic clock, auto-stop on the conditional 1792 war decision, and resume (177.741513ms)
+✔ map owns stable connected provinces and grand modes use their own ports and armies (123.030549ms)
+✔ first-day player treasury and food reconcile with daily net and flows (281.323736ms)
+✔ war interrupts a paid grain contract and affects inventory, price and supply (738.276928ms)
+✔ route validation, blockade, and repeatable save/resume during sea transport (693.379252ms)
+✔ construction, focus effects and branch locks use the Worker command and tick path (970.191931ms)
+✔ v4 saves acquire maritime defaults and incompatible scenario saves are rejected (212.337685ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12035.076695
+
+> revolution-and-empire@0.0.0 test:diagnostics
+> node tests/phase0/diagnostics.test.mjs
+
+✔ P0-1: different countries inherit identical civilian population and productive labor (396.809216ms)
+✔ P0-1/P0-5: occupation leaves British tax unchanged and does not gate elections or survival (686.786328ms)
+✔ P0-2: state contains one complete economy and a player-relative opponent registry (299.062441ms)
+✔ P0-2: imports debit currency and credit goods but the foreign seller has no inventory ledger (1123.310554ms)
+✔ P0-3: grand campaigns load neither national events nor Napoleon succession paths (465.966647ms)
+✔ P0-4: enemy fatigue alone reaches defense, peace, and 100 without casualties or occupation (10897.675428ms)
+✔ phase report matches the externally supplied observations (24.861906ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13928.87038
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (4507.913208ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (4290.403625ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (2861.506786ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (2010.418251ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (2420.742475ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16230.178716
+
+Legacy v5 snapshots produced by revision 08873d14278678cfd1d59bdfa6f3388bc99e410e and loaded in the Phase 1 Worker:
+grand-fr v5 → v6 OK
+grand-gb v5 → v6 OK
+grand-es v5 → v6 OK
+directory v5 → v6 OK
+1792 v5 → v6 OK
