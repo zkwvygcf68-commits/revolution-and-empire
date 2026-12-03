@@ -1,3 +1,4 @@
+import { advanceLandOperations, commandOperation } from './operations.js';
 import { advancePopulation } from './population.js';
 import { advanceWorldAi } from './world-ai.js';
 import { worldDecision, worldRelationsView } from './relations.js';
@@ -94,6 +95,7 @@ function scheduleTick() {
       building ||= [...world.construction.current.values()].some(project => project.remaining > 0);
       const completed = advanceConstruction(world);
       advanceFormation(world);
+      advanceLandOperations(world);
       const entered = advanceDiplomacy(world);
       const settled = advanceWorldAi(world);
       if (world.time.timestamp % (24 * HOUR_MS) === 0) advancePrivateIndustry(world);
@@ -207,6 +209,13 @@ self.onmessage = ({ data: command }) => {
         diplomacy: diplomacyView(world), society: societyView(world), formation: formationView(world),
         construction: constructionView(world), campaign: campaignView(world), politics: politicsView(world), strategy: strategyView(world), worldRelations: worldRelationsView(world), maritime: maritimeView(world) });
       if (time.paused) clearTimeout(nextTick);
+      return;
+    }
+    case 'land-operation': {
+      const result = commandOperation(world, world.military.playerCountryId, command);
+      if (!result.error) recordTurningPoint(world, result.title);
+      self.postMessage({ type: 'formation-result', requestId: command.requestId, result,
+        ...militaryState(), economy: economyView(world), formation: formationView(world), campaign: campaignView(world) });
       return;
     }
     case 'preview-formation':
@@ -324,7 +333,7 @@ async function loadData(path) {
 
 async function boot({ mode, save, seed }) {
   try {
-    const [map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry] = await Promise.all([
+    const [map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land] = await Promise.all([
       loadData('./data/europe-1789.json'),
       loadData('./data/military-1789.json'),
       loadData('./data/economy-1789.json'),
@@ -340,8 +349,9 @@ async function boot({ mode, save, seed }) {
       loadData('./data/history-1789.json'),
       loadData('./data/relations-1789.json'),
       loadData('./data/industry-1789.json'),
+      loadData('./data/land-1789.json'),
     ]);
-    const definitionsByModule = { map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry };
+    const definitionsByModule = { map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land };
     world = createCampaign(definitionsByModule, mode, seed);
     let restoreError = '';
     if (save) {

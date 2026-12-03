@@ -73,7 +73,7 @@ test('phone landscape keeps the country and suspended date after save, reload, a
     assert.ok(await button('時間を進める').isVisible());
     const data = await page.evaluate(() => JSON.parse(localStorage.getItem('revolution-and-empire:save:grand-gb')));
     assert.equal(data.scenarioId, 'grand-gb');
-    assert.equal(data.version, 8);
+    assert.equal(data.version, 9);
     assert.equal(data.time.paused, true);
     assert.deepEqual(errors, []);
   } finally {
@@ -110,7 +110,7 @@ test('phone landscape shows regional prices, occupations and a staged constructi
     await page.getByRole('button', { name: '作戦を立てる', exact: true }).click();
     await tab('財政・徴兵').click();
     await page.getByText('市場・生産', { exact: true }).click();
-    assert.equal(await page.locator('#industry-goods tr').count(), 8);
+    assert.equal(await page.locator('#industry-goods tr').count(), 10);
     await page.locator('#industry-region').selectOption('paris');
     assert.match(await page.locator('#industry-access').textContent(), /市場アクセス/);
     await tab('内政・革命').click();
@@ -122,9 +122,43 @@ test('phone landscape shows regional prices, occupations and a staged constructi
     assert.match(await page.locator('#construction-effect').textContent(), /鉄鉱石.*石炭/);
     await tab('海軍・通商').click();
     await page.getByRole('button', { name: '輸入と禁輸', exact: true }).click();
-    assert.equal(await page.locator('#sea-good option').count(), 8);
+    assert.equal(await page.locator('#sea-good option').count(), 10);
     await page.locator('#sea-good').selectOption('iron');
     assert.ok(await page.locator('#sea-units').isVisible());
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test('phone landscape can refit a formation and send two armies to a staging point', async () => {
+  const { page, errors } = await open({ width: 844, height: 390 }, true);
+  try {
+    await page.goto(url + '?scenario=grand&nation=fr');
+    await page.getByRole('button', { name: '作戦を立てる', exact: true }).click();
+    await page.locator('#army-picker').selectOption('north');
+    assert.match(await page.locator('#land-status').textContent(), /標準野戦編制.*組織率/);
+    assert.match(await page.locator('#land-stores').textContent(), /食料.*飼料.*装備.*弾薬/);
+    await page.getByRole('tab', { name: '軍編成', exact: true }).click();
+    await page.getByRole('button', { name: '兵種を変更', exact: true }).click();
+    await page.locator('#formation-army').selectOption('north');
+    await page.locator('#formation-template').selectOption('mobile');
+    await page.waitForFunction(() => !document.querySelector('#formation-confirm').disabled);
+    assert.match(await page.locator('#formation-cost').textContent(), /使用する軍需品/);
+    await page.locator('#formation-confirm').click();
+    await page.waitForFunction(() => document.querySelector('#formation-feedback').textContent.includes('編制を変更'));
+    await page.getByRole('button', { name: '軍団を編成', exact: true }).click();
+    await page.locator('#formation-other').selectOption('rhine');
+    await page.waitForFunction(() => !document.querySelector('#formation-confirm').disabled);
+    await page.locator('#formation-confirm').click();
+    await page.locator('#field-operations summary').click();
+    await page.locator('#operation-corps').selectOption('corps-1');
+    await page.locator('#operation-staging').selectOption('paris');
+    await page.locator('#operation-destination').selectOption('reims');
+    await page.locator('#operation-launch').click();
+    await page.waitForFunction(() => document.querySelector('#operation-status').textContent.includes('集結中'));
+    await page.locator('#operation-status button').click();
+    await page.waitForFunction(() => document.querySelector('#operation-status').textContent.includes('中止'));
     assert.deepEqual(errors, []);
   } finally {
     await page.close();

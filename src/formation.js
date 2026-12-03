@@ -1,3 +1,5 @@
+import { addCorps, applyLandRefit, demobilizeLandArmy, initializeLandArmy, landArmyMerge, landArmyMix, landArmySplit, landOrganizationView, landRefitQuote } from './landforces.js';
+import { reconcilePopulation, updatePopulationPolitics } from './population.js';
 import { HOUR_MS } from './world.js';
 import { assignGeneral, isPlayerArmy } from './military.js';
 import { commitRecruitment, recruitmentFunding } from './economy.js';
@@ -48,8 +50,27 @@ export function previewFormation(world, command) {
     }
     return { action, armyId, generalId: command.generalId };
   }
+  if (world.land && ['refit', 'merge', 'demobilize', 'corps'].includes(action)) {
+    initializeLandArmy(world, army);
+    const controls = id => world.military.territory.get(id)?.controllerId === playerCountryId;
+    if (!controls(army.provinceId)) return { error: '自国支配地に駐留してください。' };
+    if (action === 'refit') return { action, armyId, ...landRefitQuote(world, army, command.template) };
+    if (activeReinforcement(world, armyId)) return { error: '未配属の補充兵がいます。' };
+    if (action === 'demobilize') return { action, armyId, amount: army.soldiers };
+    const other = troops.get(command.otherArmyId);
+    if (!other || !other.soldiers || other.id === armyId || other.countryId !== playerCountryId ||
+        other.order || other.battleId || other.embarked || !controls(other.provinceId) || activeReinforcement(world, other.id)) {
+      return { error: '編成に加える別の自国軍を選んでください。' };
+    }
+    initializeLandArmy(world, other);
+    if (action === 'merge' && (army.provinceId !== other.provinceId || army.land.template !== other.land.template)) {
+      return { error: '同じ編制の軍を同じ地点に集結させると統合できます。' };
+    }
+    return { action, armyId, otherArmyId: other.id, amount: army.soldiers + other.soldiers };
+  }
   if (!validFormationCount(amount)) return { error: '人数は正の整数で指定してください。' };
   if (action === 'split') {
+    if (activeReinforcement(world, armyId)) return { error: '未配属の補充兵がいます。' };
     const minimum = rules.minimumArmySize;
     if (amount < minimum || army.soldiers - amount < minimum) {
       return { error: `分割後の両軍に最低 ${minimum} 人が必要です。` };
@@ -76,21 +97,25 @@ export function previewFormation(world, command) {
   if ([...jobs.values()].some(job => job.provinceId === provinceId && job.remaining > 0)) {
     return { error: 'この兵舎では別の訓練が進行中です。' };
   }
-  const hours = recruitHours(rules, action, amount);
+  const template = world.land ? (action === 'reinforce' ? army.land?.template : command.template ?? 'line') : null;
+  if (world.land && (!template || !Object.hasOwn(world.landRules.templates, template))) return { error: '兵種編制を選んでください。' };
+  const hours = recruitHours(rules, action, amount) * (world.land ? ({ siege: 1.45, guard: 1.5, mobile: 1.35, reserve: .78 }[template] ?? 1) : 1);
+  const duration = Math.ceil(hours);
   if (world.time.timestamp + hours * HOUR_MS > world.end) {
     return { error: 'キャンペーン終了までに訓練が完了しません。' };
   }
-  return { action, armyId: action === 'reinforce' ? armyId : null, provinceId, amount, hours,
+  return { action, armyId: action === 'reinforce' ? armyId : null, provinceId, amount, hours: duration, template,
     ...recruitmentFunding(world, amount, rules) };
 }
 
-function createPlayerArmy(world, { provinceId, amount, morale, detached }) {
+function createPlayerArmy(world, { provinceId, amount, morale, detached, template }) {
   const serial = world.formation.nextArmy++;
   const army = {
     id: `formed-${serial}`, name: `第${serial}${detached ? '別働軍' : '新編軍'}`,
     countryId: world.military.playerCountryId, provinceId, soldiers: amount, authorizedStrength: amount,
     morale, generalId: null, order: null, battleId: null, lastBattleId: null, lastEvent: '編成が完了しました。',
   };
+  initializeLandArmy(world, army, template);
   world.military.troops.set(army.id, army);
   return army;
 }
@@ -104,9 +129,28 @@ export function issueFormation(world, command) {
     const result = assignGeneral(world, armyId, plan.generalId);
     return result.error ? result : { title: plan.generalId ? '将軍を任命しました。' : '将軍の任命を解除しました。' };
   }
+  if (action === 'refit') {
+    applyLandRefit(world, troops.get(armyId), plan);
+    return { title: '編制を変更しました。' };
+  }
+  if (action === 'merge') {
+    landArmyMerge(world, troops.get(armyId), troops.get(plan.otherArmyId));
+    return { title: '両軍を統合しました。' };
+  }
+  if (action === 'demobilize') {
+    demobilizeLandArmy(world, troops.get(armyId));
+    reconcilePopulation(world, world.military.playerCountryId);
+    updatePopulationPolitics(world);
+    return { title: '兵員を復員させました。' };
+  }
+  if (action === 'corps') {
+    const corps = addCorps(world, world.military.playerCountryId, [troops.get(armyId), troops.get(plan.otherArmyId)]);
+    return { title: corps.name + 'を編成しました。' };
+  }
   if (action === 'split') {
     const army = troops.get(armyId);
     const detached = createPlayerArmy(world, { provinceId, amount, morale: army.morale, detached: true });
+    landArmySplit(world, army, detached);
     army.soldiers -= amount;
     army.authorizedStrength -= amount;
     army.lastEvent = `${detached.name}を分離しました。`;
@@ -137,18 +181,20 @@ export function advanceFormation(world) {
     const morale = world.formation.rules.trainedMorale;
     if (target?.soldiers) {
       target.morale = (target.soldiers * target.morale + job.amount * morale) / (target.soldiers + job.amount);
+      landArmyMix(world, target, job.amount);
       target.soldiers += job.amount;
       target.lastEvent = `${job.amount.toLocaleString('ja-JP')} 人が補充されました。`;
       job.result = `${target.name}に補充しました。`;
     } else if (target) {
       target.provinceId = job.provinceId;
       target.soldiers = job.amount;
+      initializeLandArmy(world, target, job.template);
       target.morale = morale;
       target.generalId = null;
       target.lastEvent = '兵舎で部隊を再編成しました。';
       job.result = `${target.name}を兵舎で再編成しました。`;
     } else {
-      const army = createPlayerArmy(world, { provinceId: job.provinceId, amount: job.amount, morale });
+      const army = createPlayerArmy(world, { provinceId: job.provinceId, amount: job.amount, morale, template: job.template });
       job.result = `${army.name}を編成しました。`;
     }
     job.completedAt = world.time.timestamp;
@@ -158,7 +204,7 @@ export function advanceFormation(world) {
 export function formationView(world) {
   const { rules, jobs } = world.formation;
   return {
-    minimumArmySize: rules.minimumArmySize,
+    minimumArmySize: rules.minimumArmySize, land: landOrganizationView(world),
     barracks: world.construction.sites.filter(id => hasBarracks(world, id)).map(id => ({
       id, name: world.military.provinces.get(id).name, available: ownBarracks(world, id),
     })),

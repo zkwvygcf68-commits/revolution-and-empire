@@ -173,6 +173,7 @@ test('revolution splits population and stores and can take over a government', a
   assert.ok(rebel.nationals.rev.account.treasury > 0);
   for (const area of rebel.territory) if (area.ownerId === 'fr') area.controllerId = 'rev';
   rebel.military.troops = rebel.military.troops.filter(([, army]) => army.countryId !== 'fr');
+  rebel.land.shipments = rebel.land.shipments.filter(row => row.country !== 'fr');
   rebel.society.civilWar = true;
   rebel.nationals.fr.revolutionSince = rebel.time.timestamp - 60 * day;
   const loss = await open('fr', rebel);
@@ -194,7 +195,7 @@ test('v5 save retains the player ledger and the new format retains pending event
   const migrated = await open('gb', v5);
   assert.ok(migrated.ready.restored);
   assert.equal(migrated.ready.economy.account.treasury, 543210);
-  assert.equal(migrated.snapshot().version, 8);
+  assert.equal(migrated.snapshot().version, 9);
 
   const start = await open('fr');
   const save = start.snapshot();

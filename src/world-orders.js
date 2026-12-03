@@ -1,3 +1,4 @@
+import { landArmyMix } from './landforces.js';
 import { mobilizeNationalArmy, nationalAccount, nationalWar } from './nations.js';
 import { transitionNationalPolitics } from './politics.js';
 import { HOUR_MS } from './world.js';
@@ -49,6 +50,7 @@ export function executeWorldOrder(world, actor, order) {
       }
       const commissioned = mobilizeNationalArmy(world, actor, Math.min(550, army.authorizedStrength - army.soldiers));
       if (!commissioned) return { error: '動員資源が不足しています。' };
+      landArmyMix(world, army, commissioned);
       army.soldiers += commissioned;
       army.lastEvent = '備蓄と国庫を使って増援を配属しました。';
       worldDecision(world, 'reinforcement', [actor], army.name + 'に' + commissioned + '人を配属。');

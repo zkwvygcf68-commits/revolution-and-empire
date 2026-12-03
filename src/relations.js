@@ -1,3 +1,4 @@
+import { initializeLandArmy } from './landforces.js';
 import { shiftProvincePopulation } from './population.js';
 import { HOUR_MS } from './world.js';
 import { mobilizeNationalArmy, nationalAccount } from './nations.js';
@@ -160,6 +161,7 @@ export function applyRelationCommand(world, actor, order) {
       world.military.troops.set(reserveId, { id: reserveId, name: worldCountryName(world, id) + '予備軍',
         countryId: id, provinceId: seat, soldiers, authorizedStrength: soldiers, morale: 69, generalId: null,
         order: null, battleId: null, lastBattleId: null, lastEvent: '国庫と備蓄を使って動員しました。' });
+      initializeLandArmy(world, world.military.troops.get(reserveId));
       if (!world.military.depots.some(depot => depot.provinceId === seat && depot.countryId === id)) {
         world.military.depots.push({ provinceId: seat, countryId: id });
       }

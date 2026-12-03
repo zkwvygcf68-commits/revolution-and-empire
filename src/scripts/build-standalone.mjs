@@ -18,7 +18,7 @@ function replaceOnce(text, marker, replacement) {
 }
 
 const data = {};
-for (const file of ['./data/europe-1789.json', './data/military-1789.json', './data/economy-1789.json', './data/society-1789.json', './data/construction-1789.json', './data/formation-1789.json', './data/diplomacy-1789.json', './data/campaign-1792.json', './data/politics-france.json', './data/strategy-france.json', './data/maritime.json', './data/nations-1789.json', './data/history-1789.json', './data/relations-1789.json', './data/industry-1789.json']) {
+for (const file of ['./data/europe-1789.json', './data/military-1789.json', './data/economy-1789.json', './data/society-1789.json', './data/construction-1789.json', './data/formation-1789.json', './data/diplomacy-1789.json', './data/campaign-1792.json', './data/politics-france.json', './data/strategy-france.json', './data/maritime.json', './data/nations-1789.json', './data/history-1789.json', './data/relations-1789.json', './data/industry-1789.json', './data/land-1789.json']) {
   data[file] = JSON.parse(await read(file));
 }
 
@@ -31,6 +31,8 @@ const workerCode = [
   await inlineModule('world.js'),
   await inlineModule('nations.js'),
   await inlineModule('population.js'),
+  await inlineModule('landforces.js'),
+  await inlineModule('operations.js'),
   await inlineModule('industry.js'),
   await inlineModule('relations.js'),
   await inlineModule('world-orders.js'),

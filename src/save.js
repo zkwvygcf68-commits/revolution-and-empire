@@ -1,3 +1,4 @@
+import { initializeLandArmy, landDay } from './landforces.js';
 import { initializeIndustryAssets, restoreOpeningIndustry } from './industry.js';
 import { restorePopulation } from './population.js';
 import { bilateral, synchronizeRelations, worldDay } from './relations.js';
@@ -5,7 +6,7 @@ import { HOUR_MS, SPEEDS } from './world.js';
 import { ROAD_FACTORS } from './military.js';
 import { refreshPoliticalIdentity } from './politics.js';
 
-const SAVE_VERSION = 8;
+const SAVE_VERSION = 9;
 const militaryFields = ['depots', 'militaryHours', 'nextBattleId'];
 const economyFields = ['account', 'rates', 'treatyTax', 'lastSettledDay', 'distribution', 'revision'];
 const societyFields = ['day', 'laws', 'events', 'revision', 'civilWar', 'nextRebel'];
@@ -29,7 +30,7 @@ export function createSave(world) {
     politics: world.politics
       ? { regimeId: world.politics.regimeId, paths: world.politics.paths, ...pickSaveFields(world.politics, politicsFields) } : null,
     nationals: world.nations?.states ?? null, history: world.history ?? null,
-    relations: world.relations ?? null, population: world.population ?? null,
+    relations: world.relations ?? null, population: world.population ?? null, land: world.land ?? null,
     foreignConstruction: [...world.foreignConstruction].map(([id, projects]) => [id, [...projects]]),
     strategy: world.strategy ? pickSaveFields(world.strategy, strategyFields) : null,
     maritime: world.maritime ? pickSaveFields(world.maritime, maritimeFields) : null,
@@ -63,7 +64,7 @@ function restoreFields(target, saved, fields) {
 
 export function restoreSave(world, save) {
   const { military, economy, society, diplomacy, construction, formation } = world;
-  if (![1, 2, 3, 4, 5, 6, 7, SAVE_VERSION].includes(save?.version) || save.scenarioId !== world.definitions.scenario.id ||
+  if (![1, 2, 3, 4, 5, 6, 7, 8, SAVE_VERSION].includes(save?.version) || save.scenarioId !== world.definitions.scenario.id ||
       !Number.isSafeInteger(save.time?.timestamp) || save.time.timestamp % HOUR_MS ||
       save.time.timestamp < world.time.timestamp || save.time.timestamp > world.end ||
       !SPEEDS.includes(save.time.speed) || typeof save.time.ended !== 'boolean' ||
@@ -134,11 +135,10 @@ export function restoreSave(world, save) {
   if (world.nations) restoreNationalState(world, save);
   if (world.relations) restoreRelations(world, save);
   if (world.population) {
-    if (save.version < 8) {
-      initializeIndustryAssets(world);
-      restoreOpeningIndustry(world);
-    }
+    if (save.version < 9) initializeIndustryAssets(world);
+    if (save.version < 8) restoreOpeningIndustry(world);
     restorePopulation(world, save.version >= 8 ? save.population : null);
+    restoreLandForces(world, save);
   }
   const politics = world.politics;
   if (!politics) return;
@@ -285,4 +285,37 @@ function restoreRelations(world, save) {
   const revision = world.diplomacy.revision;
   synchronizeRelations(world);
   world.diplomacy.revision = revision;
+}
+
+function restoreLandForces(world, save) {
+  if (!world.land) return;
+  const rules = world.landRules;
+  if (save.version < 9) {
+    world.land.day = Math.floor(world.time.timestamp / landDay);
+    for (const army of world.military.troops.values()) {
+      initializeLandArmy(world, army, rules.openingTemplates[army.id], true);
+    }
+    return;
+  }
+  const state = save.land;
+  const integer = value => Number.isSafeInteger(value) && value >= 0;
+  if (!state || !state.corps || !state.forts || !state.sieges || !state.orders || !state.totals || !state.casualtyTypes ||
+      !Array.isArray(state.shipments) || !integer(state.nextCorps) || !integer(state.nextOrder) ||
+      !Number.isSafeInteger(state.day)) throw invalidSave();
+  for (const army of world.military.troops.values()) {
+    const land = army.land;
+    if (!land || !Object.hasOwn(rules.templates, land.template) || !land.stocks ||
+        rules.weaponGoods.some(good => !integer(land.stocks[good])) ||
+        ['kit', 'organization', 'training', 'fatigue', 'experience'].some(field =>
+          !Number.isFinite(land[field]) || land[field] < 0 || land[field] > 100)) throw invalidSave();
+  }
+  for (const row of state.shipments) {
+    if (!row || !world.nations.states[row.country] || !world.military.troops.has(row.armyId) ||
+        !world.military.provinces.has(row.route?.sourceId) || !world.military.provinces.has(row.route?.destinationId) ||
+        !Array.isArray(row.route.hops) || !Number.isSafeInteger(row.arrives) ||
+        !row.goods || Object.entries(row.goods).some(([good, amount]) => !rules.weaponGoods.includes(good) || !integer(amount))) {
+      throw invalidSave();
+    }
+  }
+  world.land = state;
 }

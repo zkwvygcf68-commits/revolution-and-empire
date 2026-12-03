@@ -26,7 +26,7 @@ export function setupConstruction(world, data, industry) {
         !positiveInteger(row.cost) || !positiveInteger(row.hours)) ||
       [...facilities.values()].some(row => !row.id || !row.name || !positiveInteger(row.cost) ||
         !positiveInteger(row.hours) || (row.id === 'warehouse'
-          ? !(row.relayFactor > 0 && row.relayFactor < 1) : (row.id !== 'barracks' && !industry?.recipes[row.id] && !validOutput(row.output))))) {
+          ? !(row.relayFactor > 0 && row.relayFactor < 1) : (row.id !== 'barracks' && row.id !== 'fort' && !industry?.recipes[row.id] && !validOutput(row.output))))) {
     throw new Error('建設データの定義が無効です。');
   }
   const sites = [...world.military.territory.values()].filter(row => row.ownerId === data.countryId).map(row => row.id);
@@ -72,6 +72,7 @@ function constructionPlan(world, provinceId, type, destinationId, actor = world.
   if (facility.terrain && !facility.terrain.includes(terrain)) {
     return { ...facility, type, key, error: `${facility.terrain.join('・')}で建設できます。` };
   }
+  if (type === 'fort' && world.land?.forts[provinceId]) return { ...facility, type, key, error: '要塞があります。' };
   if (type === 'barracks' && (actor === construction.countryId ? construction.existingBarracks.has(provinceId) :
       world.maritime.rules.countries[actor]?.barracks?.includes(provinceId))) {
     return { ...facility, type, key, error: '既存の兵舎があります。' };
@@ -144,6 +145,8 @@ function completeConstruction(world, project, actor) {
   } else if (project.type === 'warehouse') {
     military.depots.push({ kind: 'warehouse', countryId: actor,
       provinceId: project.provinceId, relayFactor: project.relayFactor });
+  } else if (project.type === 'fort' && world.land) {
+    world.land.forts[project.provinceId] = 1;
   } else if (project.recipeId) {
     world.economy.industries.set(project.siteId, { provinceId: project.provinceId, countryId: actor,
       recipe: project.recipeId, level: project.level, private: project.private });

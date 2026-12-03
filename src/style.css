@@ -583,3 +583,8 @@ select { min-height: 44px; color: var(--bright); background: #2a3833; border: 1p
   .grand .brand { display: none; }
   .grand .clock { grid-column: 1 / -1; justify-self: center; }
 }
+
+#operation-armies { border: 1px solid var(--line); min-width: 0; margin: 0; }
+#operation-armies label { display: flex; min-height: 40px; align-items: center; gap: 8px; }
+#operation-armies input { width: 20px; height: 20px; }
+#operation-launch { min-height: 44px; margin-top: 8px; }

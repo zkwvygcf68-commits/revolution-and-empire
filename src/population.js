@@ -131,7 +131,7 @@ function transferCohort(from, to, count) {
   to.wealth += wealth;
 }
 
-function updatePopulationPolitics(world) {
+export function updatePopulationPolitics(world) {
   const jobs = world.industryRules.occupations;
   const player = world.military.playerCountryId;
   const regions = [...world.society.regions.values()];

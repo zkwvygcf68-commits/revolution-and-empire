@@ -22,8 +22,9 @@ function effectLabel(plan) {
     return `既存拠点から届く補給の輸送損失を、倉庫までの区間で ${count((1 - plan.relayFactor) * 100)}% 減らします。`;
   }
   if (plan.type === 'barracks') return '新軍を編成する新兵と、既存軍の補充兵を訓練できます。';
+  if (plan.type === 'fort') return `要塞を建て、敵軍の進行を攻城で足止めします。`;
   if (plan.recipeId) {
-    const names = { food: '穀物', equipment: '軍需品', ore: '鉄鉱石', timber: '木材', coal: '石炭', iron: '製鉄', textiles: '織物', materials: '建築資材' };
+    const names = { food: '穀物', equipment: '軍需品', ore: '鉄鉱石', timber: '木材', coal: '石炭', iron: '製鉄', textiles: '織物', materials: '建築資材', fodder: '飼料', ammunition: '弾薬' };
     const formatGoods = goods => Object.entries(goods ?? {}).map(([id, qty]) => names[id] + ' ' + count(qty)).join('・');
     return '第' + plan.level + '段階。第1段階の基準日産 ' + formatGoods(plan.yields) +
       (Object.keys(plan.inputs ?? {}).length ? ' ／ 基準原材料 ' + formatGoods(plan.inputs) : '');

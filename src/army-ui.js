@@ -13,7 +13,7 @@ function arrivalLabel(timestamp) {
 function movement(order) {
   if (!order) return { legs: [], progress: 0 };
   const legs = order.legs.slice(order.index);
-  return { legs, progress: 1 - order.remainingKm / legs[0].distanceKm };
+  return { legs, progress: 1 - order.remainingKm / (legs[0].travelKm ?? legs[0].distanceKm) };
 }
 
 export function createArmyPanel({ rows, depots, generals, provinces, countries, map, send, open, close, playerName = 'フランス' }) {
@@ -187,13 +187,20 @@ export function createArmyPanel({ rows, depots, generals, provinces, countries, 
       factor(row.commandFactor), number(row.power),
     ];
     const [left, right] = [values(player), values(enemy)];
+    const labels = ['兵数', '士気', '補給', '防御地形', '将軍', '実効戦力'];
+    if (player.width !== undefined) {
+      labels.push('戦線幅と予備', '戦備', '渡河', '包囲');
+      for (const [side, cells] of [[player, left], [enemy, right]]) {
+        cells.push(`${number(side.width)}人 / ${number(side.reserves)}人`, factor(side.readiness), factor(side.river), side.encircled ? '包囲' : '開通');
+      }
+    }
+    labels.push('累計損失', '降伏');
     left.push(`${number(battle.losses.player)}人`);
     right.push(`${number(battle.losses.enemy)}人`);
     if (battle.surrendered.player || battle.surrendered.enemy) {
       left.push(`${number(battle.surrendered.player)}人`);
       right.push(`${number(battle.surrendered.enemy)}人`);
     }
-    const labels = ['兵数', '士気', '補給', '防御地形', '将軍', '実効戦力', '累計損失', '降伏'];
     byId('battle-factors').replaceChildren(...left.map((value, index) => {
       const tr = document.createElement('tr');
       const key = document.createElement('th');
@@ -227,6 +234,18 @@ export function createArmyPanel({ rows, depots, generals, provinces, countries, 
   }
 
   function renderArmyDetails(army) {
+    const land = army.land;
+    byId('land-readiness').hidden = !land;
+    if (land) {
+      byId('land-status').textContent = [land.name, land.corpsName,
+        `装備 ${number(land.kit)}% · 組織率 ${number(land.organization)}% · 練度 ${number(land.training)}% · 疲労 ${number(land.fatigue)}%`].filter(Boolean).join(' ／ ');
+      byId('land-units').textContent = land.units.map(unit => `${unit.name} ${number(unit.count)}人`).join(' · ');
+      byId('land-stores').textContent = Object.entries({ food: '食料', fodder: '飼料', equipment: '装備', ammunition: '弾薬' })
+        .map(([id, label]) => `${label} ${number(land.stocks[id])}（直近の充足 ${percent(land.fulfilled?.[id] ?? 1)}）`).join(' · ');
+      byId('land-siege').textContent = land.siege && land.siege.progress < 100
+        ? `攻城進捗 ${land.siege.progress}% · 要塞レベル ${land.fort}`
+        : land.fort ? `要塞レベル ${land.fort}` : '';
+    }
     const general = generalById.get(army.generalId);
     byId('army-general').textContent = general
       ? `${general.name} · 指揮 ${general.command}/5（戦力 ${factor(.9 + .05 * general.command)}）`

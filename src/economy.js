@@ -1,3 +1,4 @@
+import { landArmyMix } from './landforces.js';
 import { industryView } from './industry.js';
 import { nationalForecast, settleNations } from './nations.js';
 import { HOUR_MS } from './world.js';
@@ -228,6 +229,7 @@ export function issueLevy(world, { armyId, amount, revision, soldiers }) {
   const army = world.military.troops.get(armyId);
   commitRecruitment(world, amount, quote);
   if (world.politics) world.politics.draftRemaining -= amount;
+  landArmyMix(world, army, amount, 78, 48);
   army.soldiers += amount;
   army.authorizedStrength += amount;
   army.morale = quote.morale;

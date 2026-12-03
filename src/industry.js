@@ -14,7 +14,7 @@ export function initializeIndustryAssets(world) {
     const { account } = nation;
     const labor = account.civilianWorkers;
     for (const id of Object.keys(rules.goods)) {
-      account[id] ??= Math.round(labor * ({ timber: .13, ore: 0, iron: .032, textiles: .052, materials: .12, coal: .055 }[id] ?? 0));
+      account[id] ??= Math.round(labor * ({ timber: .13, ore: 0, iron: .032, textiles: .052, materials: .12, coal: .055, fodder: .046, ammunition: .055 }[id] ?? 0));
       nation.market[id] ??= 100;
     }
     nation.businessFunds ??= Math.round(account.civilianPopulation * .15);
@@ -81,7 +81,7 @@ export function processIndustries(context, account, controlledLabor, forecastLab
   const remaining = Object.fromEntries(goods.map(good => [good, account[good] ?? 0]));
   // Rural workshops keep a small primary supply available before the player
   // builds industrial facilities. Manufactured military supplies have a separate base.
-  const rural = { timber: .0034, ore: .00055, coal: .0015, iron: .00032, textiles: .0016, materials: .00125 };
+  const rural = { timber: .0034, ore: .00055, coal: .0015, iron: .00032, textiles: .0016, materials: .00125, fodder: .0145, ammunition: .0040 };
   for (const [good, rate] of Object.entries(rural)) {
     produced[good] = Math.round(controlledLabor * rate * (context.atWar ? .97 : 1));
     remaining[good] += produced[good];

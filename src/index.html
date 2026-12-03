@@ -105,6 +105,13 @@
             <div id="army-details" hidden>
               <p id="army-status" class="description"></p>
               <p class="military-meta" id="army-strength"></p>
+              <div class="military-section" id="land-readiness" hidden>
+                <h3>編制・戦備</h3>
+                <p class="military-summary" id="land-status"></p>
+                <p class="military-meta" id="land-units"></p>
+                <p class="military-meta" id="land-stores"></p>
+                <p class="military-meta" id="land-siege"></p>
+              </div>
               <section class="military-section battle-report" id="battle-report" aria-labelledby="battle-heading" hidden>
                 <div class="battle-report-heading">
                   <h3 id="battle-heading" tabindex="-1"></h3>
@@ -315,12 +322,18 @@
             <button type="button" data-formation-action="raise" aria-pressed="false">新軍の訓練</button>
             <button type="button" data-formation-action="reinforce" aria-pressed="false">補充</button>
             <button type="button" data-formation-action="assign" aria-pressed="false">将軍任命</button>
+            <button type="button" data-formation-action="refit" data-land-only aria-pressed="false" hidden>兵種を変更</button>
+            <button type="button" data-formation-action="corps" data-land-only aria-pressed="false" hidden>軍団を編成</button>
+            <button type="button" data-formation-action="merge" data-land-only aria-pressed="false" hidden>軍を統合</button>
+            <button type="button" data-formation-action="demobilize" data-land-only aria-pressed="false" hidden>復員</button>
           </div>
           <div class="build-controls formation-fields">
             <label id="formation-army-row">対象の軍<select id="formation-army"></select></label>
             <label id="formation-barracks-row" hidden>兵舎<select id="formation-barracks"></select></label>
             <label id="formation-amount-row">人数<input id="formation-amount" type="number" inputmode="numeric" min="1" step="1"></label>
             <label id="formation-general-row" hidden>将軍<select id="formation-general"></select></label>
+            <label id="formation-template-row" hidden>兵種編制<select id="formation-template"></select></label>
+            <label id="formation-other-row" hidden>編成に加える軍<select id="formation-other"></select></label>
           </div>
           <div class="build-estimate">
             <strong id="formation-summary"></strong>
@@ -331,6 +344,22 @@
           <div class="progress-heading"><h3 id="training-heading">兵舎の訓練</h3><span id="formation-barracks-count"></span></div>
           <p class="construction-empty" id="formation-empty">訓練を開始すると、ここで進捗を確認できます。</p>
           <ul class="construction-projects" id="formation-jobs"></ul>
+          <details class="strategy-journal" id="field-operations" hidden>
+            <summary>軍団と作戦計画</summary>
+            <div class="build-controls">
+              <label>参加する軍団<select id="operation-corps"></select></label>
+              <fieldset id="operation-armies"><legend>作戦に参加する軍</legend></fieldset>
+              <label>集結地<select id="operation-staging"></select></label>
+              <label>作戦目標<select id="operation-destination"></select></label>
+            </div>
+            <button type="button" class="path-button" id="operation-launch">作戦を開始</button>
+            <ul id="operation-status" class="society-events"></ul>
+          </details>
+          <details class="strategy-journal" id="field-logistics" hidden>
+            <summary>輸送中の物資と損失</summary>
+            <p class="society-meta" id="field-logistics-summary"></p>
+            <ul id="field-logistics-shipments" class="society-events"></ul>
+          </details>
         </section>
       </div>
       <footer class="construction-footer">

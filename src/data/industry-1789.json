@@ -7,7 +7,9 @@
     "iron": {"name":"製鉄","price":4.8,"step":50,"max":1600,"reserve":26,"decay":0.0007},
     "textiles": {"name":"織物","price":2.7,"step":100,"max":3000,"reserve":20,"decay":0.001},
     "materials": {"name":"建築資材","price":3.2,"step":100,"max":5000,"reserve":26,"decay":0.0008},
-    "coal": {"name":"石炭","price":1.6,"step":100,"max":4000,"reserve":32,"decay":0.0006}
+    "coal": {"name":"石炭","price":1.6,"step":100,"max":4000,"reserve":32,"decay":0.0006},
+    "fodder":{"name":"馬糧","price":0.24,"step":1000,"max":24000,"reserve":12,"decay":0.004},
+    "ammunition":{"name":"弾薬","price":3.4,"step":100,"max":3000,"reserve":26,"decay":0.0007}
   },
   "occupations": [
     {"id":"owners","name":"自作農","group":"farmers","weight":261,"participation":71,"literacy":25,"wealth":0.65},
@@ -34,19 +36,21 @@
     "wa":["ワラキア系","正教"],"ot":["オスマン帝国諸地域","混合"]
   },
   "recipes": {
-    "farm":{"name":"農場","workers":600,"input":{},"output":{"food":2850},"seasonal":true},
+    "farm":{"name":"農場","workers":600,"input":{},"output":{"food":2850,"fodder":390},"seasonal":true},
     "mine":{"name":"鉄鉱山","workers":220,"input":{},"output":{"ore":210}},
     "woods":{"name":"伐採場","workers":220,"input":{},"output":{"timber":360}},
     "colliery":{"name":"炭鉱","workers":250,"input":{"timber":15},"output":{"coal":290}},
     "ironworks":{"name":"製鉄所","workers":360,"input":{"ore":190,"coal":110},"output":{"iron":145}},
     "weaving":{"name":"織物工房","workers":320,"input":{"timber":40},"output":{"textiles":185}},
     "materials":{"name":"資材工房","workers":280,"input":{"timber":110,"iron":28},"output":{"materials":220}},
+    "arsenal":{"name":"弾薬工廠","workers":330,"input":{"coal":72,"iron":28},"output":{"ammunition":170}},
     "factory":{"name":"軍需工場","workers":420,"input":{"iron":75,"textiles":45,"timber":45},"output":{"equipment":140}}
   },
   "projects": {
     "farm":{"days":42,"materials":1800},"mine":{"days":65,"materials":2500},"woods":{"days":40,"materials":1400},
     "colliery":{"days":85,"materials":3600},"ironworks":{"days":125,"materials":6300},"weaving":{"days":68,"materials":2800},
     "materials":{"days":60,"materials":2600},"factory":{"days":108,"materials":5400},
+    "arsenal":{"days":86,"materials":4150},"fort":{"days":132,"materials":9900},
     "barracks":{"days":78,"materials":3600},"warehouse":{"days":62,"materials":2800},"road":{"days":48,"materials":2250}
   },
   "additionalFacilities": [
@@ -54,14 +58,16 @@
     {"id":"colliery","name":"炭鉱","cost":24500,"hours":96,"terrain":["丘陵","山岳"]},
     {"id":"ironworks","name":"製鉄所","cost":36000,"hours":96},
     {"id":"weaving","name":"織物工房","cost":18800,"hours":72},
-    {"id":"materials","name":"資材工房","cost":19600,"hours":72}
+    {"id":"materials","name":"資材工房","cost":19600,"hours":72},
+    {"id":"arsenal","name":"弾薬工廠","cost":26500,"hours":96},
+    {"id":"fort","name":"要塞","cost":38500,"hours":96}
   ],
   "openingSites": [
-    ["lille","weaving"],["paris","materials"],["dijon","woods"],["lyon","factory"],["strasbourg","ironworks"],
-    ["cardiff","colliery"],["york","ironworks"],["london","weaving"],["london","materials"],
+    ["lille","weaving"],["paris","materials"],["dijon","woods"],["lyon","factory"],["paris","arsenal"],["strasbourg","ironworks"],
+    ["cardiff","colliery"],["york","ironworks"],["london","weaving"],["london","materials"],["york","arsenal"],
     ["barcelona","weaving"],["oviedo","mine"],["sevilla","materials"],
     ["brussels","colliery"],["milan","weaving"],["vienna","materials"],
     ["breslau","mine"],["berlin","weaving"],["stettin","materials"],
-    ["tula","ironworks"],["moscow","weaving"],["novgorod","woods"],["st-petersburg","materials"]
+    ["tula","ironworks"],["tula","arsenal"],["moscow","weaving"],["novgorod","woods"],["st-petersburg","materials"]
   ]
 }

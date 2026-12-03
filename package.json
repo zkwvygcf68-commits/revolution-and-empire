@@ -7,13 +7,14 @@
   },
   "scripts": {
     "build": "node src/scripts/build-standalone.mjs index.html",
-    "test": "node --test --test-isolation=none tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs",
+    "test": "node --test --test-isolation=none tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs",
     "test:diagnostics": "node tests/phase0/diagnostics.test.mjs",
     "test:browser": "node tests/browser.test.mjs",
     "audit": "node tests/phase0/simulate.mjs",
     "test:phase1": "node tests/phase1.test.mjs",
     "test:phase2": "node tests/phase2.test.mjs",
-    "test:phase3": "node tests/phase3.test.mjs"
+    "test:phase3": "node tests/phase3.test.mjs",
+    "test:phase4": "node tests/phase4.test.mjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"

@@ -34,6 +34,25 @@ function checkpoint(session, frame) {
       }
     }
   }
+  if (state.land) {
+    const pending = new Map();
+    for (const shipment of state.land.shipments) {
+      for (const [good, amount] of Object.entries(shipment.goods)) {
+        const key = shipment.country + ':' + good;
+        pending.set(key, (pending.get(key) ?? 0) + amount);
+      }
+    }
+    for (const [country, totals] of Object.entries(state.land.totals)) {
+      for (const [good, row] of Object.entries(totals)) {
+        assert.equal(row.dispatched ?? 0, (row.delivered ?? 0) + (row.returned ?? 0) + (row.lost ?? 0) +
+          (pending.get(country + ':' + good) ?? 0), 'Military shipments must reconcile');
+      }
+    }
+    for (const army of troops) {
+      assert.ok(army.land && Object.values(army.land.stocks).every(qty => Number.isSafeInteger(qty) && qty >= 0));
+      if (army.order) assert.ok(Number.isSafeInteger(army.order.arrival), 'Army arrival must be finite');
+    }
+  }
   return {
     date: iso(frame.time.timestamp),
     treasury: account.treasury,
@@ -72,6 +91,9 @@ function checkpoint(session, frame) {
       investment: state.nationals[player].privateInvestments ?? 0,
       facilities: state.economy.industries.filter(([, site]) => site.countryId === player).length,
     } : {}),
+    ...(state.land ? { land: { shipmentTotals: state.land.totals[player] ?? {},
+      casualtyTypes: state.land.casualtyTypes[player] ?? {},
+      sieges: Object.values(state.land.sieges).length } } : {}),
     eventsConfigured: session.inspect('world.strategy.nationalEvents.map(event => event.id)'),
     eventsTriggered: Object.keys(state.strategy.events),
     lands: latest.territory,
