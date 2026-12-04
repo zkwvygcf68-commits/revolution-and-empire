@@ -1,0 +1,20 @@
+{
+  "mode": "grand-pt",
+  "seed": 1790,
+  "from": 13,
+  "to": 14,
+  "preserved": [
+    "time",
+    "economy",
+    "territory",
+    "nationals",
+    "military",
+    "history",
+    "quality"
+  ],
+  "resumed": true,
+  "restoredAt": "1789-01-29T00:00:00.000Z",
+  "continuedTo": "1789-01-29T12:00:00.000Z",
+  "oldWorkerSha256": "9a28e1d830a0db8529b0a9317d6554c8bec7c3be92e670c1bc5ec67acfcc4a1d",
+  "newWorkerSha256": "fca95469fbe0e699e6fac02511688e7cf46cdc8e3792985acae6a92a6196c638"
+}

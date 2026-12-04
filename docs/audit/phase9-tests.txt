@@ -1,0 +1,93 @@
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs
+
+✔ tests/phase1.test.mjs (24340.525857ms)
+✔ tests/phase2.test.mjs (21886.165696ms)
+✔ tests/phase3.test.mjs (82496.765741ms)
+✔ tests/phase4.test.mjs (22721.442294ms)
+✔ tests/phase5.test.mjs (9255.226076ms)
+✔ tests/phase6.test.mjs (19296.316103ms)
+✔ tests/phase7.test.mjs (21050.299996ms)
+✔ tests/phase8.test.mjs (6996.692877ms)
+✔ tests/phase9.test.mjs (12360.897835ms)
+✔ tests/regression.test.mjs (12812.517843ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 233280.672868
+
+Phase 9固有試験
+✔ 観察先の初期値と途中変更は同じシードの世界を変更しない (4396.442974ms)
+✔ 完全委任と観戦で同じ世界ルールを適用し、通常操作へ復帰できる (3705.205803ms)
+✔ 部分委任は権限・費用を検証し、宣戦の承認をWorkerで再検証する (146.220053ms)
+✔ 観戦のセーブは観察先を保存せず、ロードと第三国への引き継ぎで国の状態が維持される (4093.763918ms)
+✔ v13は従来の操作国と初期設定を保って移行できる (185.364734ms)
+✔ 建設AIは施工中の候補を事前に除外し、他の工事を選ぶ (171.399456ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12714.668538
+
+Chromium 156.0.8078.79（Playwright）
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (5018.06265ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (3181.126747ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (3475.693959ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (3802.679039ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (7945.72231ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (8160.711151ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (4513.41103ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (4605.640606ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (3705.238601ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (3292.578469ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (8724.32435ms)
+✔ a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate (4755.946474ms)
+✔ portrait tutorial, difficulty, statistics and automatic saves use the live worker (5630.317953ms)
+✔ portrait saves independent slots and validates exports before importing (5958.063231ms)
+✔ portrait can find an army, inspect a route and issue a movement order (3717.509284ms)
+✔ portrait spectator can browse a nation and take control without resetting the campaign (5203.934708ms)
+✔ portrait partial delegation submits only the configured fields and returns to direct control (3088.623436ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 85016.370958
+
+Phase 0 配布版の診断
+
+> revolution-and-empire@0.0.0 test:diagnostics
+> node tests/phase0/diagnostics.test.mjs
+
+✔ P0-1: different countries inherit identical civilian population and productive labor (701.488354ms)
+✔ P0-1/P0-5: occupation leaves British tax unchanged and does not gate elections or survival (615.211528ms)
+✔ P0-2: state contains one complete economy and a player-relative opponent registry (295.811068ms)
+✔ P0-2: imports debit currency and credit goods but the foreign seller has no inventory ledger (1381.455686ms)
+✔ P0-3: grand campaigns load neither national events nor Napoleon succession paths (798.398821ms)
+✔ P0-4: enemy fatigue alone reaches defense, peace, and 100 without casualties or occupation (17526.155601ms)
+✔ phase report matches the externally supplied observations (64.365002ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21410.862588
+
+史実AI・シード1790で独立後のハイチを引き継ぎ、日付と政府所在地を確認し進行
+1791-11-07T00:00:00.000Z ht cap-francais

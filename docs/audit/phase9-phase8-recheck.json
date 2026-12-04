@@ -1,0 +1,248 @@
+{
+  "seed": 1790,
+  "ai": "historical",
+  "workerSha256": "9a28e1d830a0db8529b0a9317d6554c8bec7c3be92e670c1bc5ec67acfcc4a1d",
+  "reports": [
+    {
+      "nation": "pt",
+      "minimumDays": 90,
+      "before": {
+        "date": "1789-01-01T00:00:00.000Z",
+        "population": 30000,
+        "treasury": 95000,
+        "stock": 75000,
+        "defaults": 0,
+        "regime": "royal",
+        "government": {
+          "capital": "lisbon",
+          "seat": "lisbon",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 65,
+          "controller": null
+        },
+        "civilWar": false,
+        "soldiers": 2900,
+        "history": {}
+      },
+      "after": {
+        "date": "1789-04-08T03:00:00.000Z",
+        "population": 17576,
+        "treasury": 11819,
+        "stock": 0,
+        "defaults": 0,
+        "regime": "royal",
+        "government": {
+          "capital": "lisbon",
+          "seat": "maranhao",
+          "status": "relocated",
+          "administration": 0.54,
+          "lostAt": -5707659600000,
+          "reopensAt": -5699883600000,
+          "legitimacy": 45,
+          "controller": "rev"
+        },
+        "civilWar": true,
+        "soldiers": 0,
+        "history": {}
+      }
+    },
+    {
+      "nation": "fr",
+      "minimumDays": 90,
+      "before": {
+        "date": "1789-01-01T00:00:00.000Z",
+        "population": 280000,
+        "treasury": 180000,
+        "stock": 510000,
+        "defaults": 0,
+        "regime": "royal",
+        "government": {
+          "capital": "paris",
+          "seat": "paris",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 65,
+          "controller": null
+        },
+        "civilWar": false,
+        "soldiers": 28800,
+        "history": {}
+      },
+      "after": {
+        "date": "1789-04-01T00:00:00.000Z",
+        "population": 280577,
+        "treasury": 0,
+        "stock": 663808,
+        "defaults": 0,
+        "regime": "royal",
+        "government": {
+          "capital": "paris",
+          "seat": "paris",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 65,
+          "controller": null
+        },
+        "civilWar": false,
+        "soldiers": 28800,
+        "history": {}
+      }
+    },
+    {
+      "nation": "pl",
+      "minimumDays": 90,
+      "before": {
+        "date": "1789-01-01T00:00:00.000Z",
+        "population": 87000,
+        "treasury": 102000,
+        "stock": 217500,
+        "defaults": 0,
+        "regime": "royal",
+        "government": {
+          "capital": "warsaw",
+          "seat": "warsaw",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 65,
+          "controller": null
+        },
+        "civilWar": false,
+        "soldiers": 8200,
+        "history": {}
+      },
+      "after": {
+        "date": "1789-04-01T00:00:00.000Z",
+        "population": 87192,
+        "treasury": 30809,
+        "stock": 105600,
+        "defaults": 0,
+        "regime": "royal",
+        "government": {
+          "capital": "warsaw",
+          "seat": "warsaw",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 65,
+          "controller": null
+        },
+        "civilWar": false,
+        "soldiers": 8200,
+        "history": {}
+      }
+    },
+    {
+      "nation": "fr",
+      "minimumDays": 2100,
+      "before": {
+        "date": "1789-01-01T00:00:00.000Z",
+        "population": 280000,
+        "treasury": 180000,
+        "stock": 510000,
+        "defaults": 0,
+        "regime": "royal",
+        "government": {
+          "capital": "paris",
+          "seat": "paris",
+          "status": "stable",
+          "administration": 1,
+          "lostAt": null,
+          "reopensAt": null,
+          "legitimacy": 65,
+          "controller": null
+        },
+        "civilWar": false,
+        "soldiers": 28800,
+        "history": {}
+      },
+      "after": {
+        "date": "1794-10-07T02:00:00.000Z",
+        "population": 284226,
+        "treasury": 0,
+        "stock": 496900,
+        "defaults": 3,
+        "regime": "terror",
+        "government": {
+          "capital": "paris",
+          "seat": "corsica",
+          "status": "relocated",
+          "administration": 0.54,
+          "lostAt": -5550588000000,
+          "reopensAt": -5542812000000,
+          "legitimacy": 26,
+          "controller": "at"
+        },
+        "civilWar": false,
+        "soldiers": 0,
+        "history": {
+          "estates": {
+            "country": "fr",
+            "opened": -5701017600000,
+            "expires": -5699808000000,
+            "choice": "assembly",
+            "resolvedAt": -5699808000000
+          },
+          "at-diets": {
+            "country": "at",
+            "opened": -5675097600000,
+            "expires": -5673888000000,
+            "choice": "restore",
+            "resolvedAt": -5675097600000
+          },
+          "pl-may": {
+            "country": "pl",
+            "opened": -5638118400000,
+            "expires": -5636908800000,
+            "choice": "charter",
+            "resolvedAt": -5638118400000
+          },
+          "war1792": {
+            "country": "fr",
+            "opened": -5607619200000,
+            "expires": -5606409600000,
+            "choice": "declare",
+            "resolvedAt": -5606409600000
+          },
+          "pl-survival": {
+            "country": "pl",
+            "opened": -5605200000000,
+            "expires": -5603990400000,
+            "choice": "neighbors",
+            "resolvedAt": -5605200000000
+          },
+          "convention": {
+            "country": "fr",
+            "opened": -5594313600000,
+            "expires": -5593104000000,
+            "choice": "republic",
+            "resolvedAt": -5593104000000
+          },
+          "maritime-war": {
+            "country": "fr",
+            "opened": -5582822400000,
+            "expires": -5581612800000,
+            "choice": "coalition",
+            "resolvedAt": -5581612800000
+          },
+          "terror": {
+            "country": "fr",
+            "opened": -5572368000000,
+            "expires": -5571158400000,
+            "choice": "terror",
+            "resolvedAt": -5571158400000
+          }
+        }
+      }
+    }
+  ]
+}

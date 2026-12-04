@@ -1,0 +1,186 @@
+[
+  {
+    "ai": "historical",
+    "seed": 1790,
+    "unchanged": {
+      "annualCensus": true,
+      "timeline": true,
+      "outcome": true
+    },
+    "final": {
+      "digest": "bdfc507df19c6e544556b3a09c47d3987e340de1c927648159e23d339deaea38",
+      "seconds": 384.452121759,
+      "batchP95ms": 723.8484599999792,
+      "maxSaveBytes": 3218802
+    },
+    "beforeWorkerSha256": "e4eb44ff373389549b82b33f755cabe126b3952012e8f2b6943170de4797d3ab",
+    "afterWorkerSha256": "fca95469fbe0e699e6fac02511688e7cf46cdc8e3792985acae6a92a6196c638",
+    "blockedBefore": {
+      "navalOperations": 0,
+      "diplomacy": 1,
+      "operations": 0,
+      "tax": 557,
+      "politics": 4,
+      "budget": 2722,
+      "debt": 0,
+      "construction": 61690,
+      "trade": 0,
+      "technology": 0,
+      "army": 0,
+      "investment": 264,
+      "navy": 16
+    },
+    "blockedAfter": {
+      "navalOperations": 0,
+      "diplomacy": 1,
+      "operations": 0,
+      "tax": 0,
+      "politics": 4,
+      "budget": 0,
+      "debt": 0,
+      "construction": 0,
+      "trade": 0,
+      "technology": 0,
+      "army": 0,
+      "investment": 0,
+      "navy": 16
+    }
+  },
+  {
+    "ai": "historical",
+    "seed": 1791,
+    "unchanged": {
+      "annualCensus": true,
+      "timeline": true,
+      "outcome": true
+    },
+    "final": {
+      "digest": "b279ea06fc4c2670452858c37311415862637e41b156872dd8410bb85a991c00",
+      "seconds": 188.689625014,
+      "batchP95ms": 249.3025779999989,
+      "maxSaveBytes": 3214116
+    },
+    "beforeWorkerSha256": "e4eb44ff373389549b82b33f755cabe126b3952012e8f2b6943170de4797d3ab",
+    "afterWorkerSha256": "fca95469fbe0e699e6fac02511688e7cf46cdc8e3792985acae6a92a6196c638",
+    "blockedBefore": {
+      "navalOperations": 0,
+      "diplomacy": 1,
+      "operations": 0,
+      "tax": 557,
+      "politics": 4,
+      "budget": 2709,
+      "debt": 0,
+      "construction": 61767,
+      "trade": 0,
+      "technology": 0,
+      "army": 0,
+      "investment": 239,
+      "navy": 21
+    },
+    "blockedAfter": {
+      "navalOperations": 0,
+      "diplomacy": 1,
+      "operations": 0,
+      "tax": 0,
+      "politics": 4,
+      "budget": 0,
+      "debt": 0,
+      "construction": 0,
+      "trade": 0,
+      "technology": 0,
+      "army": 0,
+      "investment": 0,
+      "navy": 21
+    }
+  },
+  {
+    "ai": "adaptive",
+    "seed": 1790,
+    "unchanged": {
+      "annualCensus": true,
+      "timeline": true,
+      "outcome": true
+    },
+    "final": {
+      "digest": "ffd634d69b2564613dcc483ac5897e5a569c7151eda4b9cf5db1a6523a532e6d",
+      "seconds": 343.139080884,
+      "batchP95ms": 609.758754999988,
+      "maxSaveBytes": 3107948
+    },
+    "beforeWorkerSha256": "e4eb44ff373389549b82b33f755cabe126b3952012e8f2b6943170de4797d3ab",
+    "afterWorkerSha256": "fca95469fbe0e699e6fac02511688e7cf46cdc8e3792985acae6a92a6196c638",
+    "blockedBefore": {
+      "navalOperations": 0,
+      "diplomacy": 0,
+      "operations": 0,
+      "tax": 557,
+      "politics": 4,
+      "budget": 142,
+      "debt": 0,
+      "construction": 61858,
+      "trade": 0,
+      "technology": 0,
+      "army": 0,
+      "investment": 238
+    },
+    "blockedAfter": {
+      "navalOperations": 0,
+      "diplomacy": 0,
+      "operations": 0,
+      "tax": 0,
+      "politics": 4,
+      "budget": 0,
+      "debt": 0,
+      "construction": 0,
+      "trade": 0,
+      "technology": 0,
+      "army": 0,
+      "investment": 0
+    }
+  },
+  {
+    "ai": "adaptive",
+    "seed": 1791,
+    "unchanged": {
+      "annualCensus": true,
+      "timeline": true,
+      "outcome": true
+    },
+    "final": {
+      "digest": "e866e684456c445e8eb4275a3dbec25ed2b5c49abd6070b7e0ae7b05649c5dd1",
+      "seconds": 193.982911221,
+      "batchP95ms": 243.8463319999937,
+      "maxSaveBytes": 3110449
+    },
+    "beforeWorkerSha256": "e4eb44ff373389549b82b33f755cabe126b3952012e8f2b6943170de4797d3ab",
+    "afterWorkerSha256": "fca95469fbe0e699e6fac02511688e7cf46cdc8e3792985acae6a92a6196c638",
+    "blockedBefore": {
+      "navalOperations": 0,
+      "diplomacy": 0,
+      "operations": 0,
+      "tax": 557,
+      "politics": 2,
+      "budget": 140,
+      "debt": 0,
+      "construction": 62057,
+      "trade": 0,
+      "technology": 0,
+      "army": 0,
+      "investment": 246
+    },
+    "blockedAfter": {
+      "navalOperations": 0,
+      "diplomacy": 0,
+      "operations": 0,
+      "tax": 0,
+      "politics": 2,
+      "budget": 0,
+      "debt": 0,
+      "construction": 0,
+      "trade": 0,
+      "technology": 0,
+      "army": 0,
+      "investment": 0
+    }
+  }
+]
