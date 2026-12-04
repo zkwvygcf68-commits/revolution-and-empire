@@ -1,0 +1,77 @@
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs
+
+✔ tests/phase1.test.mjs (67611.288831ms)
+✔ tests/phase10.test.mjs (56525.367072ms)
+✔ tests/phase2.test.mjs (29244.900881ms)
+✔ tests/phase3.test.mjs (77733.865851ms)
+✔ tests/phase4.test.mjs (23380.974729ms)
+✔ tests/phase5.test.mjs (14709.933045ms)
+✔ tests/phase6.test.mjs (19892.846683ms)
+✔ tests/phase7.test.mjs (21609.483658ms)
+✔ tests/phase8.test.mjs (8696.598218ms)
+✔ tests/phase9.test.mjs (35923.419077ms)
+✔ tests/regression.test.mjs (19148.286295ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 374561.490328
+
+Phase 10固有試験
+✔ 資金不足を支払い停止として記録し、未払いを繰り越す (22507.802031ms)
+✔ 国内と外国の借款には対応する預金と貸し手の資金移動がある (656.279684ms)
+✔ 政府の基礎収支が改善すれば交渉・返済条件の変更・再建へ進める (15377.71085ms)
+✔ 配分削減は現金支出を抑え、徴税と軍の維持能力にも影響する (2127.326938ms)
+✔ 紙幣発行と回収、国有財産の払い下げと保存再開を記帳する (3077.567702ms)
+✔ ポルトガルは初期90日で首都を維持し、民間食料不足を解消する (10064.283589ms)
+✔ 部分委任中の大口借り入れは承認前に実行されない (341.667679ms)
+✔ AIは直接操作中の貸し手から公債資金を引き出せない (282.942875ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 54506.231202
+
+Chromium 156.0.8078.79（Playwright）
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (8236.332531ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (5106.380023ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (6072.321423ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (4910.989215ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (14787.417217ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (9917.953343ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (8592.85161ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (7085.67358ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (5887.432582ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (4405.024366ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (10203.889622ms)
+✔ a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate (5192.320723ms)
+✔ portrait tutorial, difficulty, statistics and automatic saves use the live worker (6646.392814ms)
+✔ portrait saves independent slots and validates exports before importing (7251.12825ms)
+✔ portrait can find an army, inspect a route and issue a movement order (5093.625321ms)
+✔ portrait spectator can browse a nation and take control without resetting the campaign (9150.49912ms)
+✔ portrait partial delegation submits only the configured fields and returns to direct control (5147.878722ms)
+✔ portrait fiscal panel previews and applies a funding change and displays fiscal statistics (5220.913183ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 129286.688824
+
+公開HTMLのWorkerを実行
+Published Worker f347ac20228b9b3b2114eebd906cc3fe391e88719c83ffb6eb684d20b9478933
+Verified budget quote, applied change, save version 15.

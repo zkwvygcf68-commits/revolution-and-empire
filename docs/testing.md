@@ -7,3 +7,10 @@
 - 長期監査は毎年、全国家の国庫、在庫、債務、人口、軍、領土、政府、技術、戦争を保存する。財政と在庫の保存式を検証し、終了時に時刻、スナップショットのSHA-256、バッチp95、最大セーブサイズを記録する。短期の能動的な命令試験、開始時に命令だけを実行する試験、27年の継続意思決定試験は実施条件を明記する。
 
 将来の監査では海軍と陸軍の個別輸送台帳、国家移転、政体と人物の条件、複数難易度、継続戦略エージェント、主要リリース前の100試行規模を追加します。Phase 9で実際に実行した条件は [監査結果](audit/phase9.md) に記載します。
+
+## Phase 10
+
+- `npm run test:phase10` は財政台帳、支払い停止・再建、貸し手との資金移動、予算の副作用、紙幣・財産、引受権限、保存再開を検証します。
+- `node tests/phase10/opening.mjs docs/audit/phase10-opening.json` は2つのAIと2つのシードで開始90日の国庫、債務、食料・政府を記録します。
+- `npm run audit:phase10 -- --ai historical --seed 1790 --out /tmp/phase10-historical-1790.json` は既存の公開Worker実行基盤を使って全27年を検証します。v15では未払いの繰り越しと外国の債権元本も年度末に照合します。
+- `git show c2a989c:index.html > /tmp/phase9-public.html` と `node tests/phase10/migrate.mjs /tmp/phase9-public.html` で、旧公開物が作ったv14セーブを実際に再開します。

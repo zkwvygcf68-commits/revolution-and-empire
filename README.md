@@ -78,3 +78,7 @@ npm run test:browser
 - [実装・監査・長期試験](docs/audit/phase9.md)
 - [委任権限とAIの記録](docs/ai-design.md)
 - [Phase 10 財政再建の設計](docs/economy-design.md)
+
+## Phase 10
+
+全期間キャンペーンの「財政・徴兵 → 国家予算・財政再建」で、予算配分、徴税、資金調達、債権者交渉、復員や財産売却を扱えます。[財政再建の監査](docs/audit/phase10.md) · [ポルトガルでプレイ](https://zkwvygcf68-commits.github.io/revolution-and-empire/?scenario=grand&nation=pt)
