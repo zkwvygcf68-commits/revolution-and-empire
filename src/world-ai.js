@@ -1,7 +1,9 @@
+import { withNationalContext } from './national-contexts.js';
+import { hasBarracks, quoteNationalConstruction } from './construction.js';
 import { HOUR_MS } from './world.js';
 import { nationalAccount, nationalWar } from './nations.js';
 import { bilateral, worldCountryName, worldDay, worldDecision } from './relations.js';
-import { executeWorldOrder } from './world-orders.js';
+import { aiControls, issueAiOrder } from './governance.js';
 import { planNationalImports } from './maritime.js';
 import { congressWars } from './congress.js';
 import { commandInstitution, refreshInstitutions } from './institutions.js';
@@ -45,28 +47,27 @@ function considerAllianceCall(world, war, strength) {
   if (war.id !== (war.conflictId ?? war.id)) return;
   const defender = war.defender;
   const aggressor = war.attacker;
-  const player = world.military.playerCountryId;
   for (const ally of Object.keys(world.nations.profiles)) {
-    if (ally === player || ally === aggressor || (strength[ally] ?? 0) < 3500 || world.nations.states[ally].credit < 30) continue;
+    if (!aiControls(world, ally, 'diplomacy') || ally === aggressor || (strength[ally] ?? 0) < 3500 || world.nations.states[ally].credit < 30) continue;
     const relation = bilateral(world, ally, aggressor);
     if (relation.war || relation.alliance || nationalWar(world, ally)) continue;
     const pact = bilateral(world, ally, defender);
     if (!pact?.alliance && !pact?.guarantees?.includes(ally) && pact?.protector !== ally) continue;
-    executeWorldOrder(world, ally, { type: 'join-war', warId: war.id });
+    issueAiOrder(world, ally, { type: 'join-war', warId: war.id }, { goal: '同盟国の防衛', military: { strength: Math.round(strength[ally]) },
+      diplomatic: { defender, aggressor }, reason: '防衛上の約束があり、自軍と信用が参戦基準を満たしています。' });
   }
 }
 
 function advanceWorldDiplomacy(world) {
-  const player = world.military.playerCountryId;
   const week = weeksFromOpening(world);
   const historical = world.strategy.mode === 'historical';
   const strength = nationalStrength(world);
   const changes = [];
   for (const group of congressWars(world).values()) {
     const participants = group.camps.flatMap(camp => [...camp]);
-    if (group.pairs.length < 2 || participants.includes(player) || !group.pairs.every(pair => meetPeaceConditions(world, pair, strength))) continue;
+    if (group.pairs.length < 2 || participants.some(id => !aiControls(world, id, 'diplomacy')) || !group.pairs.every(pair => meetPeaceConditions(world, pair, strength))) continue;
     const host = [...participants].sort((a, b) => world.nations.states[a].fatigue - world.nations.states[b].fatigue)[0];
-    const result = executeWorldOrder(world, host, { type: 'congress', warId: group.id, clauses: [] });
+    const result = issueAiOrder(world, host, { type: 'congress', warId: group.id, clauses: [] });
     if (result.territory) changes.push(...result.territory);
   }
   for (const pair of Object.values(world.relations.pairs)) {
@@ -74,16 +75,18 @@ function advanceWorldDiplomacy(world) {
     if (world.time.timestamp - pair.war.since < 28 * 24 * HOUR_MS) considerAllianceCall(world, pair.war, strength);
     const peace = meetPeaceConditions(world, pair, strength);
     if (!peace) continue;
-    if (pair.countries.includes(player)) {
+    const human = pair.countries.find(id => !aiControls(world, id, 'diplomacy'));
+    if (human) {
       if (!pair.war.offer) {
         pair.war.offer = true;
-        const opponent = pair.countries.find(id => id !== player);
-        worldDecision(world, 'peace-offer', [opponent, player], worldCountryName(world, opponent) + 'が白紙講和を提案。' + peace.reason);
+        const opponent = pair.countries.find(id => id !== human);
+        worldDecision(world, 'peace-offer', [opponent, human], worldCountryName(world, opponent) + 'が白紙講和を提案。' + peace.reason);
         world.diplomacy.revision++;
       }
       continue;
     }
-    const result = executeWorldOrder(world, peace.actor, peace);
+    const result = issueAiOrder(world, peace.actor, peace, { goal: '戦費を抑えて講和する',
+      reason: peace.reason, military: { attacker: Math.round(strength[peace.actor] ?? 0), opponent: Math.round(strength[peace.target] ?? 0) } });
     if (result.territory) changes.push(...result.territory);
   }
   // Profiles express standing strategic interests. The decision still requires credit,
@@ -95,10 +98,10 @@ function advanceWorldDiplomacy(world) {
     const actor = goal.aggressor;
     const target = actor === a ? b : a;
     const origin = world.nations.states[actor];
-    if (actor === player) continue;
+    if (!aiControls(world, actor, 'diplomacy')) continue;
     if (!goal.earliest) {
-      if (target !== player && week > 1 && relation.opinion >= 24 && origin.credit >= 35) {
-        executeWorldOrder(world, actor, { type: 'alliance', target, reason: `友好度${relation.opinion}、国家信用${Math.round(origin.credit)}。` });
+      if (aiControls(world, target, 'diplomacy') && week > 1 && relation.opinion >= 24 && origin.credit >= 35) {
+        issueAiOrder(world, actor, { type: 'alliance', target, reason: `友好度${relation.opinion}、国家信用${Math.round(origin.credit)}。` });
       }
       continue;
     }
@@ -111,49 +114,91 @@ function advanceWorldDiplomacy(world) {
       (relation.lastPeace ? 12 : 0) - (1 - supply) * 29 - origin.fatigue * .55 +
       diplomacyVariation(world.relations.seed, actor + target, week);
     if (score < 52 || supply < .48 || ratio < .58 || rivals.government.status === 'annexed') continue;
-    const result = executeWorldOrder(world, actor, { type: 'war', target, reason: `${goal.motive}。判断 ${Math.round(score)}、信用 ${Math.round(origin.credit)}。` });
-    if (!result.error) considerAllianceCall(world, relation.war, strength);
+    const result = issueAiOrder(world, actor, { type: 'war', target }, { goal: goal.motive,
+      choices: [{ action: '宣戦', score: Math.round(score) }, { action: '軍事的現状維持', score: 52 }],
+      military: { ratio, supply }, diplomatic: { target, opinion: relation.opinion, alert: relation.balanceAlarm },
+      reason: `${goal.motive}。宣戦評価 ${Math.round(score)}、必要値52。` });
+    if (!result.error && !result.pending) considerAllianceCall(world, relation.war, strength);
   }
   return changes;
 }
 
 function planAlliedAid(world) {
   for (const [actor, allies] of world.military.alliances) {
-    if (actor === world.military.playerCountryId || !allies.size) continue;
+    if (!aiControls(world, actor, 'budget') || !allies.size) continue;
     for (const target of allies) {
       if (!nationalWar(world, target)) continue;
-      const result = executeWorldOrder(world, actor, { type: 'aid', target });
+      const result = issueAiOrder(world, actor, { type: 'aid', target });
       if (!result.error) break;
     }
   }
 }
 
 function planDomesticAi(world) {
-  refreshInstitutions(world);
+  refreshInstitutions(world, !world.governance?.shared);
   const player = world.military.playerCountryId;
   for (const [id, state] of Object.entries(world.nations.states)) {
-    if (id === player || id === 'rev' || !state.government.seat || !state.budget) continue;
+    if ((!world.governance?.shared && id === player) || id === 'rev' || !state.government.seat || !state.budget || world.military.rebelOwners?.has(id)) continue;
     const account = nationalAccount(world, id);
-    if (id !== 'fr' && state.regime === 'royal') {
+    if (aiControls(world, id, 'politics') && id !== 'fr' && state.regime === 'royal') {
       const crisis = state.government.legitimacy < 39 && (state.budget.life < 52 || state.government.lostAt !== null);
       state.constitutionalCrisis = crisis ? (state.constitutionalCrisis ?? 0) + 28 : 0;
-      if (state.constitutionalCrisis >= 168) executeWorldOrder(world, id, { type: 'constitutional-reform' });
+      if (state.constitutionalCrisis >= 168) issueAiOrder(world, id, { type: 'constitutional-reform' });
     }
-    if (state.budget.net < 0 && state.taxReform < 1.15) {
-      executeWorldOrder(world, id, { type: 'fiscal-reform' });
+    if (aiControls(world, id, 'tax') && state.budget.net < 0 && state.taxReform < 1.15 &&
+        (!world.governance?.shared || world.time.timestamp >= (state.nextFiscalReform ?? -Infinity))) {
+      issueAiOrder(world, id, { type: 'fiscal-reform' });
     }
-    if (account.treasury > 85000 && state.credit > 52) {
+    if (aiControls(world, id, 'politics') && account.treasury > 85000 && state.credit > 52) {
       const law = state.budget.net < 0 ? 'equal-tax' : state.budget.life < 60 ? 'land-tenure' :
         ['constitutional', 'republic', 'directory'].includes(state.regime) ? 'franchise' : null;
-      if (law) commandInstitution(world, id, { action: 'enact', law });
+      if (law && !world.institutions[id].laws[law]) {
+        if (world.governance?.shared) issueAiOrder(world, id, { type: 'institution', action: 'enact', law },
+          { goal: '歳入または生活水準の改善', reason: '施行費を確保し、現状に即した法案を選択。' });
+        else commandInstitution(world, id, { action: 'enact', law });
+      }
     }
-    if (account.treasury > Math.max(62000, state.budget.spending * 32) && state.credit > 45) {
+    if (aiControls(world, id, 'construction') && account.treasury > Math.max(62000, state.budget.spending * 32) && state.credit > 45) {
       const inventory = state.inventories.food;
       const projectType = inventory && inventory.produced < inventory.demand ? 'farm' : 'mine';
-      for (const area of world.territory) {
+      let candidates = world.territory;
+      if (world.governance?.shared) {
+        const queues = world.nationalContexts[id]?.construction.current;
+        if (queues && [...queues.values()].filter(row => row.remaining && !row.private).length >= 2) continue;
+        candidates = candidates.filter(area => area.ownerId === id && area.controllerId === id &&
+          withNationalContext(world, id, () => quoteNationalConstruction(world, id, { provinceId: area.id, projectType })?.cost));
+      }
+      for (const area of candidates) {
         if (area.ownerId !== id || area.controllerId !== id) continue;
-        const result = executeWorldOrder(world, id, { type: 'build', provinceId: area.id, projectType });
+        const result = issueAiOrder(world, id, { type: 'build', provinceId: area.id, projectType });
         if (!result.error) break;
+      }
+    }
+    if (!world.governance?.shared || !world.nationalContexts[id]) continue;
+    if (aiControls(world, id, 'budget')) {
+      const distressed = state.budget.net < 0 && account.treasury < state.budget.spending * 28;
+      const recovery = state.budget.net > 0 && account.treasury > state.budget.spending * 65 && state.credit >= 40;
+      const policy = state.budgetPolicy ?? 'regular';
+      if ((distressed && policy === 'regular') || (recovery && policy === 'retrenchment')) {
+        issueAiOrder(world, id, { type: 'budget-policy', policy: distressed ? 'retrenchment' : 'regular' }, {
+          goal: '行政と公共投資を維持できる予算',
+          reason: distressed ? '財政赤字と資金不足を受け、宮廷費と公共事業を縮小。公共工事の同時施工枠が減少します。' :
+            '黒字・国庫の回復・信用を確認し、通常予算に復帰。',
+        });
+      }
+    }
+    if (aiControls(world, id, 'debt') && state.budget.net < 0 && account.treasury < state.budget.spending * 15 && state.credit >= 26) {
+      const limit = Math.min(120000, Math.max(5000, Math.ceil(-state.budget.net * 30 / 5000) * 5000));
+      if (state.aiBorrowingLimit !== Math.floor(limit / 30)) issueAiOrder(world, id, { type: 'debt-policy', limit },
+        { goal: '短期の資金繰り', reason: '赤字と国庫残高を基に今後30日の公債枠を設定。' });
+    }
+    if (aiControls(world, id, 'army') && nationalWar(world, id) && state.soldiers < 2000 &&
+        account.treasury > state.budget.spending * 30 && state.credit >= 35) {
+      const site = world.territory.find(row => row.ownerId === id && row.controllerId === id &&
+        withNationalContext(world, id, () => hasBarracks(world, row.id)));
+      if (site && ![...world.nationalContexts[id].formation.jobs.values()].some(row => row.completedAt === null)) {
+        issueAiOrder(world, id, { type: 'raise', amount: 1200, provinceId: site.id },
+          { goal: '本土防衛軍の再建', reason: '戦時の兵力不足に対して、自国兵舎で新軍を訓練。' });
       }
     }
   }

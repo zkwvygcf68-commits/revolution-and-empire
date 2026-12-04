@@ -1,3 +1,4 @@
+import { noteWorldTimeline } from './governance.js';
 import { notifyCampaign } from './quality.js';
 import { populationView, reconcilePopulation, removeRegionalPopulation, shiftProvincePopulation, updatePopulationPolitics } from './population.js';
 import { cabinetModifier, institutionalUnrest } from './institutions.js';
@@ -39,7 +40,7 @@ export function setupSociety(world, definition) {
       provinces.add(id);
     }
     const pops = Object.entries(region.population).map(([id, size]) => {
-      if (!types.has(id) || !Number.isSafeInteger(size) || size <= 0) throw new Error('人口集団の定義が無効です。');
+      if (!types.has(id) || !Number.isSafeInteger(size) || size < (definition.allowUnfounded ? 0 : 1)) throw new Error('人口集団の定義が無効です。');
       population += size;
       const starting = region.initial + ({ farmers: 1, workers: 4, merchants: -2, notables: -10 }[id] ?? 0);
       return { id, initial: size, size, drafted: 0, volunteers: 0, anger: starting };
@@ -89,7 +90,7 @@ function causes(world, region, pop, price) {
     law: tax.pressure[pop.id] + rights.pressure[pop.id] + institutionalUnrest(world, world.military.playerCountryId, pop.id),
     backlash: region.backlash,
     jobs: world.industryRules ? Math.max(0, (world.nations.states[world.military.playerCountryId].industry?.unemployment ?? 0) / Math.max(1, economy.account.civilianWorkers) - .055) * 10 : 0,
-    war: (world.diplomacy?.frenchFatigue ?? 0) * .09,
+    war: ((world.governance?.shared ? world.nations.states[society.definition.countryId].fatigue : world.diplomacy?.frenchFatigue) ?? 0) * .09,
   };
 }
 
@@ -116,7 +117,7 @@ function startRebellion(world, region) {
   if (military.independentRevolution || military.territory.get(rebelBase)?.controllerId !== society.definition.countryId) return;
   const split = world.nations ? establishRevolution(world, region) : null;
   if (world.nations && !split) return;
-  const armyId = `rebel-${id}-${++society.nextRebel}`;
+  const armyId = `rebel-${world.governance?.shared ? society.definition.countryId + '-' : ''}${id}-${++society.nextRebel}`;
   raiseRebelArmy(world, {
     id: armyId, name: `${name}革命軍`, countryId: society.definition.rebelCountryId,
     provinceId: rebelBase, soldiers: split?.soldiers ?? rebelSoldiers, generalId: society.definition.rebelGeneralId,
@@ -133,7 +134,7 @@ function revolutionaryTerms(world) {
   if (!world.nations || !world.society.civilWar || world.military.independentRevolution) return undefined;
   const { military, society } = world;
   const player = military.playerCountryId;
-  const revolution = world.nations.states.rev;
+  const revolution = world.nations.states[military.internalEnemyId];
   const areas = world.territory.filter(area => area.ownerId === player && area.controllerId === military.internalEnemyId);
   const capital = world.nations.states[player].government.capital;
   const fight = [...military.battles.values()].some(battle => battle.endedAt === null &&
@@ -156,7 +157,7 @@ export function settleRevolutionAccord(world, action) {
   if (terms[action]) return { error: terms[action] };
   const { military, society } = world;
   const player = military.playerCountryId;
-  const revolution = world.nations.states.rev;
+  const revolution = world.nations.states[military.internalEnemyId];
   const changed = terms.areas;
   if (action === 'unity') {
     if (!fundPublicPolicy(world, { cost: 18000 })) return { error: '再建費18,000が不足しています。' };
@@ -179,6 +180,7 @@ export function settleRevolutionAccord(world, action) {
     const seat = changed.find(area => area.id === revolution.government.seat)?.id ?? changed[0].id;
     Object.assign(revolution.government, { status: 'independent', capital: seat, seat, administration: .8 });
     military.independentRevolution = true;
+    military.independentRebels?.add(military.internalEnemyId);
     for (const army of military.troops.values()) {
       if (army.countryId === military.internalEnemyId || army.order?.legs.some(edge => changed.some(area => area.id === edge.to))) army.order = null;
     }
@@ -275,11 +277,13 @@ function resolveRevolution(world) {
     Object.assign(army, { countryId: military.playerCountryId, generalId: null, order: null });
   }
   // Control is emitted to the map by the Worker on this same tick.
-  world.revolutionControl = rebelTerritories;
+  world.revolutionControl = [...(world.revolutionControl ?? []), ...rebelTerritories];
   for (const area of rebelTerritories) area.controllerId = military.playerCountryId;
   closeRevolution(world);
   society.civilWar = false;
   nation.revolution = { at: time.timestamp, previousRegime: nation.regime };
+  noteWorldTimeline(world, { kind: 'revolution', countries: [military.playerCountryId],
+    detail: '革命政府が旧政権を継承。', timestamp: time.timestamp });
   nation.regime = 'republic';
   transitionNationalPolitics(world, 'republic');
   world.politics.legitimacy = 52;
@@ -385,6 +389,10 @@ function policyCost(world, region, action, lawKey) {
   const until = action === 'concession' ? region.concessionUntil : region.suppressionUntil;
   if (day < until) return { error: `再実施まで ${until - day} 日。` };
   return { ...definition[action] };
+}
+
+export function quoteSocialPolicy(world, order) {
+  return policyCost(world, world.society.regions.get(order.regionId), order.action, order.lawKey);
 }
 
 export function enactSocialPolicy(world, { regionId, action, lawKey }) {

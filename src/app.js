@@ -1,3 +1,4 @@
+import { mountWorldPanel } from './governance-ui.js';
 import { mountPortraitNavigation, mountPlayTools } from './play-ui.js';
 import { createMap } from './map.js';
 import { createArmyPanel } from './army-ui.js';
@@ -357,6 +358,7 @@ async function start() {
   let maritimePanel;
   let campaignPanel;
   let playTools;
+  let worldPanel;
   worker.addEventListener('message', ({ data }) => {
     if (data.type === 'ready') {
       try {
@@ -386,6 +388,7 @@ async function start() {
         byId('load-status').hidden = true;
         campaignPanel = createCampaignPanel(data, launch, send);
         playTools = mountPlayTools(data, launch, send, navigate, campaignPanel.setAutosave);
+        if (data.governance) worldPanel = mountWorldPanel(data, send, navigate);
         if (document.hidden) worker.postMessage({ type: 'pause' });
       } catch (error) {
         showError(error.message);
@@ -424,6 +427,8 @@ async function start() {
     } else if (data.type === 'error') {
       showError(data.message);
     }
+    if (data.type === 'territory-update') updateMap?.(data);
+    worldPanel?.update(data);
     politicsPanel?.update(data);
     strategyPanel?.update(data);
     maritimePanel?.update(data);
@@ -450,7 +455,7 @@ async function start() {
     }
   });
   window.addEventListener('pagehide', () => worker.postMessage({ type: 'pause' }));
-  worker.postMessage({ type: 'start-campaign', mode: launch.mode, save: launch.save, seed: launch.seed });
+  worker.postMessage({ type: 'start-campaign', mode: launch.mode, save: launch.save, seed: launch.seed, control: launch.control, observe: launch.observe });
 }
 
 start().catch(error => showError(error.message));

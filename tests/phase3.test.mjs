@@ -129,7 +129,7 @@ test('a v7 migration adds census and product stocks while retaining the old bala
   }
   const resumed = await open('at', legacy);
   assert.ok(resumed.ready.restored);
-  assert.equal(resumed.snapshot().version, 13);
+  assert.equal(resumed.snapshot().version, 14);
   assert.ok(resumed.ready.economy.account.iron > 0);
   for (const good of previousGoods) assert.equal(resumed.ready.economy.account[good], legacy.economy.account[good]);
   assert.deepEqual(resumed.snapshot().territory, legacy.territory);

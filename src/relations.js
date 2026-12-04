@@ -1,3 +1,4 @@
+import { aiControls, localPresentation, noteWorldTimeline } from './governance.js';
 import { notifyCampaign } from './quality.js';
 import { initializeLandArmy } from './landforces.js';
 import { shiftProvincePopulation } from './population.js';
@@ -36,6 +37,8 @@ export function bilateral(world, a, b) {
 
 export function areHostile(military, a, b) {
   if (a === b) return false;
+  if (military.rebelOwners?.has(a)) return military.rebelOwners.get(a) === b && !military.independentRebels.has(a);
+  if (military.rebelOwners?.has(b)) return military.rebelOwners.get(b) === a && !military.independentRebels.has(b);
   if (military.independentRevolution && [a, b].includes(military.internalEnemyId)) return false;
   if (military.hostilities && a !== military.internalEnemyId && b !== military.internalEnemyId) {
     return military.hostilities.get(a)?.has(b) === true;
@@ -48,7 +51,7 @@ export function areAllied(military, a, b) {
   return a === b || military.alliances?.get(a)?.has(b) === true;
 }
 
-export function synchronizeRelations(world) {
+export function synchronizeRelations(world, refreshTreasury = true) {
   const { military, relations, diplomacy } = world;
   for (const countries of military.hostilities.values()) countries.clear();
   for (const allies of military.alliances.values()) allies.clear();
@@ -69,9 +72,9 @@ export function synchronizeRelations(world) {
   military.enemies = new Set([...(military.independentRevolution ? [] : [military.internalEnemyId]), ...military.hostilities.get(player)]);
   for (const [id, row] of diplomacy.nations) {
     const pair = bilateral(world, player, id);
-    row.atWar = Boolean(pair.war);
-    row.truceUntil = pair.truce ?? worldDay(Date.parse(world.definitions.scenario.start));
-    row.treasury = nationalAccount(world, id).treasury;
+    row.atWar = Boolean(pair?.war);
+    row.truceUntil = pair?.truce ?? worldDay(Date.parse(world.definitions.scenario.start));
+    if (refreshTreasury) row.treasury = nationalAccount(world, id).treasury;
   }
   diplomacy.revision++;
   world.maritime?.supplyCache.clear();
@@ -80,10 +83,11 @@ export function synchronizeRelations(world) {
 export function worldDecision(world, kind, countries, detail) {
   const state = world.relations;
   const event = { kind, countries, detail, timestamp: world.time.timestamp };
+  noteWorldTimeline(world, event);
   state.counts[kind] = (state.counts[kind] ?? 0) + 1;
   state.events.unshift(event);
   state.events.length = Math.min(48, state.events.length);
-  if (['war', 'peace', 'alliance'].includes(kind) && countries.includes(world.military.playerCountryId)) {
+  if (localPresentation(world) && ['war', 'peace', 'alliance'].includes(kind) && countries.includes(world.military.playerCountryId)) {
     const titles = { war: '開戦', peace: '講和', alliance: '防衛同盟' };
     if (kind === 'war' || kind === 'peace') {
       notifyCampaign(world, 'diplomacy', titles[kind], detail, kind === 'war' && countries[0] !== world.military.playerCountryId);
@@ -180,7 +184,7 @@ export function applyRelationCommand(world, actor, order) {
     row.dynasty = false;
     row.opinion = Math.min(-45, row.opinion);
     for (const id of row.countries) {
-      if (id === world.military.playerCountryId ||
+      if (!(!world.governance?.shared && id !== world.military.playerCountryId) ||
           [...world.military.troops.values()].some(army => army.countryId === id && army.soldiers > 0)) continue;
       const seat = world.nations.states[id].government.seat;
       if (!seat || world.military.territory.get(seat).controllerId !== id) continue;

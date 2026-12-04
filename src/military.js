@@ -1,3 +1,4 @@
+import { aiControls, issueAiOrder, localPresentation } from './governance.js';
 import { besiegedFort, fieldReadiness, initializeLandArmy, landArmyStats, landArmyView, landDay, loseArmyStores, progressSiege, readinessSpeed, recordLandLoss, spendBattleSupplies, sustainLandArmy } from './landforces.js';
 import { areAllied, areHostile } from './relations.js';
 import { executeWorldOrder } from './world-orders.js';
@@ -415,7 +416,7 @@ function teamAt(military, provinceId, battle, present = troopsAt(military, provi
 
 function encounterCountries(military, present) {
   const countries = [...new Set(present.map(army => army.countryId))].sort();
-  const player = military.playerCountryId;
+  const player = military.rebelOwners ? null : military.playerCountryId;
   const other = countries.find(id => areHostile(military, player, id));
   if (countries.includes(player) && other) return [player, other];
   for (const [index, id] of countries.entries()) {
@@ -481,7 +482,7 @@ function finishBattle(world, battle, winner, reason) {
       }
     }
   }
-  if (!battle.countries || battle.countries.includes(world.military.playerCountryId)) world.time.paused = true;
+  if ((!battle.countries || battle.countries.includes(world.military.playerCountryId)) && localPresentation(world) && world.governance?.mode !== 'delegated') world.time.paused = true;
 }
 
 function resolveBattle(world, battle, team) {
@@ -566,7 +567,7 @@ function meetArmies(world) {
 
       };
       military.battles.set(battle.id, battle);
-      if (!countries || countries.includes(military.playerCountryId)) time.paused = true;
+      if ((!countries || countries.includes(military.playerCountryId)) && localPresentation(world) && world.governance?.mode !== 'delegated') time.paused = true;
     }
     if (!battle) continue;
     for (const army of [...team.player, ...team.enemy]) {
@@ -652,8 +653,18 @@ function recoverMorale(world, hours = 1) {
 function planEnemyMovement(world) {
   const military = world.military;
   for (const army of military.troops.values()) {
-    const atWar = military.hostilities?.get(army.countryId)?.size || military.enemies.has(army.countryId);
-    if (!atWar || isPlayerArmy(world, army.id) || !army.soldiers || army.order || army.battleId || army.embarked) continue;
+    const faction = military.rebelOwners?.has(army.countryId);
+    const atWar = military.hostilities?.get(army.countryId)?.size || military.enemies.has(army.countryId) ||
+      faction && !military.independentRebels.has(army.countryId) ||
+      world.governance?.shared && world.nationalContexts[army.countryId] &&
+        world.nations.states[world.nationalContexts[army.countryId].rebelId].government.status !== 'inactive';
+    if (!atWar || !aiControls(world, army.countryId, 'operations') || !army.soldiers || army.order || army.battleId || army.embarked) continue;
+    if (faction) {
+      if (army.objectiveId && army.objectiveId !== army.provinceId && army.morale >= 46) {
+        issueMarch(world, army.id, army.objectiveId, HOUR_MS);
+      }
+      continue;
+    }
     if (world.nations && army.countryId !== military.internalEnemyId) {
       planNationalArmy(world, army);
       continue;
@@ -691,24 +702,30 @@ function planNationalArmy(world, army) {
       world.land.sieges[occupied.id]?.attacker === army.countryId) return;
   const stance = state.fatigue > 43 || state.credit < 24 ? 'defend' : 'advance';
   const hostileToArmy = id => areHostile(military, army.countryId, id);
-  const march = (unit, destinationId) => executeWorldOrder(world, unit.countryId, { type: 'move', armyId: unit.id, destinationId });
+  const march = (unit, destinationId, score = null) => issueAiOrder(world, unit.countryId,
+    { type: 'move', armyId: unit.id, destinationId }, { score, goal: '前線または支配地の確保', military: { supply, morale: unit.morale } });
   const supply = supplyAt(world, army).level;
   const province = military.territory.get(army.provinceId);
   if (army.morale < 43 || supply < 20) {
     const better = military.neighbors.get(army.provinceId).filter(edge => safeRetreat(military, army, edge.to))
       .map(edge => ({ edge, level: supplyAt(world, { ...army, provinceId: edge.to }).level }))
       .sort((a, b) => b.level - a.level)[0];
-    if (better?.level > supply + 4) beginRetreat(world, army, better.edge);
+    if (better?.level > supply + 4) {
+      if (world.governance?.shared) issueAiOrder(world, army.countryId,
+        { type: 'field-retreat', armyId: army.id, destinationId: better.edge.to },
+        { goal: '戦力の保全', score: better.level - supply, military: { supply, morale: army.morale } });
+      else beginRetreat(world, army, better.edge);
+    }
     return;
   }
   if (province.controllerId === army.countryId && supply >= 65 && army.soldiers < army.authorizedStrength * .75 &&
       state.credit >= 35 && state.account.treasury > 16000 && military.militaryHours % (7 * 24) === 0) {
-    executeWorldOrder(world, army.countryId, { type: 'reinforce', armyId: army.id });
+    issueAiOrder(world, army.countryId, { type: 'reinforce', armyId: army.id });
   }
   const capacity = army.soldiers * army.morale / 75 * (.85 + supply / 450) * fieldReadiness(world, army);
   const adjacent = military.neighbors.get(army.provinceId);
   const coalitionAllies = [...military.troops.values()].filter(unit =>
-    unit.countryId !== military.playerCountryId && areAllied(military, army.countryId, unit.countryId) &&
+    aiControls(world, unit.countryId, 'operations') && areAllied(military, army.countryId, unit.countryId) &&
     unit.soldiers && !unit.embarked && unit !== army);
   const presentStrength = coalitionAllies.filter(unit => unit.provinceId === army.provinceId && !unit.order)
     .reduce((sum, unit) => sum + unit.soldiers * unit.morale / 75, 0);
@@ -734,7 +751,7 @@ function planNationalArmy(world, army) {
             supplyAt(world, ally).level >= 35) march(ally, targets[0].target);
       }
     }
-    march(army, targets[0].target);
+    march(army, targets[0].target, targets[0].score);
     return;
   }
   if (stance === 'peace') return;
@@ -786,10 +803,19 @@ export function advanceArmies(world) {
   } else if (world.nations && !world.land && military.militaryHours % 24 === 0) applyCampaignAttrition(world);
   if (!world.land && (!world.nations || military.militaryHours % 6 === 0)) recoverMorale(world, world.nations ? 6 : 1);
   const planningInterval = world.nations ? 24 : 6;
-  if (military.militaryHours % planningInterval === 0 && !world.time.ended && !world.time.paused) {
+  if (military.militaryHours % planningInterval === 0 && !world.time.ended && (world.governance?.shared || !world.time.paused)) {
     planEnemyMovement(world);
   }
   return territory;
+}
+
+export function orderFieldRetreat(world, actor, order) {
+  const army = world.military.troops.get(order.armyId);
+  const edge = army && world.military.neighbors.get(army.provinceId).find(row => row.to === order.destinationId);
+  if (!army || army.countryId !== actor || !edge || army.order || army.battleId ||
+      !safeRetreat(world.military, army, edge.to)) return { error: '撤退できる経路がありません。' };
+  beginRetreat(world, army, edge);
+  return { title: '部隊を後退' };
 }
 
 export function isPlayerArmy(world, id) {

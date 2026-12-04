@@ -1,0 +1,89 @@
+import assert from 'node:assert/strict';
+import { writeFile } from 'node:fs/promises';
+import { arch, platform, availableParallelism } from 'node:os';
+import { parseArgs } from 'node:util';
+import { HOUR_MS, loadArtifact, openWorker, sha256 } from '../support/worker-harness.mjs';
+
+const { values } = parseArgs({ options: {
+  ai: { type: 'string', default: 'historical' }, seed: { type: 'string', default: '1790' },
+  out: { type: 'string' }, nation: { type: 'string', default: 'fr' }, artifact: { type: 'string' },
+  control: { type: 'string', default: 'spectator' },
+} });
+const { ai, out, control } = values;
+const seed = Number(values.seed);
+assert.ok(out && ['adaptive', 'historical'].includes(ai) && ['spectator', 'delegated', 'direct'].includes(control));
+assert.ok(Number.isSafeInteger(seed) && seed >= 0 && seed <= 0xffffffff);
+
+const started = performance.now();
+const artifact = await loadArtifact(values.artifact);
+const worker = await openWorker(artifact, { mode: control === 'spectator' ? 'grand-fr' : 'grand-' + values.nation,
+  control, observe: values.nation, seed });
+const years = [];
+let maxSaveBytes = 0;
+function census(snapshot) {
+  const countries = Object.fromEntries(Object.entries(snapshot.nationals)
+    .filter(([, row]) => row.government.status !== 'inactive').map(([id, row]) => {
+      const holdings = snapshot.territory.filter(area => area.ownerId === id);
+      const soldiers = snapshot.military.troops.filter(([, army]) => army.countryId === id).reduce((sum, [, army]) => sum + army.soldiers, 0);
+      for (const value of Object.values(row.account)) assert.ok(Number.isFinite(value) && value >= 0, id + ' stocks');
+      assert.ok(row.account.civilianWorkers <= row.account.civilianPopulation, id + ' workforce');
+      if (row.budget) {
+        const b = row.budget;
+        assert.equal(b.net, b.revenue - b.spending - b.investment, id + ' budget');
+        assert.equal(b.endingTreasury, b.startingTreasury + b.net + b.borrowing - b.repayment + b.unpaid, id + ' cash settlement');
+      }
+      for (const stock of Object.values(row.inventories)) {
+        assert.equal(stock.end, stock.start + stock.produced + stock.imports - stock.exports - stock.used - stock.spoilage - stock.discarded, id + ' goods settlement');
+        for (const key of ['start', 'produced', 'demand', 'end']) {
+          if (Object.hasOwn(stock, key)) assert.ok(Number.isFinite(stock[key]) && stock[key] >= 0, id + ' inventory ' + key);
+        }
+      }
+      return [id, { treasury: row.account.treasury, food: row.account.food, debt: row.debt, defaults: row.defaults,
+        population: row.account.civilianPopulation, soldiers, territory: holdings.length,
+        occupied: holdings.filter(area => area.controllerId !== id).length, government: row.government.status,
+        seat: row.government.seat, regime: row.regime, credit: row.credit, net: row.budget?.net,
+        research: snapshot.development.nations[id]?.completed }];
+    }));
+  const pairs = Object.values(snapshot.relations.pairs);
+  return { date: new Date(snapshot.time.timestamp).toISOString(), countries, openWars: pairs.filter(row => row.war).map(row => row.war),
+    counts: snapshot.relations.counts, history: snapshot.history.events };
+}
+
+worker.command({ type: 'strategy-ai-mode', mode: ai }, 'strategy-result');
+worker.command({ type: 'set-speed', speed: 2400 });
+worker.command({ type: 'toggle-pause' });
+const opening = worker.time.timestamp;
+const batches = [];
+let nextYear = Date.UTC(1790, 0, 1);
+while (!worker.time.ended) {
+  if (worker.time.paused) {
+    assert.equal(control, 'direct', 'Unexpected automatic pause in an autonomous world');
+    worker.command({ type: 'toggle-pause' });
+  }
+  const batch = performance.now();
+  worker.tick();
+  batches.push(performance.now() - batch);
+  if (worker.time.timestamp >= nextYear || worker.time.ended) {
+    const snapshot = worker.snapshot();
+    years.push(census(snapshot));
+    maxSaveBytes = Math.max(maxSaveBytes, Buffer.byteLength(JSON.stringify(snapshot)));
+    nextYear = Date.UTC(new Date(worker.time.timestamp).getUTCFullYear() + 1, 0, 1);
+    if (control === 'spectator') {
+      const candidates = worker.ready.governance.candidates;
+      worker.command({ type: 'governance-observe', country: candidates[years.length % candidates.length].id }, 'governance-state');
+    }
+    if (years.length % 5 === 0) console.error(ai, seed, years.at(-1).date);
+  }
+}
+const save = worker.snapshot();
+assert.equal((worker.time.timestamp - opening) / HOUR_MS, 236639);
+batches.sort((a, b) => a - b);
+const pick = rows => rows?.filter(row => ['war', 'peace', 'congress', 'historical-choice', 'revolution', 'colonial-independence'].includes(row.kind));
+await writeFile(out, JSON.stringify({ ai, seed, control, observed: values.nation, runtime: process.version,
+  platform: platform() + '/' + arch(), threads: availableParallelism(), workerSha256: artifact.workerSha256,
+  hours: (worker.time.timestamp - opening) / HOUR_MS, seconds: (performance.now() - started) / 1000,
+  batchP95ms: batches[Math.floor(batches.length * .95)], maxSaveBytes,
+  snapshotSha256: sha256(JSON.stringify(save)), years, outcome: save.campaign.outcome,
+  timeline: pick(save.governance?.timeline), aiTotals: save.governance?.totals,
+}, null, 2) + '\n');
+console.log(ai, seed, control, years.length, 'yearly samples');

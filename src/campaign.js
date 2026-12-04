@@ -1,3 +1,4 @@
+import { initializeGovernance } from './governance.js';
 import { setupQuality } from './quality.js';
 import { setupLandForces } from './landforces.js';
 import { expandOverseasDefinitions } from './overseas.js';
@@ -21,9 +22,18 @@ import { setupPolitics } from './politics.js';
 import { setupStrategy } from './strategy.js';
 import { setupMaritime } from './maritime.js';
 
-function grandDefinitions(definitions, player) {
+export function grandDefinitions(definitions, player, allowNational = false) {
   const { map, military, economy, society, construction, maritime, nations } = definitions;
-  const profile = maritime?.countries[player];
+  const demographic = nations.countries[player];
+  const foundation = allowNational && definitions.colonies?.jurisdictions.find(row => row.successor === player);
+  const capital = demographic?.capital ?? foundation?.port;
+  const regionsByState = maritime?.countries[player] ? [] : map.states.flatMap(state => {
+    const provinces = state.provinceIds.filter(id => map.provinces.some(row => row.id === id && (foundation ? row.stateId === foundation.state : row.ownerId === player)));
+    return provinces.length ? [[provinces.includes(capital) ? capital : provinces[0], state.name, provinces]] : [];
+  }).sort((a, b) => Number(b[0] === capital) - Number(a[0] === capital));
+  const profile = maritime?.countries[player] ?? (allowNational && capital ? { capital, regime: demographic.regime,
+    food: Math.round(demographic.population * 2.5), equipment: Math.ceil(demographic.population * .095),
+    barracks: foundation ? [] : [capital], regions: regionsByState, brief: '国の財政・軍備・外交を管理します。' } : null);
   if (!profile) throw new Error('プレイ国家が見つかりません。');
   const name = map.countries.find(country => country.id === player).short;
   const scenario = { ...map.scenario, id: 'grand-' + player, name: name + ' 1789–1815年',
@@ -37,7 +47,6 @@ function grandDefinitions(definitions, player) {
     population: index === 0 ? { farmers: 13000, workers: 19500, merchants: 5500, notables: 2000 }
       : { farmers: 17000, workers: 9000, merchants: 2900, notables: 1100 },
   })) : society.regions.map(region => ({ ...region, initial: region.initial - 9, baseline: region.baseline - 9 }));
-  const demographic = nations.countries[player];
   return { ...definitions, grand: profile, map: { ...map, scenario },
     military: { ...military, playerCountryId: player, enemyCountryIds: [], allowNeutralArmies: true,
       armies: [...military.armies, ...maritime.armies], generals: [...military.generals, ...maritime.generals],
@@ -51,8 +60,10 @@ function grandDefinitions(definitions, player) {
 }
 
 export function createCampaign(definitions, mode, seed) {
+  let grandSources;
   if (mode?.startsWith('grand-')) {
-    definitions = grandDefinitions(expandOverseasDefinitions(definitions), mode.slice(6));
+    grandSources = expandOverseasDefinitions(definitions);
+    definitions = grandDefinitions(grandSources, mode.slice(6), true);
     mode = '1789';
   }
   const { map, military, economy, society, construction, formation, diplomacy, politics, campaign, strategy, maritime, grand } = definitions;
@@ -97,6 +108,10 @@ export function createCampaign(definitions, mode, seed) {
     setupDevelopment(world, definitions.development);
   }
   setupQuality(world);
+  if (grand) {
+    world.grandSources = grandSources;
+    initializeGovernance(world, military.playerCountryId);
+  }
   if (short || grand) {
     world.campaign = { outcome: null, opening: campaignMeasures(world), journal: [], nextEntry: 0 };
     recordTurningPoint(world, grand ? '全期間キャンペーン開始' : directory ? '総裁政府の岐路' : republic ? '共和国が発足' : 'オーストリアと開戦',

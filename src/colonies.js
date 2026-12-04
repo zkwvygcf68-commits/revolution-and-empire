@@ -1,3 +1,4 @@
+import { localPresentation } from './governance.js';
 import { HOUR_MS } from './world.js';
 import { nationalAccount, mobilizeNationalArmy } from './nations.js';
 import { shiftProvincePopulation } from './population.js';
@@ -69,7 +70,7 @@ function colonyTransfer(world, rule, from, uprising) {
   worldDecision(world, 'colonial-independence', [from, successor], name + 'で' + worldCountryName(world, successor) +
     (uprising ? 'の独立勢力が蜂起しました。' : 'の独立を承認しました。'));
   world.economy.revision++;
-  if (from === world.military.playerCountryId && uprising) world.time.paused = true;
+  if (from === world.military.playerCountryId && uprising && localPresentation(world) && world.governance?.mode !== 'delegated') world.time.paused = true;
   return transferred;
 }
 

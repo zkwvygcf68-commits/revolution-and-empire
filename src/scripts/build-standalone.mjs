@@ -39,6 +39,9 @@ const workerCode = [
   await inlineModule('institutions.js'),
   await inlineModule('congress.js'),
   await inlineModule('world-orders.js'),
+  await inlineModule('governance.js'),
+  await inlineModule('national-contexts.js'),
+  await inlineModule('observation.js'),
   await inlineModule('world-ai.js'),
   await inlineModule('history.js'),
   await inlineModule('development.js'),
@@ -85,6 +88,7 @@ const bundle = [
   await inlineModule('maritime-ui.js'),
   await inlineModule('save-store.js'),
   await inlineModule('campaign-ui.js'),
+  await inlineModule('governance-ui.js'),
   app,
 ].join('\n');
 

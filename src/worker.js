@@ -1,3 +1,7 @@
+import { configureGovernance, governanceCommandDomain, aiControls, resolveAiApproval, takeWorldCountry } from './governance.js';
+import { enableNationalContexts, switchWorldActor, forNationalContexts } from './national-contexts.js';
+import { worldObservation } from './observation.js';
+import { updatePopulationPolitics } from './population.js';
 import { configureQuality, notifyCampaign, qualityView, recordQualityStatistics } from './quality.js';
 import { advanceDevelopment } from './development.js';
 import { advanceLandOperations, commandOperation } from './operations.js';
@@ -31,6 +35,7 @@ let openingDefinitions;
 let openingMode;
 let openingSeed;
 let sentAlerts = -1;
+let observerId;
 
 function sendTime() {
   self.postMessage({ type: 'time', time: world.time });
@@ -50,9 +55,13 @@ function recordBattles() {
     if (battle.endedAt !== world.time.timestamp) continue;
     const playerId = world.military.playerCountryId;
     const player = world.definitions.countries.find(row => row.id === playerId).short;
+    if (world.governance?.shared && battle.countries) {
+      const winner = battle.winner ? battle.countries[battle.winner === 'player' ? 0 : 1] : null;
+      worldDecision(world, 'battle', battle.countries, `${provinceName(battle.provinceId)}の会戦。損失 ${battle.losses.player + battle.losses.enemy}人。${winner ? ' 勝者 ' + winner : ''}`);
+    }
     if (world.history?.people.napoleon && battle.countries && battle.winner) {
       const winner = battle.countries[battle.winner === 'player' ? 0 : 1];
-      if (winner === 'fr' && winner !== playerId && battle.armyIds.some(id =>
+      if (winner === 'fr' && (winner !== playerId || world.governance?.shared) && battle.armyIds.some(id =>
         world.military.troops.get(id)?.generalId === 'napoleon')) {
         const napoleon = world.history.people.napoleon;
         napoleon.influence = Math.min(100, napoleon.influence + 6);
@@ -60,11 +69,12 @@ function recordBattles() {
     }
     if (battle.countries && !battle.countries.includes(playerId)) {
       const names = battle.countries.map(id => world.definitions.countries.find(row => row.id === id).short);
-      worldDecision(world, 'battle', battle.countries, provinceName(battle.provinceId) + 'で' + names.join('と') +
+      if (!world.governance?.shared) worldDecision(world, 'battle', battle.countries, provinceName(battle.provinceId) + 'で' + names.join('と') +
         'が会戦。損失 ' + (battle.losses.player + battle.losses.enemy) + '。');
       continue;
     }
-    const outcome = battle.winner === 'player' ? player + '軍の勝利' : battle.winner === 'enemy' ? '敵軍の勝利' : '双方撤退';
+    const localWon = battle.winner && (!battle.countries ? battle.winner === 'player' : battle.countries[battle.winner === 'player' ? 0 : 1] === playerId);
+    const outcome = localWon ? player + '軍の勝利' : battle.winner ? '敵軍の勝利' : '双方撤退';
     notifyCampaign(world, 'battle', `${provinceName(battle.provinceId)}の会戦`, outcome);
     recordTurningPoint(world, `${provinceName(battle.provinceId)}の会戦`, outcome, battle.id);
     const merit = recognizeNapoleonVictory(world, battle);
@@ -87,8 +97,16 @@ function scheduleTick() {
     let building = false;
     let depotsChanged = false;
     for (let index = 0; index < batch && advanceHour(world); index++) {
-      if (world.time.timestamp % (24 * HOUR_MS) === 0) updateGovernments(world);
-      for (const event of advancePolitics(world)) recordTurningPoint(world, event.title, event.detail);
+      const daily = world.time.timestamp % (24 * HOUR_MS) === 0;
+      if (daily) updateGovernments(world);
+      if (daily && world.governance?.shared) forNationalContexts(world, id => {
+        if (!world.nations.states[id].government.capital) return;
+        for (const event of advancePolitics(world)) {
+          if (event.title.includes('選挙')) worldDecision(world, 'election', [id], event.title + '。' + event.detail);
+          recordTurningPoint(world, event.title, event.detail);
+        }
+      });
+      else for (const event of advancePolitics(world)) recordTurningPoint(world, event.title, event.detail);
       const previousSocialEvent = world.society.events[0];
       const previousDiplomaticEvent = world.diplomacy.events[0];
       for (const note of advanceHistory(world)) recordTurningPoint(world, note.title, note.detail);
@@ -97,19 +115,37 @@ function scheduleTick() {
         for (const note of advanceDevelopment(world)) recordTurningPoint(world, note.title, note.detail);
       }
       advanceEconomy(world);
-      if (world.time.timestamp % (24 * HOUR_MS) === 0) advancePopulation(world);
-      advanceSociety(world);
+      const previousCensus = world.population?.month;
+      if (daily) advancePopulation(world);
+      if (world.governance?.shared) {
+        if (daily) forNationalContexts(world, id => {
+          if (!world.nations.states[id].government.capital) return;
+          if (previousCensus !== world.population.month) updatePopulationPolitics(world);
+          advanceSociety(world);
+        });
+      } else advanceSociety(world);
       const territory = [...(world.revolutionControl ?? []), ...(world.overseasControl ?? []), ...advanceArmies(world)];
       world.revolutionControl = null;
       world.overseasControl = null;
       for (const row of territory) changed.set(row.id, row);
       if (territory.length) invalidateSeaControl(world);
       if (territory.length) updateGovernments(world);
-      reconcileSociety(world);
+      if (world.governance?.shared) {
+        if (daily || territory.length) forNationalContexts(world, () => reconcileSociety(world));
+      } else reconcileSociety(world);
       updateIndustryControl(world, territory);
       building ||= [...world.construction.current.values()].some(project => project.remaining > 0);
-      const completed = advanceConstruction(world);
-      advanceFormation(world);
+      let completed = false;
+      if (world.governance?.shared) forNationalContexts(world, () => {
+        if (daily || [...world.construction.current.values()].some(row => !row.goods && row.remaining > 0)) {
+          completed = advanceConstruction(world) || completed;
+        }
+        if ([...world.formation.jobs.values()].some(row => row.completedAt === null)) advanceFormation(world);
+      });
+      else {
+        completed = advanceConstruction(world);
+        advanceFormation(world);
+      }
       advanceLandOperations(world);
       const entered = advanceDiplomacy(world);
       const settled = advanceWorldAi(world);
@@ -159,7 +195,54 @@ self.onmessage = ({ data: command }) => {
   }
   if (!world) return;
   const { time } = world;
+  const domain = governanceCommandDomain(command);
+  if (domain && world.governance && aiControls(world, world.governance.actor, domain)) {
+    self.postMessage({ type: 'governance-denied', requestId: command.requestId, result: { error: 'この命令は現在AIが担当しています。' } });
+    return;
+  }
   switch (command.type) {
+    case 'governance-state':
+    case 'governance-observe':
+      if (command.type === 'governance-observe' && world.nations?.states[command.country]) observerId = command.country;
+      self.postMessage({ type: 'governance-state', view: worldObservation(world, observerId, command) });
+      return;
+    case 'governance-config': {
+      const result = configureGovernance(world, command);
+      self.postMessage({ type: 'governance-result', result, view: worldObservation(world, observerId) });
+      return;
+    }
+    case 'governance-approval': {
+      const result = resolveAiApproval(world, command.id, command.accepted);
+      if (result.territory?.length) {
+        updateGovernments(world);
+        updateIndustryControl(world, result.territory);
+        refreshConstructionSites(world);
+        invalidateSeaControl(world);
+      }
+      self.postMessage({ type: 'governance-result', result, view: worldObservation(world, observerId) });
+      if (result.territory?.length) self.postMessage({ type: 'territory-update', territory: result.territory });
+      return;
+    }
+    case 'governance-takeover': {
+      if (!world.nationalContexts?.[command.country] || !world.nations.states[command.country].government.seat || time.ended) {
+        self.postMessage({ type: 'governance-takeover', result: { error: '存続している国家を選んでください。' }, save: null });
+        return;
+      }
+      try {
+        const saved = JSON.parse(JSON.stringify(createSave(world)));
+        const candidate = restoreSession(openingDefinitions, world.definitions.scenario.id, openingSeed, saved);
+        const result = takeWorldCountry(candidate, command.country);
+        if (!result.error) {
+          time.paused = true;
+          clearTimeout(nextTick);
+          sendTime();
+        }
+        self.postMessage({ type: 'governance-takeover', result, save: result.error ? null : createSave(candidate) });
+      } catch (error) {
+        self.postMessage({ type: 'governance-takeover', result: { error: error.message }, save: null });
+      }
+      return;
+    }
     case 'save-campaign':
       self.postMessage({ type: 'campaign-save', requestId: command.requestId, save: createSave(world) });
       return;
@@ -174,8 +257,7 @@ self.onmessage = ({ data: command }) => {
     case 'validate-campaign-save': {
       let save = null;
       try {
-        const candidate = createCampaign(openingDefinitions, openingMode, openingSeed);
-        restoreSave(candidate, command.save);
+        const candidate = restoreSession(openingDefinitions, openingMode, openingSeed, command.save);
         validateRestoredWorld(candidate);
         save = createSave(candidate);
       } catch {
@@ -361,7 +443,9 @@ self.onmessage = ({ data: command }) => {
       }
       if (result.territory?.length) {
         updateGovernments(world);
-        reconcileSociety(world);
+        if (world.governance?.shared) {
+        if (daily || territory.length) forNationalContexts(world, () => reconcileSociety(world));
+      } else reconcileSociety(world);
         updateIndustryControl(world, result.territory);
       }
       const controlChanged = Boolean(result.territory?.length);
@@ -414,13 +498,26 @@ function validateRestoredWorld(candidate) {
   recordQualityStatistics(candidate, economyView(candidate));
 }
 
+function restoreSession(definitions, mode, seed, save) {
+  if (save?.scenarioId !== mode && !(save?.governance?.mode === 'spectator' && mode?.startsWith('grand-'))) {
+    throw Error('シナリオが一致しません。');
+  }
+  const candidate = createCampaign(definitions, save?.governance?.shared ? `grand-${save.governance.anchor}` : mode, seed);
+  if (save?.governance?.shared) {
+    enableNationalContexts(candidate);
+    if (save.governance.actor !== save.governance.anchor) switchWorldActor(candidate, save.governance.actor);
+  }
+  restoreSave(candidate, save);
+  return candidate;
+}
+
 async function loadData(path) {
   const response = await fetch(new URL(path, import.meta.url));
   if (!response.ok) throw new Error(`シナリオデータを読み込めませんでした（HTTP ${response.status}）。`);
   return response.json();
 }
 
-async function boot({ mode, save, seed }) {
+async function boot({ mode, save, seed, control, observe }) {
   try {
     const [map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies, development, nationalStories] = await Promise.all([
       loadData('./data/europe-1789.json'),
@@ -448,24 +545,28 @@ async function boot({ mode, save, seed }) {
     ]);
     const definitionsByModule = { map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies, development, nationalStories };
     openingDefinitions = definitionsByModule;
-    openingMode = mode;
+    const spectator = control === 'spectator' && mode?.startsWith('grand-');
+    openingMode = spectator && !save ? 'grand-fr' : mode;
     openingSeed = seed;
-    world = createCampaign(definitionsByModule, mode, seed);
+    observerId = observe ?? (spectator ? mode.slice(6) : undefined);
     let restoreError = '';
     if (save) {
       try {
-        restoreSave(world, save);
+        world = restoreSession(definitionsByModule, openingMode, seed, save);
         validateRestoredWorld(world);
       } catch {
-        world = createCampaign(definitionsByModule, mode, seed);
         restoreError = '保存データを読み込めませんでした。新しいプレイを用意しました。';
       }
+    }
+    if (!world) {
+      world = createCampaign(definitionsByModule, openingMode, seed);
+      if (control && control !== 'direct') configureGovernance(world, { mode: control });
     }
     const { definitions, territory } = world;
     const openingEconomy = economyView(world);
     recordQualityStatistics(world, openingEconomy);
     self.postMessage({ type: 'ready', quality: qualityView(world), definitions, territory, ...militaryState(),
-      depots: world.military.depots, economy: openingEconomy, society: societyView(world),
+      governance: worldObservation(world, observerId), depots: world.military.depots, economy: openingEconomy, society: societyView(world),
       construction: constructionView(world), formation: formationView(world), diplomacy: diplomacyView(world),
       campaign: campaignView(world), politics: politicsView(world), strategy: strategyView(world), worldRelations: worldRelationsView(world), maritime: maritimeView(world), restored: Boolean(save && !restoreError), restoreError });
   } catch (error) {

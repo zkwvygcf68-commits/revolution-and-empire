@@ -629,6 +629,7 @@ body { grid-template-rows: 76px auto minmax(0, 1fr) 45px; }
 #hud-overview strong[data-negative] { color: #ffd09d; }
 #open-notifications { min-height: 34px; min-width: 60px; border: 0; color: var(--gold); background: none; font-size: 13px; }
 #open-notifications[data-crisis] { color: #ffe0bb; background: #694b38; }
+#open-world { flex: 0 0 auto; min-height: 44px; padding: 0 .45rem; color: var(--gold); background: none; border: 1px solid #586555; border-radius: 5px; font-size: 13px; }
 #notification-badge { margin-left: 4px; min-width: 16px; padding: 1px 4px; border-radius: 9px; color: #26302a; background: var(--gold); font-weight: 700; }
 
 #open-map-search, .play-dialog button, .statistics-controls button, .save-tools button {
@@ -741,3 +742,31 @@ body { grid-template-rows: 76px auto minmax(0, 1fr) 45px; }
 .construction-filter { display: flex; align-items: center; gap: 8px; margin: 5px 0 8px; color: var(--muted); font-size: 13px; }
 .construction-filter select { max-width: 165px; }
 .construction-queue-order button { min-height: 44px; }
+
+.world-body { display: grid; gap: 1rem; }
+.world-body h3 { margin-block: .4rem .6rem; }
+.world-body p { margin-block: .4rem; }
+.world-toolbar { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; }
+.world-toolbar label, #world-form > label { display: grid; gap: .2rem; }
+.world-body button, .world-body select, .world-body input[type="number"] { min-height: 44px; }
+.world-body summary { min-height: 44px; display: list-item; align-content: center; cursor: pointer; }
+.world-overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .3rem .8rem; margin-block: .6rem; }
+.world-overview dt, .world-overview dd { margin: 0; padding-block: .2rem; }
+.world-overview dd { text-align: end; overflow-wrap: anywhere; }
+#world-permissions:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .6rem; margin-block: .7rem; }
+#world-permissions fieldset { min-inline-size: 0; border: 1px solid currentColor; padding: .65rem; }
+#world-permissions label { min-height: 40px; display: flex; align-items: center; gap: .35rem; }
+#world-permissions input[type="number"] { width: min(7.2rem, 100%); }
+#world-timeline, #world-decisions, #world-forces, #world-relations { padding-inline-start: 1.35rem; }
+#world-timeline li, #world-decisions li { margin-block: .55rem; }
+#world-decisions pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+#world-proposals button { margin-inline-end: .5rem; }
+#governance-feedback { position: fixed; z-index: 30; inset: auto 1rem max(5rem, env(safe-area-inset-bottom)); padding: .8rem; background: #172120; color: #fff; }
+.world-readonly .game-tabs button:not(#map-tab),
+.world-readonly #portrait-dock > button:not([data-dock-tab="map-tab"]):not([data-module-group="menu"]),
+.world-readonly #hud-overview, .world-readonly #issue-march, .world-readonly #formation-option,
+.world-readonly #assign-general { display: none !important; }
+@media (max-width: 700px) and (orientation: portrait) {
+  #world-dialog { max-width: calc(100% - .8rem); }
+  .world-readonly #portrait-dock:not([hidden]) { grid-template-columns: 1fr 1fr; }
+}

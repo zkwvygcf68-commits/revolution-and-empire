@@ -17,7 +17,7 @@ export function setupLandForces(world, rules) {
 
 export function initializeLandArmy(world, army, template, established = false) {
   if (!world.landRules || army.land) return;
-  army.land = { template: template ?? (army.countryId === world.military.internalEnemyId ? 'reserve' : 'line'),
+  army.land = { template: template ?? ((army.countryId === world.military.internalEnemyId || world.military.rebelOwners?.has(army.countryId)) ? 'reserve' : 'line'),
     kit: established ? 96 : 88, organization: established ? 84 : 69, training: established ? 76 : 60,
     fatigue: 0, experience: established ? 18 : 0, corpsId: null,
     stocks: {}, lastDelivery: {}, lastConsumption: {}, lastPath: null };

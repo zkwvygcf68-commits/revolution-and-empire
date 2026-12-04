@@ -1,3 +1,4 @@
+import { governedBorrowingCeiling, noteWorldTimeline } from './governance.js';
 import { campaignUpkeepFactor } from './quality.js';
 import { allocateMilitaryGood, collectMilitaryShipments, dispatchMilitaryShipments, receiveMilitaryShipments } from './landforces.js';
 import { supplyAt } from './military.js';
@@ -72,6 +73,18 @@ export function setupNations(world, rules, maritime) {
   world.nations = { states, provinces, profiles: rules.countries };
 }
 
+export function setupRebelState(world, id) {
+  const seed = world.nations.states.rev;
+  const rebel = makeNationalState({ population: 0, capital: null, debt: 0, credit: .2, regime: 'republic' },
+    Object.fromEntries(Object.keys(seed.account).map(key => [key, 0])));
+  Object.assign(rebel, { householdFunds: 0, businessFunds: 0, market: { ...seed.market } });
+  rebel.government.status = 'inactive';
+  world.nations.states[id] = rebel;
+  world.institutions[id] = JSON.parse(JSON.stringify(world.institutions.rev));
+  world.institutions[id].nextElection = null;
+  world.development.nations[id] = { active: null, funded: false, progress: {}, completed: {}, spent: 0, last: null };
+}
+
 export function nationalAccount(world, id) {
   return id === world.military.playerCountryId ? world.economy.account : world.nations.states[id].account;
 }
@@ -88,7 +101,7 @@ export function updateGovernments(world) {
   const { states, provinces } = world.nations;
   for (const [id, nation] of Object.entries(states)) {
     const government = nation.government;
-    if (!government.capital || id === 'rev') continue;
+    if (!government.capital || id === 'rev' || world.military.rebelOwners?.has(id)) continue;
     const capital = world.military.territory.get(government.capital);
     if (capital.ownerId === id && capital.controllerId === id) {
       if (government.lostAt !== null) {
@@ -101,7 +114,7 @@ export function updateGovernments(world) {
     const controlled = holdings.filter(area => area.controllerId === id);
     const seat = controlled.find(area => area.id === government.seat) ??
       controlled.reduce((best, area) => !best || provinces[area.id].population > provinces[best.id].population ? area : best, null);
-    const status = seat ? 'relocated' : !holdings.length ? 'annexed' : capital.controllerId === 'rev' ? 'collapsed' :
+    const status = seat ? 'relocated' : !holdings.length ? 'annexed' : (capital.controllerId === 'rev' || world.military.rebelOwners?.has(capital.controllerId)) ? 'collapsed' :
       [...world.military.troops.values()].some(army => army.countryId === id && army.soldiers > 0) ? 'exile' : 'occupied';
     const changed = government.status !== status || government.seat !== (seat?.id ?? null);
     Object.assign(government, { status, administration: seat ? .54 : 0, seat: seat?.id ?? null, controller: capital.controllerId });
@@ -109,9 +122,8 @@ export function updateGovernments(world) {
     government.lostAt ??= world.time.timestamp;
     government.reopensAt = world.time.timestamp + 90 * nationDay;
     government.legitimacy = Math.max(0, government.legitimacy - 20);
-    if (id === world.military.playerCountryId && world.politics) {
-      world.politics.legitimacy = Math.max(0, world.politics.legitimacy - 20);
-    }
+    const politics = world.nationalContexts?.[id]?.politics ?? (id === world.military.playerCountryId ? world.politics : null);
+    if (politics) politics.legitimacy = Math.max(0, politics.legitimacy - 20);
     for (const army of world.military.troops.values()) {
       if (army.countryId === id) army.morale = Math.max(10, army.morale - 12);
     }
@@ -128,7 +140,7 @@ function territorialEconomy(world) {
     const owner = get(area.ownerId);
     owner.owned += size;
     const home = area.ownerId === area.controllerId;
-    get(area.controllerId).operating += size * (home ? 1 : area.controllerId === 'rev' ? .28 : .12);
+    get(area.controllerId).operating += size * (home ? 1 : (area.controllerId === 'rev' || world.military.rebelOwners?.has(area.controllerId)) ? .28 : .12);
     if (!home) {
       owner.occupiedPeople += size;
       owner.occupiedLabor += world.population?.provinces[area.id].workers ?? 0;
@@ -143,8 +155,11 @@ function prepareNationalDay(world, id, timestamp, indexed = industryByController
   const profile = profiles[id] ?? { productivity: .65, credit: .2, population: 0 };
   const player = id === world.military.playerCountryId;
   const { owned = 0, operating = 0, occupiedPeople = 0, occupiedLabor = 0 } = economyByCountry[id] ?? {};
-  const employment = owned ? Math.min(1.08, operating / owned) : id === 'rev' ? nation.government.administration : 0;
-  const { rates, treatyTax } = world.economy;
+  const employment = owned ? Math.min(1.08, operating / owned) : (id === 'rev' || world.military.rebelOwners?.has(id)) ? nation.government.administration : 0;
+  const economy = world.nationalContexts?.[id]?.economy ?? world.economy;
+  const social = world.nationalContexts?.[id]?.society ?? (player ? world.society : null);
+  const politics = world.nationalContexts?.[id]?.politics ?? (player ? world.politics : null);
+  const { rates, treatyTax } = economy;
   const totals = { food: 0, equipment: 0, ore: 0, revenue: 0 };
   if (!world.industryRules) {
     for (const [, { output }] of indexed[id] ?? []) {
@@ -153,20 +168,24 @@ function prepareNationalDay(world, id, timestamp, indexed = industryByController
   }
   let soldiers = 0;
   for (const army of world.military.troops.values()) if (army.countryId === id) soldiers += army.soldiers;
-  const atWar = nationalWar(world, id) || (id === 'rev' && !world.military.independentRevolution);
+  const civilFaction = world.military.rebelOwners?.has(id);
+  const atWar = nationalWar(world, id) || Boolean(social?.civilWar && world.governance?.shared) ||
+    (civilFaction ? !world.military.independentRebels.has(id) : id === 'rev' && !world.military.independentRevolution);
   const militaryDemand = soldiers * (atWar ? 1.2 : 1);
   const month = new Date(timestamp).getUTCMonth();
-  const infrastructure = [...world.construction.current.values()].filter(project =>
+  const construction = world.nationalContexts?.[id]?.construction ?? world.construction;
+  const infrastructure = [...construction.current.values()].filter(project =>
     project.remaining === 0 && world.military.territory.get(project.provinceId)?.controllerId === id).length;
   const reforms = institutionalEffects(world, id);
-  const taxPolicy = reforms.tax * (player ? rates.taxPerWorker / world.economy.baseTaxPerWorker *
-    (world.politics?.taxEnacted ? world.politics.rules.taxMultiplier : 1) : 1);
+  const taxPolicy = reforms.tax * (politics ? rates.taxPerWorker / economy.baseTaxPerWorker *
+    (politics.taxEnacted ? politics.rules.taxMultiplier : 1) : 1);
   return { profile, nation, soldiers, employment, atWar, militaryDemand, season: rates.foodSeasonMultipliers[month],
     occupiedPeople, occupiedLabor, totals, logistics: logistics?.[id] ?? (logistics ? [] : null), industry: nationalIndustryContext(world, id, indexed[id] ?? [], atWar, rates.foodSeasonMultipliers[month]),
     taxPolicy, upkeepFactor: campaignUpkeepFactor(world, id), technicalTax: 1 + developmentEffect(world, id, 'tax'),
     harvestPolicy: reforms.harvest * (1 + developmentEffect(world, id, 'harvest')),
     interestDiscount: developmentEffect(world, id, 'interest'), creditBonus: developmentEffect(world, id, 'credit'), fiscalCabinet: cabinetModifier(world, id, 'finance'), navalUpkeep: maritimeUpkeep(world, id), infrastructure,
-    landTax: player ? treatyTax : 0, civilWar: player && world.society.civilWar,
+    landTax: politics ? treatyTax : 0, civilWar: Boolean(social?.civilWar),
+    borrowingCeiling: governedBorrowingCeiling(world, id),
     canRestructure: nation.defaultAt === null || timestamp - nation.defaultAt >= 180 * nationDay };
 }
 
@@ -188,8 +207,9 @@ export function calculateNationalDay(context, account) {
   const buildingRevenue = Math.round((industry ? Math.max(0, industry.profit) : totals.revenue * employment) * .12 * nation.government.administration);
   const upkeep = Math.round(militaryDemand * .165 * (context.upkeepFactor ?? 1));
   const administrative = Math.round(account.civilianPopulation * .033 * nation.government.administration);
-  const court = Math.round(administrative * (nation.regime === 'royal' ? .13 : .03));
-  const publicWorks = Math.floor((output * .014 + context.infrastructure * 5) * nation.government.administration);
+  const retrenched = nation.budgetPolicy === 'retrenchment';
+  const court = Math.round(administrative * (nation.regime === 'royal' ? .13 : .03) * (retrenched ? .68 : 1));
+  const publicWorks = Math.floor((output * .014 + context.infrastructure * 5) * nation.government.administration * (retrenched ? .58 : 1));
   const storage = Math.round((account.food + account.equipment * 4 + account.ore) * .00027);
   const interestRate = .042 + (100 - nation.credit) * .00105 - (context.interestDiscount ?? 0);
   const interest = Math.round(nation.debt * interestRate / 365);
@@ -211,7 +231,7 @@ export function calculateNationalDay(context, account) {
   const net = surplus - investment;
   const available = beforeTransfers + net;
   const creditRoom = Math.max(0, Math.round(tax * 365 * (2.8 + (context.fiscalCabinet ?? 0) * .025 + (context.creditBonus ?? 0)) * nation.credit / 100) - nation.debt);
-  const borrowing = Math.min(creditRoom, Math.max(0, -available));
+  const borrowing = Math.min(creditRoom, Math.max(0, -available), context.borrowingCeiling ?? Infinity);
   const repayment = Math.min(nation.debt, Math.floor(Math.max(0, beforeTransfers - reserve) * .012), Math.max(0, surplus - investment));
   const unpaid = Math.max(0, -(available + borrowing));
   const defaulted = unpaid > 0;
@@ -351,7 +371,7 @@ export function settleNations(world, timestamp) {
   const regional = territorialEconomy(world);
   const logistics = collectMilitaryShipments(world, supplyAt);
   for (const [id, nation] of Object.entries(world.nations.states)) {
-    if ((id === 'rev' && nation.government.status === 'inactive') || (id === 'ht' && !nation.government.capital)) continue;
+    if (((id === 'rev' || world.military.rebelOwners?.has(id)) && nation.government.status === 'inactive') || (id === 'ht' && !nation.government.capital)) continue;
     const context = prepareNationalDay(world, id, timestamp, indexed, regional, logistics);
     const result = calculateNationalDay(context, nationalAccount(world, id));
     const { account, debt, credit, currency, inventories, market, budget, distribution, defaulted, industry, householdFunds, businessFunds, deliveries } = result;
@@ -364,8 +384,14 @@ export function settleNations(world, timestamp) {
     if (defaulted && context.canRestructure) {
       nation.defaultAt = world.time.timestamp;
       nation.defaults++;
+      noteWorldTimeline(world, { kind: 'bankruptcy', countries: [id], detail: '国家債務を整理。', timestamp });
       nation.government.legitimacy = Math.max(0, nation.government.legitimacy - 8);
       if (id === world.military.playerCountryId) recordTurningPoint(world, '国家債務の整理', '国庫と国債の引受余力が不足し、債務を減免。未払い、公債信用、通貨価値に影響しました。');
+    }
+    const local = world.nationalContexts?.[id];
+    if (local) {
+      local.economy.account = account;
+      local.economy.distribution = distribution;
     }
     if (id === world.military.playerCountryId) {
       world.economy.account = account;
@@ -409,7 +435,7 @@ export function mobilizeNationalArmy(world, id, amount) {
 
 export function establishRevolution(world, region) {
   const nation = world.nations.states[world.military.playerCountryId];
-  const rebels = world.nations.states.rev;
+  const rebels = world.nations.states[world.military.internalEnemyId];
   const account = nationalAccount(world, world.military.playerCountryId);
   const people = region.pops.reduce((sum, pop) => sum + pop.size, 0);
   const faction = Math.min(Math.floor(people * .32), account.civilianWorkers);
@@ -446,7 +472,7 @@ export function establishRevolution(world, region) {
 }
 
 export function reuniteRevolution(world, region) {
-  const rebels = world.nations.states.rev;
+  const rebels = world.nations.states[world.military.internalEnemyId];
   const split = region.rebellion?.split;
   if (!split) return;
   const player = world.military.playerCountryId;
@@ -461,7 +487,7 @@ export function reuniteRevolution(world, region) {
 }
 
 export function closeRevolution(world) {
-  const rebels = world.nations.states.rev;
+  const rebels = world.nations.states[world.military.internalEnemyId];
   const player = world.military.playerCountryId;
   const account = nationalAccount(world, player);
   for (const key of ['treasury', ...(world.industryRules ? Object.keys(world.industryRules.goods) : nationalGoods)]) {

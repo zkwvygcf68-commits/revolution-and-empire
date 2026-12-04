@@ -70,3 +70,20 @@ export function campaignAutosaveSetting(value) {
   }
   return value ?? true;
 }
+
+export async function readCampaignTransfer(mode) {
+  const key = browserSlotKey(mode, 'handoff');
+  let database;
+  try { database = await openSaveDatabase(); } catch {
+    const fallbackKey = 'revolution-and-empire:slot:' + key;
+    const stored = localStorage.getItem(fallbackKey);
+    if (stored) localStorage.removeItem(fallbackKey);
+    return stored ? JSON.parse(stored) : null;
+  }
+  const transaction = database.transaction('saves', 'readwrite');
+  const store = transaction.objectStore('saves');
+  const request = store.get(key);
+  store.delete(key);
+  await pendingSaveTransaction(transaction);
+  return request.result ?? null;
+}

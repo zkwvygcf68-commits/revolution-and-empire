@@ -78,7 +78,7 @@ test('phone landscape keeps the country and suspended date after save, reload, a
     await button('書き出す').click();
     const data = JSON.parse(await readFile(await (await download).path(), 'utf8'));
     assert.equal(data.scenarioId, 'grand-gb');
-    assert.equal(data.version, 13);
+    assert.equal(data.version, 14);
     assert.equal(data.time.paused, true);
     assert.deepEqual(errors, []);
   } finally {
@@ -389,6 +389,55 @@ test('portrait can find an army, inspect a route and issue a movement order', as
     assert.ok(await march.isVisible());
     await march.tap();
     await page.waitForFunction(() => document.querySelector('#army-status').textContent.includes('パリ'));
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+});
+
+test('portrait spectator can browse a nation and take control without resetting the campaign', async () => {
+  const { page, errors } = await open({ width: 390, height: 844 }, true);
+  try {
+    await page.goto(url + '?scenario=grand&control=spectator&nation=pt&seed=1790');
+    await page.locator('#campaign-start').tap();
+    await page.locator('#open-world').tap();
+    await page.waitForFunction(() => document.querySelector('#world-country-heading').textContent === 'ポルトガル');
+    assert.ok(!(await page.locator('#issue-march').isVisible()));
+    assert.equal(await page.locator('#world-mode').inputValue(), 'spectator');
+    await page.locator('#world-country').selectOption('se');
+    await page.waitForFunction(() => document.querySelector('#world-country-heading').textContent === 'スウェーデン');
+    assert.match(await page.locator('#world-overview').innerText(), /民間人口/);
+    assert.ok(await page.locator('#world-timeline').isVisible());
+    const width = await page.locator('#world-dialog').evaluate(node => node.getBoundingClientRect().right);
+    assert.ok(width <= 390);
+    const date = await page.locator('#date').textContent();
+    page.once('dialog', prompt => prompt.accept());
+    await page.locator('#world-takeover').tap();
+    await page.waitForFunction(() => location.search.includes('nation=se') && !location.search.includes('takeover'));
+    await page.locator('body').waitFor({ state: 'visible' });
+    await page.waitForFunction(() => document.getElementById('economy-heading').textContent.includes('スウェーデン'));
+    assert.equal(await page.locator('#date').textContent(), date);
+    assert.equal(await page.locator('#toggle-time').getAttribute('aria-label'), '時間を進める');
+    await page.locator('#open-world').tap();
+    assert.equal(await page.locator('#world-mode').inputValue(), 'direct');
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+});
+
+test('portrait partial delegation submits only the configured fields and returns to direct control', async () => {
+  const { page, errors } = await open({ width: 390, height: 844 }, true);
+  try {
+    await page.goto(url + '?scenario=grand&nation=fr');
+    await page.locator('#campaign-start').tap();
+    await page.locator('#open-world').tap();
+    await page.locator('#world-mode').selectOption('partial');
+    const trade = page.getByRole('group', { name: '貿易', exact: true });
+    await trade.getByRole('checkbox', { name: 'この分野を委任' }).check();
+    await trade.getByLabel('貿易の予算上限').fill('2430');
+    await page.locator('#world-save-config').tap();
+    await page.waitForFunction(() => document.querySelector('#world-status').textContent.includes('反映'));
+    assert.equal(await trade.getByLabel('貿易の予算上限').inputValue(), '2430');
+    await page.locator('#world-mode').selectOption('direct');
+    await page.locator('#world-save-config').tap();
+    assert.equal(await page.locator('#world-mode').inputValue(), 'direct');
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
 });

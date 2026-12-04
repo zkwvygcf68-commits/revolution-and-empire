@@ -1,3 +1,4 @@
+import { localPresentation } from './governance.js';
 import { HOUR_MS } from './world.js';
 
 const qualityDay = 24 * HOUR_MS;
@@ -20,12 +21,12 @@ export function campaignUpkeepFactor(world, actor) {
 }
 
 export function campaignPause(world, kind) {
-  if (!world.quality || world.quality.preferences.pause.includes(kind)) world.time.paused = true;
+  if (localPresentation(world) && world.governance?.mode !== 'delegated' && (!world.quality || world.quality.preferences.pause.includes(kind))) world.time.paused = true;
 }
 
 export function notifyCampaign(world, kind, title, detail = '', canPause = true) {
   const quality = world.quality;
-  if (!quality) return;
+  if (!quality || !localPresentation(world)) return;
   quality.alerts.unshift({ id: ++quality.nextAlert, at: world.time.timestamp, kind, title, detail });
   if (quality.alerts.length > 60) quality.alerts.pop();
   if (canPause) campaignPause(world, kind);

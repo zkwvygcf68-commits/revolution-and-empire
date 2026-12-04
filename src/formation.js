@@ -112,7 +112,7 @@ export function previewFormation(world, command) {
 function createPlayerArmy(world, { provinceId, amount, morale, detached, template }) {
   const serial = world.formation.nextArmy++;
   const army = {
-    id: `formed-${serial}`, name: `第${serial}${detached ? '別働軍' : '新編軍'}`,
+    id: `formed-${world.governance?.shared ? world.military.playerCountryId + '-' : ''}${serial}`, name: `第${serial}${detached ? '別働軍' : '新編軍'}`,
     countryId: world.military.playerCountryId, provinceId, soldiers: amount, authorizedStrength: amount,
     morale, generalId: null, order: null, battleId: null, lastBattleId: null, lastEvent: '編成が完了しました。',
   };

@@ -216,7 +216,7 @@ export function advanceDiplomacy(world) {
     const ownOccupied = facts.occupied.filter(row => row.ownerId === nation.id).length;
     const increase = (losses - nation.lastLosses) / 320 + elapsed * (nation.atWar ? .48 + ownOccupied * 2.1 : -.8);
     nation.fatigue = world.nations ? applyWarFatigue(world, nation.id, losses - nation.lastLosses, elapsed,
-      nationalWar(world, nation.id)) : diplomacyLimit(nation.fatigue + increase, 0, 100);
+      (nationalWar(world, nation.id) || world.nationalContexts?.[nation.id]?.society.civilWar)) : diplomacyLimit(nation.fatigue + increase, 0, 100);
     nation.lastLosses = losses;
     if (elapsed) nation.annexAlarm = Math.max(0, nation.annexAlarm - elapsed * .2);
     changed = true;

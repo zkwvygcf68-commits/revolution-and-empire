@@ -1,3 +1,4 @@
+import { aiControls, issueAiOrder } from './governance.js';
 import { nationalAccount, nationalWar } from './nations.js';
 import { worldCountryName, worldDecision } from './relations.js';
 
@@ -159,7 +160,12 @@ function recommendDevelopment(world, id, row, pool, casualties) {
       selected = plan.id;
     }
   }
-  if (selected) commandDevelopment(world, id, { action: 'research', id: selected });
+  if (selected) {
+    const order = { type: 'strategy-development', action: 'research', id: selected };
+    if (world.governance?.shared) issueAiOrder(world, id, order,
+      { goal: '国情に合う技術を普及', score: best });
+    else commandDevelopment(world, id, order);
+  }
 }
 
 export function advanceDevelopment(world) {
@@ -178,10 +184,16 @@ export function advanceDevelopment(world) {
     const casualties = Math.max(0, totalLosses - (row.last?.losses ?? 0));
     const cost = monthlyResearchCost(world, id);
     const balance = nationalAccount(world, id).treasury;
-    if ((!player || world.quality.preferences.autoResearch) && !row.active) recommendDevelopment(world, id, row, pool, casualties);
-    if (!player) {
+    const automatic = aiControls(world, id, 'technology');
+    if ((automatic || player && world.quality.preferences.autoResearch) && !row.active) recommendDevelopment(world, id, row, pool, casualties);
+    if (automatic) {
       const reserve = Math.max(15000, (state.budget?.spending ?? 0) * 14);
-      commandDevelopment(world, id, { action: 'fund', enabled: state.credit >= 45 && balance >= reserve + cost });
+      const enabled = state.credit >= 45 && balance >= reserve + cost;
+      if (enabled !== row.funded) {
+        const order = { type: 'strategy-development', action: 'fund', enabled };
+        if (world.governance?.shared) issueAiOrder(world, id, order, { cost: enabled ? cost : 0, goal: '研究費と財政余力の調整' });
+        else commandDevelopment(world, id, order);
+      }
     }
     if (!row.active) continue;
     const plan = world.developmentRules.get(row.active);

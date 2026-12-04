@@ -1,3 +1,4 @@
+import { restoreGovernance } from './governance.js';
 import { restoreQuality } from './quality.js';
 import { migrateDevelopment, restoreDevelopment } from './development.js';
 import { initializeLandArmy, landDay } from './landforces.js';
@@ -11,7 +12,7 @@ import { refreshInstitutions, restoreInstitutions } from './institutions.js';
 import { migrateFleets, verifyNavalSave } from './naval.js';
 import { restoreColonies } from './colonies.js';
 
-const SAVE_VERSION = 13;
+const SAVE_VERSION = 14;
 const militaryFields = ['depots', 'militaryHours', 'nextBattleId'];
 const economyFields = ['account', 'rates', 'treatyTax', 'lastSettledDay', 'distribution', 'revision'];
 const societyFields = ['day', 'laws', 'events', 'revision', 'civilWar', 'nextRebel'];
@@ -27,10 +28,35 @@ const pickSaveFields = (state, fields) => Object.fromEntries(fields.map(field =>
 const saveEntries = map => [...map];
 const invalidSave = () => new Error('セーブデータが壊れているか、このシナリオに対応していません。');
 
+function saveNationalContext(context) {
+  const { economy, society, politics, construction, formation, strategy } = context;
+  return {
+    economy: pickSaveFields(economy, economyFields.filter(field => field !== 'account')),
+    society: saveSocialContext(society),
+    politics: { ...pickSaveFields(politics, politicsFields), regimeId: politics.regimeId },
+    construction: saveConstructionContext(construction),
+    formation: { ...pickSaveFields(formation, formationFields), jobs: saveEntries(formation.jobs) },
+    strategy: pickSaveFields(strategy, strategyFields),
+  };
+}
+
+function saveSocialContext(society) {
+  return { ...pickSaveFields(society, societyFields), regions: [...society.regions].map(([id, { definition, ...state }]) => [id, state]) };
+}
+
+function saveConstructionContext(construction) {
+  return { ...pickSaveFields(construction, constructionFields), projects: saveEntries(construction.projects),
+    current: [...construction.current].map(([key, project]) => [key, project.id]) };
+}
+
 export function createSave(world) {
   const { military, economy, society, diplomacy, construction, formation } = world;
   return {
     version: SAVE_VERSION, scenarioId: world.definitions.scenario.id,
+    governance: world.governance ?? null,
+    nationalContexts: world.nationalContexts ? Object.fromEntries(Object.entries(world.nationalContexts)
+      .filter(([id]) => id !== military.playerCountryId).map(([id, context]) => [id, saveNationalContext(context)])) : null,
+    independentRebels: military.independentRebels ? [...military.independentRebels] : null,
     time: { ...world.time, paused: true }, territory: world.territory, campaign: world.campaign ?? null, quality: world.quality,
     politics: world.politics
       ? { regimeId: world.politics.regimeId, paths: world.politics.paths, ...pickSaveFields(world.politics, politicsFields) } : null,
@@ -47,16 +73,12 @@ export function createSave(world) {
       roads: [...military.neighbors.values()].flatMap(edges => edges.filter(edge => edge.from < edge.to)
         .map(({ from, to, road }) => [from, to, road])) },
     economy: { ...pickSaveFields(economy, economyFields), industries: saveEntries(economy.industries) },
-    society: { ...pickSaveFields(society, societyFields), regions: [...society.regions].map(([id, region]) => {
-      const { definition, ...state } = region;
-      return [id, state];
-    }) },
+    society: saveSocialContext(society),
     diplomacy: { ...pickSaveFields(diplomacy, diplomacyFields), nations: [...diplomacy.nations].map(([id, nation]) => {
       const { profile, proximity, name, ...state } = nation;
       return [id, state];
     }) },
-    construction: { ...pickSaveFields(construction, constructionFields),
-      projects: saveEntries(construction.projects), current: [...construction.current].map(([key, project]) => [key, project.id]) },
+    construction: saveConstructionContext(construction),
     formation: { ...pickSaveFields(formation, formationFields), jobs: saveEntries(formation.jobs) },
   };
 }
@@ -71,7 +93,7 @@ function restoreFields(target, saved, fields) {
 
 export function restoreSave(world, save) {
   const { military, economy, society, diplomacy, construction, formation } = world;
-  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, SAVE_VERSION].includes(save?.version) || save.scenarioId !== world.definitions.scenario.id ||
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, SAVE_VERSION].includes(save?.version) || save.scenarioId !== world.definitions.scenario.id ||
       !Number.isSafeInteger(save.time?.timestamp) || save.time.timestamp % HOUR_MS ||
       save.time.timestamp < world.time.timestamp || save.time.timestamp > world.end ||
       !SPEEDS.includes(save.time.speed) || typeof save.time.ended !== 'boolean' ||
@@ -106,13 +128,7 @@ export function restoreSave(world, save) {
 
   restoreFields(economy, save.economy, economyFields);
   economy.industries = new Map(save.economy.industries);
-  restoreFields(society, save.society, societyFields);
-  for (const [id, state] of new Map(save.society.regions)) {
-    const region = society.regions.get(id);
-    if (!region || !Array.isArray(state.pops)) throw invalidSave();
-    const { definition } = region;
-    Object.assign(region, state, { definition });
-  }
+  restoreSocialContext(society, save.society);
   restoreFields(diplomacy, save.diplomacy, diplomacyFields);
   for (const [id, state] of new Map(save.diplomacy.nations)) {
     const nation = diplomacy.nations.get(id);
@@ -120,14 +136,7 @@ export function restoreSave(world, save) {
     const { profile, proximity, name } = nation;
     Object.assign(nation, state, { profile, proximity, name });
   }
-  restoreFields(construction, save.construction, constructionFields);
-  construction.projects = new Map(save.construction.projects);
-  construction.current = new Map(save.construction.current.map(([key, id]) => {
-    const project = construction.projects.get(id);
-    if (!project || project.key !== key) throw invalidSave();
-    return [key, project];
-  }));
-  construction.sites = world.territory.filter(row => row.ownerId === construction.countryId).map(row => row.id);
+  restoreConstructionContext(world, construction, save.construction);
   restoreFields(formation, save.formation, formationFields);
   formation.jobs = new Map(save.formation.jobs);
 
@@ -176,6 +185,11 @@ export function restoreSave(world, save) {
     } else migrateFleets(world);
     if (save.version >= 12) restoreDevelopment(world, save.development);
     else migrateDevelopment(world);
+  }
+  if (save.version >= 14 && world.governance) {
+    if (Boolean(world.nationalContexts) !== save.governance?.shared) throw invalidSave();
+    restoreGovernance(world, save.governance);
+    if (world.nationalContexts) restoreNationalContexts(world, save);
   }
   const politics = world.politics;
   if (!politics) return;
@@ -229,6 +243,58 @@ export function restoreSave(world, save) {
         })) throw invalidSave();
     Object.assign(strategy, pickSaveFields(data, strategyFields));
   }
+}
+
+function restoreSocialContext(society, saved) {
+  restoreFields(society, saved, societyFields);
+  for (const [id, state] of new Map(saved.regions)) {
+    const region = society.regions.get(id);
+    if (!region || !Array.isArray(state.pops)) throw invalidSave();
+    const { definition } = region;
+    Object.assign(region, state, { definition });
+  }
+}
+
+function restoreConstructionContext(world, construction, saved) {
+  restoreFields(construction, saved, constructionFields);
+  construction.projects = new Map(saved.projects);
+  construction.current = new Map(saved.current.map(([key, id]) => {
+    const project = construction.projects.get(id);
+    if (!project || project.key !== key) throw invalidSave();
+    return [key, project];
+  }));
+  construction.sites = world.territory.filter(row => row.ownerId === construction.countryId).map(row => row.id);
+}
+
+function restoreNationalContexts(world, save) {
+  const { military } = world;
+  const player = military.playerCountryId;
+  if (!Array.isArray(save.independentRebels) || save.independentRebels.some(id => !military.rebelOwners.has(id)) ||
+      Object.keys(save.nationalContexts ?? {}).length !== Object.keys(world.nationalContexts).length - 1) throw invalidSave();
+  military.independentRebels = new Set(save.independentRebels);
+  military.independentRevolution = military.independentRebels.has(military.internalEnemyId);
+  for (const [id, context] of Object.entries(world.nationalContexts)) {
+    const { economy, society, politics, construction, formation, strategy } = context;
+    economy.account = world.nations.states[id].account;
+    economy.industries = world.economy.industries;
+    if (id === player) continue;
+    const saved = save.nationalContexts[id];
+    const regime = politics.rules.regimes[saved?.politics?.regimeId];
+    if (!regime || !Array.isArray(saved.formation?.jobs) || !Array.isArray(saved.strategy?.history) ||
+        !Array.isArray(saved.politics.government) || !saved.politics.seats) throw invalidSave();
+    restoreFields(economy, saved.economy, economyFields.filter(field => field !== 'account'));
+    restoreSocialContext(society, saved.society);
+    Object.assign(politics, pickSaveFields(saved.politics, politicsFields), { regimeId: saved.politics.regimeId,
+      regime: { ...regime, termHours: 365 * 24 * 4 } });
+    restoreConstructionContext(world, construction, saved.construction);
+    restoreFields(formation, saved.formation, formationFields);
+    formation.jobs = new Map(saved.formation.jobs);
+    Object.assign(strategy, pickSaveFields(saved.strategy, strategyFields));
+  }
+  const active = world.nations.states[player];
+  world.maritime.contracts = active.contracts ?? [];
+  world.maritime.embargoes = active.embargoes ?? [];
+  world.maritime.lastTrade = active.lastTrade ?? {};
 }
 
 function restoreNationalState(world, save) {
@@ -327,7 +393,7 @@ function restoreRelations(world, save) {
   }
   world.history.wars = {};
   const revision = world.diplomacy.revision;
-  synchronizeRelations(world);
+  synchronizeRelations(world, !save.governance?.shared);
   world.diplomacy.revision = revision;
 }
 

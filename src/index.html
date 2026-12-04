@@ -52,6 +52,7 @@
       <span>食料 <strong id="hud-food">—</strong></span>
       <span>疲弊 <strong id="hud-fatigue">—</strong></span>
     </button>
+    <button type="button" id="open-world" aria-haspopup="dialog" hidden>世界・委任</button>
     <button type="button" id="open-notifications" aria-label="通知を見る">通知<span id="notification-badge" hidden></span></button>
   </section>
 
@@ -734,6 +735,48 @@
     </div>
   </dialog>
 
+  <div id="governance-feedback" role="status" hidden></div>
+  <dialog id="world-dialog" class="play-dialog" aria-labelledby="world-heading">
+    <header><h2 id="world-heading" tabindex="-1">世界・委任</h2><button type="button" data-close-dialog aria-label="閉じる">×</button></header>
+    <div class="play-dialog-body world-body">
+      <div class="world-toolbar">
+        <label>観察する国家<select id="world-country"></select></label>
+        <label>AIの判断方針<select id="world-ai-mode"><option value="historical">史実AI</option><option value="adaptive">情勢AI</option></select></label>
+        <button type="button" id="world-takeover" hidden>この国を引き継ぐ</button>
+      </div>
+      <section aria-labelledby="world-country-heading">
+        <h3 id="world-country-heading"></h3>
+        <dl id="world-overview" class="world-overview"></dl>
+        <details><summary>陸軍・海軍</summary><ul id="world-forces"></ul></details>
+        <details><summary>外交関係</summary><ul id="world-relations"></ul></details>
+      </section>
+      <form id="world-form">
+        <h3>操作と委任</h3>
+        <p id="world-active"></p>
+        <label>操作モード<select id="world-mode">
+          <option value="direct">通常プレイ</option>
+          <option value="partial">部分委任</option>
+          <option value="delegated">完全委任</option>
+          <option value="spectator">観戦</option>
+        </select></label>
+        <p id="world-mode-hint"></p>
+        <div id="world-permissions" hidden></div>
+        <button type="submit" id="world-save-config">設定を適用</button>
+      </form>
+      <section id="world-approvals" hidden><h3>承認待ち</h3><div id="world-proposals"></div></section>
+      <p id="world-status" role="status"></p>
+      <section aria-labelledby="world-timeline-heading">
+        <h3 id="world-timeline-heading">世界史年表</h3>
+        <ol id="world-timeline"></ol>
+        <div class="world-toolbar">
+          <button type="button" id="world-newer">新しい記録</button>
+          <button type="button" id="world-older">古い記録</button>
+        </div>
+        <details id="world-debug"><summary>観察国のAI判断記録</summary><ol id="world-decisions"></ol></details>
+      </section>
+    </div>
+  </dialog>
+
   <dialog id="search-dialog" class="play-dialog" aria-labelledby="search-heading">
     <header><h2 id="search-heading">地図を検索</h2><button type="button" data-close-dialog aria-label="閉じる">×</button></header>
     <div class="search-controls">
@@ -847,6 +890,7 @@
         <label for="grand-nation">全期間のプレイ国家</label>
         <select id="grand-nation"><option value="fr">フランス</option><option value="gb">イギリス</option><option value="es">スペイン</option><option value="at">オーストリア</option><option value="pr">プロイセン</option><option value="ru">ロシア</option><option value="pt">ポルトガル</option><option value="nl">オランダ</option><option value="pl">ポーランド＝リトアニア</option></select>
         <a id="grand-link" href="?scenario=grand&amp;nation=fr">1789–1815年を始める</a>
+        <a id="spectator-link" href="?scenario=grand&amp;control=spectator">1789–1815年を観戦</a>
       </div>
     </footer>
   </dialog>

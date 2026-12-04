@@ -1,3 +1,4 @@
+import { aiControls, issueAiOrder } from './governance.js';
 import { constructionInputs } from './industry.js';
 import { nationalAccount } from './nations.js';
 import { HOUR_MS } from './world.js';
@@ -102,6 +103,10 @@ function planStatus(world, plan, actor = world.construction.countryId, privately
   return '';
 }
 
+export function quoteNationalConstruction(world, actor, order) {
+  return constructionPlan(world, order.provinceId, order.projectType, order.destinationId, actor);
+}
+
 export function startConstruction(world, { provinceId, projectType: type, destinationId, currentQuality }, actor = world.construction.countryId, privately = false) {
   const plan = constructionPlan(world, provinceId, type, destinationId, actor);
   const error = planStatus(world, plan, actor, privately);
@@ -178,7 +183,8 @@ export function advanceConstruction(world) {
 
 function progressConstructionQueue(world, actor, projects) {
   const account = nationalAccount(world, actor);
-  let slots = Math.min(4, 1 + Math.floor(account.civilianWorkers / 85000));
+  const retrenched = world.nations.states[actor].budgetPolicy === 'retrenchment';
+  let slots = Math.min(retrenched ? 2 : 4, 1 + Math.floor(account.civilianWorkers / 85000));
   const pending = [...projects.values()].filter(project => project.remaining > 0 &&
     (project.goods || actor !== world.construction.countryId));
   pending.sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
@@ -250,7 +256,9 @@ export function advancePrivateIndustry(world) {
   const player = world.military.playerCountryId;
   for (const [actor, nation] of Object.entries(world.nations.states)) {
     if (!nation.government.seat || nation.businessFunds < 27000 || nation.credit < 38 || !nation.industry) continue;
-    const queue = actor === player ? world.construction.current : world.foreignConstruction.get(actor);
+    if (world.governance?.shared && !aiControls(world, actor, 'investment') && world.governance.mode !== 'direct') continue;
+    const queue = world.nationalContexts?.[actor]?.construction.current ??
+      (actor === player ? world.construction.current : world.foreignConstruction.get(actor));
     if (queue && [...queue.values()].some(project => project.private && project.remaining)) continue;
     const ranked = ['woods', 'weaving', 'materials', 'ironworks', 'factory']
       .map(type => ({ type, good: Object.keys(world.industryRules.recipes[type].output)[0] }))
@@ -261,7 +269,13 @@ export function advancePrivateIndustry(world) {
       .sort((a, b) => world.population.provinces[b.id].workers - world.population.provinces[a.id].workers);
     for (const { type, good } of ranked) {
       if (nation.market[good] < 114) continue;
-      const success = provinces.some(area => !startConstruction(world, { provinceId: area.id, projectType: type }, actor, true).error);
+      const success = provinces.some(area => {
+        const command = { provinceId: area.id, projectType: type };
+        const result = world.governance?.shared && aiControls(world, actor, 'investment')
+          ? issueAiOrder(world, actor, { ...command, type: 'invest' }, { goal: '不足する商品の生産を拡大', score: nation.market[good] - 100 })
+          : startConstruction(world, command, actor, true);
+        return !result.error;
+      });
       if (success) break;
     }
   }

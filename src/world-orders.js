@@ -1,18 +1,53 @@
+import { withNationalContext } from './national-contexts.js';
+import { orderNationalHistoryChoice } from './history.js';
+import { commandInstitution, quoteInstitutionLaw } from './institutions.js';
+import { enactSocialPolicy, quoteSocialPolicy } from './society.js';
+import { issueFormation, previewFormation } from './formation.js';
 import { commandDevelopment } from './development.js';
 import { landArmyMix } from './landforces.js';
 import { mobilizeNationalArmy, nationalAccount, nationalWar } from './nations.js';
 import { transitionNationalPolitics } from './politics.js';
 import { HOUR_MS } from './world.js';
 import { applyRelationCommand, bilateral, worldCountryName, worldDecision } from './relations.js';
-import { startConstruction } from './construction.js';
-import { issueMarch } from './military.js';
-import { applyNationalTradeOrder } from './maritime.js';
+import { quoteNationalConstruction, startConstruction } from './construction.js';
+import { issueMarch, orderFieldRetreat } from './military.js';
+import { applyNationalTradeOrder, estimateNationalTrade, issueFleetMission, maritimeYardCommand } from './maritime.js';
 import { concludeCongress, joinWarConference } from './congress.js';
 
 export function executeWorldOrder(world, actor, order) {
   const state = world.nations?.states[actor];
-  if (!state || actor === world.military.internalEnemyId || world.time.ended) return { error: '国家はこの命令を実行できません。' };
+  if (!state || (world.governance?.shared ? world.military.rebelOwners?.has(actor) : actor === world.military.internalEnemyId) || world.time.ended) return { error: '国家はこの命令を実行できません。' };
   switch (order.type) {
+    case 'history-choice':
+      return orderNationalHistoryChoice(world, actor, order);
+    case 'institution':
+      return withNationalContext(world, actor, () => commandInstitution(world, actor, order));
+    case 'social-policy':
+      return withNationalContext(world, actor, () => enactSocialPolicy(world, order));
+    case 'budget-policy': {
+      if (!world.governance?.shared || !state.government.seat || !['regular', 'retrenchment'].includes(order.policy)) {
+        return { error: '緊急予算を変更できません。' };
+      }
+      state.budgetPolicy = order.policy;
+      const title = order.policy === 'retrenchment' ? '宮廷・公共事業の経費を削減' : '通常予算に復帰';
+      worldDecision(world, 'budget-policy', [actor], worldCountryName(world, actor) + 'が' + title + '。');
+      return { title };
+    }
+    case 'debt-policy': {
+      if (!world.governance?.shared || !state.government.seat || !Number.isSafeInteger(order.limit) || order.limit < 0 || order.limit > 120000) {
+        return { error: '公債枠を設定できません。' };
+      }
+      state.aiBorrowingLimit = Math.floor(order.limit / 30);
+      return { title: '30日間の公債方針を設定' };
+    }
+    case 'field-retreat':
+      return orderFieldRetreat(world, actor, order);
+    case 'raise':
+      return withNationalContext(world, actor, () => issueFormation(world, { ...order, action: 'raise' }));
+    case 'fleet-mission':
+      return issueFleetMission(world, order, actor);
+    case 'yard':
+      return withNationalContext(world, actor, () => maritimeYardCommand(world, order));
     case 'strategy-development':
       return commandDevelopment(world, actor, order);
     case 'join-war': {
@@ -38,8 +73,9 @@ export function executeWorldOrder(world, actor, order) {
     }
     case 'trade':
       return applyNationalTradeOrder(world, actor, order);
-    case 'build': {
-      const result = startConstruction(world, order, actor);
+    case 'build':
+    case 'invest': {
+      const result = withNationalContext(world, actor, () => startConstruction(world, order, actor, order.type === 'invest'));
       if (!result.error) worldDecision(world, 'construction', [actor], worldCountryName(world, actor) + 'が' + result.name + 'を着工。');
       return result;
     }
@@ -58,7 +94,7 @@ export function executeWorldOrder(world, actor, order) {
     }
     case 'reinforce': {
       const army = world.military.troops.get(order.armyId);
-      if (actor === world.military.playerCountryId || army?.countryId !== actor || army.battleId || army.order ||
+      if ((!world.governance?.shared && actor === world.military.playerCountryId) || army?.countryId !== actor || army.battleId || army.order ||
           world.military.territory.get(army.provinceId)?.controllerId !== actor ||
           army.soldiers >= army.authorizedStrength || state.credit < 35 || state.account.treasury < 16000) {
         return { error: '増援を受け入れられる状態ではありません。' };
@@ -78,18 +114,21 @@ export function executeWorldOrder(world, actor, order) {
       state.regime = 'constitutional';
       state.government.legitimacy = Math.min(65, state.government.legitimacy + 21);
       state.constitutionalCrisis = 0;
-      if (actor === world.military.playerCountryId) transitionNationalPolitics(world, state.regime);
+      if (actor === world.military.playerCountryId || world.nationalContexts?.[actor]) {
+        withNationalContext(world, actor, () => transitionNationalPolitics(world, state.regime));
+      }
       worldDecision(world, 'constitutional-reform', [actor], worldCountryName(world, actor) + 'が長期の統治危機を受け憲政へ移行。');
       return {};
     }
     case 'fiscal-reform': {
-      const political = actor === world.military.playerCountryId ? world.politics : state.government;
+      const political = world.nationalContexts?.[actor]?.politics ?? (actor === world.military.playerCountryId ? world.politics : state.government);
       if (!state.budget || state.budget.net >= 0 || state.taxReform >= 1.15 || !state.government.seat ||
           political.legitimacy < 53 || world.time.timestamp < (state.nextFiscalReform ?? -Infinity)) {
         return { error: '行政改革には赤字、政府所在地、正統性53以上が必要です。' };
       }
       state.taxReform = Math.min(1.15, state.taxReform + .075);
       political.legitimacy -= 8;
+      if (world.governance?.shared) state.government.legitimacy = political.legitimacy;
       state.nextFiscalReform = world.time.timestamp + 365 * 24 * HOUR_MS;
       const detail = worldCountryName(world, actor) + 'が赤字を受け徴税機構を改革。正統性 −8。';
       worldDecision(world, 'reform', [actor], detail);
@@ -98,4 +137,29 @@ export function executeWorldOrder(world, actor, order) {
     default:
       return { error: '命令の種類が無効です。' };
   }
+}
+
+// Quotes are read-only. The same engine validates resource availability again at execution.
+export function quoteWorldOrder(world, actor, order) {
+  return withNationalContext(world, actor, () => {
+    switch (order.type) {
+      case 'aid': return 1500;
+      case 'improve': return 12000;
+      case 'debt-policy': return order.limit;
+      case 'build':
+      case 'invest': return quoteNationalConstruction(world, actor, order)?.cost ?? Infinity;
+      case 'trade': return estimateNationalTrade(world, actor, order);
+      case 'raise': return previewFormation(world, { ...order, action: 'raise' }).cashCost ?? Infinity;
+      case 'reinforce': return Math.max(0, Math.min(550, (world.military.troops.get(order.armyId)?.authorizedStrength ?? 0) -
+        (world.military.troops.get(order.armyId)?.soldiers ?? 0))) * 2;
+      case 'yard': return maritimeYardCommand(world, { ...order, preview: true }).cash ?? Infinity;
+      case 'social-policy': return quoteSocialPolicy(world, order)?.cost ?? Infinity;
+      case 'institution': return quoteInstitutionLaw(world, actor, order.law)?.cost ?? Infinity;
+      case 'history-choice': return world.historyRules.find(row => row.id === order.event)?.choices.find(row => row.id === order.choice)?.cost ?? 0;
+      case 'congress': return (order.clauses ?? []).reduce((total, row) =>
+        total + (row.kind === 'indemnity' && row.from === actor ? row.amount : 0), 0);
+      case 'peace': return Math.max(0, -(order.indemnity || 0));
+      default: return 0;
+    }
+  });
 }

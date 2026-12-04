@@ -1,4 +1,4 @@
-import { readBrowserSaves, writeBrowserSave, campaignAutosaveSetting } from './save-store.js';
+import { readBrowserSaves, writeBrowserSave, readCampaignTransfer, campaignAutosaveSetting } from './save-store.js';
 const campaignNode = id => document.getElementById(id);
 const formatCounter = new Intl.NumberFormat('ja-JP');
 const formatCampaignTime = new Intl.DateTimeFormat('ja-JP', {
@@ -16,8 +16,10 @@ export async function campaignLaunch() {
   const url = new URL(location.href);
   const scenario = url.searchParams.get('scenario');
   const nation = url.searchParams.get('nation');
-  const playable = [...campaignNode('grand-nation').options].some(option => option.value === nation);
-  const mode = scenario === 'grand' ? 'grand-' + (playable ? nation : 'fr')
+  const handoff = url.searchParams.get('takeover') === '1';
+  const control = url.searchParams.get('control') === 'spectator' ? 'spectator' : undefined;
+  const playable = nation && /^[a-z]{2,3}$/.test(nation);
+  const mode = scenario === 'grand' ? 'grand-' + (control ? 'fr' : playable || handoff ? nation : 'fr')
     : ['1789', 'republic', 'directory'].includes(scenario) ? scenario : '1792';
   let records = new Map();
   let storageError = '';
@@ -26,14 +28,21 @@ export async function campaignLaunch() {
   const requested = url.searchParams.get('slot');
   const slot = saveSlots.includes(requested) ? requested : saveSlots.find(id => records.has(id)) ?? '1';
   const reopen = url.searchParams.get('resume') === '1';
-  const save = reopen ? records.get(slot) : null;
+  let save = reopen ? records.get(slot) : null;
+  if (handoff) {
+    try { save = await readCampaignTransfer(mode); }
+    catch { storageError = '引き継ぎデータを読み込めませんでした。'; }
+    if (!save) storageError ||= '引き継ぎデータがありません。';
+    url.searchParams.delete('takeover');
+    history.replaceState(history.state, '', url);
+  }
   if (reopen) {
     url.searchParams.delete('resume');
     history.replaceState(history.state, '', url);
     if (!save) storageError ||= '再開できる保存データがありません。';
   }
   const seed = url.searchParams.has('seed') ? Number(url.searchParams.get('seed')) : undefined;
-  return { mode, seed, slot, records, save, storageError };
+  return { mode, seed, slot, records, save, storageError, control, observe: nation };
 }
 
 function restartCampaign(resumeSlot) {
@@ -66,7 +75,10 @@ export function createCampaignPanel(initial, launch, send) {
   const nationPicker = campaignNode('grand-nation');
   const grandLink = campaignNode('grand-link');
   if (scenario.grand) nationPicker.value = scenario.playerCountryId;
-  const setGrandLink = () => { grandLink.href = '?scenario=grand&nation=' + nationPicker.value; };
+  const setGrandLink = () => {
+    grandLink.href = '?scenario=grand&nation=' + nationPicker.value;
+    campaignNode('spectator-link').href = '?scenario=grand&control=spectator&nation=' + nationPicker.value;
+  };
   nationPicker.addEventListener('change', setGrandLink);
   setGrandLink();
   const country = initial.definitions.countries.find(row => row.id === (scenario.playerCountryId ?? 'fr'));
