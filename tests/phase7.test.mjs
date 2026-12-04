@@ -210,3 +210,23 @@ test('national figures have availability windows and save v11 upgrades without c
   assert.equal(recovered.ready.restored, false);
   assert.match(recovered.ready.restoreError, /保存データを読み込めません/);
 });
+
+test('the Batavian choice changes the Dutch tax law and the relationship with the chosen trading power', async () => {
+  const source = await open('nl');
+  const date = Date.UTC(1795, 0, 19);
+  const fixture = atDate(source.snapshot(), date - 24 * HOUR_MS);
+  fixture.nationals.nl.debt = 850000;
+  fixture.nationals.nl.credit = 69;
+  const [unitary, federal] = await Promise.all([open('nl', fixture), open('nl', fixture)]);
+  play(unitary, date);
+  play(federal, date);
+  const france = fixture.relations.pairs['fr:nl'].opinion;
+  const britain = fixture.relations.pairs['gb:nl'].opinion;
+  assert.ok(history(unitary, 'nl-batavia', 'unitary').title);
+  assert.ok(history(federal, 'nl-batavia', 'federal').title);
+  const a = unitary.snapshot(), b = federal.snapshot();
+  assert.ok(a.institutions.nl.laws['equal-tax']);
+  assert.equal(b.institutions.nl.laws['equal-tax'], undefined);
+  assert.equal(a.relations.pairs['fr:nl'].opinion, france + 15);
+  assert.equal(b.relations.pairs['gb:nl'].opinion, britain + 12);
+});

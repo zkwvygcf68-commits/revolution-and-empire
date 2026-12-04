@@ -1,0 +1,89 @@
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs
+
+✔ tests/phase1.test.mjs (16408.374017ms)
+✔ tests/phase2.test.mjs (8192.39856ms)
+✔ tests/phase3.test.mjs (29850.727744ms)
+✔ tests/phase4.test.mjs (10940.86998ms)
+✔ tests/phase5.test.mjs (11067.672575ms)
+✔ tests/phase6.test.mjs (9788.043437ms)
+✔ tests/phase7.test.mjs (12096.816455ms)
+✔ tests/regression.test.mjs (8622.050688ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106977.868591
+
+> revolution-and-empire@0.0.0 test:phase7
+> node tests/phase7.test.mjs
+
+✔ nine playable countries each have distinctive historical and alternate programs (1073.731801ms)
+✔ research funding pays once per month, improves progress, and preserves unfinished work across save and pause (4238.102902ms)
+✔ education buildings consume materials and finance, industry, land and navy benefit only after adoption (3166.372725ms)
+✔ the Austrian crisis distinguishes AI priorities and branches unlock the corresponding policies (2307.89789ms)
+✔ Polish diplomacy follows the previous constitutional choice, and a disqualified date does not trigger it (890.146599ms)
+✔ Portuguese government can reestablish its capital overseas and persist it through reload (399.063677ms)
+✔ national figures have availability windows and save v11 upgrades without changing old accounts (598.565366ms)
+✔ the Batavian choice changes the Dutch tax law and the relationship with the chosen trading power (642.173243ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13333.099277
+
+> revolution-and-empire@0.0.0 test:diagnostics
+> node tests/phase0/diagnostics.test.mjs
+
+✔ P0-1: different countries inherit identical civilian population and productive labor (287.597006ms)
+✔ P0-1/P0-5: occupation leaves British tax unchanged and does not gate elections or survival (363.93815ms)
+✔ P0-2: state contains one complete economy and a player-relative opponent registry (132.040845ms)
+✔ P0-2: imports debit currency and credit goods but the foreign seller has no inventory ledger (611.036618ms)
+✔ P0-3: grand campaigns load neither national events nor Napoleon succession paths (368.282021ms)
+✔ P0-4: enemy fatigue alone reaches defense, peace, and 100 without casualties or occupation (9711.317038ms)
+✔ phase report matches the externally supplied observations (72.43326ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11559.164781
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (6115.844681ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (2969.816278ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (3503.080537ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (4047.925922ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (7106.124355ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (5372.771953ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (3403.616544ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (3607.612018ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (4808.979944ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (3778.213905ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (13290.773696ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58276.412146
+
+Audit seed 1789 — 18 unique country/mode combinations reached 1815-12-31T23:00:00Z after 236,639 simulated hours each.
+Ordered Polish campaign seed 1790 — 236,639 simulated hours, elementary education adopted, 7,122 research spending.
+Actual Phase 6 v11 save — restored as v12 with accounts, troops, history, population and territory preserved, then resumed.
+Tested and published Worker SHA-256 — 99c9063da8cd7e9d121bbb96b05f447f9a77425516ff918da9e7d1384252c5e2
+GitHub Pages build 1b87da35384ec1d58b5b07474ed0ad9459bd014b — HTTP 200, published HTML matched the checked-out artifact.
+Published HTML SHA-256 — 2b27e25c32fde6d797ad3b6a9b2be35efba7aca85c9dabf7b3e6d88810e49177

@@ -182,6 +182,7 @@ test('private investment funds a real project without charging the public treasu
   const initial = await open();
   const save = initial.snapshot();
   save.time.timestamp += 83 * day;
+  save.development.month = new Date(save.time.timestamp).getUTCFullYear() * 12 + new Date(save.time.timestamp).getUTCMonth();
   const index = Math.floor(save.time.timestamp / day);
   save.economy.lastSettledDay = index;
   save.diplomacy.day = index;

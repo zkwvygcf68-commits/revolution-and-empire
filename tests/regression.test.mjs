@@ -35,6 +35,7 @@ test('manual periodic clock, auto-stop on the conditional 1792 war decision, and
   const initial = await open('grand-fr');
   const save = initial.snapshot();
   save.time.timestamp = Date.UTC(1792, 3, 20) - HOUR_MS;
+  save.development.month = 1792 * 12 + 3;
   const day = Math.floor(save.time.timestamp / (24 * HOUR_MS));
   save.economy.lastSettledDay = day;
   save.diplomacy.day = day;

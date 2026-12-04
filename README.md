@@ -61,3 +61,8 @@ npm run test:browser
 
 - [海軍・通商・植民地の操作と検証](docs/audit/phase6.md)
 - [6か国の全期間シミュレーション](docs/audit/phase6-results.json)
+
+## Phase 7
+
+- [9か国の歴史・IF分岐、技術・制度と検証](docs/audit/phase7.md)
+- [9か国×2モードの全期間シミュレーション](docs/audit/phase7-results.json)
