@@ -3,9 +3,9 @@ import { writeFile } from 'node:fs/promises';
 import { runBaseline } from '../phase0/simulate.mjs';
 import { loadArtifact, openWorker } from '../support/worker-harness.mjs';
 
-const [output, baselinePath] = process.argv.slice(2);
-if (!output || !baselinePath) throw Error('Usage: node tests/phase7/active.mjs output.json phase6-index.html');
-const artifact = await loadArtifact();
+const [output, baselinePath, candidatePath] = process.argv.slice(2);
+if (!output || !baselinePath) throw Error('Usage: node tests/phase7/active.mjs output.json phase6-index.html [phase7-index.html]');
+const artifact = await loadArtifact(candidatePath);
 const baseline = await loadArtifact(baselinePath);
 const older = await openWorker(baseline, { mode: 'grand-gb' });
 older.command({ type: 'set-speed', speed: 2400 });

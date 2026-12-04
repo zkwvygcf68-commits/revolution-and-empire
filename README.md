@@ -66,3 +66,8 @@ npm run test:browser
 
 - [9か国の歴史・IF分岐、技術・制度と検証](docs/audit/phase7.md)
 - [9か国×2モードの全期間シミュレーション](docs/audit/phase7-results.json)
+
+## Phase 8
+
+- [スマートフォン縦画面、統計、保存、プレイ品質](docs/audit/phase8.md)
+- [GitHub Pagesのプレイ画面](https://zkwvygcf68-commits.github.io/revolution-and-empire/?scenario=grand&nation=fr)

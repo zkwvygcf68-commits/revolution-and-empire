@@ -50,7 +50,8 @@ npm run test:diagnostics
 CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser
 npm run audit -- --jobs 2 --seed 1789 --out /tmp/re-phase7-matrix.json
 git show 8dd25c4:index.html > /tmp/re-phase7-v11.html
-node tests/phase7/active.mjs /tmp/re-phase7-active.json /tmp/re-phase7-v11.html
+git show 1b87da3:index.html > /tmp/re-phase7-v12.html
+node tests/phase7/active.mjs /tmp/re-phase7-active.json /tmp/re-phase7-v11.html /tmp/re-phase7-v12.html
 ```
 
 ## 結果

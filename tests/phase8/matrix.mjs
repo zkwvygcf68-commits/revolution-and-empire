@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { fork } from 'node:child_process';
-import { writeFile } from 'node:fs/promises';
+import { copyFile, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { runBaseline } from '../phase0/simulate.mjs';
 import { defaultArtifact, loadArtifact, openWorker } from '../support/worker-harness.mjs';
@@ -70,23 +72,32 @@ if (values.preflight) {
   const work = Object.keys(countries).flatMap((country, index) => modes.flatMap((ai, mode) =>
     (values['all-profiles'] ? policies : [policies[(index + mode) % policies.length]])
       .map(policy => [country, ai, policy])));
-  const { workerSha256, htmlSha256 } = await loadArtifact(artifactPath);
-  const results = [];
-  let next = 0;
-  await Promise.all(Array.from({ length: Math.min(limit, work.length) }, async () => {
-    while (next < work.length) {
-      const index = next++;
-      const [country, ai, policy] = work[index];
-      results[index] = await new Promise((resolve, reject) => {
-        const child = fork(new URL(import.meta.url), ['--run', work[index].join(':'), '--seed', values.seed, '--artifact', artifactPath]);
-        child.once('message', resolve);
-        child.once('error', reject);
-        child.once('exit', code => {
-          if (code !== 0) reject(Error(`Campaign audit failed ${country} ${ai} ${policy}`));
+  const directory = await mkdtemp(join(tmpdir(), 'revolution-phase8-'));
+  const candidate = join(directory, 'index.html');
+  try {
+    await copyFile(artifactPath, candidate);
+    const { workerSha256, htmlSha256 } = await loadArtifact(candidate);
+    const results = [];
+    let next = 0;
+    const statuses = await Promise.allSettled(Array.from({ length: Math.min(limit, work.length) }, async () => {
+      while (next < work.length) {
+        const index = next++;
+        const [country, ai, policy] = work[index];
+        results[index] = await new Promise((resolve, reject) => {
+          const child = fork(new URL(import.meta.url), ['--run', work[index].join(':'), '--seed', values.seed, '--artifact', candidate]);
+          child.once('message', resolve);
+          child.once('error', reject);
+          child.once('exit', code => {
+            if (code !== 0) reject(Error(`Campaign audit failed ${country} ${ai} ${policy}`));
+          });
         });
-      });
-      console.error(`${country} ${ai} ${policy} ${results[index].hours}h`);
-    }
-  }));
-  await writeFile(values.out, JSON.stringify({ seed, workerSha256, htmlSha256, results }, null, 2) + '\n');
+        console.error(`${country} ${ai} ${policy} ${results[index].hours}h`);
+      }
+    }));
+    const failure = statuses.find(status => status.status === 'rejected');
+    if (failure) throw failure.reason;
+    await writeFile(values.out, JSON.stringify({ seed, workerSha256, htmlSha256, results }, null, 2) + '\n');
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 }

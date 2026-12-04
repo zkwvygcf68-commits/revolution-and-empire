@@ -1,0 +1,182 @@
+{
+  "browserOnly": {
+    "chromium": "156.0.8078.79",
+    "method": "Headless Chromium with touch emulation and DPR3. Zoom click through two animation frames; main CDP execution-context heap only.",
+    "results": [
+      {
+        "width": 320,
+        "height": 568,
+        "cssWidth": 320,
+        "cssHeight": 397,
+        "canvasWidth": 480,
+        "canvasHeight": 596,
+        "zoomPaintP95Ms": 33,
+        "zoomSamples": [
+          33,
+          33,
+          33,
+          33,
+          33,
+          33,
+          33,
+          33,
+          33,
+          33,
+          33,
+          33,
+          33,
+          33,
+          33,
+          33
+        ],
+        "mainThreadHeapBytes": 6532784
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "cssWidth": 390,
+        "cssHeight": 673,
+        "canvasWidth": 585,
+        "canvasHeight": 1010,
+        "zoomPaintP95Ms": 34,
+        "zoomSamples": [
+          32,
+          33,
+          33,
+          33,
+          33,
+          33,
+          33,
+          33,
+          33,
+          33,
+          33,
+          33,
+          33,
+          33,
+          34,
+          34
+        ],
+        "mainThreadHeapBytes": 7196916
+      },
+      {
+        "width": 430,
+        "height": 932,
+        "cssWidth": 430,
+        "cssHeight": 761,
+        "canvasWidth": 645,
+        "canvasHeight": 1142,
+        "zoomPaintP95Ms": 50,
+        "zoomSamples": [
+          22,
+          29,
+          32,
+          33,
+          33,
+          33,
+          33,
+          33,
+          33,
+          33,
+          33,
+          33,
+          33,
+          34,
+          34,
+          50
+        ],
+        "mainThreadHeapBytes": 7466388
+      }
+    ]
+  },
+  "withParallelAudits": {
+    "chromium": "156.0.8078.79",
+    "method": "Headless Chromium with touch emulation and DPR3. Zoom click through two animation frames; main CDP execution-context heap only.",
+    "results": [
+      {
+        "width": 320,
+        "height": 568,
+        "cssWidth": 320,
+        "cssHeight": 397,
+        "canvasWidth": 480,
+        "canvasHeight": 596,
+        "zoomPaintP95Ms": 89,
+        "zoomSamples": [
+          20,
+          24,
+          25,
+          26,
+          27,
+          35,
+          36,
+          63,
+          64,
+          70,
+          72,
+          74,
+          78,
+          80,
+          87,
+          89
+        ],
+        "mainThreadHeapBytes": 7490668
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "cssWidth": 390,
+        "cssHeight": 673,
+        "canvasWidth": 585,
+        "canvasHeight": 1010,
+        "zoomPaintP95Ms": 385,
+        "zoomSamples": [
+          30,
+          36,
+          76,
+          77,
+          85,
+          86,
+          95,
+          102,
+          111,
+          132,
+          171,
+          192,
+          204,
+          234,
+          257,
+          385
+        ],
+        "mainThreadHeapBytes": 7264484
+      },
+      {
+        "width": 430,
+        "height": 932,
+        "cssWidth": 430,
+        "cssHeight": 761,
+        "canvasWidth": 645,
+        "canvasHeight": 1142,
+        "zoomPaintP95Ms": 121,
+        "zoomSamples": [
+          37,
+          38,
+          43,
+          44,
+          44,
+          68,
+          69,
+          72,
+          74,
+          75,
+          76,
+          80,
+          81,
+          84,
+          87,
+          121
+        ],
+        "mainThreadHeapBytes": 7236268
+      }
+    ]
+  }
+}

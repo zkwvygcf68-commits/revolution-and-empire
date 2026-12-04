@@ -1,0 +1,113 @@
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs
+
+✔ tests/phase1.test.mjs (72337.893254ms)
+✔ tests/phase2.test.mjs (32121.829132ms)
+✔ tests/phase3.test.mjs (49584.054111ms)
+✔ tests/phase4.test.mjs (9442.71347ms)
+✔ tests/phase5.test.mjs (7178.783967ms)
+✔ tests/phase6.test.mjs (24027.737774ms)
+✔ tests/phase7.test.mjs (42674.411168ms)
+✔ tests/phase8.test.mjs (20966.021568ms)
+✔ tests/regression.test.mjs (26333.096299ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 284699.387997
+
+> revolution-and-empire@0.0.0 test:phase8
+> node tests/phase8.test.mjs
+
+✔ difficulty affects actual upkeep, is saved, and is locked after starting (1026.788914ms)
+✔ research can be delegated without spending unapproved funds, and trend points are bounded and deterministic (5075.211397ms)
+✔ crisis notices are recorded whether the player pauses for them or continues (692.322669ms)
+✔ manual queue movement persists and invalid imports leave the current campaign intact (719.793196ms)
+✔ a v12 save gains a baseline and retains geography, armies and accounts (774.808879ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8297.729145
+
+> revolution-and-empire@0.0.0 test:diagnostics
+> node tests/phase0/diagnostics.test.mjs
+
+✔ P0-1: different countries inherit identical civilian population and productive labor (597.330038ms)
+✔ P0-1/P0-5: occupation leaves British tax unchanged and does not gate elections or survival (619.580598ms)
+✔ P0-2: state contains one complete economy and a player-relative opponent registry (235.858761ms)
+✔ P0-2: imports debit currency and credit goods but the foreign seller has no inventory ledger (1056.857027ms)
+✔ P0-3: grand campaigns load neither national events nor Napoleon succession paths (525.069281ms)
+✔ P0-4: enemy fatigue alone reaches defense, peace, and 100 without casualties or occupation (16804.762116ms)
+✔ phase report matches the externally supplied observations (68.224915ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19958.555942
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (7084.19256ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (3828.236808ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (2474.616104ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (2808.432443ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (7867.152374ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (13735.389622ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (7657.826834ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (4291.566434ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (3594.206252ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (3897.496706ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (12144.375092ms)
+✔ a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate (5011.233437ms)
+✔ portrait tutorial, difficulty, statistics and automatic saves use the live worker (5842.58681ms)
+✔ portrait saves independent slots and validates exports before importing (5642.047651ms)
+✔ portrait can find an army, inspect a route and issue a movement order (3515.060022ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 89707.586735
+
+Migration from the released Phase 7 Worker (commit 5894c97)
+{
+  "from": 12,
+  "to": 13,
+  "preserved": [
+    "time",
+    "economy",
+    "territory",
+    "population",
+    "military",
+    "development",
+    "history"
+  ],
+  "oldWorkerSha256": "99c9063da8cd7e9d121bbb96b05f447f9a77425516ff918da9e7d1384252c5e2",
+  "newWorkerSha256": "9a28e1d830a0db8529b0a9317d6554c8bec7c3be92e670c1bc5ec67acfcc4a1d",
+  "restoredAt": "1789-02-17T03:00:00.000Z",
+  "continuedTo": "1789-02-27T03:00:00.000Z"
+}
+
+GitHub Pages build 6669bb36f76507758631007e97b91168c8143f7a — HTTP 200, exact published HTML match.
+cf4bb6e2360140d57fecad6d82227cb75695f4622cc2e6eb49816e2fdfcd56c7  index.html
+
+Opening validation — 27 playable country / policy combinations accepted their orders.
+
+Long-term verification — 18 idle runs at seed 1789 and 18 ordered runs at seed 1790 reached 1815-12-31T23:00:00Z after 236,639 hours each.
+Phase 7 and Phase 8 idle trials agree on opening profile, final treasury, goods, population, labor, armies, losses, regime, territory, ending, capital control, war fatigue, ongoing wars and event choices.
+Both simulation artifacts and the live game share Worker SHA-256 9a28e1d830a0db8529b0a9317d6554c8bec7c3be92e670c1bc5ec67acfcc4a1d.
+HTML markup — 448 unique IDs and 64 resolved markup references.
