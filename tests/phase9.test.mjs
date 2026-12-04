@@ -114,3 +114,24 @@ test('v13は従来の操作国と初期設定を保って移行できる', async
   compare(l.snapshot().nationals, v13.nationals);
   assert.equal(l.snapshot().version, 14);
 });
+
+test('建設AIは施工中の候補を事前に除外し、他の工事を選ぶ', async () => {
+  const w = await openWorker(artifact, { mode: 'grand-fr', seed: 1790 });
+  governance(w, { mode: 'partial', permissions: { construction: { enabled: true, limit: 60000, orders: ['build'] } } });
+  const result = w.inspect(`(() => {
+    const nation = world.nations.states.fr;
+    nation.budget = { net: 1000, spending: 2000 };
+    nation.account.treasury = 500000;
+    nation.credit = 70;
+    nation.inventories.food = { produced: 100, demand: 200 };
+    planDomesticAi(world);
+    planDomesticAi(world);
+    const orders = world.governance.decisions.filter(row => row.country === 'fr' && row.domain === 'construction');
+    return { accepted: orders.filter(row => row.adopted === 'accepted').length,
+      rejected: orders.filter(row => row.adopted === 'blocked').length,
+      sites: [...world.construction.current.values()].map(row => row.provinceId) };
+  })()`);
+  assert.equal(result.accepted, 2);
+  assert.equal(result.rejected, 0);
+  assert.equal(new Set(result.sites).size, 2);
+});

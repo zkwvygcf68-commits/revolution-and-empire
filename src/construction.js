@@ -1,3 +1,4 @@
+import { withNationalContext } from './national-contexts.js';
 import { aiControls, issueAiOrder } from './governance.js';
 import { constructionInputs } from './industry.js';
 import { nationalAccount } from './nations.js';
@@ -103,20 +104,24 @@ function planStatus(world, plan, actor = world.construction.countryId, privately
   return '';
 }
 
-export function quoteNationalConstruction(world, actor, order) {
-  return constructionPlan(world, order.provinceId, order.projectType, order.destinationId, actor);
+export function quoteNationalConstruction(world, actor, order, privately = false) {
+  const plan = constructionPlan(world, order.provinceId, order.projectType, order.destinationId, actor);
+  const error = planStatus(world, plan, actor, privately);
+  if (error) return { ...plan, error };
+  if (privately && (!plan.recipeId || world.nations.states[actor].businessFunds < plan.cost + 6000)) {
+    return { ...plan, error: 'この民間施設に投資できません。' };
+  }
+  return plan;
 }
 
 export function startConstruction(world, { provinceId, projectType: type, destinationId, currentQuality }, actor = world.construction.countryId, privately = false) {
-  const plan = constructionPlan(world, provinceId, type, destinationId, actor);
-  const error = planStatus(world, plan, actor, privately);
-  if (error) return { error };
+  const plan = quoteNationalConstruction(world, actor, { provinceId, projectType: type, destinationId }, privately);
+  if (plan.error) return { error: plan.error };
   if (type === 'road' && plan.currentQuality !== currentQuality) {
     return { error: '道路の等級が変わりました。工事内容を確認してください。' };
   }
   const details = plan.goods ? { priority: privately ? 0 : 1, consumed: 0, status: '待機中', private: privately } : {};
   if (privately) {
-    if (!plan.recipeId || world.nations.states[actor].businessFunds < plan.cost + 6000) return { error: 'この民間施設に投資できません。' };
     world.nations.states[actor].businessFunds -= plan.cost;
     world.nations.states[actor].privateInvestments = (world.nations.states[actor].privateInvestments ?? 0) + plan.cost;
   }
@@ -271,6 +276,8 @@ export function advancePrivateIndustry(world) {
       if (nation.market[good] < 114) continue;
       const success = provinces.some(area => {
         const command = { provinceId: area.id, projectType: type };
+        if (world.governance?.shared && (!world.nationalContexts[actor] ||
+            withNationalContext(world, actor, () => quoteNationalConstruction(world, actor, command, true).error))) return false;
         const result = world.governance?.shared && aiControls(world, actor, 'investment')
           ? issueAiOrder(world, actor, { ...command, type: 'invest' }, { goal: '不足する商品の生産を拡大', score: nation.market[good] - 100 })
           : startConstruction(world, command, actor, true);

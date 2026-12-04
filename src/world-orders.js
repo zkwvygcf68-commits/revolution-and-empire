@@ -14,6 +14,21 @@ import { issueMarch, orderFieldRetreat } from './military.js';
 import { applyNationalTradeOrder, estimateNationalTrade, issueFleetMission, maritimeYardCommand } from './maritime.js';
 import { concludeCongress, joinWarConference } from './congress.js';
 
+export function canSendNationalAid(world, actor, target) {
+  const sender = world.nations.states[actor];
+  const recipient = world.nations.states[target];
+  const reserve = Math.max(50000, (sender.budget?.spending ?? 0) * 32);
+  return Boolean(recipient && bilateral(world, actor, target)?.alliance && nationalWar(world, target) &&
+    nationalAccount(world, actor).treasury >= reserve + 1500 && recipient.fatigue >= 16);
+}
+
+export function fiscalReformEligible(world, actor) {
+  const state = world.nations.states[actor];
+  const political = world.nationalContexts?.[actor]?.politics ?? (actor === world.military.playerCountryId ? world.politics : state.government);
+  return Boolean(state.budget && state.budget.net < 0 && state.taxReform < 1.15 && state.government.seat &&
+    political.legitimacy >= 53 && world.time.timestamp >= (state.nextFiscalReform ?? -Infinity));
+}
+
 export function executeWorldOrder(world, actor, order) {
   const state = world.nations?.states[actor];
   if (!state || (world.governance?.shared ? world.military.rebelOwners?.has(actor) : actor === world.military.internalEnemyId) || world.time.ended) return { error: '国家はこの命令を実行できません。' };
@@ -82,9 +97,7 @@ export function executeWorldOrder(world, actor, order) {
     case 'aid': {
       const recipient = world.nations.states[order.target];
       const account = nationalAccount(world, actor);
-      const reserve = Math.max(50000, (state.budget?.spending ?? 0) * 32);
-      if (!recipient || !bilateral(world, actor, order.target)?.alliance || !nationalWar(world, order.target) ||
-          account.treasury < reserve + 1500 || recipient.fatigue < 16) return { error: '同盟支援を実行できません。' };
+      if (!canSendNationalAid(world, actor, order.target)) return { error: '同盟支援を実行できません。' };
       account.treasury -= 1500;
       nationalAccount(world, order.target).treasury += 1500;
       state.transfers.aidOut = (state.transfers.aidOut ?? 0) + 1500;
@@ -122,8 +135,7 @@ export function executeWorldOrder(world, actor, order) {
     }
     case 'fiscal-reform': {
       const political = world.nationalContexts?.[actor]?.politics ?? (actor === world.military.playerCountryId ? world.politics : state.government);
-      if (!state.budget || state.budget.net >= 0 || state.taxReform >= 1.15 || !state.government.seat ||
-          political.legitimacy < 53 || world.time.timestamp < (state.nextFiscalReform ?? -Infinity)) {
+      if (!fiscalReformEligible(world, actor)) {
         return { error: '行政改革には赤字、政府所在地、正統性53以上が必要です。' };
       }
       state.taxReform = Math.min(1.15, state.taxReform + .075);
@@ -147,7 +159,7 @@ export function quoteWorldOrder(world, actor, order) {
       case 'improve': return 12000;
       case 'debt-policy': return order.limit;
       case 'build':
-      case 'invest': return quoteNationalConstruction(world, actor, order)?.cost ?? Infinity;
+      case 'invest': return quoteNationalConstruction(world, actor, order, order.type === 'invest')?.cost ?? Infinity;
       case 'trade': return estimateNationalTrade(world, actor, order);
       case 'raise': return previewFormation(world, { ...order, action: 'raise' }).cashCost ?? Infinity;
       case 'reinforce': return Math.max(0, Math.min(550, (world.military.troops.get(order.armyId)?.authorizedStrength ?? 0) -

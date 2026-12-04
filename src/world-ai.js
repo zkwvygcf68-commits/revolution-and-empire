@@ -1,3 +1,4 @@
+import { canSendNationalAid, fiscalReformEligible } from './world-orders.js';
 import { withNationalContext } from './national-contexts.js';
 import { hasBarracks, quoteNationalConstruction } from './construction.js';
 import { HOUR_MS } from './world.js';
@@ -127,7 +128,7 @@ function planAlliedAid(world) {
   for (const [actor, allies] of world.military.alliances) {
     if (!aiControls(world, actor, 'budget') || !allies.size) continue;
     for (const target of allies) {
-      if (!nationalWar(world, target)) continue;
+      if (!nationalWar(world, target) || world.governance?.shared && !canSendNationalAid(world, actor, target)) continue;
       const result = issueAiOrder(world, actor, { type: 'aid', target });
       if (!result.error) break;
     }
@@ -146,7 +147,7 @@ function planDomesticAi(world) {
       if (state.constitutionalCrisis >= 168) issueAiOrder(world, id, { type: 'constitutional-reform' });
     }
     if (aiControls(world, id, 'tax') && state.budget.net < 0 && state.taxReform < 1.15 &&
-        (!world.governance?.shared || world.time.timestamp >= (state.nextFiscalReform ?? -Infinity))) {
+        (!world.governance?.shared || fiscalReformEligible(world, id))) {
       issueAiOrder(world, id, { type: 'fiscal-reform' });
     }
     if (aiControls(world, id, 'politics') && account.treasury > 85000 && state.credit > 52) {
@@ -166,7 +167,7 @@ function planDomesticAi(world) {
         const queues = world.nationalContexts[id]?.construction.current;
         if (queues && [...queues.values()].filter(row => row.remaining && !row.private).length >= 2) continue;
         candidates = candidates.filter(area => area.ownerId === id && area.controllerId === id &&
-          withNationalContext(world, id, () => quoteNationalConstruction(world, id, { provinceId: area.id, projectType })?.cost));
+          withNationalContext(world, id, () => !quoteNationalConstruction(world, id, { provinceId: area.id, projectType }).error));
       }
       for (const area of candidates) {
         if (area.ownerId !== id || area.controllerId !== id) continue;
