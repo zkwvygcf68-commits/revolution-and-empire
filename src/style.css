@@ -628,6 +628,7 @@ body { grid-template-rows: 76px auto minmax(0, 1fr) 45px; }
 #hud-overview strong { color: var(--bright); font-size: 13px; font-variant-numeric: tabular-nums; }
 #hud-overview strong[data-negative] { color: #ffd09d; }
 #open-notifications { min-height: 34px; min-width: 60px; border: 0; color: var(--gold); background: none; font-size: 13px; }
+#open-notifications[data-crisis] { color: #ffe0bb; background: #694b38; }
 #notification-badge { margin-left: 4px; min-width: 16px; padding: 1px 4px; border-radius: 9px; color: #26302a; background: var(--gold); font-weight: 700; }
 
 #open-map-search, .play-dialog button, .statistics-controls button, .save-tools button {

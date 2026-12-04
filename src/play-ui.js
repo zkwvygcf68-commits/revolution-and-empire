@@ -100,6 +100,7 @@ export function mountPlayTools(initial, launch, send, navigate, autosaveSetting)
   const chart = playNode('statistics-chart');
   let economy = initial.economy;
   let diplomacy = initial.diplomacy;
+  let society = initial.society;
   let quality = initial.quality;
   let time = initial.time;
   let statistics;
@@ -114,6 +115,7 @@ export function mountPlayTools(initial, launch, send, navigate, autosaveSetting)
   const grand = initial.definitions.scenario.grand;
   for (const [key, label] of Object.entries(metrics)) metric.add(new Option(label, key));
 
+  const crisisNow = () => society?.civilWar || society?.regions.some(row => row.stage === 'riot' || row.stage === 'rebellion');
   function updateHeadline() {
     const { account, flows } = economy;
     const values = { treasury: account.treasury, balance: flows.net, food: account.food,
@@ -127,8 +129,11 @@ export function mountPlayTools(initial, launch, send, navigate, autosaveSetting)
     }
     const unread = quality.nextAlert - seenAlert;
     const badge = playNode('notification-badge');
-    badge.hidden = !unread;
-    badge.textContent = unread > 9 ? '9+' : unread;
+    const crisis = crisisNow();
+    badge.hidden = !unread && !crisis;
+    badge.textContent = unread ? unread > 9 ? '9+' : unread : '!';
+    playNode('open-notifications').toggleAttribute('data-crisis', crisis);
+    playNode('open-notifications').setAttribute('aria-label', crisis ? '通知を見る、国内に危機があります' : '通知を見る');
   }
 
   function renderStatistics() {
@@ -228,7 +233,15 @@ export function mountPlayTools(initial, launch, send, navigate, autosaveSetting)
       if (alert.detail) row.append(playText('p', alert.detail));
       return row;
     }));
-    if (!rows.length) list.append(playText('li', '該当する通知はありません。'));
+    if ((!kind || kind === 'crisis') && crisisNow()) {
+      const row = document.createElement('li');
+      const button = playText('button', society.phase + 'の状況を見る');
+      button.type = 'button';
+      button.addEventListener('click', () => { notifications.close(); navigate('society-tab'); });
+      row.append(button);
+      list.prepend(row);
+    }
+    if (!list.childElementCount) list.append(playText('li', '該当する通知はありません。'));
   }
 
   function showOptions() {
@@ -297,7 +310,9 @@ export function mountPlayTools(initial, launch, send, navigate, autosaveSetting)
       if (data.time) time = data.time;
       if (data.economy) economy = data.economy;
       if (data.diplomacy) diplomacy = data.diplomacy;
-      if (data.economy || data.quality || data.diplomacy) updateHeadline();
+      if (data.society) society = data.society;
+      if (data.economy || data.quality || data.diplomacy || data.society) updateHeadline();
+      if (data.society && notifications.open && quality.nextAlert === previousAlert) showAlerts();
       if (quality.nextAlert !== previousAlert && notifications.open) {
         seenAlert = quality.nextAlert;
         updateHeadline();

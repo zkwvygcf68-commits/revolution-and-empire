@@ -284,6 +284,15 @@ test('a 320×568 touch screen keeps map controls in bounds and can search, zoom 
     assert.ok(await page.locator('#detail-body').isVisible());
     await button('詳細を折りたたむ').tap();
     await button('拡大').tap();
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const marker = page.locator('.army-marker').first();
+    const position = await marker.evaluate(node => node.style.transform);
+    const cdp = await page.context().newCDPSession(page);
+    const points = (left, right) => [{ x: left, y: 270, id: 0 }, { x: right, y: 270, id: 1 }];
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: points(54, 201) });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: points(36, 221) });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForFunction(before => document.querySelector('.army-marker').style.transform !== before, position);
     await page.locator('#map-mode').selectOption('terrain');
     await page.setViewportSize({ width: 844, height: 390 });
     await page.waitForFunction(() => document.getElementById('portrait-dock').hidden);
@@ -356,6 +365,30 @@ test('portrait saves independent slots and validates exports before importing', 
     await page.waitForFunction(() => document.querySelector('#date').textContent.includes('1789年1月1日') && !document.getElementById('campaign-dialog').open);
     assert.equal(new URL(page.url()).searchParams.get('slot'), '3');
     assert.ok(await page.getByRole('button', { name: '時間を進める' }).isVisible());
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+});
+
+test('portrait can find an army, inspect a route and issue a movement order', async () => {
+  const { page, errors } = await open({ width: 390, height: 844 }, true);
+  const button = name => page.getByRole('button', { name, exact: true });
+  try {
+    await page.goto(url + '?scenario=grand&nation=fr');
+    await button('作戦を立てる').tap();
+    await button('検索').tap();
+    await page.locator('#map-search-kind').selectOption('army');
+    await page.locator('#map-search-query').fill('北部軍');
+    await page.locator('#map-search-results button').filter({ hasText: '北部軍' }).first().tap();
+    assert.match(await page.locator('#detail-title').textContent(), /北部軍/);
+    await button('検索').tap();
+    await page.locator('#map-search-kind').selectOption('province');
+    await page.locator('#map-search-query').fill('パリ');
+    await page.locator('#map-search-results button').filter({ hasText: 'パリ' }).first().tap();
+    await page.waitForFunction(() => document.querySelector('#march-summary').textContent.includes('パリまで'));
+    const march = button('移動を命令');
+    assert.ok(await march.isVisible());
+    await march.tap();
+    await page.waitForFunction(() => document.querySelector('#army-status').textContent.includes('パリ'));
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
 });

@@ -116,7 +116,7 @@ export function createConstructionPanel(initial, send) {
     const positions = new Map(queue.map((project, index) => [project.id, index]));
     const visible = state.projects.filter(project => projectFilter.value === 'all' ||
       (projectFilter.value === 'queue' ? project.remaining > 0 : project.remaining === 0))
-      .sort((a, b) => (positions.get(a.id) ?? Infinity) - (positions.get(b.id) ?? Infinity));
+      .sort((a, b) => (positions.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (positions.get(b.id) ?? Number.MAX_SAFE_INTEGER));
     byId('construction-empty').hidden = visible.length > 0;
     byId('construction-projects').replaceChildren(...visible.map(project => {
       const row = document.createElement('li');
