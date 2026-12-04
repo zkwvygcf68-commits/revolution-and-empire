@@ -78,7 +78,7 @@ test('phone landscape keeps the country and suspended date after save, reload, a
     await button('書き出す').click();
     const data = JSON.parse(await readFile(await (await download).path(), 'utf8'));
     assert.equal(data.scenarioId, 'grand-gb');
-    assert.equal(data.version, 14);
+    assert.equal(data.version, 15);
     assert.equal(data.time.paused, true);
     assert.deepEqual(errors, []);
   } finally {
@@ -438,6 +438,27 @@ test('portrait partial delegation submits only the configured fields and returns
     await page.locator('#world-mode').selectOption('direct');
     await page.locator('#world-save-config').tap();
     assert.equal(await page.locator('#world-mode').inputValue(), 'direct');
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+});
+
+test('portrait fiscal panel previews and applies a funding change and displays fiscal statistics', async () => {
+  const { page, errors } = await open({ width: 390, height: 844 }, true);
+  try {
+    await page.goto(url + '?scenario=grand&nation=pt');
+    await page.locator('#campaign-start').tap();
+    await page.locator('[data-module-group="country"]').tap();
+    await page.locator('#economy-tab').tap();
+    await page.locator('#fiscal-panel > summary').tap();
+    await page.locator('#fiscal-category').selectOption('education');
+    await page.locator('#fiscal-rate').selectOption('75');
+    await page.locator('#fiscal-preview').tap();
+    await page.locator('#fiscal-apply').tap();
+    await page.waitForFunction(() => document.querySelector('#fiscal-feedback').textContent.includes('歳出配分'));
+    assert.match(await page.locator('#fiscal-spending').innerText(), /教育[\s\S]*75%/);
+    await page.locator('#fiscal-details > summary').tap();
+    await page.waitForFunction(() => document.getElementById('fiscal-groups').childElementCount > 2);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
 });

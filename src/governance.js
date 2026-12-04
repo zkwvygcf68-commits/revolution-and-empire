@@ -3,10 +3,10 @@ import { executeWorldOrder, quoteWorldOrder } from './world-orders.js';
 import { enableNationalContexts, switchWorldActor } from './national-contexts.js';
 
 export const governanceDomains = {
-  budget: ['budget-policy', 'aid'], tax: ['fiscal-reform'], debt: ['debt-policy'], construction: ['build'],
+  budget: ['budget-policy', 'budget-plan', 'aid'], tax: ['fiscal-reform', 'fiscal-equity'], debt: ['debt-policy', 'fiscal-debt'], construction: ['build'],
   investment: ['invest'], trade: ['trade'], technology: ['strategy-development'],
   politics: ['constitutional-reform', 'institution', 'social-policy', 'history-choice'],
-  army: ['raise', 'reinforce'], operations: ['move', 'field-retreat'],
+  army: ['raise', 'reinforce', 'fiscal-demobilize'], operations: ['move', 'field-retreat'],
   navy: ['yard'], navalOperations: ['fleet-mission'],
   diplomacy: ['war', 'join-war', 'peace', 'congress', 'alliance', 'guarantee', 'access', 'dynasty', 'improve'],
 };
@@ -15,7 +15,7 @@ const highImpact = ['war', 'join-war', 'cession', 'regime', 'borrowing'];
 const dayHours = 24 * HOUR_MS;
 const orderDomains = Object.fromEntries(Object.entries(governanceDomains).flatMap(([domain, types]) => types.map(type => [type, domain])));
 const worldTimelineKinds = new Set(['war', 'peace', 'congress', 'battle', 'naval-battle', 'colonial-independence',
-  'historical-choice', 'revolution', 'bankruptcy', 'constitutional-reform', 'development', 'law', 'election']);
+  'historical-choice', 'revolution', 'bankruptcy', 'constitutional-reform', 'development', 'law', 'election', 'fiscal-recovery', 'debt-accord']);
 
 export function initializeGovernance(world, actor) {
   if (!world.nations) return;
@@ -63,14 +63,15 @@ export function recordAiDecision(world, country, domain, proposal, adopted, resu
 }
 
 function governanceOrderKey(actor, order) {
-  return [actor, order.type, order.event, order.choice, order.target, order.warId, order.limit].join(':');
+  return [actor, order.type, order.event, order.choice, order.target, order.warId, order.limit, order.action, order.amount].join(':');
 }
 
 function approvalKind(order) {
   if (order.type === 'war' || order.type === 'join-war') return order.type;
   if (order.type === 'constitutional-reform' || order.type === 'history-choice' && order.regime) return 'regime';
   if (order.type === 'history-choice' && order.rivals?.length) return 'war';
-  if (order.type === 'debt-policy' && order.limit >= 30000) return 'borrowing';
+  if ((order.type === 'debt-policy' && order.limit >= 30000) ||
+      (order.type === 'fiscal-debt' && ['domestic', 'foreign', 'notes'].includes(order.action) && order.amount >= 30000)) return 'borrowing';
   if (order.type === 'peace' && order.provinceId || order.type === 'congress' &&
     order.clauses?.some(row => ['cession', 'annex', 'release'].includes(row.kind))) return 'cession';
   if (order.type === 'congress' && order.clauses?.some(row => row.kind === 'restore')) return 'regime';
@@ -197,6 +198,9 @@ const playerCommandDomains = {
 
 export function governanceCommandDomain(command) {
   if (command.preview === true && ['trade-order', 'yard-order', 'colony-order'].includes(command.type)) return null;
+  if (command.type === 'finance-order') {
+    return command.preview === true ? null : (orderDomains[command.order?.type] ?? 'budget');
+  }
   if (command.type === 'political-bill' && command.bill === 'tax') return 'tax';
   return playerCommandDomains[command.type];
 }

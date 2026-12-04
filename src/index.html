@@ -197,6 +197,32 @@
             <div><dt>軍需品備蓄</dt><dd id="econ-equipment"></dd></div>
             <div><dt>食料価格指数 <small>基準100</small></dt><dd id="econ-price"></dd></div>
           </dl>
+          <details id="fiscal-panel" class="strategy-journal" hidden>
+            <summary>国家予算・財政再建</summary>
+            <p id="fiscal-status" class="economy-callout" role="status"></p>
+            <dl id="fiscal-overview" class="economy-ledger"></dl>
+            <h4>歳出と支払状況</h4>
+            <dl id="fiscal-spending" class="economy-ledger"></dl>
+            <details><summary>債権者・期限</summary><ul id="fiscal-creditors" class="society-events"></ul></details>
+            <form id="fiscal-form">
+              <label for="fiscal-action">財政措置</label>
+              <select id="fiscal-action"></select>
+              <div id="fiscal-inputs" class="fiscal-inputs">
+                <label id="fiscal-budget-input">費目<select id="fiscal-category"></select></label>
+                <label id="fiscal-rate-input">基準に対する比率<select id="fiscal-rate"><option value="50">50%</option><option value="75">75%</option><option value="100">100%</option><option value="125">125%</option></select></label>
+                <label id="fiscal-amount-input" hidden>金額（リーヴル）<input id="fiscal-amount" type="number" inputmode="numeric" min="500" max="500000" step="1" value="10000"></label>
+                <label id="fiscal-partner-input" hidden>相手国<select id="fiscal-partner"></select></label>
+                <label id="fiscal-army-input" hidden>駐留部隊<select id="fiscal-army"></select></label>
+              </div>
+              <p id="fiscal-guidance"></p>
+              <button type="submit" id="fiscal-preview">影響を見積もる</button>
+              <button type="button" id="fiscal-apply" disabled>実行する</button>
+              <p id="fiscal-feedback" role="status"></p>
+            </form>
+            <details id="fiscal-details"><summary>階級別生活水準・産業生産</summary>
+              <dl id="fiscal-groups" class="economy-ledger"></dl><dl id="fiscal-output" class="economy-ledger"></dl>
+            </details>
+          </details>
           <h3 id="ledger-heading">一日あたりの収支</h3>
           <dl class="economy-ledger" id="econ-ledger"></dl>
           <p id="econ-shortage" class="economy-callout" hidden></p>

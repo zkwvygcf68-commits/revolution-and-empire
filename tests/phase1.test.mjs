@@ -50,7 +50,7 @@ test('all starting countries have player-independent opening accounts and POP to
   }
 });
 
-test('daily deficit issues bonds or restructures after the loss of credit', async () => {
+test('daily deficit draws on savings or accrues unpaid obligations when credit is insufficient', async () => {
   const start = await open('fr');
   const save = start.snapshot();
   save.economy.account.treasury = 0;
@@ -64,10 +64,12 @@ test('daily deficit issues bonds or restructures after the loss of credit', asyn
   assert.equal(financed.debt, 4700000 + financed.budget.borrowing);
   assert.equal(distressed.budget.borrowing, 0);
   assert.ok(distressed.budget.unpaid > 0);
-  assert.ok(distressed.budget.debtReduction > 0);
+  assert.equal(distressed.budget.debtReduction, 0);
   assert.ok(distressed.currency < 1);
-  assert.equal(distressed.defaults, 1);
-  assert.equal(distressed.debt, 4700000 - distressed.budget.debtReduction);
+  assert.equal(distressed.fiscal.stage, 'liquidity');
+  assert.equal(distressed.budget.arrearsEnd, distressed.budget.unpaid);
+  assert.equal(distressed.defaults, 0);
+  assert.equal(distressed.debt, 4700000);
   verifyFiscalLedger(financed.budget);
   verifyFiscalLedger(distressed.budget);
 });
@@ -196,7 +198,7 @@ test('v5 save retains the player ledger and the new format retains pending event
   const migrated = await open('gb', v5);
   assert.ok(migrated.ready.restored);
   assert.equal(migrated.ready.economy.account.treasury, 543210);
-  assert.equal(migrated.snapshot().version, 14);
+  assert.equal(migrated.snapshot().version, 15);
 
   const start = await open('fr');
   const save = start.snapshot();

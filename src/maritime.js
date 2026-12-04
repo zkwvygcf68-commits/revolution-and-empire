@@ -418,7 +418,10 @@ export function planNationalImports(world) {
     for (const [good, spec] of Object.entries(tradeGoods(world))) {
       const ledger = nation.inventories[good];
       const previous = nation.contracts?.find(row => row.good === good);
-      if (!ledger || ledger.end > ledger.demand * (good === 'food' ? 3 : 12) || nation.account.treasury < 24000 || nation.credit < 24) {
+      const emergencyGrain = good === 'food' && ledger && ledger.end < nation.budget.civilianFood * 2 &&
+        (ledger.produced < nation.budget.civilianFood || nation.distribution.civilianFoodShortage > 0);
+      if (!ledger || ledger.end > ledger.demand * (good === 'food' ? 3 : 12) ||
+          nation.account.treasury < (emergencyGrain ? 4500 : 24000) || !emergencyGrain && nation.credit < 24) {
         if (previous) issueAiOrder(world, id, { type: 'trade', target: previous.countryId, good, units: 0 }, { goal: '不要な輸入費を削減' });
         continue;
       }
@@ -435,8 +438,9 @@ export function planNationalImports(world) {
         return [{ country, price, stock: sellerAccount[good] - reserve * 2 }];
       }).filter(candidate => candidate.stock >= spec.step).sort((a, b) => a.price - b.price)[0];
       if (!seller) continue;
-      const limit = Math.min(spec.max, Math.max(spec.step, ledger.demand - ledger.produced), seller.stock,
-        Math.min(budget, nation.budget.revenue * .2) / seller.price);
+      const funding = emergencyGrain ? Math.min(nation.account.treasury / 16, nation.budget.revenue * .47) :
+        Math.min(budget, nation.budget.revenue * .2);
+      const limit = Math.min(spec.max, Math.max(spec.step, ledger.demand - ledger.produced), seller.stock, funding / seller.price);
       const units = Math.floor(limit / spec.step) * spec.step;
       if (!units) {
         if (previous) issueAiOrder(world, id, { type: 'trade', target: previous.countryId, good, units: 0 });

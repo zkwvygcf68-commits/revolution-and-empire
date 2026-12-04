@@ -1,3 +1,4 @@
+import { fiscalOrderQuote, publicFinanceView } from './finance.js';
 import { configureGovernance, governanceCommandDomain, aiControls, resolveAiApproval, takeWorldCountry } from './governance.js';
 import { enableNationalContexts, switchWorldActor, forNationalContexts } from './national-contexts.js';
 import { worldObservation } from './observation.js';
@@ -398,6 +399,20 @@ self.onmessage = ({ data: command }) => {
         construction: constructionView(world), economy: economyView(world), society: societyView(world), politics: politicsView(world) });
       return;
     }
+    case 'finance-statistics':
+      if (world.nations) self.postMessage({ type: 'finance-statistics',
+        fiscal: publicFinanceView(world, world.military.playerCountryId, undefined, true) });
+      return;
+    case 'finance-order': {
+      const order = command.order;
+      const allowed = ['budget-plan', 'fiscal-equity', 'fiscal-reform', 'fiscal-debt', 'fiscal-demobilize'];
+      const actor = world.military.playerCountryId;
+      const result = !allowed.includes(order?.type) ? { error: '財政命令を選んでください。' } :
+        command.preview === true ? fiscalOrderQuote(world, actor, order) : executeWorldOrder(world, actor, order);
+      self.postMessage({ type: 'finance-result', requestId: command.requestId, preview: command.preview === true,
+        result, economy: economyView(world), ...(!command.preview && !result.error ? { ...militaryState(), politics: politicsView(world), formation: formationView(world) } : {}) });
+      return;
+    }
     case 'preview-levy':
       self.postMessage({ type: 'economy-preview', requestId: command.requestId,
         result: previewLevy(world, command.armyId, command.amount) });
@@ -519,7 +534,7 @@ async function loadData(path) {
 
 async function boot({ mode, save, seed, control, observe }) {
   try {
-    const [map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies, development, nationalStories] = await Promise.all([
+    const [map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies, development, nationalStories, finance] = await Promise.all([
       loadData('./data/europe-1789.json'),
       loadData('./data/military-1789.json'),
       loadData('./data/economy-1789.json'),
@@ -542,8 +557,9 @@ async function boot({ mode, save, seed, control, observe }) {
       loadData('./data/colonies-1789.json'),
       loadData('./data/development-1789.json'),
       loadData('./data/national-stories-1789.json'),
+      loadData('./data/finance-1789.json'),
     ]);
-    const definitionsByModule = { map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies, development, nationalStories };
+    const definitionsByModule = { map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies, development, nationalStories, finance };
     openingDefinitions = definitionsByModule;
     const spectator = control === 'spectator' && mode?.startsWith('grand-');
     openingMode = spectator && !save ? 'grand-fr' : mode;

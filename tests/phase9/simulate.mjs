@@ -31,6 +31,11 @@ function census(snapshot) {
         const b = row.budget;
         assert.equal(b.net, b.revenue - b.spending - b.investment, id + ' budget');
         assert.equal(b.endingTreasury, b.startingTreasury + b.net + b.borrowing - b.repayment + b.unpaid, id + ' cash settlement');
+        if (row.fiscal) {
+          assert.equal(b.arrearsEnd, b.arrearsStart + b.unpaid - b.arrearsPaid, id + ' arrears settlement');
+          assert.ok(Object.values(row.fiscal.arrears).every(balance => Number.isSafeInteger(balance) && balance >= 0), id + ' arrears balance');
+          assert.ok(row.fiscal.foreign.reduce((sum, claim) => sum + claim.principal, 0) <= row.debt, id + ' loan claims');
+        }
       }
       for (const stock of Object.values(row.inventories)) {
         assert.equal(stock.end, stock.start + stock.produced + stock.imports - stock.exports - stock.used - stock.spoilage - stock.discarded, id + ' goods settlement');
@@ -42,6 +47,9 @@ function census(snapshot) {
         population: row.account.civilianPopulation, soldiers, territory: holdings.length,
         occupied: holdings.filter(area => area.controllerId !== id).length, government: row.government.status,
         seat: row.government.seat, regime: row.regime, credit: row.credit, net: row.budget?.net,
+        fiscal: row.fiscal ? { stage: row.fiscal.stage, arrears: Object.values(row.fiscal.arrears).reduce((sum, balance) => sum + balance, 0), restructurings: row.fiscal.restructurings,
+          paper: row.fiscal.notes, rate: row.budget?.interestRate, life: row.budget?.life, currency: row.currency, revenues: row.budget?.revenues,
+          efficiency: row.budget?.collection } : undefined,
         research: snapshot.development.nations[id]?.completed }];
     }));
   const pairs = Object.values(snapshot.relations.pairs);
@@ -78,7 +86,7 @@ while (!worker.time.ended) {
 const save = worker.snapshot();
 assert.equal((worker.time.timestamp - opening) / HOUR_MS, 236639);
 batches.sort((a, b) => a - b);
-const pick = rows => rows?.filter(row => ['war', 'peace', 'congress', 'historical-choice', 'revolution', 'colonial-independence'].includes(row.kind));
+const pick = rows => rows?.filter(row => ['war', 'peace', 'congress', 'historical-choice', 'revolution', 'colonial-independence', 'bankruptcy', 'debt-accord', 'fiscal-recovery'].includes(row.kind));
 await writeFile(out, JSON.stringify({ ai, seed, control, observed: values.nation, runtime: process.version,
   platform: platform() + '/' + arch(), threads: availableParallelism(), workerSha256: artifact.workerSha256,
   hours: (worker.time.timestamp - opening) / HOUR_MS, seconds: (performance.now() - started) / 1000,

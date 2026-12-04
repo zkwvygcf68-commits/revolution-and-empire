@@ -1,3 +1,4 @@
+import { restorePublicFinance } from './finance.js';
 import { restoreGovernance } from './governance.js';
 import { restoreQuality } from './quality.js';
 import { migrateDevelopment, restoreDevelopment } from './development.js';
@@ -12,7 +13,7 @@ import { refreshInstitutions, restoreInstitutions } from './institutions.js';
 import { migrateFleets, verifyNavalSave } from './naval.js';
 import { restoreColonies } from './colonies.js';
 
-const SAVE_VERSION = 14;
+const SAVE_VERSION = 15;
 const militaryFields = ['depots', 'militaryHours', 'nextBattleId'];
 const economyFields = ['account', 'rates', 'treatyTax', 'lastSettledDay', 'distribution', 'revision'];
 const societyFields = ['day', 'laws', 'events', 'revision', 'civilWar', 'nextRebel'];
@@ -93,7 +94,7 @@ function restoreFields(target, saved, fields) {
 
 export function restoreSave(world, save) {
   const { military, economy, society, diplomacy, construction, formation } = world;
-  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, SAVE_VERSION].includes(save?.version) || save.scenarioId !== world.definitions.scenario.id ||
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, SAVE_VERSION].includes(save?.version) || save.scenarioId !== world.definitions.scenario.id ||
       !Number.isSafeInteger(save.time?.timestamp) || save.time.timestamp % HOUR_MS ||
       save.time.timestamp < world.time.timestamp || save.time.timestamp > world.end ||
       !SPEEDS.includes(save.time.speed) || typeof save.time.ended !== 'boolean' ||
@@ -324,6 +325,7 @@ function restoreNationalState(world, save) {
         saved.account.civilianWorkers > saved.account.civilianPopulation ||
         !['income', 'expense'].every(key => goodNumber(saved.transfers[key])) ||
         !saved.transfers.imports || !saved.transfers.exports) throw invalidSave();
+    restorePublicFinance(world, id, saved, save.version);
     states[id] = saved;
   }
   states[player].account = world.economy.account;

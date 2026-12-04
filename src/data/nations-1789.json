@@ -46,7 +46,7 @@
       "credit": 0.8
     },
     "pt": {
-      "capital": "lisbon",
+      "capital": "lisbon", "agriculture": 0.165,
       "population": 30000,
       "laborShare": 0.6,
       "treasury": 95000,

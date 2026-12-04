@@ -1,3 +1,4 @@
+import { fiscalReadiness } from './finance.js';
 import { HOUR_MS } from './world.js';
 import { apportion, nationalAccount } from './nations.js';
 import { areAllied, areHostile } from './relations.js';
@@ -252,7 +253,10 @@ export function sustainLandArmy(world, army, severe, crowded) {
   land.fulfilled = fulfilled;
   const home = world.military.territory.get(army.provinceId).controllerId === army.countryId;
   const supplied = fulfilled.food >= .72 && fulfilled.fodder >= .54;
-  land.kit = landLimit(land.kit + (fulfilled.equipment >= .80 ? .62 : -.63) - (army.battleId ? .56 : 0));
+  const funding = fiscalReadiness(world.nations?.states[army.countryId], 'army');
+  land.kit = landLimit(land.kit + (fulfilled.equipment >= .80 ? .62 : -.63) - (army.battleId ? .56 : 0) -
+    Math.max(0, 1 - funding) * .85);
+  land.training = landLimit(land.training + (funding - 1) * .28, 38, 100);
   land.fatigue = landLimit(land.fatigue + (army.order ? 4.3 : -4.9) + (supplied ? 0 : 1.35));
   land.organization = landLimit(land.organization + (army.order || army.battleId ? -2.4 : supplied ? 6 : -2.1));
   const readiness = fulfilled.food * .66 + fulfilled.fodder * .16 + fulfilled.ammunition * .18;

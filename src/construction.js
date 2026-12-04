@@ -1,3 +1,4 @@
+import { fiscalReadiness } from './finance.js';
 import { withNationalContext } from './national-contexts.js';
 import { aiControls, issueAiOrder } from './governance.js';
 import { constructionInputs } from './industry.js';
@@ -188,8 +189,8 @@ export function advanceConstruction(world) {
 
 function progressConstructionQueue(world, actor, projects) {
   const account = nationalAccount(world, actor);
-  const retrenched = world.nations.states[actor].budgetPolicy === 'retrenchment';
-  let slots = Math.min(retrenched ? 2 : 4, 1 + Math.floor(account.civilianWorkers / 85000));
+  const worksFunding = fiscalReadiness(world.nations.states[actor], 'works');
+  let slots = Math.min(Math.max(0, Math.round(4 * worksFunding)), 1 + Math.floor(account.civilianWorkers / 85000));
   const pending = [...projects.values()].filter(project => project.remaining > 0 &&
     (project.goods || actor !== world.construction.countryId));
   pending.sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
@@ -207,7 +208,7 @@ function progressConstructionQueue(world, actor, projects) {
     }
     const region = world.population?.provinces[project.provinceId];
     const availableLabor = workforce.get(project.provinceId) ?? Math.floor((region?.workers ?? 0) * .12);
-    const hours = Math.min(project.remaining, project.goods ? Math.floor(24 * Math.min(1, availableLabor / project.crew)) : 24);
+    const hours = Math.min(project.remaining, project.goods ? Math.floor(24 * Math.min(1, availableLabor / project.crew) * (project.private ? 1 : Math.min(1, worksFunding))) : 24);
     if (!hours) {
       project.status = '労働力不足';
       continue;

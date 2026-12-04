@@ -86,8 +86,10 @@ function causes(world, region, pop, price) {
   return {
     food: Math.max(0, price - 100) * .86 * region.definition.food * type.food,
     tax: 16 * region.definition.tax * type.tax * (economy.rates.taxPerWorker / economy.baseTaxPerWorker) * warTaxFactor(world),
-    levy: 180 * (pop.drafted / pop.initial) * type.levy,
+    levy: 180 * (pop.drafted / Math.max(1, pop.initial)) * type.levy,
     law: tax.pressure[pop.id] + rights.pressure[pop.id] + institutionalUnrest(world, world.military.playerCountryId, pop.id),
+    fiscal: world.nations?.states[world.military.playerCountryId].fiscal.taxReformed ?
+      ({ notables: 8, farmers: -3, merchants: -1, workers: -1 }[pop.id] ?? 0) : 0,
     backlash: region.backlash,
     jobs: world.industryRules ? Math.max(0, (world.nations.states[world.military.playerCountryId].industry?.unemployment ?? 0) / Math.max(1, economy.account.civilianWorkers) - .055) * 10 : 0,
     war: ((world.governance?.shared ? world.nations.states[society.definition.countryId].fatigue : world.diplomacy?.frenchFatigue) ?? 0) * .09,

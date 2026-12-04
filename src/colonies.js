@@ -1,3 +1,4 @@
+import { fiscalReadiness } from './finance.js';
 import { localPresentation } from './governance.js';
 import { HOUR_MS } from './world.js';
 import { nationalAccount, mobilizeNationalArmy } from './nations.js';
@@ -245,7 +246,7 @@ export function advanceColonies(world, routeBetween, riskAt) {
       }
     }
     const factor = Math.max(.18, (1 - state.unrest * .006)) * (!state.bondage && !relieved ? .82 : 1);
-    const tax = Math.round(workers * .011 * factor * (1 - state.autonomy * .009));
+    const tax = Math.round(workers * .011 * factor * (1 - state.autonomy * .009) * (.45 + .55 * fiscalReadiness(rates, 'colonial')));
     state.lastTax = tax;
     state.treasury += tax;
     for (const [good, units] of Object.entries(rule.goods)) {

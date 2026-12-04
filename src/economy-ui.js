@@ -293,7 +293,7 @@ export function createEconomyPanel({ economy, armies, time, politics }, send) {
     if (message.type === 'economy-preview' && message.requestId === previewId && !orderId) {
       showQuote(message.result);
     }
-    if (message.type === 'tick' || message.type === 'military-result' || message.type === 'politics-result') {
+    if (message.type === 'tick' || message.type === 'military-result' || message.type === 'politics-result' || message.type === 'finance-result') {
       if (newNumbers) refreshOverview();
       if (forecastKey !== decisionKey()) requestPreview();
     }

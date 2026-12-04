@@ -1,3 +1,4 @@
+import { setupPublicFinance } from './finance.js';
 import { initializeGovernance } from './governance.js';
 import { setupQuality } from './quality.js';
 import { setupLandForces } from './landforces.js';
@@ -100,6 +101,7 @@ export function createCampaign(definitions, mode, seed) {
     setupHistory(world, [...definitions.history, ...definitions.nationalStories.events]);
     setupRelations(world, definitions.relations, seed);
     setupIndustry(world, definitions.industry);
+    setupPublicFinance(world, definitions.finance);
     setupPopulation(world, definitions.industry);
     setupLandForces(world, definitions.land);
     setupInstitutions(world, definitions.institutions);

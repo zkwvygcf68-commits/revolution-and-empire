@@ -1,3 +1,4 @@
+import { fiscalReadiness } from './finance.js';
 import { developmentEffect } from './development.js';
 import { areHostile } from './relations.js';
 import { apportion, nationalAccount } from './nations.js';
@@ -169,7 +170,7 @@ export function advancePopulation(world) {
     const account = nationalAccount(world, id);
     const state = world.nations.states[id];
     const prior = account.civilianPopulation;
-    const schooling = developmentEffect(world, id, 'literacy');
+    const schooling = developmentEffect(world, id, 'literacy') * fiscalReadiness(state, 'education');
     const shortage = Math.min(1, (state.distribution?.civilianFoodShortage ?? 0) / Math.max(1, prior * .61));
     let births = 0, deaths = 0;
     for (const region of rows) {

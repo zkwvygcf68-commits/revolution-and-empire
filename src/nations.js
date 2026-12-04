@@ -1,3 +1,4 @@
+import { fiscalInterest, fiscalPercent, mergeFiscalObligations, publicFinanceProfile, seedPublicFinance, settlePublicFinance } from './finance.js';
 import { governedBorrowingCeiling, noteWorldTimeline } from './governance.js';
 import { campaignUpkeepFactor } from './quality.js';
 import { allocateMilitaryGood, collectMilitaryShipments, dispatchMilitaryShipments, receiveMilitaryShipments } from './landforces.js';
@@ -82,6 +83,7 @@ export function setupRebelState(world, id) {
   world.nations.states[id] = rebel;
   world.institutions[id] = JSON.parse(JSON.stringify(world.institutions.rev));
   world.institutions[id].nextElection = null;
+  seedPublicFinance(world, id, rebel);
   world.development.nations[id] = { active: null, funded: false, progress: {}, completed: {}, spent: 0, last: null };
 }
 
@@ -134,7 +136,7 @@ export function updateGovernments(world) {
 
 function territorialEconomy(world) {
   const result = {};
-  const get = id => result[id] ??= { owned: 0, operating: 0, occupiedPeople: 0, occupiedLabor: 0 };
+  const get = id => result[id] ??= { owned: 0, operating: 0, occupiedPeople: 0, occupiedLabor: 0, colonialPeople: 0 };
   for (const area of world.territory) {
     const size = world.nations.provinces[area.id].population;
     const owner = get(area.ownerId);
@@ -146,6 +148,13 @@ function territorialEconomy(world) {
       owner.occupiedLabor += world.population?.provinces[area.id].workers ?? 0;
     }
   }
+  for (const [id, jurisdiction] of Object.entries(world.colonyRules)) {
+    if (world.colonies[id].independent) continue;
+    const owner = world.military.territory.get(jurisdiction.port).ownerId;
+    for (const province of jurisdiction.provinces) {
+      if (world.military.territory.get(province).ownerId === owner) get(owner).colonialPeople += world.nations.provinces[province].population;
+    }
+  }
   return result;
 }
 
@@ -154,7 +163,7 @@ function prepareNationalDay(world, id, timestamp, indexed = industryByController
   const nation = states[id];
   const profile = profiles[id] ?? { productivity: .65, credit: .2, population: 0 };
   const player = id === world.military.playerCountryId;
-  const { owned = 0, operating = 0, occupiedPeople = 0, occupiedLabor = 0 } = economyByCountry[id] ?? {};
+  const { owned = 0, operating = 0, occupiedPeople = 0, occupiedLabor = 0, colonialPeople = 0 } = economyByCountry[id] ?? {};
   const employment = owned ? Math.min(1.08, operating / owned) : (id === 'rev' || world.military.rebelOwners?.has(id)) ? nation.government.administration : 0;
   const economy = world.nationalContexts?.[id]?.economy ?? world.economy;
   const social = world.nationalContexts?.[id]?.society ?? (player ? world.society : null);
@@ -186,7 +195,7 @@ function prepareNationalDay(world, id, timestamp, indexed = industryByController
     interestDiscount: developmentEffect(world, id, 'interest'), creditBonus: developmentEffect(world, id, 'credit'), fiscalCabinet: cabinetModifier(world, id, 'finance'), navalUpkeep: maritimeUpkeep(world, id), infrastructure,
     landTax: politics ? treatyTax : 0, civilWar: Boolean(social?.civilWar),
     borrowingCeiling: governedBorrowingCeiling(world, id),
-    canRestructure: nation.defaultAt === null || timestamp - nation.defaultAt >= 180 * nationDay };
+    fiscalDate: Math.floor(timestamp / nationDay), financeProfile: publicFinanceProfile(world, id), colonialPeople };
 }
 
 export function calculateNationalDay(context, account) {
@@ -201,46 +210,41 @@ export function calculateNationalDay(context, account) {
   const ruralLabor = Math.max(0, labor - sectorWorkers);
   const output = (industry ? Math.max(0, industry.employed - sectorWorkers) / .967 : labor) * productivity * capitalFactor;
   const income = Math.round(output * .9 + (industry?.wages ?? 0) + (industry?.constructionWorkers ?? 0) * .53);
-  const taxBase = income * nation.government.administration * nation.taxReform * (context.technicalTax ?? 1);
+  const administration = fiscalPercent(nation, 'administration');
+  const collection = nation.government.administration * (.45 + .55 * administration);
+  const privilege = nation.fiscal.taxReformed ? 0 : context.financeProfile.privilege ?? 0;
+  const taxBase = income * collection * nation.taxReform * (context.technicalTax ?? 1);
   const baseTax = Math.round(taxBase * (profile.taxRate ?? .105));
-  const tax = Math.max(0, Math.round(baseTax * context.taxPolicy) + Math.round(context.landTax * .12));
+  const tax = Math.max(0, Math.round(baseTax * context.taxPolicy * (1 - privilege)) + Math.round(context.landTax * .12));
   const buildingRevenue = Math.round((industry ? Math.max(0, industry.profit) : totals.revenue * employment) * .12 * nation.government.administration);
-  const upkeep = Math.round(militaryDemand * .165 * (context.upkeepFactor ?? 1));
-  const administrative = Math.round(account.civilianPopulation * .033 * nation.government.administration);
-  const retrenched = nation.budgetPolicy === 'retrenchment';
-  const court = Math.round(administrative * (nation.regime === 'royal' ? .13 : .03) * (retrenched ? .68 : 1));
-  const publicWorks = Math.floor((output * .014 + context.infrastructure * 5) * nation.government.administration * (retrenched ? .58 : 1));
-  const storage = Math.round((account.food + account.equipment * 4 + account.ore) * .00027);
-  const interestRate = .042 + (100 - nation.credit) * .00105 - (context.interestDiscount ?? 0);
-  const interest = Math.round(nation.debt * interestRate / 365);
-  const imports = nation.transfers.expense;
-  const exports = nation.transfers.income;
-  const aidIn = nation.transfers.aidIn ?? 0;
-  const aidOut = nation.transfers.aidOut ?? 0;
-  const indemnityIn = nation.transfers.indemnityIn ?? 0;
-  const indemnityOut = nation.transfers.indemnityOut ?? 0;
-  const colonialIncome = nation.transfers.colonialIncome ?? 0;
-  const convoyCost = nation.transfers.convoyCost ?? 0;
-  const revenue = tax + buildingRevenue + exports + aidIn + indemnityIn + colonialIncome;
-  const reformExpense = nation.transfers.reformExpense ?? 0;
-  const spending = reformExpense + upkeep + context.navalUpkeep + administrative + court + publicWorks + storage + interest + imports + aidOut + indemnityOut + convoyCost;
-  const beforeTransfers = account.treasury - exports - aidIn - indemnityIn - colonialIncome + imports + aidOut + indemnityOut + convoyCost + reformExpense;
-  const surplus = revenue - spending;
-  const reserve = (administrative + upkeep + interest + 1) * 45;
-  const investment = Math.floor(Math.min(Math.max(0, beforeTransfers + surplus - reserve) * .025, Math.max(0, surplus) * .85));
-  const net = surplus - investment;
-  const available = beforeTransfers + net;
-  const creditRoom = Math.max(0, Math.round(tax * 365 * (2.8 + (context.fiscalCabinet ?? 0) * .025 + (context.creditBonus ?? 0)) * nation.credit / 100) - nation.debt);
-  const borrowing = Math.min(creditRoom, Math.max(0, -available), context.borrowingCeiling ?? Infinity);
-  const repayment = Math.min(nation.debt, Math.floor(Math.max(0, beforeTransfers - reserve) * .012), Math.max(0, surplus - investment));
-  const unpaid = Math.max(0, -(available + borrowing));
-  const defaulted = unpaid > 0;
-  const debtReduction = defaulted && context.canRestructure ? Math.floor(nation.debt * .36) : 0;
-  const debt = nation.debt + borrowing - repayment - debtReduction;
-  const treasury = available + borrowing - repayment + unpaid;
-  const newCredit = nationLimit(nation.credit + (defaulted ? context.canRestructure ? -15 : -.12 : borrowing ? -.035 : .035), 8, 100);
-  const currency = nationLimit(nation.currency + (defaulted ? context.canRestructure ? -.045 : -.00035 :
-    borrowing ? -.0002 : (1 - nation.currency) * .002), .5, 1);
+  const upkeep = Math.round(militaryDemand * .165 * (context.upkeepFactor ?? 1) * fiscalPercent(nation, 'army'));
+  const navalUpkeep = Math.round(context.navalUpkeep * fiscalPercent(nation, 'navy'));
+  const administrative = Math.round(account.civilianPopulation * .0308 * nation.government.administration * administration);
+  const court = Math.round(administrative * (nation.regime === 'royal' ? .13 : .03) * fiscalPercent(nation, 'court'));
+  const publicWorks = Math.floor((output * .014 + context.infrastructure * 5) * nation.government.administration * fiscalPercent(nation, 'works'));
+  const storage = Math.round((account.food + account.equipment * 4 + account.ore) * .00027 * fiscalPercent(nation, 'storage'));
+  const education = Math.round(account.civilianPopulation * .0008 * collection * fiscalPercent(nation, 'education'));
+  const researchSupport = Math.round(account.civilianPopulation * .00035 * collection * fiscalPercent(nation, 'research'));
+  const welfare = Math.round(output * Math.max(0, fiscalPercent(nation, 'relief') - .75) * .006 * collection);
+  const colonialAdministration = Math.round(context.colonialPeople * .0018 * fiscalPercent(nation, 'colonial') * nation.government.administration);
+  const interestBill = fiscalInterest(nation, context.financeProfile, context.interestDiscount);
+  const { total: interest, rate: interestRate } = interestBill;
+  const transfers = nation.transfers;
+  const imports = transfers.expense;
+  const exports = transfers.income;
+  const aidIn = transfers.aidIn ?? 0, aidOut = transfers.aidOut ?? 0;
+  const indemnityIn = transfers.indemnityIn ?? 0, indemnityOut = transfers.indemnityOut ?? 0;
+  const colonialIncome = transfers.colonialIncome ?? 0;
+  const convoyCost = transfers.convoyCost ?? 0;
+  const reformExpense = transfers.reformExpense ?? 0;
+  const financeIncome = transfers.financeIncome ?? 0, financeSpent = transfers.financeSpent ?? 0;
+  const remittances = transfers.remittances ?? 0;
+  const revenues = { tax, facilities: buildingRevenue, exports, colonialIncome, aidIn, indemnityIn, financeIncome, remittances };
+  const operating = { army: upkeep, navy: navalUpkeep, administration: administrative, court, works: publicWorks, storage,
+    education, research: researchSupport, colonial: colonialAdministration, relief: welfare, interest };
+  const finance = settlePublicFinance(context, account, revenues, operating,
+    reformExpense + imports + aidOut + indemnityOut + convoyCost + financeSpent, interestBill);
+  const { treasury, debt, credit, currency } = finance;
   const farmOutput = industry?.produced.food ?? Math.round(totals.food * employment * season * .19);
   const oreProduced = industry?.produced.ore ?? Math.round(totals.ore * employment);
   const oreAvailable = account.ore + oreProduced;
@@ -262,7 +266,7 @@ export function calculateNationalDay(context, account) {
     demand.coffee = Math.round(account.civilianPopulation * .001);
     demand.cotton = Math.round(account.civilianWorkers * .0015);
   }
-  const capacity = { food: Math.round((account.civilianPopulation * 5 + soldiers * 10 + context.infrastructure * 12000)),
+  const capacity = { food: Math.round((account.civilianPopulation * 5 + soldiers * 10 + context.infrastructure * 12000) * (.55 + .45 * fiscalPercent(nation, 'storage'))),
     equipment: Math.round(account.civilianWorkers * .42 + context.infrastructure * 1800), ore: Math.round(account.civilianWorkers * .45 + context.infrastructure * 1200) };
   const inventories = {};
   const deliveries = [];
@@ -287,7 +291,7 @@ export function calculateNationalDay(context, account) {
     militaryWants[good] = shipment?.wanted ?? 0;
     const used = bought + industryUsed + dispatched;
     const wanted = (demand[good] ?? 0) + (industry?.desired[good] ?? 0) + construction + militaryWants[good] + fleetRations;
-    const spoilage = Math.floor((stock - used) * (goods?.[good].decay ?? (good === 'food' ? .006 : .0007)));
+    const spoilage = Math.floor((stock - used) * (goods?.[good].decay ?? (good === 'food' ? .006 : .0007)) / fiscalPercent(nation, 'storage'));
     const limit = capacity[good] ?? Math.max(50, Math.round(account.civilianWorkers * .16 + wanted * goods[good].reserve));
     const discarded = Math.max(0, stock - used - spoilage - limit);
     next[good] = stock - used - spoilage - discarded;
@@ -309,20 +313,24 @@ export function calculateNationalDay(context, account) {
     equipmentShortage: equipmentWant - actualEquipment };
   const purchasingPower = clothes ? Math.min(1, inventories.textiles.household / Math.max(1, account.civilianPopulation * .008)) : 1;
   const life = Math.round(nationLimit(89 * (foodForCivilians / Math.max(1, civilianFood)) -
-    (market.food - 100) * .17 + (income / Math.max(1, account.civilianPopulation) - .45) * 12 + purchasingPower * 3, 0, 100));
-  const budget = { tax, buildingRevenue, upkeep, navalUpkeep: context.navalUpkeep, administrative, court, publicWorks, storage,
-    interest, interestRate, imports, exports, aidIn, aidOut, colonialIncome, convoyCost, reformExpense, investment, borrowing, repayment, unpaid, debtReduction, revenue, spending, net,
-    startingTreasury: beforeTransfers, endingTreasury: treasury, income, life, collection: nation.government.administration * employment,
-    warTaxRevenue: tax - baseTax, treatyTax: Math.round(context.landTax * .12), foodProduced: production.food, farmOutput,
-    civilianFood, armyFood, subsistence, foodNet: next.food - inventories.food.start, equipmentProduced: production.equipment,
-    factoryOutput, equipmentUsed: logistics ? demand.equipment + actualEquipment : demand.equipment, equipmentNet: next.equipment - inventories.equipment.start, oreProduced: production.ore };
-  const householdFunds = clothes ? Math.max(0, (nation.householdFunds ?? 0) + Math.round(
+    (market.food - 100) * .17 + (income / Math.max(1, account.civilianPopulation) - .45) * 12 + purchasingPower * 3 + Math.round(finance.budget.settled.relief.paid / Math.max(1, account.civilianPopulation) * 310), 0, 100));
+  const budget = { ...finance.budget, tax, buildingRevenue, upkeep, navalUpkeep, administrative, court, publicWorks, storage,
+    education, researchSupport, welfare, colonialAdministration, interest, interestRate, imports, exports, aidIn, aidOut, colonialIncome,
+    convoyCost, reformExpense, financeIncome, financeSpent, remittances, income, output, life, collection: collection * employment,
+    warTaxRevenue: Math.max(0, Math.round(baseTax * (context.taxPolicy - 1) * (1 - privilege))), treatyTax: Math.round(context.landTax * .12),
+    foodProduced: production.food, farmOutput, civilianFood, armyFood, subsistence, foodNet: next.food - inventories.food.start,
+    equipmentProduced: production.equipment, factoryOutput, equipmentUsed: logistics ? demand.equipment + actualEquipment : demand.equipment,
+    equipmentNet: next.equipment - inventories.equipment.start, oreProduced: production.ore };
+  const financeShare = (nation.householdFunds ?? 0) / Math.max(1, (nation.householdFunds ?? 0) + (nation.businessFunds ?? 0));
+  const householdFlow = finance.domesticFlows < 0 ? Math.ceil(finance.domesticFlows * financeShare) :
+    Math.round(finance.domesticFlows * .72);
+  const householdFunds = clothes ? Math.max(0, (nation.householdFunds ?? 0) + householdFlow + Math.round(
     Math.max(0, income - tax) * .023 - inventories.textiles.household * clothes.price * .15 -
     (nation.householdFunds ?? 0) * (life < 56 ? .004 : .0018))) : 0;
-  const businessFunds = industry ? Math.max(0, (nation.businessFunds ?? 0) + Math.round(
+  const businessFunds = industry ? Math.max(0, (nation.businessFunds ?? 0) + finance.domesticFlows - householdFlow + Math.round(
     Math.max(0, income - tax) * .005 + industry.profit * .24 - (nation.businessFunds ?? 0) * .0015)) : 0;
-  return { account: next, debt, credit: newCredit, currency, inventories, market, distribution, budget, defaulted,
-    industry, householdFunds, businessFunds, deliveries };
+  return { account: next, debt, credit, currency, fiscal: finance.fiscal, suspended: finance.suspended, foreignRemittances: finance.foreignRemittances,
+    inventories, market, distribution, budget, industry, householdFunds, businessFunds, deliveries };
 }
 
 export function nationalForecast(world, account, soldiers, days = 1) {
@@ -349,10 +357,11 @@ export function nationalForecast(world, account, soldiers, days = 1) {
       context.nation = { ...context.nation, transfers: { ...transfers, navalFood: (transfers.navalFood ?? 0) + ration } };
     }
     result = calculateNationalDay(context, account);
+    context.fiscalDate++;
     first ??= result.budget;
     if (Object.values(result.distribution).some((value, index) => index < 2 ? value < 1 : value > 0)) shortageDays++;
     account = result.account;
-    context.nation = { ...context.nation, debt: result.debt, credit: result.credit, currency: result.currency,
+    context.nation = { ...context.nation, fiscal: result.fiscal, debt: result.debt, credit: result.credit, currency: result.currency,
       market: result.market, householdFunds: result.householdFunds, businessFunds: result.businessFunds, transfers: emptyTransfers() };
   }
   return { result, first, shortageDays };
@@ -370,23 +379,29 @@ export function settleNations(world, timestamp) {
   const indexed = industryByController(world);
   const regional = territorialEconomy(world);
   const logistics = collectMilitaryShipments(world, supplyAt);
+  const remittances = [];
   for (const [id, nation] of Object.entries(world.nations.states)) {
     if (((id === 'rev' || world.military.rebelOwners?.has(id)) && nation.government.status === 'inactive') || (id === 'ht' && !nation.government.capital)) continue;
     const context = prepareNationalDay(world, id, timestamp, indexed, regional, logistics);
     const result = calculateNationalDay(context, nationalAccount(world, id));
-    const { account, debt, credit, currency, inventories, market, budget, distribution, defaulted, industry, householdFunds, businessFunds, deliveries } = result;
+    const { account, debt, credit, currency, fiscal, suspended, foreignRemittances, inventories, market, budget, distribution, industry, householdFunds, businessFunds, deliveries } = result;
     if (context.logistics) dispatchMilitaryShipments(world, id, context.logistics, deliveries);
-    Object.assign(nation, { account, debt, credit, currency, inventories, market, budget, soldiers: context.soldiers,
+    const previousStage = nation.fiscal.stage;
+    Object.assign(nation, { account, debt, credit, currency, fiscal, inventories, market, budget, soldiers: context.soldiers,
       distribution, industry, householdFunds, businessFunds, transfers: emptyTransfers(), warDays: context.atWar ? nation.warDays + 1 : 0 });
     nation.privateCapital = Math.max(0, nation.privateCapital + Math.round(budget.income * .012) + budget.investment -
       Math.round(nation.privateCapital * (context.civilWar ? .0017 : .00075)));
     nation.investment += budget.investment;
-    if (defaulted && context.canRestructure) {
+    remittances.push(foreignRemittances);
+    if (suspended) {
       nation.defaultAt = world.time.timestamp;
       nation.defaults++;
-      noteWorldTimeline(world, { kind: 'bankruptcy', countries: [id], detail: '国家債務を整理。', timestamp });
+      noteWorldTimeline(world, { kind: 'bankruptcy', countries: [id], detail: '資金不足が続き支払いを停止。債務と未払いを繰り越し。', timestamp });
       nation.government.legitimacy = Math.max(0, nation.government.legitimacy - 8);
-      if (id === world.military.playerCountryId) recordTurningPoint(world, '国家債務の整理', '国庫と国債の引受余力が不足し、債務を減免。未払い、公債信用、通貨価値に影響しました。');
+      if (id === world.military.playerCountryId) recordTurningPoint(world, '国家の支払いを停止', '資金不足が続き、未払いを繰り越しました。予算の見直しと債権者交渉が可能です。');
+    }
+    if (previousStage !== fiscal.stage && fiscal.stage === 'recovery') {
+      noteWorldTimeline(world, { kind: 'fiscal-recovery', countries: [id], detail: '収支の改善を受けて返済と信用回復を開始。', timestamp });
     }
     const local = world.nationalContexts?.[id];
     if (local) {
@@ -402,6 +417,12 @@ export function settleNations(world, timestamp) {
       diplomacy.treasury = account.treasury;
       if (diplomacy.budget) Object.assign(diplomacy.budget, { revenue: budget.revenue, upkeep: budget.spending, net: budget.net });
     }
+  }
+  for (const payments of remittances) for (const [creditor, value] of Object.entries(payments)) {
+    if (!value) continue;
+    const recipient = world.nations.states[creditor];
+    nationalAccount(world, creditor).treasury += value;
+    recipient.transfers.remittances = (recipient.transfers.remittances ?? 0) + value;
   }
 }
 
@@ -454,7 +475,8 @@ export function establishRevolution(world, region) {
   }
   const capital = region.definition.rebelBase;
   for (const key of ['privateCapital', 'householdFunds', 'businessFunds', 'debt']) {
-    const amount = Math.floor((nation[key] ?? 0) * share);
+    const owned = key === 'debt' ? nation.debt - nation.fiscal.foreign.reduce((total, loan) => total + loan.principal, 0) : nation[key] ?? 0;
+    const amount = Math.floor(owned * share);
     nation[key] = (nation[key] ?? 0) - amount;
     rebels[key] = (rebels[key] ?? 0) + amount;
   }
@@ -494,11 +516,12 @@ export function closeRevolution(world) {
     account[key] += rebels.account[key];
     rebels.account[key] = 0;
   }
-  for (const key of ['privateCapital', 'householdFunds', 'businessFunds', 'debt']) {
+  for (const key of ['privateCapital', 'householdFunds', 'businessFunds']) {
     const parent = world.nations.states[player];
     parent[key] = (parent[key] ?? 0) + (rebels[key] ?? 0);
     rebels[key] = 0;
   }
+  mergeFiscalObligations(world, world.military.internalEnemyId, player);
   Object.assign(rebels.government, { capital: null, seat: null, status: 'inactive', administration: 0 });
   world.economy.revision++;
 }
@@ -542,8 +565,8 @@ export function grandOutcome(world) {
   if (state.revolution) return { kind: 'revolution', title: '革命政府が国家を継承しました', detail: '旧政府は退陣し、革命政府が行政と軍を引き継ぎました。' };
   if (world.society.civilWar) return { kind: 'civil-war', title: '内戦が継続しています', detail: '政府と革命勢力が国内で交戦しています。' };
   if (status === 'relocated') return { kind: 'relocation', title: '政府は首都を移転しました', detail: world.military.provinces.get(capital).name + 'を失い、' + seat + 'で行政を維持しました。' };
-  if (state.budget?.unpaid > 0 || (state.defaultAt !== null && state.defaultAt > world.time.timestamp - 180 * nationDay)) {
-    return { kind: 'insolvency', title: '国家財政が破綻しました', detail: '借り入れ余力が不足し、政府は債務整理を経て行政を維持しています。' };
+  if (['suspension', 'insolvent', 'negotiation'].includes(state.fiscal.stage) || state.budget?.unpaid > 0) {
+    return { kind: 'insolvency', title: '国家財政が破綻しました', detail: '借り入れ余力が不足し、政府は未払いや債権者との交渉を抱えています。' };
   }
   return { kind: 'survival', title: '全期間キャンペーン終了', detail: '首都を保持し、' + world.politics.regime.name + 'の政府を維持しました。' };
 }

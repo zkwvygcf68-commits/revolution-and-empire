@@ -1,3 +1,4 @@
+import { executeFiscalPolicy, fiscalOrderQuote, fiscalPercent } from './finance.js';
 import { withNationalContext } from './national-contexts.js';
 import { orderNationalHistoryChoice } from './history.js';
 import { commandInstitution, quoteInstitutionLaw } from './institutions.js';
@@ -19,7 +20,7 @@ export function canSendNationalAid(world, actor, target) {
   const recipient = world.nations.states[target];
   const reserve = Math.max(50000, (sender.budget?.spending ?? 0) * 32);
   return Boolean(recipient && bilateral(world, actor, target)?.alliance && nationalWar(world, target) &&
-    nationalAccount(world, actor).treasury >= reserve + 1500 && recipient.fatigue >= 16);
+    nationalAccount(world, actor).treasury >= reserve + Math.round(1500 * fiscalPercent(sender, 'aid')) && recipient.fatigue >= 16);
 }
 
 export function fiscalReformEligible(world, actor) {
@@ -39,15 +40,14 @@ export function executeWorldOrder(world, actor, order) {
       return withNationalContext(world, actor, () => commandInstitution(world, actor, order));
     case 'social-policy':
       return withNationalContext(world, actor, () => enactSocialPolicy(world, order));
-    case 'budget-policy': {
-      if (!world.governance?.shared || !state.government.seat || !['regular', 'retrenchment'].includes(order.policy)) {
-        return { error: '緊急予算を変更できません。' };
-      }
-      state.budgetPolicy = order.policy;
-      const title = order.policy === 'retrenchment' ? '宮廷・公共事業の経費を削減' : '通常予算に復帰';
-      worldDecision(world, 'budget-policy', [actor], worldCountryName(world, actor) + 'が' + title + '。');
-      return { title };
-    }
+    case 'budget-plan':
+    case 'fiscal-debt':
+    case 'fiscal-equity':
+    case 'fiscal-demobilize':
+      return executeFiscalPolicy(world, actor, order);
+    case 'budget-policy':
+      if (!['regular', 'retrenchment'].includes(order.policy)) return { error: '緊急予算を変更できません。' };
+      return executeFiscalPolicy(world, actor, { type: 'budget-plan', action: order.policy === 'retrenchment' ? 'emergency' : 'regular' });
     case 'debt-policy': {
       if (!world.governance?.shared || !state.government.seat || !Number.isSafeInteger(order.limit) || order.limit < 0 || order.limit > 120000) {
         return { error: '公債枠を設定できません。' };
@@ -98,11 +98,12 @@ export function executeWorldOrder(world, actor, order) {
       const recipient = world.nations.states[order.target];
       const account = nationalAccount(world, actor);
       if (!canSendNationalAid(world, actor, order.target)) return { error: '同盟支援を実行できません。' };
-      account.treasury -= 1500;
-      nationalAccount(world, order.target).treasury += 1500;
-      state.transfers.aidOut = (state.transfers.aidOut ?? 0) + 1500;
-      recipient.transfers.aidIn = (recipient.transfers.aidIn ?? 0) + 1500;
-      worldDecision(world, 'aid', [actor, order.target], worldCountryName(world, actor) + 'が' + worldCountryName(world, order.target) + 'に戦費1,500を供与。');
+      const amount = Math.round(1500 * fiscalPercent(state, 'aid'));
+      account.treasury -= amount;
+      nationalAccount(world, order.target).treasury += amount;
+      state.transfers.aidOut = (state.transfers.aidOut ?? 0) + amount;
+      recipient.transfers.aidIn = (recipient.transfers.aidIn ?? 0) + amount;
+      worldDecision(world, 'aid', [actor, order.target], worldCountryName(world, actor) + 'が' + worldCountryName(world, order.target) + 'に戦費' + amount.toLocaleString('ja-JP') + 'を供与。');
       return {};
     }
     case 'reinforce': {
@@ -155,7 +156,15 @@ export function executeWorldOrder(world, actor, order) {
 export function quoteWorldOrder(world, actor, order) {
   return withNationalContext(world, actor, () => {
     switch (order.type) {
-      case 'aid': return 1500;
+      case 'aid': return Math.round(1500 * fiscalPercent(world.nations.states[actor], 'aid'));
+      case 'budget-plan':
+      case 'fiscal-equity':
+      case 'fiscal-demobilize':
+      case 'fiscal-debt': {
+        const quote = fiscalOrderQuote(world, actor, order);
+        if (quote.error) return Infinity;
+        return Math.max(quote.cashCost, ['foreign', 'domestic', 'notes'].includes(order.action) ? quote.amount : 0);
+      }
       case 'improve': return 12000;
       case 'debt-policy': return order.limit;
       case 'build':

@@ -1,3 +1,4 @@
+import { fiscalReadiness } from './finance.js';
 import { aiControls, issueAiOrder } from './governance.js';
 import { nationalAccount, nationalWar } from './nations.js';
 import { worldCountryName, worldDecision } from './relations.js';
@@ -137,7 +138,7 @@ function developmentInputs(world, id, plan, pool, funded, casualties) {
     industry: workshops, army: campaigns, navy: seamanship, education: Math.round(school * .7) };
   return { administration: Math.round(state.government.administration * 6),
     education: school, academies: Math.min(12, (pool.academies ?? 0) * 6), domain: domain[plan.domain], exchange: Math.min(8, 2 * pool.trade),
-    funding: funded ? 12 : 0 };
+    funding: funded ? Math.round(12 * fiscalReadiness(state, 'research')) : 0 };
 }
 
 function recommendDevelopment(world, id, row, pool, casualties) {

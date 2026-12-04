@@ -1,3 +1,4 @@
+import { publicFinanceView } from './finance.js';
 import { governanceDomains } from './governance.js';
 import { nationalWar } from './nations.js';
 import { worldCountryName } from './relations.js';
@@ -37,7 +38,7 @@ export function worldObservation(world, requested, options = {}) {
     recentWorldDecisions: governance.highlights.slice(-12).reverse(),
     nation: { id: country, name: worldCountryName(world, country), account: state.account, budget: state.budget,
       population: state.account.civilianPopulation,
-      government: state.government, regime: state.regime, cabinet: cabinet?.government,
+      government: state.government, regime: state.regime, fiscal: publicFinanceView(world, country), cabinet: cabinet?.government,
       parties: cabinet?.rules.parties.map(({ id, name }) => ({ id, name })),
       fatigue: state.fatigue, credit: state.credit, territories: territories.length,
       occupied: territories.filter(row => row.controllerId !== country).length, armies,

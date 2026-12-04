@@ -1,3 +1,4 @@
+import { mountFiscalPanel } from './finance-ui.js';
 import { mountWorldPanel } from './governance-ui.js';
 import { mountPortraitNavigation, mountPlayTools } from './play-ui.js';
 import { createMap } from './map.js';
@@ -349,6 +350,7 @@ async function start() {
   const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
   let updateMap;
   let economyPanel;
+  let fiscalPanel;
   let societyPanel;
   let constructionPanel;
   let formationPanel;
@@ -365,6 +367,7 @@ async function start() {
         const send = command => worker.postMessage(command);
         updateMap = mountMap(data, send);
         economyPanel = createEconomyPanel(data, send);
+        fiscalPanel = mountFiscalPanel(data, send);
         societyPanel = createSocietyPanel(data.society, send);
         constructionPanel = createConstructionPanel(data.construction, send);
         formationPanel = createFormationPanel(data, send);
@@ -427,6 +430,12 @@ async function start() {
     } else if (data.type === 'error') {
       showError(data.message);
     }
+    if (data.type === 'finance-result') {
+      if (data.armies) updateMap?.(data);
+      economyPanel?.update(data);
+      formationPanel?.update(data);
+    }
+    fiscalPanel?.update(data);
     if (data.type === 'territory-update') updateMap?.(data);
     worldPanel?.update(data);
     politicsPanel?.update(data);

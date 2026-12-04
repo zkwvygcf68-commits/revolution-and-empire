@@ -18,7 +18,7 @@ function replaceOnce(text, marker, replacement) {
 }
 
 const data = {};
-for (const file of ['./data/europe-1789.json', './data/military-1789.json', './data/economy-1789.json', './data/society-1789.json', './data/construction-1789.json', './data/formation-1789.json', './data/diplomacy-1789.json', './data/campaign-1792.json', './data/politics-france.json', './data/strategy-france.json', './data/maritime.json', './data/nations-1789.json', './data/history-1789.json', './data/relations-1789.json', './data/industry-1789.json', './data/land-1789.json', './data/institutions-1789.json', './data/overseas-1789.json', './data/navy-1789.json', './data/colonies-1789.json', './data/development-1789.json', './data/national-stories-1789.json']) {
+for (const file of ['./data/europe-1789.json', './data/military-1789.json', './data/economy-1789.json', './data/society-1789.json', './data/construction-1789.json', './data/formation-1789.json', './data/diplomacy-1789.json', './data/campaign-1792.json', './data/politics-france.json', './data/strategy-france.json', './data/maritime.json', './data/nations-1789.json', './data/history-1789.json', './data/relations-1789.json', './data/industry-1789.json', './data/land-1789.json', './data/institutions-1789.json', './data/overseas-1789.json', './data/navy-1789.json', './data/colonies-1789.json', './data/development-1789.json', './data/national-stories-1789.json', './data/finance-1789.json']) {
   data[file] = JSON.parse(await read(file));
 }
 
@@ -30,6 +30,7 @@ const embeddedData = `const embeddedData = ${JSON.stringify(data)};\nconst loadD
 const workerCode = [
   await inlineModule('world.js'),
   await inlineModule('quality.js'),
+  await inlineModule('finance.js'),
   await inlineModule('nations.js'),
   await inlineModule('population.js'),
   await inlineModule('landforces.js'),
@@ -42,6 +43,7 @@ const workerCode = [
   await inlineModule('governance.js'),
   await inlineModule('national-contexts.js'),
   await inlineModule('observation.js'),
+  await inlineModule('fiscal-ai.js'),
   await inlineModule('world-ai.js'),
   await inlineModule('history.js'),
   await inlineModule('development.js'),
@@ -88,6 +90,7 @@ const bundle = [
   await inlineModule('maritime-ui.js'),
   await inlineModule('save-store.js'),
   await inlineModule('campaign-ui.js'),
+  await inlineModule('finance-ui.js'),
   await inlineModule('governance-ui.js'),
   app,
 ].join('\n');

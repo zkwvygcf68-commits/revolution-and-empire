@@ -1,3 +1,4 @@
+import { mergeFiscalObligations } from './finance.js';
 import { HOUR_MS } from './world.js';
 import { bilateral, bilateralBattle, clearBilateralMarches, settleWarPair, synchronizeRelations, worldCountryName, worldDecision } from './relations.js';
 import { nationalAccount } from './nations.js';
@@ -235,8 +236,7 @@ export function concludeCongress(world, actor, order) {
       receiver[key] += held[key];
       held[key] = 0;
     }
-    victor.debt += loser.debt;
-    loser.debt = 0;
+    mergeFiscalObligations(world, id, winner);
     for (const key of ['privateCapital', 'householdFunds', 'businessFunds']) {
       victor[key] = (victor[key] ?? 0) + (loser[key] ?? 0);
       loser[key] = 0;

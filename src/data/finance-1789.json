@@ -1,0 +1,14 @@
+{
+  "default": {"coupon": 62, "market": 1, "termYears": 16, "reserveDays": 32},
+  "countries": {
+    "fr": {"coupon": 74, "market": 1, "termYears": 14, "reserveDays": 35, "privilege": 0.11, "churchAssets": 200000},
+    "gb": {"coupon": 42, "market": 1.45, "termYears": 23, "reserveDays": 38},
+    "es": {"coupon": 65, "market": 0.85, "termYears": 16, "reserveDays": 38, "privilege": 0.07},
+    "pt": {"coupon": 64, "market": 0.85, "termYears": 15, "reserveDays": 30},
+    "nl": {"coupon": 45, "market": 1.25, "termYears": 20, "reserveDays": 35},
+    "at": {"coupon": 59, "market": 0.94, "termYears": 16, "reserveDays": 36, "privilege": 0.08},
+    "pr": {"coupon": 55, "market": 0.98, "termYears": 17, "reserveDays": 34, "privilege": 0.05},
+    "pl": {"coupon": 63, "market": 0.82, "termYears": 13, "reserveDays": 29, "privilege": 0.11},
+    "ru": {"coupon": 61, "market": 0.87, "termYears": 17, "reserveDays": 42, "privilege": 0.08}
+  }
+}

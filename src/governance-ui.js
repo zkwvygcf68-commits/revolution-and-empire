@@ -9,7 +9,8 @@ const delegationLabels = {
   navy: '海軍編成', navalOperations: '海軍作戦', diplomacy: '外交',
 };
 const orderLabels = {
-  aid: '同盟国への援助', 'budget-policy': '緊急予算', 'fiscal-reform': '徴税機構改革', 'debt-policy': '公債枠を設定',
+  aid: '同盟国への援助', 'budget-plan': '歳出配分', 'fiscal-equity': '免税特権の見直し',
+  'fiscal-debt': '債務・通貨・財産政策', 'fiscal-demobilize': '復員', 'budget-policy': '緊急予算', 'fiscal-reform': '徴税機構改革', 'debt-policy': '公債枠を設定',
   build: '公共建設', invest: '民間施設への投資', trade: '輸入契約', 'strategy-development': '研究',
   'constitutional-reform': '政体変更', institution: '法律の制定', 'social-policy': '社会政策', 'history-choice': '歴史イベントの選択',
   raise: '新軍の訓練', reinforce: '増援', move: '行軍', 'field-retreat': '撤退', yard: '造船・修理',
@@ -129,6 +130,8 @@ export function mountWorldPanel(initial, send, navigate) {
       ['政府所在地', provinceName(nation.government.seat)], ['政権勢力', factions?.join('・') || '—'],
       ['民間人口', showWorldNumber(nation.population)], ['国庫', showWorldNumber(nation.account.treasury)],
       ['日次収支', showWorldNumber(nation.budget?.net)], ['信用', showWorldNumber(nation.credit)],
+      ['国家債務', showWorldNumber(nation.fiscal?.debt)], ['累積未払い', showWorldNumber(nation.fiscal?.arrears)],
+      ['一人当たり年換算生産', showWorldNumber(nation.fiscal?.outputPerPerson)], ['貿易収支 / 日', showWorldNumber(nation.fiscal?.trade)],
       ['穀物備蓄', showWorldNumber(nation.account.food)], ['戦争疲弊', showWorldNumber(nation.fatigue)],
       ['所有地', showWorldNumber(nation.territories)], ['うち被占領', showWorldNumber(nation.occupied)],
       ['地域不満の最大値', showWorldNumber(nation.unrest)],

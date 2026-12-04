@@ -1,3 +1,4 @@
+import { planNationalFinance } from './fiscal-ai.js';
 import { canSendNationalAid, fiscalReformEligible } from './world-orders.js';
 import { withNationalContext } from './national-contexts.js';
 import { hasBarracks, quoteNationalConstruction } from './construction.js';
@@ -176,23 +177,6 @@ function planDomesticAi(world) {
       }
     }
     if (!world.governance?.shared || !world.nationalContexts[id]) continue;
-    if (aiControls(world, id, 'budget')) {
-      const distressed = state.budget.net < 0 && account.treasury < state.budget.spending * 28;
-      const recovery = state.budget.net > 0 && account.treasury > state.budget.spending * 65 && state.credit >= 40;
-      const policy = state.budgetPolicy ?? 'regular';
-      if ((distressed && policy === 'regular') || (recovery && policy === 'retrenchment')) {
-        issueAiOrder(world, id, { type: 'budget-policy', policy: distressed ? 'retrenchment' : 'regular' }, {
-          goal: '行政と公共投資を維持できる予算',
-          reason: distressed ? '財政赤字と資金不足を受け、宮廷費と公共事業を縮小。公共工事の同時施工枠が減少します。' :
-            '黒字・国庫の回復・信用を確認し、通常予算に復帰。',
-        });
-      }
-    }
-    if (aiControls(world, id, 'debt') && state.budget.net < 0 && account.treasury < state.budget.spending * 15 && state.credit >= 26) {
-      const limit = Math.min(120000, Math.max(5000, Math.ceil(-state.budget.net * 30 / 5000) * 5000));
-      if (state.aiBorrowingLimit !== Math.floor(limit / 30)) issueAiOrder(world, id, { type: 'debt-policy', limit },
-        { goal: '短期の資金繰り', reason: '赤字と国庫残高を基に今後30日の公債枠を設定。' });
-    }
     if (aiControls(world, id, 'army') && nationalWar(world, id) && state.soldiers < 2000 &&
         account.treasury > state.budget.spending * 30 && state.credit >= 35) {
       const site = world.territory.find(row => row.ownerId === id && row.controllerId === id &&
@@ -212,11 +196,12 @@ export function advanceWorldAi(world) {
   world.relations.day = day;
   const elapsed = (world.time.timestamp - Date.parse(world.definitions.scenario.start)) / (24 * HOUR_MS);
   if (elapsed % 7 !== 0) return [];
+  for (const id of Object.keys(world.nations.profiles)) planNationalFinance(world, id);
   if (elapsed % 28 === 0) planDomesticAi(world);
   if (elapsed % 84 === 0) {
     for (const pair of Object.values(world.relations.pairs)) if (pair.balanceAlarm > 0) pair.balanceAlarm--;
   }
-  if (elapsed >= 28) {
+  if (elapsed >= 7) {
     planNationalImports(world);
     planAlliedAid(world);
   }

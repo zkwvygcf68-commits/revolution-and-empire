@@ -1,3 +1,4 @@
+import { fiscalReadiness } from './finance.js';
 import { developmentEffect } from './development.js';
 import { HOUR_MS } from './world.js';
 import { apportion, nationalAccount } from './nations.js';
@@ -167,6 +168,9 @@ export function sustainFlotillas(world, resupply) {
     account.food -= food;
     const transfers = world.nations.states[fleet.countryId].transfers;
     transfers.navalFood = (transfers.navalFood ?? 0) + food;
+    const funding = fiscalReadiness(world.nations.states[fleet.countryId], 'navy');
+    fleet.training = navalClamp(fleet.training + (funding - 1) * .32, 38, 100);
+    if (funding < .8) fleet.integrity = navalClamp(fleet.integrity - (.8 - funding) * .28, 45, 100);
     fleet.navalSupply = navalClamp(fleet.navalSupply + (food === demand ? 6 : -2));
     fleet.navalMorale = navalClamp(fleet.navalMorale + (harbor ? 1 : fleet.navalSupply < 35 ? -.8 : 0), 30, 95);
   }
