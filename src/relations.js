@@ -1,3 +1,4 @@
+import { notifyCampaign } from './quality.js';
 import { initializeLandArmy } from './landforces.js';
 import { shiftProvincePopulation } from './population.js';
 import { HOUR_MS } from './world.js';
@@ -84,6 +85,9 @@ export function worldDecision(world, kind, countries, detail) {
   state.events.length = Math.min(48, state.events.length);
   if (['war', 'peace', 'alliance'].includes(kind) && countries.includes(world.military.playerCountryId)) {
     const titles = { war: '開戦', peace: '講和', alliance: '防衛同盟' };
+    if (kind === 'war' || kind === 'peace') {
+      notifyCampaign(world, 'diplomacy', titles[kind], detail, kind === 'war' && countries[0] !== world.military.playerCountryId);
+    }
     world.diplomacy.events.unshift({ title: titles[kind], detail, timestamp: event.timestamp });
     world.diplomacy.events.length = Math.min(16, world.diplomacy.events.length);
   }

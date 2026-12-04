@@ -1,3 +1,4 @@
+import { setupQuality } from './quality.js';
 import { setupLandForces } from './landforces.js';
 import { expandOverseasDefinitions } from './overseas.js';
 import { setupNaval } from './naval.js';
@@ -95,6 +96,7 @@ export function createCampaign(definitions, mode, seed) {
     setupColonies(world, definitions.colonies);
     setupDevelopment(world, definitions.development);
   }
+  setupQuality(world);
   if (short || grand) {
     world.campaign = { outcome: null, opening: campaignMeasures(world), journal: [], nextEntry: 0 };
     recordTurningPoint(world, grand ? '全期間キャンペーン開始' : directory ? '総裁政府の岐路' : republic ? '共和国が発足' : 'オーストリアと開戦',

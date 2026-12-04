@@ -1,3 +1,4 @@
+import { notifyCampaign } from './quality.js';
 import { developmentExpense, supportDevelopment } from './development.js';
 import { HOUR_MS } from './world.js';
 import { executeWorldOrder } from './world-orders.js';
@@ -153,7 +154,7 @@ export function advanceHistory(world) {
       world.history.events[definition.id] = { country: definition.country, opened: stamp,
         expires: Math.min(definition.end, stamp + 14 * historicalDay), choice: null };
       if (isPlayer) {
-        world.time.paused = true;
+        notifyCampaign(world, 'history', definition.title, '国家方針の「人物・イベント」で決定できます。');
         notes.push(logNationalHistory(world, definition.title, '国家方針の「人物・イベント」で決定できます。保留時は14日以内に政府が判断します。'));
       } else {
         notes.push(applyHistoryChoice(world, definition, selectHistoryChoice(world, definition, facts)));

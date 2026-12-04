@@ -29,6 +29,7 @@ if (loader < 0 || boot < 0) throw new Error('Standalone build could not find the
 const embeddedData = `const embeddedData = ${JSON.stringify(data)};\nconst loadData = path => embeddedData[path];\n`;
 const workerCode = [
   await inlineModule('world.js'),
+  await inlineModule('quality.js'),
   await inlineModule('nations.js'),
   await inlineModule('population.js'),
   await inlineModule('landforces.js'),
@@ -71,6 +72,7 @@ const app = replaceOnce(
 );
 const bundle = [
   `const workerCode = ${JSON.stringify(workerCode).replaceAll('<', '\\u003c')};`,
+  await inlineModule('play-ui.js'),
   await inlineModule('map.js'),
   `const createArmyPanel = (() => {\n${armyPanel}\nreturn createArmyPanel;\n})();`,
   `const createEconomyPanel = (() => {\n${economyPanel}\nreturn createEconomyPanel;\n})();`,
@@ -81,6 +83,7 @@ const bundle = [
   await inlineModule('politics-ui.js'),
   await inlineModule('strategy-ui.js'),
   await inlineModule('maritime-ui.js'),
+  await inlineModule('save-store.js'),
   await inlineModule('campaign-ui.js'),
   app,
 ].join('\n');

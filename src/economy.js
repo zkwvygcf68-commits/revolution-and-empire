@@ -1,3 +1,4 @@
+import { campaignUpkeepFactor } from './quality.js';
 import { landArmyMix } from './landforces.js';
 import { industryView } from './industry.js';
 import { nationalForecast, settleNations } from './nations.js';
@@ -57,7 +58,7 @@ function productionContext(world) {
     if (world.military.territory.get(provinceId).controllerId !== countryId) continue;
     for (const key of Object.keys(totals)) totals[key] += output[key] ?? 0;
   }
-  return { rates, initialWorkers, totals, treatyTax, warTax: warTaxFactor(world), navalUpkeep: maritimeUpkeep(world) };
+  return { rates, initialWorkers, totals, treatyTax, upkeepFactor: campaignUpkeepFactor(world, countryId), warTax: warTaxFactor(world), navalUpkeep: maritimeUpkeep(world) };
 }
 
 export function registerIndustry(world, id, provinceId, output, countryId = world.economy.countryId) {
@@ -70,13 +71,13 @@ export function updateIndustryControl(world, territory) {
   }
 }
 
-function dailyFlows({ rates, initialWorkers, totals, treatyTax, warTax, navalUpkeep }, account, soldiers, timestamp) {
+function dailyFlows({ rates, initialWorkers, totals, treatyTax, warTax, navalUpkeep, upkeepFactor }, account, soldiers, timestamp) {
   const labor = account.civilianWorkers;
   const month = new Date(timestamp).getUTCMonth();
   const laborRatio = initialWorkers ? labor / initialWorkers : 0;
   const tax = Math.max(0, Math.round(labor * rates.taxPerWorker * warTax) + treatyTax);
   const warTaxRevenue = tax - Math.max(0, Math.round(labor * rates.taxPerWorker) + treatyTax);
-  const upkeep = Math.round(soldiers * rates.upkeepPerSoldier);
+  const upkeep = Math.round(soldiers * rates.upkeepPerSoldier * upkeepFactor);
   const buildingRevenue = Math.round(totals.revenue * laborRatio);
   const farmOutput = Math.round(totals.food * laborRatio * rates.foodSeasonMultipliers[month]);
   const foodProduced = Math.round(labor * rates.foodPerWorker * rates.foodSeasonMultipliers[month]) + farmOutput;

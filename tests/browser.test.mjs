@@ -34,8 +34,10 @@ for (const [label, width, height, touch] of [
       await page.getByRole('button', { name: '作戦を立てる', exact: true }).click();
       await page.waitForFunction(() => document.querySelector('#date')?.textContent.includes('1792年4月20日'));
       assert.ok(await page.locator('canvas').first().isVisible());
+      if (label === 'phone portrait') await page.locator('[data-module-group="country"]').tap();
       await page.getByRole('tab', { name: '財政・徴兵', exact: true }).click();
       assert.match(await page.locator('#economy-heading').textContent(), /フランス/);
+      if (label === 'phone portrait') await page.locator('[data-module-group="military"]').tap();
       await page.getByRole('tab', { name: '海軍・通商', exact: true }).click();
       await page.getByRole('button', { name: '輸入と禁輸', exact: true }).click();
       assert.ok(await page.locator('#sea-partner').isVisible());
@@ -71,9 +73,12 @@ test('phone landscape keeps the country and suspended date after save, reload, a
     assert.match(await page.locator('#econ-ledger').textContent(), /国家債務[\s\S]*2,350,000/);
     assert.match(await page.locator('#date').textContent(), /1789年1月1日/);
     assert.ok(await button('時間を進める').isVisible());
-    const data = await page.evaluate(() => JSON.parse(localStorage.getItem('revolution-and-empire:save:grand-gb')));
+    await button('シナリオ・保存').click();
+    const download = page.waitForEvent('download');
+    await button('書き出す').click();
+    const data = JSON.parse(await readFile(await (await download).path(), 'utf8'));
     assert.equal(data.scenarioId, 'grand-gb');
-    assert.equal(data.version, 12);
+    assert.equal(data.version, 13);
     assert.equal(data.time.paused, true);
     assert.deepEqual(errors, []);
   } finally {
@@ -256,4 +261,101 @@ test('phone landscape opens the Polish campaign and retains research policy afte
   } finally {
     await page.close();
   }
+});
+
+test('a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate', async () => {
+  const { page, errors } = await open({ width: 320, height: 568 }, true);
+  const button = name => page.getByRole('button', { name, exact: true });
+  try {
+    await page.goto(url + '?scenario=grand&nation=fr');
+    await button('作戦を立てる').tap();
+    assert.ok(await page.locator('#portrait-dock').isVisible());
+    assert.ok(await page.locator('#portrait-speed').isVisible());
+    assert.equal(await page.locator('#detail-body').isVisible(), false);
+    const bounds = await page.evaluate(() => ['#portrait-speed', '#map', '#open-map-search', '#portrait-dock']
+      .map(id => document.querySelector(id).getBoundingClientRect().toJSON()));
+    assert.ok(bounds.every(box => box.left >= 0 && box.right <= 320 && box.bottom <= 568));
+    assert.ok(bounds[1].height > 300);
+    assert.ok(bounds[2].height >= 44 && bounds[3].height >= 48);
+    await button('検索').tap();
+    await page.locator('#map-search-query').fill('リール');
+    await page.locator('#map-search-results button').filter({ hasText: 'リール' }).first().tap();
+    assert.equal(await page.locator('#detail-title').textContent(), 'リール');
+    assert.ok(await page.locator('#detail-body').isVisible());
+    await button('詳細を折りたたむ').tap();
+    await button('拡大').tap();
+    await page.locator('#map-mode').selectOption('terrain');
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.waitForFunction(() => document.getElementById('portrait-dock').hidden);
+    await page.getByRole('tab', { name: '国家方針', exact: true }).click();
+    assert.ok(await page.locator('#strategy-panel').isVisible());
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+});
+
+test('portrait tutorial, difficulty, statistics and automatic saves use the live worker', async () => {
+  const { page, errors } = await open({ width: 390, height: 844 }, true);
+  const button = name => page.getByRole('button', { name, exact: true });
+  try {
+    await page.goto(url + '?scenario=grand&nation=fr');
+    await page.locator('#campaign-dialog').getByRole('button', { name: 'チュートリアル' }).tap();
+    assert.equal(await page.locator('#tutorial-title').textContent(), '地図を読む');
+    await button('次へ').tap();
+    assert.equal(await page.locator('#tutorial-title').textContent(), '軍に命令する');
+    await button('画面を開く').tap();
+    assert.ok(await page.locator('#formation-panel').isVisible());
+    await page.locator('[data-module-group="menu"]').tap();
+    await page.locator('#module-dialog').getByRole('button', { name: 'プレイ設定' }).tap();
+    await page.locator('#options-difficulty').selectOption('assisted');
+    await page.waitForFunction(() => document.querySelector('#options-feedback').textContent.includes('反映'));
+    await page.locator('#options-research').check();
+    await page.waitForFunction(() => document.querySelector('#options-feedback').textContent.includes('反映'));
+    await page.locator('#options-dialog').getByRole('button', { name: '閉じる' }).tap();
+    await page.locator('#module-dialog').getByRole('button', { name: '閉じる' }).tap();
+    await page.locator('#portrait-speed').selectOption('2400');
+    await button('時間を進める').tap();
+    await page.waitForFunction(() => !document.getElementById('date').textContent.includes('1789年1月1日'));
+    await button('一時停止').tap();
+    await button('主要指標と統計を見る').tap();
+    await page.locator('#statistics-period').selectOption('daily');
+    await page.waitForFunction(() => document.querySelectorAll('#statistics-rows tr').length > 1);
+    assert.match(await page.locator('#statistics-overview').textContent(), /国家債務/);
+    await page.locator('[data-module-group="menu"]').tap();
+    await page.locator('#portrait-campaign').tap();
+    await page.locator('#save-slot').selectOption('auto');
+    await page.waitForFunction(() => document.querySelector('#campaign-saved').textContent.includes('保存日時'));
+    const download = page.waitForEvent('download');
+    await button('書き出す').tap();
+    const data = JSON.parse(await readFile(await (await download).path(), 'utf8'));
+    assert.equal(data.quality.preferences.difficulty, 'assisted');
+    assert.equal(data.quality.preferences.autoResearch, true);
+    assert.equal(data.time.paused, true);
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+});
+
+test('portrait saves independent slots and validates exports before importing', async () => {
+  const { page, errors } = await open({ width: 390, height: 844 }, true);
+  const dialog = page.locator('#campaign-dialog');
+  try {
+    await page.goto(url + '?scenario=grand&nation=pl');
+    await dialog.getByRole('heading', { name: /ポーランド/ }).waitFor();
+    await dialog.locator('#save-slot').selectOption('2');
+    await dialog.getByRole('button', { name: '保存', exact: true }).tap();
+    await page.waitForFunction(() => document.querySelector('#campaign-message').textContent.includes('保存しました'));
+    const download = page.waitForEvent('download');
+    await dialog.getByRole('button', { name: '書き出す' }).tap();
+    const file = await readFile(await (await download).path());
+    await dialog.locator('#save-slot').selectOption('3');
+    await dialog.locator('#save-file').setInputFiles({ name: 'corrupt.json', mimeType: 'application/json', buffer: Buffer.from('{}') });
+    await page.waitForFunction(() => document.querySelector('#campaign-message').textContent.includes('有効なセーブ'));
+    assert.equal(await dialog.getByRole('button', { name: '保存から再開' }).isDisabled(), true);
+    await dialog.locator('#save-file').setInputFiles({ name: 'campaign.json', mimeType: 'application/json', buffer: file });
+    await page.waitForFunction(() => document.querySelector('#campaign-message').textContent.includes('保存枠に読み込み'));
+    await dialog.getByRole('button', { name: '保存から再開' }).tap();
+    await page.waitForFunction(() => document.querySelector('#date').textContent.includes('1789年1月1日') && !document.getElementById('campaign-dialog').open);
+    assert.equal(new URL(page.url()).searchParams.get('slot'), '3');
+    assert.ok(await page.getByRole('button', { name: '時間を進める' }).isVisible());
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); }
 });

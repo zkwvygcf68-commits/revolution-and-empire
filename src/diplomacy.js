@@ -1,3 +1,4 @@
+import { notifyCampaign } from './quality.js';
 import { bilateral } from './relations.js';
 import { executeWorldOrder } from './world-orders.js';
 import { applyWarFatigue, nationalAccount, nationalWar } from './nations.js';
@@ -236,9 +237,9 @@ export function advanceDiplomacy(world) {
       const allianceName = player === 'fr' ? '対仏大同盟' : '対プレイ国同盟';
       dipEvent(world, `${nation.name}が${allianceName}に参戦`,
         `脅威度 ${factors.threat}、利害 ${factors.interest}。参戦判断 ${factors.score} / ${factors.threshold}。`);
+      notifyCampaign(world, 'diplomacy', `${nation.name}が${allianceName}に参戦`);
       entered = true;
     }
-    if (entered) world.time.paused = true;
     updateWarPlans(world);
   }
   if (changed || entered) diplomacy.revision++;

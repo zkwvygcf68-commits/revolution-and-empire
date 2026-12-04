@@ -1,3 +1,4 @@
+import { notifyCampaign } from './quality.js';
 import { populationView, reconcilePopulation, removeRegionalPopulation, shiftProvincePopulation, updatePopulationPolitics } from './population.js';
 import { cabinetModifier, institutionalUnrest } from './institutions.js';
 import { synchronizeRelations } from './relations.js';
@@ -110,7 +111,7 @@ function setRegionStage(world, region, stage) {
 }
 
 function startRebellion(world, region) {
-  const { society, military, time } = world;
+  const { society, military } = world;
   const { rebelBase, rebelSoldiers, name, id } = region.definition;
   if (military.independentRevolution || military.territory.get(rebelBase)?.controllerId !== society.definition.countryId) return;
   const split = world.nations ? establishRevolution(world, region) : null;
@@ -123,8 +124,8 @@ function startRebellion(world, region) {
   region.rebellion = { armyId, started: society.day, ...(split ? { split } : {}) };
   region.stage = 'rebellion';
   region.stageSince = society.day;
-  time.paused = true;
   const baseName = military.provinces.get(rebelBase).name;
+  notifyCampaign(world, 'crisis', `${name}で反乱`, `${baseName}で革命軍が蜂起しました。`);
   logSocialEvent(world, `${name}で反乱`, `${baseName}で革命軍が蜂起。地図の軍から対応できます。`, id);
 }
 
@@ -208,7 +209,7 @@ function advanceCrisis(world) {
     society.day - region.rebellion.started >= society.definition.thresholds.civilWarDays);
   if (!society.civilWar && escalated) {
     society.civilWar = true;
-    world.time.paused = true;
+    notifyCampaign(world, 'crisis', '内戦が始まりました', '蜂起が長期化または他地域へ波及しました。');
     logSocialEvent(world, '内戦が始まりました', '蜂起が長期化または他地域へ波及し、革命軍が地域の中心へ進軍します。', armed[0].definition.id);
   }
   if (society.civilWar) {
@@ -282,7 +283,7 @@ function resolveRevolution(world) {
   nation.regime = 'republic';
   transitionNationalPolitics(world, 'republic');
   world.politics.legitimacy = 52;
-  time.paused = true;
+  notifyCampaign(world, 'crisis', '革命政府が旧政権を継承');
   recordTurningPoint(world, '革命政府が旧政権を継承', '革命勢力が首都と過半の地域人口を60日間押さえ、共和政の下で行政を再編しました。');
 }
 

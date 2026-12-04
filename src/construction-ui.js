@@ -106,11 +106,19 @@ export function createConstructionPanel(initial, send) {
     start.disabled = Boolean(!plan || reason || pending);
   }
 
+  const projectFilter = byId('construction-filter');
+
   function showProjects() {
     const active = state.projects.filter(project => project.remaining > 0).length;
-    byId('construction-empty').hidden = state.projects.length > 0;
     byId('construction-total').textContent = `着工中 ${active} · 完成 ${state.projects.length - active}`;
-    byId('construction-projects').replaceChildren(...state.projects.map(project => {
+    const queue = state.projects.filter(project => project.remaining && project.goods && !project.private)
+      .sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0) || a.id - b.id);
+    const positions = new Map(queue.map((project, index) => [project.id, index]));
+    const visible = state.projects.filter(project => projectFilter.value === 'all' ||
+      (projectFilter.value === 'queue' ? project.remaining > 0 : project.remaining === 0))
+      .sort((a, b) => (positions.get(a.id) ?? Infinity) - (positions.get(b.id) ?? Infinity));
+    byId('construction-empty').hidden = visible.length > 0;
+    byId('construction-projects').replaceChildren(...visible.map(project => {
       const row = document.createElement('li');
       const title = document.createElement('strong');
       const status = document.createElement('p');
@@ -124,17 +132,26 @@ export function createConstructionPanel(initial, send) {
         status.textContent = reason + ' · 残り ' + duration(project.remaining) +
           (project.eta !== null ? ' · 最短の完成 ' + dateLabel(project.eta) : '');
         row.append(title, status, progress);
-        if (project.goods && !project.private && project.priority !== 2) {
-          const prioritize = document.createElement('button');
-          prioritize.type = 'button';
-          prioritize.className = 'path-button';
-          prioritize.textContent = 'この工事を優先';
-          prioritize.disabled = Boolean(pending);
-          prioritize.addEventListener('click', () => {
-            pending = ++sequence;
-            send({ type: 'construction-priority', requestId: pending, projectId: project.id });
-          });
-          row.append(prioritize);
+        const position = positions.get(project.id);
+        if (position !== undefined) {
+          const actions = document.createElement('div');
+          actions.className = 'construction-queue-order';
+          for (const [direction, label, disabled] of [['up', '上へ', !position], ['down', '下へ', position === queue.length - 1]]) {
+            const shift = document.createElement('button');
+            shift.type = 'button';
+            shift.className = 'path-button';
+            shift.textContent = label;
+            shift.setAttribute('aria-label', title.textContent + 'を' + label + '移動');
+            shift.disabled = Boolean(pending || disabled);
+            shift.addEventListener('click', () => {
+              pending = ++sequence;
+              send({ type: 'construction-priority', requestId: pending, projectId: project.id, direction });
+              render();
+            });
+            actions.append(shift);
+          }
+          status.textContent = `${position + 1}番目 · ${status.textContent}`;
+          row.append(actions);
         }
       } else {
         status.textContent = `完成 ${dateLabel(project.completedAt)}${project.operational ? '' : ' · 占領中'}`;
@@ -160,6 +177,7 @@ export function createConstructionPanel(initial, send) {
     render();
   }
 
+  projectFilter.addEventListener('change', showProjects);
   province.addEventListener('change', changePlan);
   kind.addEventListener('change', changePlan);
   destination.addEventListener('change', changePlan);

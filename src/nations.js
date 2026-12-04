@@ -1,3 +1,4 @@
+import { campaignUpkeepFactor } from './quality.js';
 import { allocateMilitaryGood, collectMilitaryShipments, dispatchMilitaryShipments, receiveMilitaryShipments } from './landforces.js';
 import { supplyAt } from './military.js';
 import { overseasPopulationDistribution } from './overseas.js';
@@ -162,7 +163,7 @@ function prepareNationalDay(world, id, timestamp, indexed = industryByController
     (world.politics?.taxEnacted ? world.politics.rules.taxMultiplier : 1) : 1);
   return { profile, nation, soldiers, employment, atWar, militaryDemand, season: rates.foodSeasonMultipliers[month],
     occupiedPeople, occupiedLabor, totals, logistics: logistics?.[id] ?? (logistics ? [] : null), industry: nationalIndustryContext(world, id, indexed[id] ?? [], atWar, rates.foodSeasonMultipliers[month]),
-    taxPolicy, technicalTax: 1 + developmentEffect(world, id, 'tax'),
+    taxPolicy, upkeepFactor: campaignUpkeepFactor(world, id), technicalTax: 1 + developmentEffect(world, id, 'tax'),
     harvestPolicy: reforms.harvest * (1 + developmentEffect(world, id, 'harvest')),
     interestDiscount: developmentEffect(world, id, 'interest'), creditBonus: developmentEffect(world, id, 'credit'), fiscalCabinet: cabinetModifier(world, id, 'finance'), navalUpkeep: maritimeUpkeep(world, id), infrastructure,
     landTax: player ? treatyTax : 0, civilWar: player && world.society.civilWar,
@@ -185,7 +186,7 @@ export function calculateNationalDay(context, account) {
   const baseTax = Math.round(taxBase * (profile.taxRate ?? .105));
   const tax = Math.max(0, Math.round(baseTax * context.taxPolicy) + Math.round(context.landTax * .12));
   const buildingRevenue = Math.round((industry ? Math.max(0, industry.profit) : totals.revenue * employment) * .12 * nation.government.administration);
-  const upkeep = Math.round(militaryDemand * .165);
+  const upkeep = Math.round(militaryDemand * .165 * (context.upkeepFactor ?? 1));
   const administrative = Math.round(account.civilianPopulation * .033 * nation.government.administration);
   const court = Math.round(administrative * (nation.regime === 'royal' ? .13 : .03));
   const publicWorks = Math.floor((output * .014 + context.infrastructure * 5) * nation.government.administration);

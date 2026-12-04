@@ -7,7 +7,7 @@
   },
   "scripts": {
     "build": "node src/scripts/build-standalone.mjs index.html",
-    "test": "node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs",
+    "test": "node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs",
     "test:diagnostics": "node tests/phase0/diagnostics.test.mjs",
     "test:browser": "node tests/browser.test.mjs",
     "audit": "node tests/phase0/simulate.mjs",
@@ -17,7 +17,8 @@
     "test:phase4": "node tests/phase4.test.mjs",
     "test:phase5": "node tests/phase5.test.mjs",
     "test:phase6": "node tests/phase6.test.mjs",
-    "test:phase7": "node tests/phase7.test.mjs"
+    "test:phase7": "node tests/phase7.test.mjs",
+    "test:phase8": "node tests/phase8.test.mjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"

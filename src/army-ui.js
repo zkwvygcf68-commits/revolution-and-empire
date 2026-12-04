@@ -416,7 +416,7 @@ export function createArmyPanel({ rows, depots, generals, provinces, countries, 
 
   render();
   return {
-    update, target,
+    update, target, select,
     dismiss() {
       activeId = null;
       picker.value = '';

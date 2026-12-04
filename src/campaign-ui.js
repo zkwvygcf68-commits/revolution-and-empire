@@ -1,43 +1,50 @@
+import { readBrowserSaves, writeBrowserSave, campaignAutosaveSetting } from './save-store.js';
 const campaignNode = id => document.getElementById(id);
 const formatCounter = new Intl.NumberFormat('ja-JP');
 const formatCampaignTime = new Intl.DateTimeFormat('ja-JP', {
-  month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC',
+  year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC',
 });
-const campaignSaveKey = mode => `revolution-and-empire:save:${mode}`;
+const saveSlots = ['1', '2', '3', 'auto'];
+const autosaveInterval = 7 * 24 * 3600000;
+const autosaveWallInterval = 60_000;
 
 function campaignDate(timestamp) {
   return formatCampaignTime.format(timestamp);
 }
 
-export function campaignLaunch() {
+export async function campaignLaunch() {
   const url = new URL(location.href);
   const scenario = url.searchParams.get('scenario');
   const nation = url.searchParams.get('nation');
   const playable = [...campaignNode('grand-nation').options].some(option => option.value === nation);
   const mode = scenario === 'grand' ? 'grand-' + (playable ? nation : 'fr')
     : ['1789', 'republic', 'directory'].includes(scenario) ? scenario : '1792';
-  let saved = null;
+  let records = new Map();
   let storageError = '';
-  try {
-    const value = localStorage.getItem(campaignSaveKey(mode));
-    if (value) saved = JSON.parse(value);
-  } catch {
-    storageError = '保存枠を読み込めませんでした。';
-  }
+  try { records = await readBrowserSaves(mode); }
+  catch { storageError = '保存枠を読み込めませんでした。'; }
+  const requested = url.searchParams.get('slot');
+  const slot = saveSlots.includes(requested) ? requested : saveSlots.find(id => records.has(id)) ?? '1';
   const reopen = url.searchParams.get('resume') === '1';
+  const save = reopen ? records.get(slot) : null;
   if (reopen) {
     url.searchParams.delete('resume');
     history.replaceState(history.state, '', url);
-    if (!saved) storageError ||= '再開できる保存データがありません。';
+    if (!save) storageError ||= '再開できる保存データがありません。';
   }
   const seed = url.searchParams.has('seed') ? Number(url.searchParams.get('seed')) : undefined;
-  return { mode, seed, saved, save: reopen ? saved : null, storageError };
+  return { mode, seed, slot, records, save, storageError };
 }
 
-function restartCampaign(resume) {
+function restartCampaign(resumeSlot) {
   const url = new URL(location.href);
-  if (resume) url.searchParams.set('resume', '1');
-  else url.searchParams.delete('resume');
+  if (resumeSlot) {
+    url.searchParams.set('resume', '1');
+    url.searchParams.set('slot', resumeSlot);
+  } else {
+    url.searchParams.delete('resume');
+    url.searchParams.delete('slot');
+  }
   if (url.href === location.href) location.reload();
   else location.assign(url.href);
 }
@@ -65,18 +72,70 @@ export function createCampaignPanel(initial, launch, send) {
   const country = initial.definitions.countries.find(row => row.id === (scenario.playerCountryId ?? 'fr'));
   campaignNode('campaign-stat-country').textContent = country.short;
   let progress = initial.campaign;
-  let saved = launch.saved;
-  let pendingSave = false;
+  const pickSlot = campaignNode('save-slot');
+  const exportSave = campaignNode('save-export');
+  const importSave = campaignNode('save-import');
+  const file = campaignNode('save-file');
+  const records = launch.records;
+  pickSlot.value = launch.slot;
+  let pending;
+  let requestId = 0;
+  let auto = campaignAutosaveSetting();
+  let time = initial.time;
+  let latestAutoStamp = records.get('auto')?.time?.timestamp ?? initial.time.timestamp;
+  // A newly started game can have an older in-game date than a previous autosave.
+  latestAutoStamp = Math.min(latestAutoStamp, initial.time.timestamp);
+  let latestAutoWall = 0;
   let entered = Boolean(initial.restored);
 
+  const currentSave = () => records.get(pickSlot.value);
   function showSave() {
-    const validDate = Number.isSafeInteger(saved?.time?.timestamp);
-    const validSlot = validDate && saved.scenarioId === scenario.id;
-    resume.disabled = !validSlot;
-    save.disabled = pendingSave;
+    const saved = currentSave();
+    const validSlot = Number.isSafeInteger(saved?.time?.timestamp) && saved.scenarioId === scenario.id;
+    resume.disabled = !validSlot || Boolean(pending);
+    exportSave.disabled = !validSlot || Boolean(pending);
+    pickSlot.disabled = Boolean(pending);
+    save.disabled = importSave.disabled = Boolean(pending) || pickSlot.value === 'auto';
     campaignNode('campaign-saved').textContent = validSlot
-      ? `保存枠　${campaignDate(saved.time.timestamp)}${saved.time.ended ? '（終了済み）' : ''}`
-      : '保存枠　なし';
+      ? `保存日時　${campaignDate(saved.time.timestamp)}${saved.time.ended ? '（終了済み）' : ''}`
+      : '空の保存枠';
+  }
+
+  function requestSave(target) {
+    if (pending) return;
+    pending = { slot: target, kind: 'save', id: ++requestId };
+    if (target !== 'auto') message.textContent = '保存中…';
+    showSave();
+    send({ type: 'save-campaign', requestId });
+  }
+
+  async function persist(data) {
+    const operation = pending;
+    if (!operation || operation.id !== data.requestId) return;
+    const manual = operation.slot !== 'auto';
+    try {
+      if (!data.save) throw Error('このシナリオに対応する有効なセーブを選んでください。');
+      await writeBrowserSave(launch.mode, operation.slot, data.save);
+      records.set(operation.slot, data.save);
+      if (manual) message.textContent = operation.kind === 'import' ? 'ファイルを保存枠に読み込みました。' : 'このブラウザに保存しました。';
+      else {
+        latestAutoStamp = data.save.time.timestamp;
+        latestAutoWall = Date.now();
+      }
+    } catch (error) {
+      if (!manual) latestAutoWall = Date.now();
+      message.textContent = !data.save ? error.message : 'このブラウザに保存できませんでした。';
+    } finally {
+      pending = null;
+      showSave();
+    }
+  }
+
+  function maybeAutosave(force = false) {
+    if (!auto || !entered || pending || time.timestamp <= latestAutoStamp) return;
+    if (!force && (time.timestamp - latestAutoStamp < autosaveInterval ||
+        Date.now() - latestAutoWall < autosaveWallInterval)) return;
+    requestSave('auto');
   }
 
   function showReview() {
@@ -137,6 +196,7 @@ export function createCampaignPanel(initial, launch, send) {
 
   open.disabled = false;
   open.textContent = progress?.outcome ? '振り返り・保存' : 'シナリオ・保存';
+  campaignNode('portrait-campaign').textContent = open.textContent;
   campaignNode('campaign-intro').textContent = scenario.briefing ?? '1789年のヨーロッパで地図と各システムを試せます。';
   campaignNode('campaign-objective').textContent = scenario.objective ?? '';
   campaignNode('campaign-guidance').textContent = scenario.guidance ?? '';
@@ -160,41 +220,75 @@ export function createCampaignPanel(initial, launch, send) {
   back.addEventListener('click', () => dialog.close());
   campaignNode('close-campaign').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => { entered = true; });
-  save.addEventListener('click', () => {
-    if (pendingSave) return;
-    pendingSave = true;
-    message.textContent = '保存中…';
+  pickSlot.addEventListener('change', () => {
+    message.textContent = '';
     showSave();
-    send({ type: 'save-campaign' });
+  });
+  save.addEventListener('click', () => {
+    if (currentSave() && !window.confirm('選択中の保存枠を上書きしますか？')) return;
+    requestSave(pickSlot.value);
   });
   resume.addEventListener('click', () => {
-    if (discardQuestion('保存した時点に戻ります。保存後の進行は失われます。')) restartCampaign(true);
+    if (discardQuestion('保存した時点に戻ります。保存後の進行は失われます。')) restartCampaign(pickSlot.value);
+  });
+  exportSave.addEventListener('click', () => {
+    const saved = currentSave();
+    const url = URL.createObjectURL(new Blob([JSON.stringify(saved)], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `revolution-${launch.mode}-${pickSlot.value}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  });
+  importSave.addEventListener('click', () => file.click());
+  file.addEventListener('change', async () => {
+    const selected = file.files[0];
+    file.value = '';
+    if (!selected || pending) return;
+    if (currentSave() && !window.confirm('選択中の保存枠をファイルの内容で上書きしますか？')) return;
+    pending = { slot: pickSlot.value, kind: 'import', id: ++requestId };
+    showSave();
+    try {
+      if (selected.size > 12 * 1024 * 1024) throw Error('ファイルが大きすぎます。');
+      const imported = JSON.parse(await selected.text(), (key, value) => {
+        if (key === '__proto__' || key === 'prototype' || key === 'constructor') throw Error('無効なキーがあります。');
+        return value;
+      });
+      message.textContent = '読み込めるセーブか確認中…';
+      send({ type: 'validate-campaign-save', requestId, save: imported });
+    } catch {
+      pending = null;
+      message.textContent = '有効なセーブのJSONファイルを選んでください。';
+      showSave();
+    }
   });
   campaignNode('campaign-restart').addEventListener('click', () => {
-    if (discardQuestion('新しいプレイを始めます。保存枠は残ります。')) restartCampaign(false);
+    if (discardQuestion('新しいプレイを始めます。保存枠は残ります。')) restartCampaign(null);
   });
   showSave();
   if ((progress && !initial.restored) || progress?.outcome || message.textContent) show();
 
-  return function updateCampaign(data) {
-    if (data.type === 'campaign-save') {
-      pendingSave = false;
-      try {
-        localStorage.setItem(campaignSaveKey(launch.mode), JSON.stringify(data.save));
-        saved = data.save;
-        message.textContent = 'このブラウザに保存しました。';
-      } catch {
-        message.textContent = 'このブラウザに保存できませんでした。';
+  return {
+    setAutosave(value) {
+      if (value === undefined) return auto;
+      auto = campaignAutosaveSetting(value);
+      return auto;
+    },
+    suspend() { maybeAutosave(true); },
+    update(data) {
+      if (data.time) time = data.time;
+      if (data.type === 'campaign-save' || data.type === 'campaign-import') void persist(data);
+      if (data.campaign) {
+        const justEnded = !progress?.outcome && data.campaign.outcome;
+        progress = data.campaign;
+        if (justEnded) {
+          open.textContent = '振り返り・保存';
+          campaignNode('portrait-campaign').textContent = open.textContent;
+          show();
+          maybeAutosave(true);
+        }
       }
-      showSave();
-    }
-    if (data.campaign) {
-      const justEnded = !progress?.outcome && data.campaign.outcome;
-      progress = data.campaign;
-      if (justEnded) {
-        open.textContent = '振り返り・保存';
-        show();
-      }
-    }
+      if (data.type === 'tick') maybeAutosave();
+    },
   };
 }

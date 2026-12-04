@@ -1,3 +1,4 @@
+import { notifyCampaign } from './quality.js';
 import { HOUR_MS } from './world.js';
 import { economyView, fundPublicPolicy } from './economy.js';
 import { applyPoliticalUnrest } from './society.js';
@@ -98,10 +99,11 @@ function holdElection(world) {
   politics.legitimacy = politicalBounds(politics.legitimacy + (politics.regime.electiveCabinet ? 7 : 4));
   politics.lastElection = time.timestamp;
   politics.nextElection += politics.regime.termHours * HOUR_MS;
-  time.paused = true;
   const names = cabinet.map(id => rows.find(party => party.id === id).name).join('・');
   const title = cabinet.join(',') === previous ? '選挙結果　政権側が続投' : '選挙結果　政権側が交代';
-  return politicalEvent(world, title, `${leading.name}が第1党。政権側は${names}、${support} / 100議席。`);
+  const detail = `${leading.name}が第1党。政権側は${names}、${support} / 100議席。`;
+  notifyCampaign(world, 'election', title, detail);
+  return politicalEvent(world, title, detail);
 }
 
 export function advancePolitics(world) {
@@ -111,7 +113,7 @@ export function advancePolitics(world) {
   if (politics.paths && !politics.paths.napoleon && time.timestamp >= napoleonArrives(world)) {
     politics.paths.napoleon = true;
     refreshPoliticalIdentity(world);
-    time.paused = true;
+    notifyCampaign(world, 'history', 'ナポレオンが登場', '軍編成からナポレオンを将軍に任命できます。');
     events.push(politicalEvent(world, 'ナポレオンが登場', '軍編成からナポレオンを将軍に任命できます。'));
   }
   if (politics.backlash && time.timestamp >= politics.backlash.at) {

@@ -225,9 +225,20 @@ function progressConstructionQueue(world, actor, projects) {
   return completed;
 }
 
-export function prioritizeConstruction(world, id) {
+export function prioritizeConstruction(world, id, direction) {
   const project = world.construction.projects.get(id);
   if (!project?.remaining || !project.goods || project.private || world.time.ended) return { error: '優先する公営工事を選んでください。' };
+  if (direction === 'up' || direction === 'down') {
+    const queue = [...world.construction.current.values()].filter(row => row.remaining && row.goods && !row.private)
+      .sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
+    const position = queue.indexOf(project);
+    const neighbor = position + (direction === 'up' ? -1 : 1);
+    if (!queue[neighbor]) return { error: 'これ以上は並べ替えられません。' };
+    [queue[position], queue[neighbor]] = [queue[neighbor], project];
+    queue.forEach((row, index) => { row.priority = queue.length - index; });
+    return { name: project.name };
+  }
+  if (direction !== undefined) return { error: '順番の変更方向を選んでください。' };
   for (const row of world.construction.current.values()) if (row.priority === 2) row.priority = 1;
   project.priority = 2;
   return { title: project.name + 'を優先' };

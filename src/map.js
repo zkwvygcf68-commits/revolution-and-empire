@@ -1,3 +1,4 @@
+import { portraitLayout } from './play-ui.js';
 const TAU = Math.PI * 2;
 const POINT_FONT = 'Georgia, "Noto Serif CJK JP", "Yu Mincho", serif';
 const LAND_FONT = '"Noto Serif CJK JP", "Yu Mincho", serif';
@@ -72,7 +73,7 @@ function drawRelief(context, ridges) {
   }
 }
 
-function makeLand(definitions, geometry, countries, territory) {
+function makeLand(definitions, geometry, countries, territory, mode) {
   const layer = document.createElement('canvas');
   const { width, height, origin: [left, top] } = definitions.atlas;
   const resolution = Math.min(2, Math.sqrt(8_000_000 / (width * height)));
@@ -90,12 +91,15 @@ function makeLand(definitions, geometry, countries, territory) {
   outline.addPath(outside);
   const edges = new Map();
 
+  const terrainColor = { 平地: '#aaa879', 丘陵: '#9d8c68', 山岳: '#776f66', 森林: '#65846b', 沿岸: '#a1b7a3',
+    湿地: '#84a58e', 都市: '#b38d73', 草原: '#b7a46c', 砂漠: '#d4aa73' };
   for (const province of geometry) {
     const ownerId = territory.get(province.id).ownerId;
     const country = countries.get(ownerId);
     outline.addPath(province.path);
-    context.fillStyle = country.land;
-    context.strokeStyle = country.land;
+    const color = mode === 'terrain' ? terrainColor[province.terrain] ?? '#889287' : country.land;
+    context.fillStyle = color;
+    context.strokeStyle = color;
     context.lineWidth = 1;
     context.stroke(province.path);
     context.fill(province.path);
@@ -153,7 +157,8 @@ export function createMap(canvas, definitions, countries, territory, onSelect, o
   let activeView = atlas.views[0];
   const geometry = provinces.map(province => ({ ...province, path: pathFor(province.polygon, true) }));
   const byId = new Map(geometry.map(province => [province.id, province]));
-  let land = makeLand(definitions, geometry, countries, territory);
+  let mode = 'political';
+  let land = makeLand(definitions, geometry, countries, territory, mode);
   const texture = paperTexture(context);
   const pointers = new Map();
   let width = 0;
@@ -191,9 +196,11 @@ export function createMap(canvas, definitions, countries, territory, onSelect, o
     const lastCenter = width ? [(width / 2 - x) / scale, (height / 2 - y) / scale] : null;
     const bounds = canvas.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return;
+    const ratio = Math.min(portraitLayout.matches ? 1.5 : 2, devicePixelRatio);
+    if (bounds.width === width && bounds.height === height && canvas.width === Math.round(width * ratio) &&
+        canvas.height === Math.round(height * ratio)) return;
     width = bounds.width;
     height = bounds.height;
-    const ratio = Math.min(2, devicePixelRatio);
     canvas.width = Math.max(1, Math.round(width * ratio));
     canvas.height = Math.max(1, Math.round(height * ratio));
     minScale = Math.min(.6, width / atlas.width, height / atlas.height) * .85;
@@ -483,8 +490,14 @@ export function createMap(canvas, definitions, countries, territory, onSelect, o
       activeView = views.get(id);
       reset();
     },
+    showMode(value) {
+      if (value === mode) return;
+      mode = value;
+      land = makeLand(definitions, geometry, countries, territory, mode);
+      invalidate();
+    },
     refreshOwnership() {
-      land = makeLand(definitions, geometry, countries, territory);
+      land = makeLand(definitions, geometry, countries, territory, mode);
       invalidate();
     },
     showMilitary(overlay) {

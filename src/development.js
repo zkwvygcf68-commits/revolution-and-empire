@@ -178,8 +178,8 @@ export function advanceDevelopment(world) {
     const casualties = Math.max(0, totalLosses - (row.last?.losses ?? 0));
     const cost = monthlyResearchCost(world, id);
     const balance = nationalAccount(world, id).treasury;
+    if ((!player || world.quality.preferences.autoResearch) && !row.active) recommendDevelopment(world, id, row, pool, casualties);
     if (!player) {
-      if (!row.active) recommendDevelopment(world, id, row, pool, casualties);
       const reserve = Math.max(15000, (state.budget?.spending ?? 0) * 14);
       commandDevelopment(world, id, { action: 'fund', enabled: state.credit >= 45 && balance >= reserve + cost });
     }

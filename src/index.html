@@ -13,7 +13,7 @@
       <span class="brand-mark" aria-hidden="true">⚜︎</span>
       <div><h1>革命と帝国</h1><p>REVOLUTION &amp; EMPIRE</p></div>
     </div>
-    <div class="game-tabs" role="tablist" aria-label="ゲーム画面">
+    <div id="game-modules" class="game-tabs" role="tablist" aria-label="ゲーム画面">
       <button id="map-tab" type="button" role="tab" aria-selected="true" aria-controls="map-panel">地図</button>
       <button id="economy-tab" type="button" role="tab" aria-selected="false" aria-controls="economy-panel" tabindex="-1" disabled>財政・徴兵</button>
       <button id="society-tab" type="button" role="tab" aria-selected="false" aria-controls="society-panel" tabindex="-1" disabled>内政・革命</button>
@@ -22,6 +22,7 @@
       <button id="diplomacy-tab" type="button" role="tab" aria-selected="false" aria-controls="diplomacy-panel" tabindex="-1" disabled>外交</button>
       <button id="politics-tab" type="button" role="tab" aria-selected="false" aria-controls="politics-panel" tabindex="-1" disabled>政治</button>
       <button id="strategy-tab" type="button" role="tab" aria-selected="false" aria-controls="strategy-panel" tabindex="-1" disabled>国家方針</button>
+      <button id="statistics-tab" type="button" role="tab" aria-selected="false" aria-controls="statistics-panel" tabindex="-1" disabled>統計</button>
       <button id="maritime-tab" type="button" role="tab" aria-selected="false" aria-controls="maritime-panel" tabindex="-1" disabled>海軍・通商</button>
     </div>
     <div class="clock">
@@ -35,10 +36,24 @@
           <button type="button" data-speed="2" aria-pressed="false" disabled>×2</button>
           <button type="button" data-speed="4" aria-pressed="false" disabled>×4</button>
         </div>
+        <select id="portrait-speed" aria-label="進行速度">
+          <option value="1">×1</option><option value="2">×2</option><option value="4">×4</option>
+          <option value="24">×24</option><option value="240">×240</option><option value="2400">×2400</option>
+        </select>
         <select id="long-speed" aria-label="長期進行速度" hidden><option value="4">長期</option><option value="24">×24</option><option value="240">×240</option><option value="2400">×2400</option></select>
       </div>
     </div>
   </header>
+
+  <section class="national-strip" aria-label="主要指標">
+    <button type="button" id="hud-overview" aria-label="主要指標と統計を見る">
+      <span>国庫 <strong id="hud-treasury">—</strong></span>
+      <span>日次収支 <strong id="hud-balance">—</strong></span>
+      <span>食料 <strong id="hud-food">—</strong></span>
+      <span>疲弊 <strong id="hud-fatigue">—</strong></span>
+    </button>
+    <button type="button" id="open-notifications" aria-label="通知を見る">通知<span id="notification-badge" hidden></span></button>
+  </section>
 
   <main class="game-content">
     <section class="workspace" id="map-panel" role="tabpanel" aria-labelledby="map-tab" tabindex="0">
@@ -68,6 +83,8 @@
 
         <div class="map-selectors">
           <div class="select-wrap"><select id="region-picker" aria-label="表示地域" disabled></select></div>
+          <div class="select-wrap"><select id="map-mode" aria-label="地図の表示方式"><option value="political">政治地図</option><option value="terrain">地形図</option></select></div>
+          <button type="button" id="open-map-search" aria-haspopup="dialog">検索</button>
           <div class="select-wrap"><select id="army-picker" aria-label="軍を選択" disabled><option value="">軍を選択</option></select></div>
         </div>
         <button id="battle-notice" class="battle-notice" type="button" hidden></button>
@@ -311,6 +328,8 @@
         <section class="construction-column construction-progress" aria-labelledby="construction-progress-heading">
           <div class="progress-heading"><h3 id="construction-progress-heading">工事一覧</h3><span id="construction-total"></span></div>
           <p class="construction-empty" id="construction-empty">着工済みの工事はありません。</p>
+          <label class="construction-filter">表示<select id="construction-filter"><option value="all">すべて</option>
+            <option value="queue">施工・待機中</option><option value="finished">完成済み</option></select></label>
           <ul class="construction-projects" id="construction-projects"></ul>
         </section>
       </div>
@@ -667,6 +686,27 @@
         </div>
       </footer>
     </section>
+    <section id="statistics-panel" class="statistics-panel" role="tabpanel" aria-labelledby="statistics-tab" hidden>
+      <header class="construction-header"><h2>国家統計</h2></header>
+      <div class="statistics-content">
+        <dl id="statistics-overview" class="statistics-overview"></dl>
+        <p class="society-meta">安定度は地域の平均不満を反転した値です。戦争支持の目安は正統性と安定度の平均から疲弊の20%を引いて表示します。</p>
+        <div class="statistics-controls">
+          <label>指標<select id="statistics-metric"></select></label>
+          <label>集計間隔<select id="statistics-period"><option value="daily">日次</option><option value="monthly">月次</option><option value="yearly" selected>年次</option></select></label>
+          <button type="button" id="statistics-refresh">更新</button>
+        </div>
+        <figure class="statistics-figure">
+          <canvas id="statistics-chart" role="img"></canvas>
+          <figcaption id="statistics-summary"></figcaption>
+        </figure>
+        <details class="statistics-table-wrap"><summary>数値を見る</summary>
+          <table class="campaign-table"><thead><tr><th scope="col">観測日</th><th scope="col" id="statistics-value-label">値</th></tr></thead>
+            <tbody id="statistics-rows"></tbody>
+          </table>
+        </details>
+      </div>
+    </section>
   </main>
 
   <footer class="statusbar">
@@ -675,6 +715,84 @@
     <button type="button" id="open-campaign" class="campaign-menu" disabled>シナリオ・保存</button>
     <div id="map-counts"></div>
   </footer>
+
+  <nav id="portrait-dock" aria-label="縦画面の操作" hidden>
+    <button type="button" data-dock-tab="map-tab" aria-current="page">地図</button>
+    <button type="button" data-module-group="country" aria-haspopup="dialog">国家</button>
+    <button type="button" data-module-group="military" aria-haspopup="dialog">軍事</button>
+    <button type="button" data-dock-tab="diplomacy-tab">外交</button>
+    <button type="button" data-module-group="menu" aria-haspopup="dialog">メニュー</button>
+  </nav>
+
+  <dialog id="module-dialog" class="play-dialog" aria-labelledby="module-heading">
+    <header><h2 id="module-heading" tabindex="-1">管理画面</h2><button type="button" data-close-dialog aria-label="閉じる">×</button></header>
+    <div id="module-slot"></div>
+    <div id="module-actions" class="module-actions">
+      <button type="button" id="portrait-campaign">シナリオ・保存</button>
+      <button type="button" data-open-help>チュートリアル</button>
+      <button type="button" data-open-options>プレイ設定</button>
+    </div>
+  </dialog>
+
+  <dialog id="search-dialog" class="play-dialog" aria-labelledby="search-heading">
+    <header><h2 id="search-heading">地図を検索</h2><button type="button" data-close-dialog aria-label="閉じる">×</button></header>
+    <div class="search-controls">
+      <label class="sr-only" for="map-search-query">地名・軍名・国名</label>
+      <input id="map-search-query" type="search" placeholder="地名・軍名・国名" autocomplete="off">
+      <label class="sr-only" for="map-search-kind">検索対象</label>
+      <select id="map-search-kind"><option value="province">プロヴィンス</option><option value="army">軍</option></select>
+      <label class="search-filter"><input id="map-search-owned" type="checkbox"> 自国のみ</label>
+    </div>
+    <p id="map-search-count" class="society-meta" role="status"></p>
+    <ul id="map-search-results" class="play-items"></ul>
+  </dialog>
+
+  <dialog id="notification-dialog" class="play-dialog" aria-labelledby="notification-heading">
+    <header><h2 id="notification-heading">通知</h2><button type="button" data-close-dialog aria-label="閉じる">×</button></header>
+    <div class="statistics-controls">
+      <label>種類<select id="notification-filter"><option value="">すべて</option><option value="crisis">国内危機</option>
+        <option value="history">歴史イベント</option><option value="election">選挙</option><option value="battle">会戦</option><option value="diplomacy">外交</option>
+      </select></label>
+      <button type="button" data-open-options>自動停止の設定</button>
+    </div>
+    <ul id="notification-list" class="play-items"></ul>
+  </dialog>
+
+  <dialog id="options-dialog" class="play-dialog" aria-labelledby="options-heading">
+    <header><h2 id="options-heading">プレイ設定</h2><button type="button" data-close-dialog aria-label="閉じる">×</button></header>
+    <div class="play-dialog-body">
+      <label class="play-option">難易度<select id="options-difficulty"><option value="assisted">入門 · 陸軍維持費 −16%</option>
+        <option value="standard">標準</option><option value="veteran">上級 · 陸軍維持費 ＋16%</option></select></label>
+      <p id="options-difficulty-note" class="society-meta">開始時に変更できます。</p>
+      <fieldset class="play-checks"><legend>この通知で時間を止める</legend>
+        <label><input type="checkbox" data-alert-kind="crisis"> 国内危機</label>
+        <label><input type="checkbox" data-alert-kind="history"> 歴史イベント</label>
+        <label><input type="checkbox" data-alert-kind="election"> 選挙</label>
+        <label><input type="checkbox" data-alert-kind="battle"> 会戦結果</label>
+        <label><input type="checkbox" data-alert-kind="diplomacy"> 宣戦・参戦</label>
+      </fieldset>
+      <fieldset class="play-checks"><legend>自動化</legend>
+        <label><input type="checkbox" id="options-autosave"> 自動セーブ</label>
+        <label id="options-research-row"><input type="checkbox" id="options-research"> 空いている研究を政府に委任</label>
+        <p class="society-meta">研究予算の有無は「技術・制度」で設定します。</p>
+      </fieldset>
+      <p id="options-feedback" role="status"></p>
+    </div>
+  </dialog>
+
+  <dialog id="tutorial-dialog" class="play-dialog" aria-labelledby="tutorial-heading">
+    <header><h2 id="tutorial-heading">チュートリアル</h2><button type="button" data-close-dialog aria-label="閉じる">×</button></header>
+    <div class="play-dialog-body">
+      <p id="tutorial-stage" class="society-meta"></p>
+      <h3 id="tutorial-title" tabindex="-1"></h3>
+      <p id="tutorial-instructions"></p>
+      <div class="tutorial-actions">
+        <button type="button" id="tutorial-back">戻る</button>
+        <button type="button" id="tutorial-try">画面を開く</button>
+        <button type="button" id="tutorial-next">次へ</button>
+      </div>
+    </div>
+  </dialog>
 
   <dialog id="campaign-dialog" aria-labelledby="campaign-title">
     <header class="campaign-heading">
@@ -699,16 +817,29 @@
           <ol id="campaign-journal"></ol>
         </section>
       </div>
+      <section id="save-management" aria-labelledby="save-heading">
+        <h3 id="save-heading">セーブ</h3>
+        <label for="save-slot">保存先</label>
+        <select id="save-slot">
+          <option value="1">保存枠 1</option><option value="2">保存枠 2</option><option value="3">保存枠 3</option><option value="auto">自動セーブ</option>
+        </select>
+        <div class="save-tools">
+          <button type="button" id="save-export">書き出す</button>
+          <button type="button" id="save-import">読み込む</button>
+          <input id="save-file" type="file" accept=".json,application/json" hidden>
+        </div>
+        <p id="campaign-saved" class="society-meta"></p>
+        <p id="campaign-message" role="status"></p>
+      </section>
     </div>
-    <div class="campaign-save-info">
-      <p id="campaign-saved"></p>
-      <p id="campaign-message" role="status"></p>
-    </div>
+
     <footer class="campaign-actions">
       <button type="button" id="campaign-start" class="campaign-primary">作戦を立てる</button>
       <button type="button" id="campaign-save">保存</button>
       <button type="button" id="campaign-resume">保存から再開</button>
       <button type="button" id="campaign-restart">最初から</button>
+      <button type="button" data-open-help>チュートリアル</button>
+      <button type="button" data-open-options>プレイ設定</button>
       <a id="campaign-other" href="?scenario=1789">1789年の地図</a>
       <a id="campaign-republic" href="?scenario=republic">1792年の共和政</a>
       <a id="campaign-directory" href="?scenario=directory">1799年の総裁政府</a>

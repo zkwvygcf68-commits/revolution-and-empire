@@ -1,3 +1,4 @@
+import { restoreQuality } from './quality.js';
 import { migrateDevelopment, restoreDevelopment } from './development.js';
 import { initializeLandArmy, landDay } from './landforces.js';
 import { initializeIndustryAssets, restoreOpeningIndustry } from './industry.js';
@@ -10,7 +11,7 @@ import { refreshInstitutions, restoreInstitutions } from './institutions.js';
 import { migrateFleets, verifyNavalSave } from './naval.js';
 import { restoreColonies } from './colonies.js';
 
-const SAVE_VERSION = 12;
+const SAVE_VERSION = 13;
 const militaryFields = ['depots', 'militaryHours', 'nextBattleId'];
 const economyFields = ['account', 'rates', 'treatyTax', 'lastSettledDay', 'distribution', 'revision'];
 const societyFields = ['day', 'laws', 'events', 'revision', 'civilWar', 'nextRebel'];
@@ -30,7 +31,7 @@ export function createSave(world) {
   const { military, economy, society, diplomacy, construction, formation } = world;
   return {
     version: SAVE_VERSION, scenarioId: world.definitions.scenario.id,
-    time: { ...world.time, paused: true }, territory: world.territory, campaign: world.campaign ?? null,
+    time: { ...world.time, paused: true }, territory: world.territory, campaign: world.campaign ?? null, quality: world.quality,
     politics: world.politics
       ? { regimeId: world.politics.regimeId, paths: world.politics.paths, ...pickSaveFields(world.politics, politicsFields) } : null,
     nationals: world.nations?.states ?? null, history: world.history ?? null,
@@ -70,7 +71,7 @@ function restoreFields(target, saved, fields) {
 
 export function restoreSave(world, save) {
   const { military, economy, society, diplomacy, construction, formation } = world;
-  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, SAVE_VERSION].includes(save?.version) || save.scenarioId !== world.definitions.scenario.id ||
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, SAVE_VERSION].includes(save?.version) || save.scenarioId !== world.definitions.scenario.id ||
       !Number.isSafeInteger(save.time?.timestamp) || save.time.timestamp % HOUR_MS ||
       save.time.timestamp < world.time.timestamp || save.time.timestamp > world.end ||
       !SPEEDS.includes(save.time.speed) || typeof save.time.ended !== 'boolean' ||
@@ -90,6 +91,7 @@ export function restoreSave(world, save) {
   }
   Object.assign(world.time, save.time, { paused: true });
   if (world.campaign) world.campaign = save.campaign;
+  if (save.version >= 13) restoreQuality(world, save.quality);
   restoreFields(military, save.military, militaryFields);
   military.troops = new Map(save.military.troops);
   military.battles = new Map(save.military.battles);
