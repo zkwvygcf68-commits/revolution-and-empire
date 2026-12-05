@@ -9,7 +9,6 @@ import { advanceLandOperations, commandOperation } from './operations.js';
 import { commandInstitution } from './institutions.js';
 import { congressQuote } from './congress.js';
 import { politicalParties } from './politics.js';
-import { settleRevolutionAccord } from './society.js';
 import { advancePopulation } from './population.js';
 import { advanceWorldAi } from './world-ai.js';
 import { worldDecision, worldRelationsView } from './relations.js';
@@ -59,14 +58,6 @@ function recordBattles() {
     if (world.governance?.shared && battle.countries) {
       const winner = battle.winner ? battle.countries[battle.winner === 'player' ? 0 : 1] : null;
       worldDecision(world, 'battle', battle.countries, `${provinceName(battle.provinceId)}の会戦。損失 ${battle.losses.player + battle.losses.enemy}人。${winner ? ' 勝者 ' + winner : ''}`);
-    }
-    if (world.history?.people.napoleon && battle.countries && battle.winner) {
-      const winner = battle.countries[battle.winner === 'player' ? 0 : 1];
-      if (winner === 'fr' && (winner !== playerId || world.governance?.shared) && battle.armyIds.some(id =>
-        world.military.troops.get(id)?.generalId === 'napoleon')) {
-        const napoleon = world.history.people.napoleon;
-        napoleon.influence = Math.min(100, napoleon.influence + 6);
-      }
     }
     if (battle.countries && !battle.countries.includes(playerId)) {
       const names = battle.countries.map(id => world.definitions.countries.find(row => row.id === id).short);
@@ -331,7 +322,7 @@ self.onmessage = ({ data: command }) => {
       return;
     case 'world-diplomatic-order':
     case 'revolution-accord': {
-      const result = command.type === 'revolution-accord' ? settleRevolutionAccord(world, command.action) :
+      const result = command.type === 'revolution-accord' ? executeWorldOrder(world, world.military.playerCountryId, command) :
         executeWorldOrder(world, world.military.playerCountryId, {
           type: ['alliance', 'improve', 'war', 'guarantee', 'access', 'dynasty', 'join-war', 'congress'].includes(command.action) ? command.action : null,
           target: command.countryId, warId: command.warId, summit: command.summit, clauses: command.clauses, opponent: command.opponent, aim: command.aim,
@@ -426,7 +417,7 @@ self.onmessage = ({ data: command }) => {
       return;
     }
     case 'social-policy': {
-      const result = enactSocialPolicy(world, command);
+      const result = world.nations ? executeWorldOrder(world, world.military.playerCountryId, command) : enactSocialPolicy(world, command);
       if (!result.error) {
         const event = world.society.events[0];
         recordTurningPoint(world, event.title, event.detail);
@@ -576,7 +567,8 @@ async function boot({ mode, save, seed, control, observe }) {
     }
     if (!world) {
       world = createCampaign(definitionsByModule, openingMode, seed);
-      if (control && control !== 'direct') configureGovernance(world, { mode: control });
+      if (control === 'direct' && world.governance) enableNationalContexts(world);
+      else if (control && control !== 'direct') configureGovernance(world, { mode: control });
     }
     const { definitions, territory } = world;
     const openingEconomy = economyView(world);

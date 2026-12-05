@@ -5,7 +5,7 @@ import { enableNationalContexts, switchWorldActor } from './national-contexts.js
 export const governanceDomains = {
   budget: ['budget-policy', 'budget-plan', 'aid'], tax: ['fiscal-reform', 'fiscal-equity'], debt: ['debt-policy', 'fiscal-debt'], construction: ['build'],
   investment: ['invest'], trade: ['trade'], technology: ['strategy-development'],
-  politics: ['constitutional-reform', 'institution', 'social-policy', 'history-choice'],
+  politics: ['constitutional-reform', 'institution', 'social-policy', 'history-choice', 'revolution-accord'],
   army: ['raise', 'reinforce', 'fiscal-demobilize'], operations: ['move', 'field-retreat'],
   navy: ['yard'], navalOperations: ['fleet-mission'],
   diplomacy: ['war', 'join-war', 'peace', 'congress', 'alliance', 'guarantee', 'access', 'dynasty', 'improve'],
@@ -14,7 +14,7 @@ const governanceModes = ['direct', 'partial', 'delegated', 'spectator'];
 const highImpact = ['war', 'join-war', 'cession', 'regime', 'borrowing'];
 const dayHours = 24 * HOUR_MS;
 const orderDomains = Object.fromEntries(Object.entries(governanceDomains).flatMap(([domain, types]) => types.map(type => [type, domain])));
-const worldTimelineKinds = new Set(['war', 'peace', 'congress', 'battle', 'naval-battle', 'colonial-independence',
+const worldTimelineKinds = new Set(['war', 'peace', 'congress', 'civil-war-start', 'battle', 'naval-battle', 'colonial-independence',
   'historical-choice', 'revolution', 'bankruptcy', 'constitutional-reform', 'development', 'law', 'election', 'fiscal-recovery', 'debt-accord']);
 
 export function initializeGovernance(world, actor) {
@@ -27,7 +27,8 @@ export function initializeGovernance(world, actor) {
 
 export function aiControls(world, country, domain) {
   const governance = world.governance;
-  if (!governance || country !== governance.actor) return country !== world.military.playerCountryId;
+  if (!governance) return country !== world.military.playerCountryId;
+  if (country !== governance.actor) return true;
   return ['delegated', 'spectator'].includes(governance.mode) ||
     (governance.mode === 'partial' && Boolean(governance.permissions[domain]?.enabled));
 }
@@ -67,6 +68,8 @@ function governanceOrderKey(actor, order) {
 }
 
 function approvalKind(order) {
+  if (order.type === 'revolution-accord' && order.action === 'independence') return 'cession';
+  if (order.type === 'revolution-accord' && order.regime) return 'regime';
   if (order.type === 'war' || order.type === 'join-war') return order.type;
   if (order.type === 'constitutional-reform' || order.type === 'history-choice' && order.regime) return 'regime';
   if (order.type === 'history-choice' && order.rivals?.length) return 'war';

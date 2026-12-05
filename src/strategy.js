@@ -1,3 +1,4 @@
+import { napoleonPoliticalBasis } from './political-career.js';
 import { developmentExpense, developmentView, supportDevelopment } from './development.js';
 import { nationalAccount } from './nations.js';
 import { executeWorldOrder } from './world-orders.js';
@@ -47,6 +48,7 @@ function personAvailable(world, person) {
 export function nationalInfluence(world, id) {
   const person = world.strategy?.people.find(row => row.id === id);
   if (!person || !personAvailable(world, person)) return 0;
+  if (id === 'napoleon' && world.history) return napoleonPoliticalBasis(world, world.politics, world.society)?.reputation ?? 0;
   return strategyClamp(person.influence + (world.strategy.merits[id]?.influence ?? 0));
 }
 
@@ -67,7 +69,7 @@ export function recognizeNationalVictory(world, battle) {
   const strategy = world.strategy;
   if (!strategy || battle.winner !== 'player' || strategy.recordedBattles.includes(battle.id)) return [];
   const commanded = new Set(battle.armyIds.map(id => world.military.troops.get(id)?.generalId));
-  const winners = strategy.people.filter(person => person.general && commanded.has(person.id));
+  const winners = strategy.people.filter(person => person.general && commanded.has(person.id) && !(world.history && person.id === 'napoleon'));
   strategy.recordedBattles.push(battle.id);
   if (!winners.length) return [];
   for (const person of winners) {
@@ -207,7 +209,10 @@ export function strategyView(world) {
     focuses: strategy.focuses.map(focus => ({ ...focus, legacy: Boolean(world.development && focus.track && !focus.whenChoice), completed: strategy.completed.includes(focus.id), blocked: focusBlock(world, focus) })),
     people: strategy.people.map(person => ({
       ...person, available: personAvailable(world, person), influence: nationalInfluence(world, person.id),
-      victories: strategy.merits[person.id]?.victories ?? 0, appointed: strategy.appointments[person.appointment] === person.id,
+      ...(person.id === 'napoleon' && world.history ? {
+        career: napoleonPoliticalBasis(world, world.politics, world.society),
+      } : {}),
+      victories: (person.id === 'napoleon' && world.history ? world.history.people.napoleon?.victories : strategy.merits[person.id]?.victories) ?? 0, appointed: strategy.appointments[person.appointment] === person.id,
       command: [...world.military.troops.values()].find(army => army.soldiers && army.generalId === person.id)?.name ?? null,
     })),
     events: world.history ? nationalHistoryView(world) : strategy.nationalEvents.flatMap(event => {

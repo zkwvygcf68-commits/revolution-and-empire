@@ -2,7 +2,15 @@ const node = id => document.getElementById(id);
 const socialNumbers = new Intl.NumberFormat('ja-JP');
 const format = value => socialNumbers.format(Math.round(value));
 const sign = value => `${value > 0 ? '+' : ''}${format(value)}`;
-const causeNames = { food: '食料', tax: '税', levy: '徴兵', law: '法律', backlash: '反発', war: '戦争疲弊', jobs: '失業' };
+const causeNames = { food: '食料', tax: '税', levy: '徴兵', law: '法律', backlash: '反発', war: '戦争疲弊', jobs: '失業', autonomy: '自治', fiscal: '徴税改革' };
+const civilActions = {
+  unity: { label: '和解', confirm: '国庫から18,000リーヴルを支払い、旧革命軍と領土を統合しますか？' },
+  autonomy: { label: '自治', confirm: '9,000リーヴルを支払い、革命派支配地に5年間の自治を認めますか？' },
+  'power-sharing': { label: '連立', confirm: '11,000リーヴルを支払い、政権に民衆派を迎えますか？' },
+  mediation: { label: '仲介', confirm: '第三国の仲介を受け、14,000リーヴルを支払って地方自治を認めますか？' },
+  independence: { label: '独立', confirm: '現在の革命派支配地を譲り、独立を承認しますか？' },
+};
+const movementDemands = { food: '食料救済', tax: '税負担の改革', draft: '徴兵負担の緩和', rights: '政治・社会の権利' };
 const causeDescription = causes => Object.entries(causes).filter(([, value]) => Math.abs(Math.round(value)) > 0)
   .map(([key, value]) => `${causeNames[key]} ${sign(value)}`).join(' ／ ');
 
@@ -105,31 +113,39 @@ export function createSocietyPanel(initial, send) {
     phase.dataset.danger = state.civilWar || state.regions.some(row => row.stage === 'rebellion');
     const latest = state.events[0];
     node('society-alert').textContent = state.rebelCapital
-      ? '革命軍がパリを支配しています。'
+      ? '革命軍が首都を支配しています。'
       : latest?.title ?? '食料価格と徴兵の影響は地域や人口集団によって異なります。';
     node('regional-stage').textContent = area.stageLabel;
     node('regional-unrest').textContent = `${area.unrest} / 100（前日比 ${sign(area.change)}）`;
     node('unrest-meter').value = area.unrest;
     const warning = [];
     if (area.rebelLand.length) warning.push(`革命派が支配　${area.rebelLand.join('・')}`);
-    if (area.highDays && area.stage !== 'rebellion') {
+    const movement = area.movement;
+    node('regional-movement').hidden = !movement;
+    node('regional-movement').textContent = movement ? `政治運動 ${movement.label} ／ 組織力 ${format(movement.organization)}・急進度 ${format(movement.radicalism)}` +
+      (movement.demand ? ' ／ 要求 ' + movementDemands[movement.demand] : '') : '';
+    if (area.highDays && area.stage !== 'rebellion' && !movement) {
       warning.push(`反乱水準が ${area.highDays} 日継続（${state.thresholds.sustainedDays} 日で蜂起）`);
     }
     if (area.suppressionDays) warning.push(`抑制の残り ${area.suppressionDays} 日`);
     node('regional-warning').textContent = warning.length
       ? warning.join(' ／ ')
-      : `不満 ${state.thresholds.riot} で騒乱、${state.thresholds.rebellion} 以上が ${state.thresholds.sustainedDays} 日続くと反乱。`;
+      : movement ? (movement.cooldown > state.day ? '協定・政策により運動は活動を抑えています。' : '') :
+        `不満 ${state.thresholds.riot} で騒乱、${state.thresholds.rebellion} 以上が ${state.thresholds.sustainedDays} 日続くと反乱。`;
     node('society-treasury').textContent = `国庫 ${format(state.treasury)} リーヴル`;
     node('society-price').textContent = `食料価格指数 ${state.price}`;
     renderPopulation(area);
     renderPolicies(area);
     const accord = state.revolutionaryTerms;
+    const civilOutcome = state.civilOutcome;
+    node('civil-outcome').hidden = !civilOutcome || Boolean(accord);
+    node('civil-outcome').textContent = civilOutcome ? civilOutcome.title + '。' + civilOutcome.detail : '';
     node('revolution-accord').hidden = !accord;
     if (accord) {
-      node('revolution-faction').textContent = `革命政府の支配地 ${accord.areas.length} · 人口 ${format(accord.population)} · 国庫 ${format(accord.treasury)} · 債務 ${format(accord.debt)}`;
-      node('revolution-terms').textContent = accord.independence || [accord.unity, '独立を認めると革命政府が現在の支配地を引き継ぎます。'].filter(Boolean).join(' ');
-      node('revolution-unity').disabled = Boolean(pending || accord.unity);
-      node('revolution-independence').disabled = Boolean(pending || accord.independence);
+      node('revolution-faction').textContent = `内戦 ${accord.age}日・革命派支配 ${accord.areas.length}州（人口の ${format(accord.share * 100)}%）・実効兵力 政府 ${format(accord.government)} / 革命派 ${format(accord.opposition)}`;
+      node('revolution-terms').textContent = Object.entries(civilActions).flatMap(([id, action]) => accord[id] ?
+        [action.label + '　' + accord[id]] : []).join(' ／ ');
+      for (const id of Object.keys(civilActions)) node('revolution-' + id).disabled = Boolean(pending || accord[id]);
     }
     node('society-events').replaceChildren(...state.events.map(event => {
       const row = document.createElement('li');
@@ -159,10 +175,9 @@ export function createSocietyPanel(initial, send) {
     });
   }
   regionInput.addEventListener('change', render);
-  for (const action of ['unity', 'independence']) {
+  for (const [action, { confirm }] of Object.entries(civilActions)) {
     node('revolution-' + action).addEventListener('click', () => {
-      const message = action === 'unity' ? '国庫から18,000リーヴルを支払い、流血を止めて軍と領土を統合しますか？' : '現在の革命派支配地を譲り、独立を承認しますか？';
-      if (pending || !window.confirm(message)) return;
+      if (pending || !window.confirm(confirm)) return;
       pending = true;
       node('society-feedback').textContent = '';
       send({ type: 'revolution-accord', action, requestId: ++requestId });

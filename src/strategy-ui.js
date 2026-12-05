@@ -84,6 +84,12 @@ export function createStrategyPanel(initial, send) {
         ? `${person.role}・影響力 ${person.influence}/100${person.general ? `・軍功 ${person.victories}、${person.command ?? '配属なし'}` : ''}`
         : `${person.role}・${person.start > state.stamp ? yearLabel(person.start) + '以降に登場' : '現在は登用不可'}`);
       card.append(title, stats);
+      if (person.career) {
+        const career = person.career;
+        const status = ({ commissioned: '任官', commanding: '現役指揮', relieved: '指揮を離脱', exiled: '亡命', ruler: '政権を担当' })[career.status];
+        card.append(strategyText('p', `${status} ／ 前線 ${career.fieldDays}日・最大 ${career.peak}人を指揮・会戦 ${career.victories}勝${career.defeats}敗・占領 ${Object.keys(career.occupations).length}件`),
+          strategyText('p', `軍の支持 ${career.militarySupport}・議会の支持 ${career.legislative}・市民支持 ${career.publicSupport}・政府の信頼 ${career.trust}`));
+      }
       if (person.appointment) {
         const effect = person.appointment === 'political' ? '政権側の法案支持を補強' : '講和交渉を補強';
         const button = strategyText('button', person.appointed ? '登用済み' : `${person.name}を登用`);
@@ -112,7 +118,7 @@ export function createStrategyPanel(initial, send) {
         button.dataset.event = event.id;
         button.dataset.choice = choice.id;
         button.disabled = Boolean(pending) || state.ended || choice.disabled;
-        row.append(button, strategyText('p', choice.text));
+        row.append(button, strategyText('p', choice.text + (choice.reason ? ' ' + choice.reason : '')));
         card.append(row);
       }
       return card;

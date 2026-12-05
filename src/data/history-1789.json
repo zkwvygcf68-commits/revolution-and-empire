@@ -29,19 +29,19 @@
       {"id":"directory","name":"総裁政府を設立","text":"複数の総裁に執行権を分けます。","regime":"directory","legitimacy":-10,"unrest":-5,"historical":10,"adaptive":4},
       {"id":"representative","name":"議会共和政を維持","text":"議会の選挙を通じて権力を立て直します。","regime":"republic","legitimacy":6,"historical":0,"adaptive":5}
     ]},
-  {"id":"napoleon","country":"fr","from":"1796-03-02","until":"1801-01-01","title":"ボナパルトと軍の指揮権","when":{"regimes":["constitutional","republic","terror","directory"],"after":["estates"]},
+  {"id":"napoleon","country":"fr","from":"1796-03-02","until":"1801-01-01","title":"ボナパルトと軍の指揮権","when":{"regimes":["constitutional","republic","terror","directory"],"after":["estates"],"effectiveGovernment":true},
     "choices":[
       {"id":"commission","name":"ボナパルトを野戦軍に登用","text":"軍の指揮権を与えます。与えられた権限と会戦の軍功は政治にも影響します。","commission":true,"historical":10,"adaptive":5},
-      {"id":"staff","name":"軍事顧問として迎える","text":"ボナパルトを顧問とし、野戦の指揮権を他の将軍に残します。","historical":0,"adaptive":3}
+      {"id":"staff","name":"軍事顧問として迎える","text":"ボナパルトを顧問とし、士官教育研究を進めながら野戦の指揮権を他の将軍に残します。","study":{"staff-college":24},"historical":0,"adaptive":3}
     ]},
-  {"id":"brumaire","country":"fr","from":"1799-11-09","until":"1804-01-01","title":"ブリュメールと総裁政府の危機","when":{"regimes":["directory"],"instability":18,"influence":16},
+  {"id":"brumaire","country":"fr","from":"1799-11-09","until":"1804-01-01","title":"ブリュメールと総裁政府の危機","preferMandate":"1801-11-09","when":{"regimes":["directory"],"instability":18,"effectiveGovernment":true},
     "choices":[
-      {"id":"consulate","name":"統領政府を成立させる","text":"ボナパルトの支持を背景に執行権を統領に集中します。","regime":"consulate","legitimacy":14,"historical":10,"adaptive":4},
+      {"id":"consulate","name":"統領政府を成立させる","text":"ボナパルトの支持を背景に執行権を統領に集中します。","regime":"consulate","mandate":"consulate","legitimacy":14,"historical":10,"adaptive":4},
       {"id":"directory","name":"総裁政府を維持する","text":"内閣の再編と議会との妥協で対処します。","legitimacy":7,"unrest":-4,"historical":0,"adaptive":5}
     ]},
-  {"id":"empire","country":"fr","from":"1804-05-18","until":"1809-01-01","title":"統領政府と帝位","when":{"regimes":["consulate"],"minLegitimacy":42,"influence":16},
+  {"id":"empire","country":"fr","from":"1804-05-18","until":"1809-01-01","title":"統領政府と帝位","preferMandate":"1806-05-18","when":{"regimes":["consulate"],"minLegitimacy":42,"effectiveGovernment":true},
     "choices":[
-      {"id":"empire","name":"フランス帝政を樹立","text":"統領の執行権を世襲の帝位に改めます。","regime":"empire","legitimacy":4,"unrest":5,"historical":10,"adaptive":3},
+      {"id":"empire","name":"フランス帝政を樹立","text":"統領の執行権を世襲の帝位に改めます。","regime":"empire","mandate":"empire","legitimacy":4,"unrest":5,"historical":10,"adaptive":3},
       {"id":"consular","name":"統領共和政を維持","text":"統領を終身の皇帝とする提案を退けます。","legitimacy":4,"historical":0,"adaptive":6}
     ]},
   {"id":"renewed-war","country":"fr","from":"1805-04-11","until":"1809-01-01","title":"帝政と列強の対立","when":{"regimes":["empire","consulate"],"minCredit":10},

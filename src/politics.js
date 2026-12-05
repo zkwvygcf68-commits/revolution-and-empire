@@ -1,3 +1,4 @@
+import { napoleonInOffice } from './political-career.js';
 import { notifyCampaign } from './quality.js';
 import { HOUR_MS } from './world.js';
 import { economyView, fundPublicPolicy } from './economy.js';
@@ -263,6 +264,7 @@ export function enactPoliticalBill(world, { bill, route, concessionId }) {
 const napoleonArrives = world => Date.parse(world.definitions.scenario.start) + world.politics.rules.branches.arrivalHours * HOUR_MS;
 
 export function transitionNationalPolitics(world, regimeId) {
+  if (world.history && world.military.playerCountryId === 'fr') napoleonInOffice(world, regimeId);
   const state = world.politics;
   const definition = state.rules.regimes[regimeId];
   state.regimeId = regimeId;

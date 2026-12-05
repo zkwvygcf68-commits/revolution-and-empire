@@ -464,7 +464,7 @@ async function start() {
     }
   });
   window.addEventListener('pagehide', () => worker.postMessage({ type: 'pause' }));
-  worker.postMessage({ type: 'start-campaign', mode: launch.mode, save: launch.save, seed: launch.seed, control: launch.control, observe: launch.observe });
+  worker.postMessage({ type: 'start-campaign', mode: launch.mode, save: launch.save, seed: launch.seed, control: launch.control ?? 'direct', observe: launch.observe });
 }
 
 start().catch(error => showError(error.message));

@@ -148,6 +148,7 @@ test('revolutionary independence conserves civilian population, debt and assets 
   const regional = new Map(unrest.society.regions).get('paris-basin');
   for (const pop of regional.pops) pop.anger = 100;
   regional.highDays = 3;
+  Object.assign(regional.movement, { stage: 'split', organization: 78, radicalism: 65 });
   const conflict = await open('fr', unrest);
   play(conflict, 1);
   const rebellion = conflict.snapshot();
@@ -201,6 +202,7 @@ test('reconciliation reunites factions, keeps soldiers and spends the quoted rec
   const regional = new Map(unrest.society.regions).get('paris-basin');
   for (const pop of regional.pops) pop.anger = 100;
   regional.highDays = 3;
+  Object.assign(regional.movement, { stage: 'split', organization: 78, radicalism: 65 });
   const conflict = await open('fr', unrest);
   play(conflict, 1);
   const save = conflict.snapshot();

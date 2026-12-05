@@ -1,3 +1,4 @@
+import { markBonaparteBattle, recordBonaparteBattle, recordBonaparteObjective } from './political-career.js';
 import { bilateral } from './relations.js';
 import { recordTreatyBattle } from './war-aims.js';
 import { aiControls, issueAiOrder, localPresentation } from './governance.js';
@@ -485,6 +486,7 @@ function finishBattle(world, battle, winner, reason) {
     }
   }
   recordTreatyBattle(world, battle);
+  recordBonaparteBattle(world, battle);
   if ((!battle.countries || battle.countries.includes(world.military.playerCountryId)) && localPresentation(world) && world.governance?.mode !== 'delegated') world.time.paused = true;
 }
 
@@ -577,7 +579,10 @@ function meetArmies(world) {
       if (army.battleId === battle.id) continue;
       army.order = null;
       army.battleId = army.lastBattleId = battle.id;
-      if (!battle.armyIds.includes(army.id)) battle.armyIds.push(army.id);
+      if (!battle.armyIds.includes(army.id)) {
+        battle.armyIds.push(army.id);
+        markBonaparteBattle(world, battle, army);
+      }
       joined = true;
     }
     if (joined) battle.factors = snapshot(world, battle, team);
@@ -616,8 +621,10 @@ function updateControl(world) {
     }
     const liberator = armies.find(army => army.countryId === province.ownerId) ?? armies[0];
     if (world.land && progressSiege(world, province, [liberator, ...armies.filter(army => army !== liberator)])) continue;
+    const lastController = province.controllerId;
     province.controllerId = military.hostilities && areAllied(military, liberator.countryId, province.ownerId)
       ? province.ownerId : liberator.countryId;
+    for (const army of armies) recordBonaparteObjective(world, army, province, lastController);
     changed.push(province);
     for (const army of armies) {
       const occupation = province.ownerId === province.controllerId ? '支配を回復しました。' : '敵領を占領しました。';

@@ -50,10 +50,21 @@ function census(snapshot) {
         fiscal: row.fiscal ? { stage: row.fiscal.stage, arrears: Object.values(row.fiscal.arrears).reduce((sum, balance) => sum + balance, 0), restructurings: row.fiscal.restructurings,
           paper: row.fiscal.notes, rate: row.budget?.interestRate, life: row.budget?.life, currency: row.currency, revenues: row.budget?.revenues,
           efficiency: row.budget?.collection } : undefined,
+        civilOutcome: row.civilOutcome,
         research: snapshot.development.nations[id]?.completed }];
     }));
   const pairs = Object.values(snapshot.relations.pairs);
   const settlements = snapshot.relations.settlements ?? [];
+  if (snapshot.version >= 17) for (const [event, choice] of [['brumaire', 'consulate'], ['empire', 'empire']]) {
+    const row = snapshot.history.events[event];
+    if (row?.choice !== choice) continue;
+    const evidence = row.mandateEvidence;
+    assert.ok(evidence.effective && !evidence.civilWar && evidence.fieldDays >= 28 && evidence.peak >= 1800);
+    assert.ok(evidence.victories > 0 || evidence.occupied >= 2);
+    assert.ok(evidence.legislative >= (event === 'empire' ? 65 : 62));
+    if (event === 'empire') assert.ok(row.resolvedAt - evidence.officeSince >= 365 * 24 * HOUR_MS);
+    else assert.ok(evidence.troops >= 1200);
+  }
   for (const row of settlements) {
     assert.ok(row.endedAt >= row.since && row.endedAt <= snapshot.time.timestamp);
     assert.ok(row.clauses.every(clause => clause.from !== clause.to &&
@@ -65,7 +76,10 @@ function census(snapshot) {
   const terms = Object.create(null);
   for (const row of signed) for (const clause of row.clauses) terms[clause.kind] = (terms[clause.kind] ?? 0) + 1;
   return { date: new Date(snapshot.time.timestamp).toISOString(), countries, openWars: pairs.filter(row => row.war).map(row => row.war),
-    counts: snapshot.relations.counts, history: snapshot.history.events,
+    counts: snapshot.relations.counts, history: snapshot.history.events, career: snapshot.history.people.napoleon,
+    domestic: { warsStarted: snapshot.governance?.timeline.filter(row => row.kind === 'civil-war-start').length ?? 0,
+      warsRemaining: Object.keys(snapshot.nationals).filter(id =>
+        id === snapshot.governance?.actor ? snapshot.society.civilWar : snapshot.nationalContexts?.[id]?.society.civilWar) },
     settlementSummary: { count: settlements.length, white: settlements.length - signed.length,
       purposesAttained: settlements.filter(row => row.goals[row.attacker]?.fulfilled).length, terms, changed },
   };
@@ -101,7 +115,7 @@ while (!worker.time.ended) {
 const save = worker.snapshot();
 assert.equal((worker.time.timestamp - opening) / HOUR_MS, 236639);
 batches.sort((a, b) => a - b);
-const pick = rows => rows?.filter(row => ['war', 'peace', 'congress', 'historical-choice', 'revolution', 'colonial-independence', 'bankruptcy', 'debt-accord', 'fiscal-recovery'].includes(row.kind));
+const pick = rows => rows?.filter(row => ['war', 'peace', 'congress', 'historical-choice', 'revolution', 'colonial-independence', 'civil-war-start', 'bankruptcy', 'debt-accord', 'fiscal-recovery'].includes(row.kind));
 await writeFile(out, JSON.stringify({ ai, seed, control, observed: values.nation, runtime: process.version,
   platform: platform() + '/' + arch(), threads: availableParallelism(), workerSha256: artifact.workerSha256,
   hours: (worker.time.timestamp - opening) / HOUR_MS, seconds: (performance.now() - started) / 1000,

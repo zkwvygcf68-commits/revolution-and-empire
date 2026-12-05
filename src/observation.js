@@ -43,6 +43,7 @@ export function worldObservation(world, requested, options = {}) {
       fatigue: state.fatigue, credit: state.credit, territories: territories.length,
       occupied: territories.filter(row => row.controllerId !== country).length, armies,
       fleets: world.maritime.fleets.filter(row => row.countryId === country).map(({ name, ships }) => ({ name, ships })),
+      civilWar: Boolean(local?.society.civilWar), civilOutcome: state.civilOutcome,
       unrest: local ? Math.round(Math.max(0, ...[...local.society.regions.values()].map(row => row.previousUnrest ?? 0))) : null,
       atWar: Boolean(nationalWar(world, country)), relations },
   };

@@ -79,7 +79,7 @@ test('phone landscape keeps the country and suspended date after save, reload, a
     await button('書き出す').click();
     const data = JSON.parse(await readFile(await (await download).path(), 'utf8'));
     assert.equal(data.scenarioId, 'grand-gb');
-    assert.equal(data.version, 16);
+    assert.equal(data.version, 17);
     assert.equal(data.time.paused, true);
     assert.deepEqual(errors, []);
   } finally {
@@ -523,6 +523,45 @@ test('phone portrait confirms territorial peace and shows its signed treaty', as
     await page.locator('#world-diplomacy > summary').click();
     await page.locator('#world-treaties > summary').click();
     assert.match(await page.locator('#world-treaty-list').textContent(), /割譲.*ルーアン/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test('phone portrait explains why Bonaparte cannot take power and shows the current movement', async () => {
+  const worker = await openWorker(await loadArtifact(), { mode: 'grand-fr' });
+  const save = worker.snapshot();
+  const timestamp = Date.UTC(1799, 10, 10);
+  const socialDay = Math.floor(timestamp / 86400000);
+  save.time.timestamp = timestamp;
+  for (const state of [save.history, save.society, save.diplomacy, save.maritime, save.relations]) state.day = socialDay;
+  save.economy.lastSettledDay = socialDay;
+  save.population.month = save.development.month = 1799 * 12 + 10;
+  save.politics.regimeId = save.nationals.fr.regime = 'directory';
+  save.politics.legitimacy = save.nationals.fr.government.legitimacy = 50;
+  save.nationals.fr.credit = 80;
+  save.history.events.brumaire = { country: 'fr', opened: timestamp, expires: timestamp + 14 * 86400000, choice: null };
+  save.history.people.napoleon = worker.inspect('newNapoleonCareer(world.time.timestamp)');
+  const movement = new Map(save.society.regions).get('paris-basin').movement;
+  Object.assign(movement, { stage: 'demands', organization: 35, radicalism: 27, demand: 'food' });
+
+  const { page, errors } = await open({ width: 390, height: 844 }, true);
+  const button = name => page.getByRole('button', { name, exact: true });
+  try {
+    await page.goto(url + '?scenario=grand&nation=fr');
+    await page.evaluate(record => localStorage.setItem('revolution-and-empire:save:grand-fr', JSON.stringify(record)), save);
+    await page.reload();
+    await button('保存から再開').click();
+    await page.locator('[data-module-group="country"]').click();
+    await page.getByRole('dialog').getByRole('tab', { name: '国家方針' }).click();
+    await button('人物・イベント').click();
+    assert.ok(await button('統領政府を成立させる').isDisabled());
+    assert.match(await page.locator('#strategy-events').textContent(), /28日の前線勤務/);
+    assert.match(await page.locator('#strategy-people').textContent(), /前線 0日/);
+    await page.locator('[data-module-group="country"]').click();
+    await page.getByRole('dialog').getByRole('tab', { name: '内政・革命' }).click();
+    assert.match(await page.locator('#regional-movement').textContent(), /改革要求.*食料救済/);
     assert.deepEqual(errors, []);
   } finally {
     await page.close();

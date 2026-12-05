@@ -277,6 +277,7 @@
           </div>
           <div class="regional-summary"><strong id="regional-stage"></strong><span id="regional-unrest"></span></div>
           <meter id="unrest-meter" min="0" max="100" low="60" high="79" optimum="0" aria-label="地域の不満"></meter>
+          <p id="regional-movement" class="society-meta" hidden></p>
           <p id="regional-warning" class="society-meta"></p>
           <h3>人口集団</h3>
           <div class="society-table-wrap">
@@ -318,12 +319,16 @@
               <div class="social-confirm"><p id="repression-cost" class="social-cost"></p><button id="social-repression" type="button">弾圧する</button></div>
             </section>
           </div>
+          <p id="civil-outcome" class="society-meta" hidden></p>
           <details class="strategy-journal" id="revolution-accord" hidden>
             <summary>革命政府との交渉</summary>
             <p class="society-meta" id="revolution-faction"></p>
             <p class="society-meta" id="revolution-terms"></p>
             <div class="sea-actions">
               <button type="button" class="path-button" id="revolution-unity">再建費を支払い和解</button>
+              <button type="button" class="path-button" id="revolution-autonomy">地方自治を認める</button>
+              <button type="button" class="path-button" id="revolution-power-sharing">連立政府を組む</button>
+              <button type="button" class="path-button" id="revolution-mediation">第三国の仲介を受ける</button>
               <button type="button" class="path-button" id="revolution-independence">革命政府の独立を承認</button>
             </div>
           </details>

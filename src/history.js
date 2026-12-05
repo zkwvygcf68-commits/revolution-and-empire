@@ -1,3 +1,4 @@
+import { advanceBonaparteCareer, commissionBonaparteCommand, napoleonPoliticalBasis, newNapoleonCareer } from './political-career.js';
 import { aiControls, issueAiOrder } from './governance.js';
 import { withNationalContext } from './national-contexts.js';
 import { notifyCampaign } from './quality.js';
@@ -29,12 +30,16 @@ function historyFacts(world, id) {
   const unrest = society ? Math.max(...[...society.regions.values()].map(row => row.previousUnrest)) :
     27 + Math.max(0, nation.market.food - 100) * .7 + Math.max(0, 45 - nation.credit) * .6;
   const war = nationalWar(world, id);
+  const government = nation.government;
+  const effective = Boolean(government.seat && government.capital && historyControls(world, id, government.seat) &&
+    historyControls(world, id, government.capital) && government.administration >= .68);
+  const career = id === 'fr' ? napoleonPoliticalBasis(world, politics, society) : null;
   const instability = Math.max(0, unrest - 35) + Math.max(0, 74 - legitimacy) * .8 + (war ? 12 : 0) +
     (nation.government.lostAt === null ? 0 : 25);
   return { regime: nation.regime, legitimacy, war, instability, credit: nation.credit, id, capitalLost: nation.government.lostAt !== null,
     fatigue: nation.fatigue, losses: world.military.nationalCasualties.get(id) ?? 0, seat: nation.government.seat,
     debtPerWorker: nation.debt / Math.max(1, account.civilianWorkers), civilWar: Boolean(society?.civilWar),
-    influence: (world.history.people.napoleon?.influence ?? 0) + ((world.nationalContexts?.fr?.strategy ?? world.strategy).merits.napoleon?.influence ?? 0),
+    career, influence: career?.reputation ?? 0, effective, administration: government.administration, govtStatus: government.status,
     restorationCrisis: nation.government.lostAt !== null || nation.fatigue > 45 || (nation.credit < 28 && legitimacy < 53) };
 }
 
@@ -55,7 +60,7 @@ function matchesHistory(world, when, facts) {
     (when.minCredit === undefined || facts.credit >= when.minCredit) &&
     (when.minLegitimacy === undefined || facts.legitimacy >= when.minLegitimacy) &&
     (when.influence === undefined || facts.influence >= when.influence) &&
-    (!when.war || facts.war) && (!when.civilWar || facts.civilWar) &&
+    (!when.effectiveGovernment || facts.effective) && (!when.war || facts.war) && (!when.civilWar || facts.civilWar) &&
     (!when.restorationCrisis || facts.restorationCrisis);
 }
 
@@ -64,10 +69,56 @@ function historyControls(world, country, id) {
   return area?.ownerId === country && area.controllerId === country;
 }
 
-function historyChoiceBlock(world, country, choice) {
+function militaryMandateBlock(world, facts, mandate) {
+  const career = facts.career;
+  if (!facts.effective) return '首都と政府所在地を実効支配し、行政能力68%以上が必要です。';
+  if (facts.civilWar) return '内戦下では軍事政変の準備に必要な統治基盤がありません。';
+  if (facts.credit < (mandate === 'consulate' ? 26 : 38) ||
+      ['suspension', 'insolvent'].includes(world.nations.states.fr.fiscal?.stage)) return '公債の信用と政府の支払い能力を回復してください。';
+  if (!career || career.status === 'exiled' || !career.credibleService || career.peak < 1800 || career.fieldDays < 28) {
+    return '1,800人以上の指揮経験、28日の前線勤務、会戦勝利1回か占領2件が必要です。';
+  }
+  if (mandate === 'consulate' && (career.troops < 1200 || career.militarySupport < 30 || career.legislative < 62 || career.reputation < 14)) {
+    return '1,200人以上の現役指揮、軍の支持30、議会の支持62、軍功による名声14が必要です。';
+  }
+  if (mandate === 'empire') {
+    const armed = [...world.military.troops.values()].filter(army => army.countryId === 'fr' && army.morale >= 45)
+      .reduce((sum, army) => sum + army.soldiers, 0);
+    if (career.officeSince === null || world.time.timestamp - career.officeSince < 365 * historicalDay ||
+        armed < 2400 || career.armySupport < 34 || career.legislative < 65 ||
+        career.reputation < 18 || career.publicSupport < 37 || facts.legitimacy < 56 || facts.administration < .80) {
+      return '統領政府の存続1年、正統性56、行政80%、軍の支持34、議会65、市民37、名声18と戦闘可能な陸軍2,400人が必要です。';
+    }
+  }
+  return '';
+}
+
+function eligibleHistoryRivals(world, country, rivals) {
+  return rivals.filter(id => {
+    const pair = bilateral(world, country, id);
+    return pair && !pair.war && !pair.alliance && !pair.protector && world.nations.states[id].government.seat &&
+      (pair.truce === null || pair.truce <= Math.floor(world.time.timestamp / historicalDay));
+  });
+}
+
+function historyChoiceBlock(world, country, choice, facts) {
   if (choice.cost && nationalAccount(world, country).treasury < choice.cost) return '決定に必要な国庫資金が不足しています。';
   if (choice.capital && !historyControls(world, country, choice.capital)) return '移転先を自国が支配している必要があります。';
+  if (choice.commission && ![...world.military.troops.values()].some(army => army.countryId === country && army.soldiers >= 700)) {
+    return '野戦の指揮権を与える現役軍が必要です。';
+  }
+  if (choice.effectiveGovernment && !facts.effective) return '政府と首都の実効支配が必要です。';
+  if (choice.rivals && (!facts.effective || !eligibleHistoryRivals(world, country, choice.rivals).length)) {
+    return '実効支配のある政府と、同盟・停戦に反しない宣戦相手が必要です。';
+  }
+  if (choice.mandate) return militaryMandateBlock(world, facts, choice.mandate);
   return '';
+}
+
+function historyDecisionBlock(world, definition, state, facts) {
+  if (world.time.ended || world.time.timestamp < definition.start || world.time.timestamp > state.expires ||
+      world.time.timestamp > definition.end || !facts.seat) return '判断期限が過ぎたか、政府所在地を失いました。';
+  return matchesHistory(world, definition.when, facts) ? '' : '政体・戦況・財政が変化し、このイベントの条件を満たしていません。';
 }
 
 function rankHistoricalChoices(world, definition, facts) {
@@ -76,7 +127,7 @@ function rankHistoricalChoices(world, definition, facts) {
     (choice.regime === 'directory' && facts.regime === 'terror' ? 2 : 0) +
     (mode === 'adaptive' ? (choice.cost ? -Math.min(5, 2 * choice.cost / Math.max(1, nationalAccount(world, facts.id).treasury)) : 0) +
       (choice.capital && facts.capitalLost ? 5 : 0) + (choice.credit && facts.credit < 45 ? 3 : 0) : 0);
-  return definition.choices.filter(choice => !historyChoiceBlock(world, definition.country, choice))
+  return definition.choices.filter(choice => !historyChoiceBlock(world, definition.country, choice, facts))
     .map(choice => ({ choice, score: score(choice) })).sort((a, b) => b.score - a.score);
 }
 
@@ -85,6 +136,16 @@ function applyHistoryChoice(world, definition, choice) {
   const player = world.military.playerCountryId;
   const nation = world.nations.states[country];
   const state = world.history.events[definition.id];
+  if (choice.mandate) {
+    const facts = historyFacts(world, country);
+    const { career } = facts;
+    state.mandateEvidence = { mandate: choice.mandate, effective: facts.effective, governmentRegime: facts.regime,
+      administration: facts.administration, credit: facts.credit, legitimacy: facts.legitimacy,
+      civilWar: facts.civilWar, fieldDays: career.fieldDays, peak: career.peak, victories: career.victories,
+      occupied: Object.keys(career.occupations).length, troops: career.troops, officeSince: career.officeSince,
+      militarySupport: career.militarySupport, legislative: career.legislative, reputation: career.reputation,
+      publicSupport: career.publicSupport };
+  }
   Object.assign(state, { choice: choice.id, resolvedAt: world.time.timestamp });
   if (choice.cost) developmentExpense(world, country, choice.cost);
   for (const [key, points] of Object.entries(choice.study ?? {})) supportDevelopment(world, country, key, points);
@@ -101,6 +162,7 @@ function applyHistoryChoice(world, definition, choice) {
   if (choice.regime) {
     nation.regime = choice.regime;
     if (country === player) transitionNationalPolitics(world, choice.regime);
+
   }
   if (choice.legitimacy) {
     nation.government.legitimacy = historyLimit(nation.government.legitimacy + choice.legitimacy);
@@ -115,16 +177,14 @@ function applyHistoryChoice(world, definition, choice) {
   if (choice.commission) {
     const general = world.politics.rules.branches.napoleon;
     world.military.generals.set(general.id, general);
-    world.history.people.napoleon = { influence: nationalWar(world, country) || world.history.events.war1792?.choice === 'declare' ? 20 : 12 };
+    world.history.people.napoleon = newNapoleonCareer(world.time.timestamp);
     if (country !== player || world.governance?.shared && aiControls(world, country, 'army')) {
-      const army = [...world.military.troops.values()].filter(row => row.countryId === country && row.soldiers > 0)
-        .sort((a, b) => b.soldiers - a.soldiers)[0];
-      if (army) army.generalId = general.id;
+      commissionBonaparteCommand(world);
     }
   }
   if (choice.rivals) {
     let conflictId;
-    for (const opponent of choice.rivals) {
+    for (const opponent of eligibleHistoryRivals(world, country, choice.rivals)) {
       const result = executeWorldOrder(world, country, { type: 'war', target: opponent, conflictId, reason: title + '。' + choice.text });
       if (!result.error) conflictId ??= bilateral(world, country, opponent).war.conflictId;
     }
@@ -147,6 +207,7 @@ export function advanceHistory(world) {
   const day = Math.floor(stamp / historicalDay);
   if (day <= world.history.day) return [];
   world.history.day = day;
+  advanceBonaparteCareer(world);
   const notes = [];
   for (const definition of world.historyRules) {
     const state = world.history.events[definition.id];
@@ -166,7 +227,18 @@ export function advanceHistory(world) {
     const pending = world.history.events[definition.id];
     if (!pending || state && !managed && stamp < pending.expires) continue;
     if (managed && world.governance.pending.some(row => row.proposal.order.event === definition.id && stamp < row.expires)) continue;
+    const blocked = historyDecisionBlock(world, definition, pending, facts);
+    if (blocked) {
+      if (stamp >= pending.expires) pending.expired = true;
+      continue;
+    }
     let ranked = rankHistoricalChoices(world, definition, facts);
+    const waitForMandate = definition.preferMandate && (!isPlayer || managed) && world.strategy.mode === 'historical' &&
+      !ranked.some(row => row.choice.mandate) && stamp < Date.parse(definition.preferMandate);
+    if (waitForMandate) {
+      pending.expires = Math.min(definition.end, stamp + 14 * historicalDay);
+      continue;
+    }
     if (managed && isPlayer && world.governance.mode === 'partial' && stamp >= pending.expires) {
       ranked = ranked.filter(({ choice }) => (!choice.regime || !world.governance.approvals.includes('regime')) &&
         (!choice.rivals?.length || !world.governance.approvals.includes('war')));
@@ -184,7 +256,7 @@ export function advanceHistory(world) {
       });
       if (result.title) notes.push(result);
       else if (result.error && stamp >= pending.expires) pending.expired = true;
-    } else notes.push(applyHistoryChoice(world, definition, best.choice));
+    } else notes.push(withNationalContext(world, definition.country, () => applyHistoryChoice(world, definition, best.choice)));
   }
   return notes;
 }
@@ -194,21 +266,19 @@ export function nationalHistoryView(world) {
   return world.historyRules.flatMap(definition => {
     const state = world.history.events[definition.id];
     if (!state || state.expired || (!state.choice && state.country !== world.military.playerCountryId)) return [];
+    const facts = historyFacts(world, state.country);
+    const status = state.choice ? '' : historyDecisionBlock(world, definition, state, facts);
     return [{ id: definition.id, title: definition.title, text: world.definitions.countries.find(row => row.id === state.country).short,
       detail: definition.text, selected: state.choice, choices: definition.choices.map(choice =>
-        ({ ...choice, disabled: Boolean(historyChoiceBlock(world, state.country, choice)) })), opened: state.opened, expires: state.expires }];
+        {
+          const reason = status || (!state.choice && historyChoiceBlock(world, state.country, choice, facts)) || '';
+          return { ...choice, disabled: Boolean(reason), reason };
+        }), opened: state.opened, expires: state.expires }];
   });
 }
 
 export function commandNationalHistory(world, id, choiceId) {
-  const state = world.history.events[id];
-  const definition = world.historyRules.find(row => row.id === id);
-  const choice = definition?.choices.find(row => row.id === choiceId);
-  if (!state || state.expired || state.country !== world.military.playerCountryId || state.choice || !choice || world.time.ended) {
-    return { error: '現在選べる歴史イベントの決定を確認してください。' };
-  }
-  const error = historyChoiceBlock(world, state.country, choice);
-  return error ? { error } : applyHistoryChoice(world, definition, choice);
+  return orderNationalHistoryChoice(world, world.military.playerCountryId, { event: id, choice: choiceId });
 }
 
 export function orderNationalHistoryChoice(world, actor, order) {
@@ -217,6 +287,7 @@ export function orderNationalHistoryChoice(world, actor, order) {
   const choice = definition?.choices.find(row => row.id === order.choice);
   if (!choice || !state || state.country !== actor || state.choice || state.expired ||
       !world.nations.states[actor].government.seat) return { error: '歴史上の選択肢が失効しています。' };
-  const error = historyChoiceBlock(world, actor, choice);
+  const facts = historyFacts(world, actor);
+  const error = historyDecisionBlock(world, definition, state, facts) || historyChoiceBlock(world, actor, choice, facts);
   return error ? { error } : withNationalContext(world, actor, () => applyHistoryChoice(world, definition, choice));
 }

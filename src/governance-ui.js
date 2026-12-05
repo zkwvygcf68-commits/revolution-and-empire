@@ -135,6 +135,7 @@ export function mountWorldPanel(initial, send, navigate) {
       ['穀物備蓄', showWorldNumber(nation.account.food)], ['戦争疲弊', showWorldNumber(nation.fatigue)],
       ['所有地', showWorldNumber(nation.territories)], ['うち被占領', showWorldNumber(nation.occupied)],
       ['地域不満の最大値', showWorldNumber(nation.unrest)],
+      ['内戦', nation.civilWar ? '継続中' : nation.civilOutcome?.title ?? 'なし'],
       ['陸軍兵力', showWorldNumber(nation.armies.reduce((sum, army) => sum + army.soldiers, 0))],
     ];
     worldNode('world-overview').replaceChildren(...rows.flatMap(([label, value]) => [worldText('dt', label), worldText('dd', value)]));

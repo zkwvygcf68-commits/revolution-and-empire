@@ -144,7 +144,7 @@ test('v15で進行中だった戦争は日付、当事国、資金・領土を�
   const worker = await open('fr', before);
   assert.ok(worker.ready.restored);
   const after = worker.snapshot();
-  assert.equal(after.version, 16);
+  assert.equal(after.version, 17);
   assert.deepEqual(after.territory, before.territory);
   assert.deepEqual(after.time, before.time);
   assert.deepEqual(after.economy.account, before.economy.account);

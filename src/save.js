@@ -1,3 +1,5 @@
+import { newNapoleonCareer } from './political-career.js';
+import { civicMovement, movementNames } from './civic-movements.js';
 import { openingWarAims, warAimNames } from './war-aims.js';
 import { restorePublicFinance } from './finance.js';
 import { restoreGovernance } from './governance.js';
@@ -14,7 +16,7 @@ import { refreshInstitutions, restoreInstitutions } from './institutions.js';
 import { migrateFleets, verifyNavalSave } from './naval.js';
 import { restoreColonies } from './colonies.js';
 
-const SAVE_VERSION = 16;
+const SAVE_VERSION = 17;
 const militaryFields = ['depots', 'militaryHours', 'nextBattleId'];
 const economyFields = ['account', 'rates', 'treatyTax', 'lastSettledDay', 'distribution', 'revision'];
 const societyFields = ['day', 'laws', 'events', 'revision', 'civilWar', 'nextRebel'];
@@ -95,7 +97,7 @@ function restoreFields(target, saved, fields) {
 
 export function restoreSave(world, save) {
   const { military, economy, society, diplomacy, construction, formation } = world;
-  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, SAVE_VERSION].includes(save?.version) || save.scenarioId !== world.definitions.scenario.id ||
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, SAVE_VERSION].includes(save?.version) || save.scenarioId !== world.definitions.scenario.id ||
       !Number.isSafeInteger(save.time?.timestamp) || save.time.timestamp % HOUR_MS ||
       save.time.timestamp < world.time.timestamp || save.time.timestamp > world.end ||
       !SPEEDS.includes(save.time.speed) || typeof save.time.ended !== 'boolean' ||
@@ -253,7 +255,11 @@ function restoreSocialContext(society, saved) {
     const region = society.regions.get(id);
     if (!region || !Array.isArray(state.pops)) throw invalidSave();
     const { definition } = region;
-    Object.assign(region, state, { definition });
+    const movement = state.movement ?? civicMovement(saved.day);
+    if (!state.movement && state.rebellion) movement.stage = 'armed';
+    if (!Object.hasOwn(movementNames, movement.stage) || !Number.isSafeInteger(movement.since) || !Number.isSafeInteger(movement.cooldown) ||
+      !['organization', 'radicalism'].every(key => Number.isFinite(movement[key]) && movement[key] >= 0 && movement[key] <= 100)) throw invalidSave();
+    Object.assign(region, state, { definition, movement });
   }
 }
 
@@ -329,6 +335,8 @@ function restoreNationalState(world, save) {
     if (saved.militaryLimits !== undefined && (!Array.isArray(saved.militaryLimits) || saved.militaryLimits.some(row =>
       !row || !Number.isSafeInteger(row.until) || !Number.isSafeInteger(row.ceiling) || row.ceiling < 400 ||
       row.ceiling > 100000 || !world.nations.profiles[row.guarantor]))) throw invalidSave();
+    if (saved.autonomousProvinces && Object.entries(saved.autonomousProvinces).some(([province, until]) =>
+      !world.military.provinces.has(province) || !Number.isSafeInteger(until))) throw invalidSave();
     restorePublicFinance(world, id, saved, save.version);
     states[id] = saved;
   }
@@ -342,7 +350,20 @@ function restoreNationalState(world, save) {
   world.history = save.history;
   if (world.history.people.napoleon) {
     const general = world.politics.rules.branches.napoleon;
-    world.military.generals.set(general.id, general);
+    if (save.version <= 16) {
+      const career = newNapoleonCareer(world.history.events.napoleon?.resolvedAt ?? world.time.timestamp);
+      if (['consulate', 'empire'].includes(states.fr.regime)) {
+        career.status = 'ruler';
+        career.officeSince = world.history.events.brumaire?.resolvedAt ?? world.time.timestamp;
+      }
+      world.history.people.napoleon = career;
+    }
+    const career = world.history.people.napoleon;
+    if (!['commissioned', 'commanding', 'relieved', 'ruler', 'exiled'].includes(career.status) ||
+        !Number.isSafeInteger(career.commissionedAt) || !Array.isArray(career.record) ||
+        !career.occupations || !['days', 'commandDays', 'fieldDays', 'peak', 'victories', 'defeats', 'merit', 'trust', 'armySupport', 'fame']
+          .every(key => Number.isSafeInteger(career[key]) && career[key] >= 0)) throw invalidSave();
+    if (career.status !== 'exiled') world.military.generals.set(general.id, general);
   }
 }
 

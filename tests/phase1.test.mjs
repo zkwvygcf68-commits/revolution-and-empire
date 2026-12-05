@@ -166,6 +166,7 @@ test('revolution splits population and stores and can take over a government', a
   const regional = new Map(save.society.regions).get('paris-basin');
   for (const pop of regional.pops) pop.anger = 100;
   regional.highDays = 3;
+  Object.assign(regional.movement, { stage: 'split', organization: 78, radicalism: 65 });
   const rebelStart = await open('fr', save);
   play(rebelStart, start.time.timestamp + day);
   const rebel = rebelStart.snapshot();
@@ -198,7 +199,7 @@ test('v5 save retains the player ledger and the new format retains pending event
   const migrated = await open('gb', v5);
   assert.ok(migrated.ready.restored);
   assert.equal(migrated.ready.economy.account.treasury, 543210);
-  assert.equal(migrated.snapshot().version, 16);
+  assert.equal(migrated.snapshot().version, 17);
 
   const start = await open('fr');
   const save = start.snapshot();

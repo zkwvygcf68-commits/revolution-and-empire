@@ -2,7 +2,7 @@ import { executeFiscalPolicy, fiscalOrderQuote, fiscalPercent } from './finance.
 import { withNationalContext } from './national-contexts.js';
 import { orderNationalHistoryChoice } from './history.js';
 import { commandInstitution, quoteInstitutionLaw } from './institutions.js';
-import { enactSocialPolicy, quoteSocialPolicy } from './society.js';
+import { enactSocialPolicy, quoteRevolutionAccord, quoteSocialPolicy, settleRevolutionAccord } from './society.js';
 import { issueFormation, previewFormation } from './formation.js';
 import { commandDevelopment } from './development.js';
 import { landArmyMix } from './landforces.js';
@@ -38,6 +38,8 @@ export function executeWorldOrder(world, actor, order) {
       return orderNationalHistoryChoice(world, actor, order);
     case 'institution':
       return withNationalContext(world, actor, () => commandInstitution(world, actor, order));
+    case 'revolution-accord':
+      return withNationalContext(world, actor, () => settleRevolutionAccord(world, order.action));
     case 'social-policy':
       return withNationalContext(world, actor, () => enactSocialPolicy(world, order));
     case 'budget-plan':
@@ -174,6 +176,7 @@ export function quoteWorldOrder(world, actor, order) {
       case 'reinforce': return Math.max(0, Math.min(550, (world.military.troops.get(order.armyId)?.authorizedStrength ?? 0) -
         (world.military.troops.get(order.armyId)?.soldiers ?? 0))) * 2;
       case 'yard': return maritimeYardCommand(world, { ...order, preview: true }).cash ?? Infinity;
+      case 'revolution-accord': return quoteRevolutionAccord(world, order.action).cost ?? Infinity;
       case 'social-policy': return quoteSocialPolicy(world, order)?.cost ?? Infinity;
       case 'institution': return quoteInstitutionLaw(world, actor, order.law)?.cost ?? Infinity;
       case 'history-choice': return world.historyRules.find(row => row.id === order.event)?.choices.find(row => row.id === order.choice)?.cost ?? 0;
