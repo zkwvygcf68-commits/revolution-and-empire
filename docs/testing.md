@@ -1,7 +1,7 @@
 # テストと監査
 
 - `npm run build` はモジュールとデータから公開HTMLを生成し、埋め込みWorkerとクライアントを構文検査する。
-- `npm test` はPhase 0〜9の回帰と統合テストを実行する。`npm run test:phase9` は観察先の独立性、委任権限、引き継ぎ、保存・復元の固有試験を実行する。
+- `npm test` はPhase 0〜13の回帰と統合テストを実行する。`npm run test:phase9` は観察先の独立性、委任権限、引き継ぎ、保存・復元の固有試験を実行する。
 - `CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser` はヘッドレスChromiumでスマートフォンの縦・横画面、タブレット、PCを検証する。iOS・iPadOS・Androidの実機検証は別途記録する。
 - `npm run audit:phase9 -- --ai historical --seed 1790 --out docs/audit/phase9-historical-1790.json` は公開HTMLのWorkerを1789〜1815年まで観戦モードで実行する。AIは `historical` と `adaptive`、AI運営モードは既定の `spectator` と `delegated` を指定できる。対照の無操作プレイヤーには `--control direct --nation fr` などを指定する。
 - 長期監査は毎年、全国家の国庫、在庫、債務、人口、軍、領土、政府、技術、戦争を保存する。財政と在庫の保存式を検証し、終了時に時刻、スナップショットのSHA-256、バッチp95、最大セーブサイズを記録する。短期の能動的な命令試験、開始時に命令だけを実行する試験、27年の継続意思決定試験は実施条件を明記する。
@@ -25,3 +25,9 @@
 - `PHASE11_ARTIFACT=/tmp/phase11-public.html node tests/phase12.test.mjs`。旧公開版との対照、軍功の帰属、政変の成立・失効、政治運動、内戦の合意、第三国AI、観戦の決定性を検証します。旧公開版のHTMLは `git show 50b52a8:index.html > /tmp/phase11-public.html` で取得します。
 - `npm run audit:phase12 -- --ai historical --seed 1790 --out /tmp/phase12-historical-1790.json`。既存の長期監査に軍歴、内戦の開始・終局、軍事政変の条件検証を加えました。
 - `node tests/phase12/opening.mjs /tmp/phase12-direct-opening.json`。9か国を両AIモードで90日間、通常プレイとして起動します。
+
+## Phase 13
+
+- `git show 0c129f1:index.html > /tmp/phase12-public.html` で旧公開HTMLを取得し、`PHASE12_ARTIFACT=/tmp/phase12-public.html npm run test:phase13` を実行します。国別戦略と年間計画、観察切替と保存再開、危機時の切替、未登録の対立、食料援助の決済、実行不能な命令の再評価とv17セーブの移行を検証します。
+- `npm run audit:phase13 -- --ai historical --seed 1790 --out /tmp/phase13-historical-1790.json` で1789〜1815年の公開Workerを実行します。両AIモードと2シードで比較し、従来の年次集計に国家戦略・政策・危機・穀物援助・植民地政策を追加します。観戦先を変えた場合と固定した場合の長期照合には `--fixed-observer` を使います。
+- `CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser` で、観戦中に国を切り替えて各国の年間計画を表示できることを縦画面で確認します。

@@ -1,0 +1,174 @@
+Phase 13 — GitHub Pages release candidate
+Linux x64 / Node.js v24.22.3 / Chromium 156
+Worker SHA-256: ef85a894314b29d5b28de11c0f0e9aad2b5f7f9fbb700671aca4784972fdadb7
+
+$ git archive 0c129f1 | tar ...; npm test (fixed Phase 12 baseline)
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs
+
+✔ tests/phase1.test.mjs (13532.844986ms)
+✔ tests/phase10.test.mjs (8381.890172ms)
+✔ tests/phase11.test.mjs (2182.957864ms)
+✔ tests/phase12.test.mjs (4793.766067ms)
+✔ tests/phase2.test.mjs (7051.325648ms)
+✔ tests/phase3.test.mjs (16562.033144ms)
+✔ tests/phase4.test.mjs (5035.360191ms)
+✔ tests/phase5.test.mjs (3006.143789ms)
+✔ tests/phase6.test.mjs (6327.164507ms)
+✔ tests/phase7.test.mjs (6890.000789ms)
+✔ tests/phase8.test.mjs (2859.939643ms)
+✔ tests/phase9.test.mjs (7297.934443ms)
+✔ tests/regression.test.mjs (5148.861284ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 89088.420726
+
+$ PHASE12_ARTIFACT=/tmp/re-phase13-baseline.html npm run test:phase13
+
+> revolution-and-empire@0.0.0 test:phase13
+> node --test tests/phase13.test.mjs
+
+✔ tests/phase13.test.mjs (30316.755759ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30428.975702
+
+$ CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (4091.512375ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (2619.296089ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (8097.775588ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (6202.833815ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (7591.094049ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (8469.282646ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (6590.070067ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (6446.004615ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (7318.419418ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (6987.2734ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (15163.184564ms)
+✔ a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate (8846.389926ms)
+✔ portrait tutorial, difficulty, statistics and automatic saves use the live worker (8986.695318ms)
+✔ portrait saves independent slots and validates exports before importing (14379.027504ms)
+✔ portrait can find an army, inspect a route and issue a movement order (8387.505736ms)
+✔ portrait spectator can browse a nation and take control without resetting the campaign (8551.674873ms)
+✔ portrait spectator shows distinct national strategies and annual plans (6489.484909ms)
+✔ portrait partial delegation submits only the configured fields and returns to direct control (4299.727242ms)
+✔ portrait fiscal panel previews and applies a funding change and displays fiscal statistics (8551.297761ms)
+✔ phone portrait selects a war aim and displays the conference voting factors (6725.494529ms)
+✔ phone portrait confirms territorial peace and shows its signed treaty (17583.633555ms)
+✔ phone portrait explains why Bonaparte cannot take power and shows the current movement (10344.875566ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 183175.015361
+
+$ npm run test:diagnostics (fixed Phase 0 baseline)
+
+> revolution-and-empire@0.0.0 test:diagnostics
+> node tests/phase0/diagnostics.test.mjs
+
+✔ P0-1: different countries inherit identical civilian population and productive labor (811.583069ms)
+✔ P0-1/P0-5: occupation leaves British tax unchanged and does not gate elections or survival (881.693501ms)
+✔ P0-2: state contains one complete economy and a player-relative opponent registry (465.942813ms)
+✔ P0-2: imports debit currency and credit goods but the foreign seller has no inventory ledger (1615.788176ms)
+✔ P0-3: grand campaigns load neither national events nor Napoleon succession paths (933.390372ms)
+✔ P0-4: enemy fatigue alone reaches defense, peace, and 100 without casualties or occupation (30556.502526ms)
+✔ phase report matches the externally supplied observations (45.107564ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35355.713992
+
+$ node tests/phase12/opening.mjs /tmp/re-phase13-direct-opening.json
+
+$ PHASE11_ARTIFACT=/tmp/re-phase12-baseline.html PHASE12_ARTIFACT=/tmp/re-phase13-baseline.html npm test
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs
+
+✔ tests/phase1.test.mjs (60297.804414ms)
+✔ tests/phase10.test.mjs (95413.725109ms)
+✔ tests/phase11.test.mjs (16648.308069ms)
+✔ tests/phase12.test.mjs (32308.054783ms)
+✔ tests/phase13.test.mjs (12003.301996ms)
+✔ tests/phase2.test.mjs (44486.907557ms)
+✔ tests/phase3.test.mjs (55934.066854ms)
+✔ tests/phase4.test.mjs (19117.603988ms)
+✔ tests/phase5.test.mjs (14983.938319ms)
+✔ tests/phase6.test.mjs (44659.816626ms)
+✔ tests/phase7.test.mjs (48095.358053ms)
+✔ tests/phase8.test.mjs (15446.676716ms)
+✔ tests/phase9.test.mjs (37166.346422ms)
+✔ tests/regression.test.mjs (25634.776035ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 522251.6384
+
+$ npm run build && git diff --check
+passed; rebuilt index.html matched frozen release candidate
+
+$ npm run audit:phase13 (historical/adaptive, seeds 1790/1791, rotating observer; adaptive 1791 fixed GB; historical 1790 direct FR)
+historical 1790 1794-01-05T00:00:00.000Z
+historical 1790 1799-01-09T00:00:00.000Z
+historical 1790 1804-01-04T00:00:00.000Z
+historical 1790 1809-01-07T00:00:00.000Z
+historical 1790 1814-01-01T00:00:00.000Z
+historical 1790 spectator 27 yearly samples
+historical 1791 1794-01-05T00:00:00.000Z
+historical 1791 1799-01-09T00:00:00.000Z
+historical 1791 1804-01-04T00:00:00.000Z
+historical 1791 1809-01-07T00:00:00.000Z
+historical 1791 1814-01-01T00:00:00.000Z
+historical 1791 spectator 27 yearly samples
+adaptive 1790 1794-01-05T00:00:00.000Z
+adaptive 1790 1799-01-09T00:00:00.000Z
+adaptive 1790 1804-01-04T00:00:00.000Z
+adaptive 1790 1809-01-07T00:00:00.000Z
+adaptive 1790 1814-01-01T00:00:00.000Z
+adaptive 1790 spectator 27 yearly samples
+adaptive 1791 1794-01-05T00:00:00.000Z
+adaptive 1791 1799-01-09T00:00:00.000Z
+adaptive 1791 1804-01-04T00:00:00.000Z
+adaptive 1791 1809-01-07T00:00:00.000Z
+adaptive 1791 1814-01-01T00:00:00.000Z
+adaptive 1791 spectator 27 yearly samples
+adaptive 1791 1794-01-05T00:00:00.000Z
+adaptive 1791 1799-01-09T00:00:00.000Z
+adaptive 1791 1804-01-04T00:00:00.000Z
+adaptive 1791 1809-01-07T00:00:00.000Z
+adaptive 1791 1814-01-01T00:00:00.000Z
+adaptive 1791 spectator 27 yearly samples
+historical 1790 1794-01-08T00:00:00.000Z
+historical 1790 1799-01-04T00:00:00.000Z
+historical 1790 1804-01-09T00:00:00.000Z
+historical 1790 1809-01-02T00:00:00.000Z
+historical 1790 1814-01-06T00:00:00.000Z
+historical 1790 direct 27 yearly samples
+observer equality c65d75a6874e1e34541f0b30e55c5bc85c6558ac09f187919a22181a531f03e7
