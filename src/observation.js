@@ -1,3 +1,4 @@
+import { nationalPlan, nationalStrategyNames } from './national-ai.js';
 import { publicFinanceView } from './finance.js';
 import { governanceDomains } from './governance.js';
 import { nationalWar } from './nations.js';
@@ -9,6 +10,7 @@ export function worldObservation(world, requested, options = {}) {
   const states = world.nations.states;
   const country = states[requested] && states[requested].government.status !== 'inactive' ? requested : governance.actor;
   const state = states[country];
+  const plan = nationalPlan(world, country);
   const candidates = Object.keys(states).filter(id => states[id].government.status !== 'inactive').map(id => ({
     id, name: worldCountryName(world, id), canTake: Boolean(world.nationalContexts?.[id] && states[id].government.seat),
   }));
@@ -43,6 +45,8 @@ export function worldObservation(world, requested, options = {}) {
       fatigue: state.fatigue, credit: state.credit, territories: territories.length,
       occupied: territories.filter(row => row.controllerId !== country).length, armies,
       fleets: world.maritime.fleets.filter(row => row.countryId === country).map(({ name, ships }) => ({ name, ships })),
+      strategy: plan ? { ...plan, label: nationalStrategyNames[plan.goal],
+        diplomacy: world.relations.nationalAi.decisions[country] ?? null } : null,
       civilWar: Boolean(local?.society.civilWar), civilOutcome: state.civilOutcome,
       unrest: local ? Math.round(Math.max(0, ...[...local.society.regions.values()].map(row => row.previousUnrest ?? 0))) : null,
       atWar: Boolean(nationalWar(world, country)), relations },

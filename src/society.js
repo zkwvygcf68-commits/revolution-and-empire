@@ -1,3 +1,4 @@
+import { nationalPlan } from './national-ai.js';
 import { advanceCivicMovement, civicMovement, coolCivicMovement, movementNames } from './civic-movements.js';
 import { aiControls, issueAiOrder, noteWorldTimeline } from './governance.js';
 import { notifyCampaign } from './quality.js';
@@ -309,12 +310,14 @@ function planCivicResponse(world) {
   const id = military.playerCountryId;
   const nation = world.nations.states[id];
   if (!nation.government.seat) return;
+  const strategy = nationalPlan(world, id);
   if (society.civilWar) {
     const terms = revolutionaryTerms(world);
     if (!terms || terms.age < 28) return;
     const options = terms.age > 150 && (terms.capitalLost || terms.share > .35) ?
       ['mediation', 'power-sharing', 'autonomy', 'unity', 'independence'] :
-      ['unity', 'autonomy', 'power-sharing', 'mediation'];
+      strategy?.goal === 'survival' && terms.age > 50 ?
+        ['autonomy', 'power-sharing', 'unity', 'mediation'] : ['unity', 'autonomy', 'power-sharing', 'mediation'];
     const action = options.find(key => !terms[key] && (key === 'independence' ||
       nation.account.treasury - civilAccordCosts[key] > Math.max(2000, (nation.budget?.spending ?? 0) * 4)) &&
       (key !== 'unity' || terms.opposition <= terms.government * 1.25));
@@ -335,8 +338,11 @@ function planCivicResponse(world) {
   const demand = region.movement.demand;
   const commands = [];
   if (demand === 'tax' || demand === 'rights') commands.push({ type: 'social-policy', regionId, action: 'reform', lawKey: demand });
-  if (demand === 'food' || region.movement.stage === 'protest') commands.push({ type: 'social-policy', regionId, action: 'concession' });
-  if (['standoff', 'protest', 'split'].includes(region.movement.stage) && !['constitutional', 'republic', 'westminster'].includes(nation.regime)) {
+  if (demand === 'food' || region.movement.stage === 'protest' || strategy?.rebuilt) {
+    commands.push({ type: 'social-policy', regionId, action: 'concession' });
+  }
+  if (['standoff', 'protest', 'split'].includes(region.movement.stage) && !['constitutional', 'republic', 'westminster'].includes(nation.regime) &&
+      (strategy?.traits.reform ?? .45) < .63 && !strategy?.rebuilt) {
     commands.push({ type: 'social-policy', regionId, action: 'repression' });
   }
   const command = commands.find(order => {

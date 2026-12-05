@@ -136,6 +136,12 @@ export function mountWorldPanel(initial, send, navigate) {
       ['所有地', showWorldNumber(nation.territories)], ['うち被占領', showWorldNumber(nation.occupied)],
       ['地域不満の最大値', showWorldNumber(nation.unrest)],
       ['内戦', nation.civilWar ? '継続中' : nation.civilOutcome?.title ?? 'なし'],
+      ...(nation.strategy ? [
+        ['AIの国家戦略', nation.strategy.label],
+        ['主な危機', nation.strategy.priority.map(row => row.reason + ' ' + row.level).join('・') || 'なし'],
+        ['年間計画', '備蓄目標 ' + nation.strategy.policy.grainReserve + '日・陸軍 ' + showWorldNumber(nation.strategy.policy.armyTarget) + '人・艦艇 ' + nation.strategy.policy.navalTarget + '隻'],
+        ['外交判断', nation.strategy.diplomacy?.reason ?? '定期評価中'],
+      ] : []),
       ['陸軍兵力', showWorldNumber(nation.armies.reduce((sum, army) => sum + army.soldiers, 0))],
     ];
     worldNode('world-overview').replaceChildren(...rows.flatMap(([label, value]) => [worldText('dt', label), worldText('dd', value)]));

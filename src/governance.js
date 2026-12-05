@@ -3,9 +3,9 @@ import { executeWorldOrder, quoteWorldOrder } from './world-orders.js';
 import { enableNationalContexts, switchWorldActor } from './national-contexts.js';
 
 export const governanceDomains = {
-  budget: ['budget-policy', 'budget-plan', 'aid'], tax: ['fiscal-reform', 'fiscal-equity'], debt: ['debt-policy', 'fiscal-debt'], construction: ['build'],
+  budget: ['budget-policy', 'budget-plan', 'aid', 'grain-aid'], tax: ['fiscal-reform', 'fiscal-equity'], debt: ['debt-policy', 'fiscal-debt'], construction: ['build'],
   investment: ['invest'], trade: ['trade'], technology: ['strategy-development'],
-  politics: ['constitutional-reform', 'institution', 'social-policy', 'history-choice', 'revolution-accord'],
+  politics: ['constitutional-reform', 'institution', 'social-policy', 'history-choice', 'revolution-accord', 'colonial-policy'],
   army: ['raise', 'reinforce', 'fiscal-demobilize'], operations: ['move', 'field-retreat'],
   navy: ['yard'], navalOperations: ['fleet-mission'],
   diplomacy: ['war', 'join-war', 'peace', 'congress', 'alliance', 'guarantee', 'access', 'dynasty', 'improve'],
@@ -15,7 +15,7 @@ const highImpact = ['war', 'join-war', 'cession', 'regime', 'borrowing'];
 const dayHours = 24 * HOUR_MS;
 const orderDomains = Object.fromEntries(Object.entries(governanceDomains).flatMap(([domain, types]) => types.map(type => [type, domain])));
 const worldTimelineKinds = new Set(['war', 'peace', 'congress', 'civil-war-start', 'battle', 'naval-battle', 'colonial-independence',
-  'historical-choice', 'revolution', 'bankruptcy', 'constitutional-reform', 'development', 'law', 'election', 'fiscal-recovery', 'debt-accord']);
+  'historical-choice', 'revolution', 'bankruptcy', 'constitutional-reform', 'development', 'law', 'election', 'fiscal-recovery', 'debt-accord', 'national-strategy', 'grain-aid', 'colonial-policy']);
 
 export function initializeGovernance(world, actor) {
   if (!world.nations) return;
@@ -55,7 +55,7 @@ export function recordAiDecision(world, country, domain, proposal, adopted, resu
     action: order.type, adopted, reason: result.error ?? reason,
     constraints: { treasury: nation.account.treasury, projectedCost: Number.isFinite(cost) ? cost : null, credit: Math.round(nation.credit),
       fatigue: Math.round(nation.fatigue), opponents: world.military.hostilities.get(country)?.size ?? 0,
-      military: proposal.military ?? null, diplomatic: proposal.diplomatic ?? null },
+      military: proposal.military ?? null, financial: proposal.financial ?? null, diplomatic: proposal.diplomatic ?? null },
     fallback: adopted === 'accepted' ? null : proposal.fallback ?? '現状を維持し、次の定期評価で再検討。' };
   governance.decisions.push(entry);
   if (governance.decisions.length > 240) governance.decisions.shift();
@@ -118,7 +118,19 @@ export function issueAiOrder(world, actor, order, evidence = {}) {
     recordAiDecision(world, actor, domain, proposal, 'pending', {});
     return { pending: true };
   }
+  const failures = world.relations?.nationalAi?.rejected;
+  const attempt = [actor, order.type, order.action, order.target, order.armyId, order.provinceId,
+    order.destinationId, order.good, order.law, order.event, order.choice, order.id, order.category].join(':');
+  const rejected = failures?.[attempt];
+  if (rejected && rejected.until > world.time.timestamp) return { error: rejected.error };
   const result = executeWorldOrder(world, actor, order);
+  if (failures) {
+    if (result.error) {
+      const repeats = (rejected?.repeats ?? 0) + 1;
+      failures[attempt] = { error: result.error, repeats,
+        until: world.time.timestamp + Math.min(42, repeats * 7) * dayHours };
+    } else delete failures[attempt];
+  }
   recordAiDecision(world, actor, domain, proposal, result.error ? 'blocked' : 'accepted', result);
   return result;
 }

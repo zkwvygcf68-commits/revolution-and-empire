@@ -1,3 +1,4 @@
+import { nationalStrategyNames } from './national-ai.js';
 import { newNapoleonCareer } from './political-career.js';
 import { civicMovement, movementNames } from './civic-movements.js';
 import { openingWarAims, warAimNames } from './war-aims.js';
@@ -16,7 +17,7 @@ import { refreshInstitutions, restoreInstitutions } from './institutions.js';
 import { migrateFleets, verifyNavalSave } from './naval.js';
 import { restoreColonies } from './colonies.js';
 
-const SAVE_VERSION = 17;
+const SAVE_VERSION = 18;
 const militaryFields = ['depots', 'militaryHours', 'nextBattleId'];
 const economyFields = ['account', 'rates', 'treatyTax', 'lastSettledDay', 'distribution', 'revision'];
 const societyFields = ['day', 'laws', 'events', 'revision', 'civilWar', 'nextRebel'];
@@ -97,7 +98,7 @@ function restoreFields(target, saved, fields) {
 
 export function restoreSave(world, save) {
   const { military, economy, society, diplomacy, construction, formation } = world;
-  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, SAVE_VERSION].includes(save?.version) || save.scenarioId !== world.definitions.scenario.id ||
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, SAVE_VERSION].includes(save?.version) || save.scenarioId !== world.definitions.scenario.id ||
       !Number.isSafeInteger(save.time?.timestamp) || save.time.timestamp % HOUR_MS ||
       save.time.timestamp < world.time.timestamp || save.time.timestamp > world.end ||
       !SPEEDS.includes(save.time.speed) || typeof save.time.ended !== 'boolean' ||
@@ -398,6 +399,17 @@ function restoreRelations(world, save) {
       !Number.isSafeInteger(row.endedAt) || row.endedAt > stamp ||
       !Number.isSafeInteger(row.since) || row.since > row.endedAt ||
       !world.nations.profiles[row.attacker] || !world.nations.profiles[row.defender])) throw invalidSave();
+    const ai = restored.nationalAi;
+    if (ai && (['plans', 'borders', 'tension', 'decisions', 'rejected'].some(field =>
+      !ai[field] || Array.isArray(ai[field]) || typeof ai[field] !== 'object') ||
+      Object.entries(ai.plans).some(([id, row]) => !world.nations.states[id] || !row || !Object.hasOwn(nationalStrategyNames, row.goal) ||
+        !['since', 'until', 'review'].every(field => Number.isSafeInteger(row[field])) ||
+        !row.policy || !Number.isSafeInteger(row.policy.until) || !Array.isArray(row.policy.construction) ||
+        !Array.isArray(row.policy.research) || !row.policy.expenditure || !row.crises || !row.traits ||
+        !Array.isArray(row.priority) || !Array.isArray(row.ranked) || !Array.isArray(row.allies) || !row.nearby ||
+        row.allies.some(other => !world.nations.states[other]) ||
+        Object.values(row.crises).some(value => !Number.isFinite(value) || value < 0 || value > 100)) ||
+      Object.values(ai.rejected).some(entry => !entry || !Number.isSafeInteger(entry.until) || typeof entry.error !== 'string'))) throw invalidSave();
     world.relations = restored;
     for (const [id, entries] of save.foreignConstruction) {
       if (!world.nations.profiles[id] || id === player || !Array.isArray(entries)) throw invalidSave();

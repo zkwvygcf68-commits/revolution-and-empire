@@ -1,3 +1,6 @@
+import { runNationalPolicies } from './national-policy-ai.js';
+import { refreshNationalAi } from './national-ai.js';
+import { directStrategicDiplomacy } from './strategic-diplomacy.js';
 import { estimateWarDeclaration, nationalWarAim, recordWarExpenditure } from './war-aims.js';
 import { planWarSettlement } from './peace-ai.js';
 import { planNationalFinance } from './fiscal-ai.js';
@@ -43,7 +46,7 @@ function considerAllianceCall(world, war, strength) {
   }
 }
 
-function advanceWorldDiplomacy(world) {
+function advanceWorldDiplomacy(world, strategicMap) {
   const week = weeksFromOpening(world);
   const historical = world.strategy.mode === 'historical';
   const strength = nationalStrength(world);
@@ -86,6 +89,10 @@ function advanceWorldDiplomacy(world) {
     }
     const result = applySettlementPlan(world, plan);
     if (result.territory) changes.push(...result.territory);
+  }
+  if (strategicMap) {
+    directStrategicDiplomacy(world, strategicMap, war => considerAllianceCall(world, war, strength));
+    return changes;
   }
   // Profiles express standing strategic interests. The decision still requires credit,
   // mobilized formations, a usable border or fleet, and freedom from another war.
@@ -205,8 +212,12 @@ export function advanceWorldAi(world) {
   recordWarExpenditure(world);
   const elapsed = (world.time.timestamp - Date.parse(world.definitions.scenario.start)) / (24 * HOUR_MS);
   if (elapsed % 7 !== 0) return [];
+  const strategicMap = world.governance?.shared ? refreshNationalAi(world) : null;
   for (const id of Object.keys(world.nations.profiles)) planNationalFinance(world, id);
-  if (elapsed % 28 === 0) planDomesticAi(world);
+  if (strategicMap) {
+    if (elapsed % 28 === 0) refreshInstitutions(world, false);
+    runNationalPolicies(world, strategicMap, elapsed);
+  } else if (elapsed % 28 === 0) planDomesticAi(world);
   if (elapsed % 84 === 0) {
     for (const pair of Object.values(world.relations.pairs)) if (pair.balanceAlarm > 0) pair.balanceAlarm--;
   }
@@ -214,5 +225,5 @@ export function advanceWorldAi(world) {
     planNationalImports(world);
     planAlliedAid(world);
   }
-  return advanceWorldDiplomacy(world);
+  return advanceWorldDiplomacy(world, strategicMap);
 }

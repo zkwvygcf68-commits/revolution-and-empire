@@ -112,7 +112,7 @@ test('v13は従来の操作国と初期設定を保って移行できる', async
   assert.equal(l.ready.governance.mode, 'direct');
   assert.equal(l.ready.governance.actor, 'pl');
   compare(l.snapshot().nationals, v13.nationals);
-  assert.equal(l.snapshot().version, 17);
+  assert.equal(l.snapshot().version, 18);
 });
 
 test('建設AIは施工中の候補を事前に除外し、他の工事を選ぶ', async () => {

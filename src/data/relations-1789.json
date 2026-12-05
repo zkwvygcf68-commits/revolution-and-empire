@@ -1,6 +1,25 @@
 {
   "seed": 1789,
   "truceDays": 720,
+  "aiProfiles": {
+    "fr":{"aggression":0.74,"caution":0.4,"ambition":0.68,"maritime":0.57,"trade":0.52,"discipline":0.43,"reform":0.66,"counterrevolution":0.25,"dynasty":0.45,"balance":0.55},
+    "gb":{"aggression":0.5,"caution":0.72,"ambition":0.33,"maritime":0.96,"trade":0.89,"discipline":0.78,"reform":0.53,"counterrevolution":0.67,"dynasty":0.55,"balance":0.92},
+    "es":{"aggression":0.43,"caution":0.63,"ambition":0.43,"maritime":0.86,"trade":0.69,"discipline":0.58,"reform":0.35,"counterrevolution":0.71,"dynasty":0.85,"balance":0.54},
+    "at":{"aggression":0.59,"caution":0.65,"ambition":0.59,"maritime":0.12,"trade":0.49,"discipline":0.64,"reform":0.41,"counterrevolution":0.86,"dynasty":0.94,"balance":0.85},
+    "pr":{"aggression":0.82,"caution":0.53,"ambition":0.71,"maritime":0.13,"trade":0.47,"discipline":0.78,"reform":0.48,"counterrevolution":0.67,"dynasty":0.75,"balance":0.63},
+    "ru":{"aggression":0.73,"caution":0.45,"ambition":0.81,"maritime":0.31,"trade":0.44,"discipline":0.52,"reform":0.34,"counterrevolution":0.65,"dynasty":0.77,"balance":0.57},
+    "pt":{"aggression":0.25,"caution":0.83,"ambition":0.24,"maritime":0.93,"trade":0.79,"discipline":0.76,"reform":0.43,"counterrevolution":0.51,"dynasty":0.64,"balance":0.66},
+    "nl":{"aggression":0.24,"caution":0.82,"ambition":0.24,"maritime":0.91,"trade":0.94,"discipline":0.84,"reform":0.67,"counterrevolution":0.48,"dynasty":0.31,"balance":0.62},
+    "pl":{"aggression":0.41,"caution":0.79,"ambition":0.3,"maritime":0.08,"trade":0.56,"discipline":0.62,"reform":0.84,"counterrevolution":0.37,"dynasty":0.57,"balance":0.73},
+    "ot":{"aggression":0.53,"caution":0.52,"ambition":0.57,"maritime":0.4,"trade":0.45,"discipline":0.58,"reform":0.48,"counterrevolution":0.22,"dynasty":0.71,"balance":0.55},
+    "nap":{"aggression":0.38,"caution":0.78,"ambition":0.31,"maritime":0.34,"trade":0.59,"discipline":0.69,"reform":0.39,"counterrevolution":0.81,"dynasty":0.82,"balance":0.64},
+    "wa":{"aggression":0.27,"caution":0.88,"ambition":0.26,"maritime":0.04,"trade":0.62,"discipline":0.76,"reform":0.53,"counterrevolution":0.42,"dynasty":0.72,"balance":0.63},
+    "md":{"aggression":0.29,"caution":0.85,"ambition":0.27,"maritime":0.04,"trade":0.56,"discipline":0.75,"reform":0.53,"counterrevolution":0.38,"dynasty":0.71,"balance":0.62},
+    "cu":{"aggression":0.25,"caution":0.86,"ambition":0.23,"maritime":0.27,"trade":0.75,"discipline":0.76,"reform":0.58,"counterrevolution":0.46,"dynasty":0.65,"balance":0.68},
+    "se":{"aggression":0.61,"caution":0.66,"ambition":0.59,"maritime":0.33,"trade":0.68,"discipline":0.72,"reform":0.49,"counterrevolution":0.51,"dynasty":0.62,"balance":0.67},
+    "dk":{"aggression":0.35,"caution":0.76,"ambition":0.35,"maritime":0.72,"trade":0.74,"discipline":0.68,"reform":0.46,"counterrevolution":0.62,"dynasty":0.68,"balance":0.77},
+    "ht":{"aggression":0.44,"caution":0.77,"ambition":0.25,"maritime":0.62,"trade":0.75,"discipline":0.7,"reform":0.83,"counterrevolution":0.15,"dynasty":0.14,"balance":0.6}
+  },
   "priorities": [
     {"countries":["ru","ot"],"aggressor":"ru","opinion":-63,"earliest":"1789-01-01","pressure":27,"aim":"territory","motive":"黒海北岸とドナウの安全"},
     {"countries":["se","ru"],"aggressor":"se","opinion":-49,"earliest":"1789-01-01","pressure":20,"aim":"territory","motive":"バルト海とフィンランドの国境"},

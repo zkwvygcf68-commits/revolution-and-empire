@@ -7,7 +7,7 @@ import { HOUR_MS, loadArtifact, openWorker, sha256 } from '../support/worker-har
 const { values } = parseArgs({ options: {
   ai: { type: 'string', default: 'historical' }, seed: { type: 'string', default: '1790' },
   out: { type: 'string' }, nation: { type: 'string', default: 'fr' }, artifact: { type: 'string' },
-  control: { type: 'string', default: 'spectator' },
+  control: { type: 'string', default: 'spectator' }, 'fixed-observer': { type: 'boolean', default: false },
 } });
 const { ai, out, control } = values;
 const seed = Number(values.seed);
@@ -75,9 +75,16 @@ function census(snapshot) {
   const signed = settlements.filter(row => row.clauses.length);
   const terms = Object.create(null);
   for (const row of signed) for (const clause of row.clauses) terms[clause.kind] = (terms[clause.kind] ?? 0) + 1;
+  const strategic = snapshot.relations.nationalAi;
+  const strategies = strategic ? Object.fromEntries(Object.entries(strategic.plans).map(([id, plan]) => {
+    assert.ok(Number.isSafeInteger(plan.until) && plan.since < plan.until && plan.policy.armyTarget >= 0);
+    assert.ok(Object.values(plan.crises).every(level => Number.isFinite(level) && level >= 0 && level <= 100));
+    return [id, { goal: plan.goal, priority: plan.priority, policy: plan.policy, foodDays: plan.foodDays,
+      diplomacy: strategic.decisions[id] ?? null }];
+  })) : undefined;
   return { date: new Date(snapshot.time.timestamp).toISOString(), countries, openWars: pairs.filter(row => row.war).map(row => row.war),
     counts: snapshot.relations.counts, history: snapshot.history.events, career: snapshot.history.people.napoleon,
-    domestic: { warsStarted: snapshot.governance?.timeline.filter(row => row.kind === 'civil-war-start').length ?? 0,
+    strategies, domestic: { warsStarted: snapshot.governance?.timeline.filter(row => row.kind === 'civil-war-start').length ?? 0,
       warsRemaining: Object.keys(snapshot.nationals).filter(id =>
         id === snapshot.governance?.actor ? snapshot.society.civilWar : snapshot.nationalContexts?.[id]?.society.civilWar) },
     settlementSummary: { count: settlements.length, white: settlements.length - signed.length,
@@ -105,7 +112,7 @@ while (!worker.time.ended) {
     years.push(census(snapshot));
     maxSaveBytes = Math.max(maxSaveBytes, Buffer.byteLength(JSON.stringify(snapshot)));
     nextYear = Date.UTC(new Date(worker.time.timestamp).getUTCFullYear() + 1, 0, 1);
-    if (control === 'spectator') {
+    if (control === 'spectator' && !values['fixed-observer']) {
       const candidates = worker.ready.governance.candidates;
       worker.command({ type: 'governance-observe', country: candidates[years.length % candidates.length].id }, 'governance-state');
     }
@@ -115,8 +122,8 @@ while (!worker.time.ended) {
 const save = worker.snapshot();
 assert.equal((worker.time.timestamp - opening) / HOUR_MS, 236639);
 batches.sort((a, b) => a - b);
-const pick = rows => rows?.filter(row => ['war', 'peace', 'congress', 'historical-choice', 'revolution', 'colonial-independence', 'civil-war-start', 'bankruptcy', 'debt-accord', 'fiscal-recovery'].includes(row.kind));
-await writeFile(out, JSON.stringify({ ai, seed, control, observed: values.nation, runtime: process.version,
+const pick = rows => rows?.filter(row => ['war', 'peace', 'congress', 'historical-choice', 'revolution', 'colonial-independence', 'civil-war-start', 'bankruptcy', 'national-strategy', 'grain-aid', 'colonial-policy', 'debt-accord', 'fiscal-recovery'].includes(row.kind));
+await writeFile(out, JSON.stringify({ ai, seed, control, observed: values.nation, fixedObserver: values['fixed-observer'], runtime: process.version,
   platform: platform() + '/' + arch(), threads: availableParallelism(), workerSha256: artifact.workerSha256,
   hours: (worker.time.timestamp - opening) / HOUR_MS, seconds: (performance.now() - started) / 1000,
   batchP95ms: batches[Math.floor(batches.length * .95)], maxSaveBytes,

@@ -1,3 +1,4 @@
+import { nationalPlan } from './national-ai.js';
 import { markBonaparteBattle, recordBonaparteBattle, recordBonaparteObjective } from './political-career.js';
 import { bilateral } from './relations.js';
 import { recordTreatyBattle } from './war-aims.js';
@@ -710,7 +711,10 @@ function planNationalArmy(world, army) {
   const occupied = military.territory.get(army.provinceId);
   if (world.land && besiegedFort(world, occupied, army) && (army.land?.fulfilled?.food ?? 1) > .45 &&
       world.land.sieges[occupied.id]?.attacker === army.countryId) return;
-  const stance = state.fatigue > 43 || state.credit < 24 ? 'defend' : 'advance';
+  const strategy = nationalPlan(world, army.countryId);
+  const recovery = strategy?.goal === 'survival' && (strategy.crises.food > 51 ||
+    strategy.crises.bankruptcy > 67 || strategy.crises.revolution > 58);
+  const stance = state.fatigue > 43 || state.credit < 24 || recovery ? 'defend' : 'advance';
   const hostileToArmy = id => areHostile(military, army.countryId, id);
   const march = (unit, destinationId, score = null) => issueAiOrder(world, unit.countryId,
     { type: 'move', armyId: unit.id, destinationId }, { score, goal: '前線または支配地の確保', military: { supply, morale: unit.morale } });

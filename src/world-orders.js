@@ -12,7 +12,7 @@ import { HOUR_MS } from './world.js';
 import { applyRelationCommand, bilateral, worldCountryName, worldDecision } from './relations.js';
 import { quoteNationalConstruction, startConstruction } from './construction.js';
 import { issueMarch, orderFieldRetreat } from './military.js';
-import { applyNationalTradeOrder, estimateNationalTrade, issueFleetMission, maritimeYardCommand } from './maritime.js';
+import { applyNationalTradeOrder, estimateNationalTrade, issueFleetMission, maritimeColonyCommand, maritimeYardCommand, quoteGrainAid, sendGrainAid } from './maritime.js';
 import { concludeCongress, joinWarConference } from './congress.js';
 
 export function canSendNationalAid(world, actor, target) {
@@ -34,6 +34,11 @@ export function executeWorldOrder(world, actor, order) {
   const state = world.nations?.states[actor];
   if (!state || (world.governance?.shared ? world.military.rebelOwners?.has(actor) : actor === world.military.internalEnemyId) || world.time.ended) return { error: '国家はこの命令を実行できません。' };
   switch (order.type) {
+    case 'grain-aid':
+      return sendGrainAid(world, actor, order.target);
+    case 'colonial-policy':
+      if (!['autonomy', 'abolish'].includes(order.action)) return { error: 'この海外領政策は委任できません。' };
+      return withNationalContext(world, actor, () => maritimeColonyCommand(world, order));
     case 'history-choice':
       return orderNationalHistoryChoice(world, actor, order);
     case 'institution':
@@ -171,6 +176,8 @@ export function quoteWorldOrder(world, actor, order) {
       case 'debt-policy': return order.limit;
       case 'build':
       case 'invest': return quoteNationalConstruction(world, actor, order, order.type === 'invest')?.cost ?? Infinity;
+      case 'grain-aid': return quoteGrainAid(world, actor, order.target).cost ?? Infinity;
+      case 'colonial-policy': return order.action === 'abolish' ? 4500 : 0;
       case 'trade': return estimateNationalTrade(world, actor, order);
       case 'raise': return previewFormation(world, { ...order, action: 'raise' }).cashCost ?? Infinity;
       case 'reinforce': return Math.max(0, Math.min(550, (world.military.troops.get(order.armyId)?.authorizedStrength ?? 0) -

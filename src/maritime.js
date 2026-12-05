@@ -1,3 +1,4 @@
+import { nationalPlan } from './national-ai.js';
 import { bilateral } from './relations.js';
 import { aiControls, issueAiOrder } from './governance.js';
 import { areHostile, worldDecision, worldCountryName } from './relations.js';
@@ -418,18 +419,63 @@ export function estimateNationalTrade(world, actor, order) {
   return Math.ceil(tradeUnitPrice(world, order.target, order.good, quote.freight, actor) * order.units);
 }
 
+export function quoteGrainAid(world, donor, target) {
+  const sender = world.nations?.states[donor];
+  const recipient = world.nations?.states[target];
+  const treaty = bilateral(world, donor, target);
+  if (!sender?.government.seat || !recipient?.government.seat || !treaty || treaty.war || treaty.opinion < 0) {
+    return maritimeFailure('穀物支援には統治可能な両政府と友好関係が必要です。');
+  }
+  const need = Math.max(1, recipient.budget?.civilianFood ?? Math.round(recipient.account.civilianPopulation * .61));
+  if (recipient.account.food > need * 3 || (treaty.lastGrainAid !== undefined &&
+      maritimeDay(world.time.timestamp) - treaty.lastGrainAid < 14)) return maritimeFailure('受入国に緊急の食料不足がある場合に限ります。');
+  const connections = tradeConnections(world, target);
+  const route = tradeRoute(world, donor, connections.get(donor), target);
+  if (!route.route) return maritimeFailure('封鎖・禁輸を受けない輸送路が必要です。');
+  if (route.route.mode !== 'land' && !treaty.alliance && treaty.opinion < 24 && !treaty.guarantees?.includes(donor)) {
+    return maritimeFailure('海を越える救済協定には友好度24、同盟または独立保障が必要です。');
+  }
+  const keep = Math.max(1, sender.budget?.civilianFood ?? Math.round(sender.account.civilianPopulation * .61)) * 8;
+  const units = Math.floor(Math.min(32000, need * 1.7, sender.account.food - keep) / 1000) * 1000;
+  const freight = Math.ceil(units * ((route.freight ?? 1) - .85) * .014);
+  if (units < 1000 || sender.account.treasury < freight + Math.max(2000, (sender.budget?.spending ?? 0) * 6)) {
+    return maritimeFailure('援助側に国内備蓄または輸送費が不足しています。');
+  }
+  return { units, freight, cost: Math.ceil(units * tradeUnitPrice(world, donor, 'food', route.freight, target)) + freight };
+}
+
+export function sendGrainAid(world, donor, target) {
+  const quote = quoteGrainAid(world, donor, target);
+  if (quote.error) return quote;
+  if (!transferNationalTrade(world, donor, target, 'food', quote.units, 0)) return maritimeFailure('穀物を発送できません。');
+  const nation = world.nations.states[donor];
+  nation.account.treasury -= quote.freight;
+  nation.transfers.convoyCost = (nation.transfers.convoyCost ?? 0) + quote.freight;
+  const relation = bilateral(world, donor, target);
+  relation.lastGrainAid = maritimeDay(world.time.timestamp);
+  relation.opinion = Math.min(80, relation.opinion + 2);
+  const title = '穀物援助が到着';
+  const detail = worldCountryName(world, donor) + 'から' + worldCountryName(world, target) + 'へ' + quote.units + 'kgを移送。';
+  worldDecision(world, 'grain-aid', [donor, target], detail);
+  world.economy.revision++;
+  return { title, detail, units: quote.units };
+}
+
 export function planNationalImports(world) {
   for (const [id, nation] of Object.entries(world.nations.states)) {
     if (!aiControls(world, id, 'trade') || id === world.military.internalEnemyId || world.military.rebelOwners?.has(id) || !nation.budget || nation.government.administration <= 0) continue;
     const neighbors = tradeConnections(world, id);
-    let budget = Math.min(nation.account.treasury * .025, nation.budget.revenue * (world.industryRules ? .22 : 1));
+    const policy = nationalPlan(world, id);
+    let budget = Math.min(nation.account.treasury * .025, nation.budget.revenue * (policy?.policy.imports ?? (world.industryRules ? .22 : 1)));
     for (const [good, spec] of Object.entries(tradeGoods(world))) {
       const ledger = nation.inventories[good];
       const previous = nation.contracts?.find(row => row.good === good);
-      const emergencyGrain = good === 'food' && ledger && ledger.end < nation.budget.civilianFood * 2 &&
+      const reserveDays = policy?.policy.grainReserve ?? 3;
+      const emergencyGrain = good === 'food' && ledger &&
+        ledger.end < nation.budget.civilianFood * (policy?.crises.food >= 45 ? Math.min(5, reserveDays) : 2) &&
         (ledger.produced < nation.budget.civilianFood || nation.distribution.civilianFoodShortage > 0);
-      if (!ledger || ledger.end > ledger.demand * (good === 'food' ? 3 : 12) ||
-          nation.account.treasury < (emergencyGrain ? 4500 : 24000) || !emergencyGrain && nation.credit < 24) {
+      if (!ledger || ledger.end > ledger.demand * (good === 'food' ? reserveDays : 12) ||
+          nation.account.treasury < (emergencyGrain ? (policy?.goal === 'survival' ? Math.max(1200, nation.budget.spending * 2) : 4500) : 24000) || !emergencyGrain && nation.credit < 24) {
         if (previous) issueAiOrder(world, id, { type: 'trade', target: previous.countryId, good, units: 0 }, { goal: '不要な輸入費を削減' });
         continue;
       }
@@ -443,11 +489,14 @@ export function planNationalImports(world) {
         if (!verdict.route || sellerAccount[good] < spec.step * 2) return [];
         const reserve = world.nations.states[country].inventories[good]?.demand ?? 0;
         const price = tradeUnitPrice(world, country, good, verdict.freight, id);
-        return [{ country, price, stock: sellerAccount[good] - reserve * 2 }];
-      }).filter(candidate => candidate.stock >= spec.step).sort((a, b) => a.price - b.price)[0];
+        const opinion = bilateral(world, country, id)?.opinion ?? 0;
+        const continuity = previous?.countryId === country ? .97 : 1;
+        const risk = policy ? (1 + Math.max(0, -opinion - 10) * .004) * continuity : 1;
+        return [{ country, price, risk, stock: sellerAccount[good] - reserve * 2 }];
+      }).filter(candidate => candidate.stock >= spec.step).sort((a, b) => a.price * a.risk - b.price * b.risk)[0];
       if (!seller) continue;
-      const funding = emergencyGrain ? Math.min(nation.account.treasury / 16, nation.budget.revenue * .47) :
-        Math.min(budget, nation.budget.revenue * .2);
+      const funding = emergencyGrain ? Math.min(nation.account.treasury / (policy?.goal === 'survival' ? 9 : 16),
+        nation.budget.revenue * (policy?.crises.food >= 64 ? .58 : .47)) : Math.min(budget, nation.budget.revenue * .2);
       const limit = Math.min(spec.max, Math.max(spec.step, ledger.demand - ledger.produced), seller.stock, funding / seller.price);
       const units = Math.floor(limit / spec.step) * spec.step;
       if (!units) {
@@ -455,7 +504,8 @@ export function planNationalImports(world) {
         continue;
       }
       budget -= units * seller.price;
-      if (previous?.countryId === seller.country && previous.units === units) continue;
+      if (previous?.countryId === seller.country &&
+          (previous.units === units || policy && Math.abs(previous.units - units) < spec.step * 2 && !emergencyGrain)) continue;
       if (!world.governance?.shared && previous) executeWorldOrder(world, id, { type: 'trade', target: previous.countryId, good, units: 0 });
       const result = issueAiOrder(world, id, { type: 'trade', target: seller.country, good, units },
         { cost: Math.ceil(units * seller.price), goal: '不足する物資を確保', score: ledger.demand - ledger.produced,
@@ -513,6 +563,7 @@ function planForeignFleets(world) {
     if ((!missions && !yards) || fleet.order || (!fleet.ships && !world.governance?.shared)) continue;
     const atWar = world.relations ? world.military.hostilities.get(fleet.countryId)?.size : enemiesAtSea(world, player, fleet.countryId);
     const zone = world.maritime.zones.get(fleet.zone);
+    const plan = nationalPlan(world, fleet.countryId);
     const target = zone.ports.find(port => enemiesAtSea(world, fleet.countryId, controlledBy(world, port)));
     const balance = zoneBalance(world, fleet.zone, fleet.countryId);
     const solvent = (world.governance?.shared ? nationalAccount(world, fleet.countryId).treasury : world.diplomacy.nations.get(fleet.countryId)?.treasury ?? 50000) > 15000;
@@ -523,12 +574,15 @@ function planForeignFleets(world) {
         { goal: '艦隊の稼働を維持', military: { ships: fleet.ships, integrity: fleet.integrity } }) :
         orderYard(world, fleet.countryId, order, openYardPort);
       if (harbor && fleet.ships && fleet.integrity < 72 && !yard({ action: 'repair', fleetId: fleet.id, portId: harbor }).error) continue;
-      if (harbor && atWar && fleet.ships <= 3 && treasury > 105000) yard({ action: 'build', fleetId: fleet.id, portId: harbor, shipClass: 'corvette' });
+      if (harbor && (atWar || plan?.goal === 'overseas') && fleet.ships < (plan?.policy.navalTarget ?? 4) && treasury > 105000 &&
+          (plan?.crises.bankruptcy ?? 0) < 45) yard({ action: 'build', fleetId: fleet.id, portId: harbor,
+        shipClass: plan?.goal === 'overseas' && fleet.ships > 4 ? 'frigate' : 'corvette' });
     }
     if (!missions || !fleet.ships) continue;
     if (world.governance?.shared) {
-      const blockade = atWar && target && solvent && balance.own > balance.enemy * 1.35;
-      const mission = blockade ? 'blockade' : atWar ?
+      const protectTrade = plan?.crises.blockade >= 30 || plan?.crises.food >= 60 && plan?.goal === 'overseas';
+      const blockade = !protectTrade && atWar && target && solvent && balance.own > balance.enemy * 1.35;
+      const mission = protectTrade ? 'escort' : blockade ? 'blockade' : atWar ?
         target && fleet.hulls.privateer && balance.own < balance.enemy ? 'raid' : 'patrol' : 'escort';
       if (mission !== fleet.mission || blockade && fleet.blockadePort !== target) issueAiOrder(world, fleet.countryId,
         { type: 'fleet-mission', fleetId: fleet.id, zoneId: fleet.zone, mission, portId: blockade ? target : null },

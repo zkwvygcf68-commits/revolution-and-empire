@@ -1,3 +1,4 @@
+import { nationalPlan } from './national-ai.js';
 import { fiscalReadiness } from './finance.js';
 import { aiControls, issueAiOrder } from './governance.js';
 import { nationalAccount, nationalWar } from './nations.js';
@@ -145,6 +146,7 @@ function recommendDevelopment(world, id, row, pool, casualties) {
   const nation = world.nations.states[id];
   const preference = world.developmentProfiles[id]?.priorities ?? [];
   const mode = world.strategy.mode;
+  const programme = nationalPlan(world, id)?.policy;
   let selected;
   let best = -Infinity;
   for (const plan of world.developmentRules.values()) {
@@ -154,7 +156,9 @@ function recommendDevelopment(world, id, row, pool, casualties) {
     const priority = rank < 0 ? 0 : Math.max(0, 11 - rank * 3);
     const need = { finance: nation.debt > nation.budget?.tax * 120 ? 7 : 0,
       agriculture: nation.market.food > 130 ? 8 : 0, army: nationalWar(world, id) ? 8 : 0 }[plan.domain] ?? 0;
-    const score = inputs.domain + (mode === 'historical' ? priority * 2 + need : priority + need * 3) +
+    const strategy = programme?.research.indexOf(plan.domain) ?? -1;
+    const score = inputs.domain + (strategy < 0 ? 0 : 13 - strategy * 5) +
+      (mode === 'historical' ? priority * 2 + need : priority + need * 3) +
       8 * (row.progress[plan.id] ?? 0) / plan.points;
     if (score > best) {
       best = score;
@@ -189,7 +193,9 @@ export function advanceDevelopment(world) {
     if ((automatic || player && world.quality.preferences.autoResearch) && !row.active) recommendDevelopment(world, id, row, pool, casualties);
     if (automatic) {
       const reserve = Math.max(15000, (state.budget?.spending ?? 0) * 14);
-      const enabled = state.credit >= 45 && balance >= reserve + cost;
+      const priorities = nationalPlan(world, id);
+      const enabled = state.credit >= 45 && balance >= reserve + cost &&
+        (priorities?.crises.bankruptcy ?? 0) < 68 && (priorities?.crises.food ?? 0) < 73;
       if (enabled !== row.funded) {
         const order = { type: 'strategy-development', action: 'fund', enabled };
         if (world.governance?.shared) issueAiOrder(world, id, order, { cost: enabled ? cost : 0, goal: '研究費と財政余力の調整' });

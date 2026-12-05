@@ -1,3 +1,4 @@
+import { nationalPlan } from './national-ai.js';
 import { fiscalOrderQuote, fiscalPercent } from './finance.js';
 import { aiControls, issueAiOrder } from './governance.js';
 import { nationalWar } from './nations.js';
@@ -7,7 +8,8 @@ export function planNationalFinance(world, actor) {
   const { fiscal, budget, account, government } = nation;
   if (!government.seat || !budget || world.military.rebelOwners?.has(actor) || actor === 'rev') return;
   const { arrearsEnd, net, tax, reserve, spending, interest, aidIn, financeIncome, life } = budget;
-  const normalBudget = fiscalPercent(nation, 'works') >= 1 && fiscalPercent(nation, 'court') >= 1;
+  const policy = nationalPlan(world, actor);
+  const normalBudget = fiscalPercent(nation, 'works') > .5 || fiscalPercent(nation, 'court') > .5;
   const deficit = net < 0 && account.treasury < Math.max(reserve * .72, spending * 10);
   const cashMargin = net + interest - aidIn - financeIncome;
   const quote = order => fiscalOrderQuote(world, actor, order);
@@ -21,6 +23,22 @@ export function planNationalFinance(world, actor) {
     ]);
     else if (!normalBudget && net > 0 && account.treasury > reserve * 1.8 && fiscal.stable >= 110 && nation.credit >= 50) {
       execute({ type: 'budget-plan', action: 'regular' }, '公共投資と軍備維持を再開する');
+    } else if (policy && world.relations.day % 2 === 0) {
+      const goals = { ...policy.policy.expenditure };
+      if (policy.crises.food >= 53 && policy.crises.revolution >= 40) goals.relief = 125;
+      if (policy.crises.blockade >= 40 && policy.goal === 'overseas') goals.navy = 125;
+      for (const [category, rate] of Object.entries(goals)) {
+        if (Math.round(fiscalPercent(nation, category) * 100) === rate) continue;
+        const order = { type: 'budget-plan', action: 'set', category, rate };
+        const projected = quote(order);
+        if (projected.error || projected.spendingChange > 0 && (net - projected.spendingChange < tax * .02 ||
+            account.treasury < spending * policy.policy.reserveDays)) continue;
+        const result = execute(order, '年間計画と危機対策に合わせて歳出を調整', [
+          { action: category + ' ' + rate + '%', score: net - projected.spendingChange },
+          { action: '現行予算', score: net },
+        ]);
+        if (!result.error) break;
+      }
     }
   }
   if (aiControls(world, actor, 'tax') && deficit) {
@@ -64,7 +82,7 @@ export function planNationalFinance(world, actor) {
     }
     if (arrearsEnd && plan({ action: 'negotiate' })) candidates.push({ action: 'negotiate', score: cashMargin > 0 ? 48 : 18 });
     const notes = { action: 'notes', amount: Math.min(amount, Math.floor(tax * 8 / 500) * 500) };
-    if (nation.currency > .78 && plan(notes)) candidates.push({ ...notes, score: life < 65 ? 26 : 16 });
+    if (nation.currency > .78 && (policy?.crises.food ?? 0) < 66 && plan(notes)) candidates.push({ ...notes, score: life < 65 ? 26 : 16 });
     if (plan({ action: 'delay' })) candidates.push({ action: 'delay', score: 10 });
   } else if (fiscal.notes && net > 0 && account.treasury > reserve * 1.8) {
     const redeem = { action: 'redeem', amount: Math.floor(Math.min(account.treasury - reserve * 1.5, fiscal.notes, tax * 14, 500000) / 500) * 500 };

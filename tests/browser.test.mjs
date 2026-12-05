@@ -79,7 +79,7 @@ test('phone landscape keeps the country and suspended date after save, reload, a
     await button('書き出す').click();
     const data = JSON.parse(await readFile(await (await download).path(), 'utf8'));
     assert.equal(data.scenarioId, 'grand-gb');
-    assert.equal(data.version, 17);
+    assert.equal(data.version, 18);
     assert.equal(data.time.paused, true);
     assert.deepEqual(errors, []);
   } finally {
@@ -419,6 +419,27 @@ test('portrait spectator can browse a nation and take control without resetting 
     assert.equal(await page.locator('#toggle-time').getAttribute('aria-label'), '時間を進める');
     await page.locator('#open-world').tap();
     assert.equal(await page.locator('#world-mode').inputValue(), 'direct');
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+});
+
+test('portrait spectator shows distinct national strategies and annual plans', async () => {
+  const { page, errors } = await open({ width: 390, height: 844 }, true);
+  try {
+    await page.goto(url + '?scenario=grand&control=spectator&nation=gb&seed=1790');
+    await page.locator('#campaign-start').tap();
+    await page.locator('#portrait-speed').selectOption('2400');
+    await page.getByRole('button', { name: '時間を進める', exact: true }).tap();
+    await page.waitForFunction(() => !document.getElementById('date').textContent.includes('1789年1月1日'));
+    await page.getByRole('button', { name: '一時停止', exact: true }).tap();
+    await page.locator('#open-world').tap();
+    const overview = page.locator('#world-overview');
+    await page.waitForFunction(() => document.getElementById('world-overview').textContent.includes('海外権益と通商の維持'));
+    assert.match(await overview.innerText(), /AIの国家戦略/);
+    assert.match(await overview.innerText(), /年間計画/);
+    await page.locator('#world-country').selectOption('pr');
+    await page.waitForFunction(() => document.getElementById('world-overview').textContent.includes('戦略的な領土拡張'));
+    assert.match(await overview.innerText(), /備蓄目標/);
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
 });
