@@ -1,3 +1,4 @@
+import { treatyRecruitmentRoom } from './war-aims.js';
 import { publicFinanceView } from './finance.js';
 import { campaignUpkeepFactor } from './quality.js';
 import { landArmyMix } from './landforces.js';
@@ -197,6 +198,7 @@ export function previewLevy(world, armyId, amount) {
     return invalid(`${levy.step}〜${levy.maxPerOrder}人を、${levy.step}人単位で指定してください。`);
   }
 
+  if (amount > treatyRecruitmentRoom(world, world.military.playerCountryId)) return invalid('講和条約の兵力上限に達しています。');
   const quote = recruitmentFunding(world, amount, levy);
   if (quote.error) return quote;
   const { cashCost, equipmentCost } = quote;

@@ -449,12 +449,18 @@
             <summary>世界の戦争・同盟とAIの判断</summary>
             <p class="society-meta" id="world-wars"></p>
             <p class="society-meta" id="world-alliances"></p>
+            <details id="world-treaties" hidden>
+              <summary>最近の講和条約</summary>
+              <ul class="society-events" id="world-treaty-list"></ul>
+            </details>
             <ul class="society-events" id="world-diplomacy-log"></ul>
           </details>
         </section>
         <section class="construction-column construction-progress" aria-labelledby="treaty-heading">
-          <div class="progress-heading"><h3 id="treaty-heading">個別講和</h3><span id="diplomacy-french-fatigue"></span></div>
+          <div class="progress-heading"><h3 id="treaty-heading">宣戦・個別講和</h3><span id="diplomacy-french-fatigue"></span></div>
           <p class="society-meta" id="treaty-neutral" hidden>交戦中の相手国を選ぶと、講和条件を交渉できます。</p>
+          <label id="war-aim-field" hidden>宣戦目的<select id="war-aim"></select></label>
+          <p class="society-meta" id="war-aim-summary" hidden></p>
           <div class="sea-actions" id="world-actions" hidden>
             <button type="button" class="path-button" data-world-order="improve">使節派遣</button>
             <button type="button" class="path-button" data-world-order="alliance">防衛同盟</button>
@@ -468,6 +474,7 @@
             <summary>多国間講和・防衛参戦</summary>
             <label>戦争<select id="congress-war"></select></label>
             <p id="congress-members" class="society-meta"></p>
+            <p id="congress-aims" class="society-meta"></p>
             <button type="button" class="path-button" id="congress-join" hidden>防衛側に参戦</button>
             <div id="congress-terms">
               <label>追加する条項<select id="congress-clause"></select></label>
@@ -480,6 +487,7 @@
             <p id="congress-status" class="society-meta" role="status"></p>
           </details>
           <div id="treaty-fields">
+            <p class="society-meta" id="treaty-offer-terms" hidden></p>
             <button class="path-button" type="button" id="treaty-use-offer" hidden>相手国の打診を確認する</button>
             <div class="build-controls treaty-controls">
               <label>賠償<select id="treaty-indemnity"></select></label>

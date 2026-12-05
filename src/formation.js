@@ -1,3 +1,4 @@
+import { treatyRecruitmentRoom } from './war-aims.js';
 import { developmentEffect } from './development.js';
 import { addCorps, applyLandRefit, demobilizeLandArmy, initializeLandArmy, landArmyMerge, landArmyMix, landArmySplit, landOrganizationView, landRefitQuote } from './landforces.js';
 import { reconcilePopulation, updatePopulationPolitics } from './population.js';
@@ -79,6 +80,7 @@ export function previewFormation(world, command) {
     return { action, armyId, amount, provinceId: army.provinceId, left: army.soldiers - amount };
   }
   if (action !== 'raise' && action !== 'reinforce') return { error: '編成方法を選んでください。' };
+  if (amount > treatyRecruitmentRoom(world, playerCountryId)) return { error: '講和条約の兵力上限に達しています。' };
   const provinceId = action === 'reinforce' ? army.provinceId : command.provinceId;
   if (!ownBarracks(world, provinceId)) {
     return { error: action === 'reinforce' ? '補充する軍を自軍支配下の兵舎へ移動してください。' : '自軍支配下の兵舎を選んでください。' };

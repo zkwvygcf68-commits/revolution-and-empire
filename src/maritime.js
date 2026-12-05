@@ -1,3 +1,4 @@
+import { bilateral } from './relations.js';
 import { aiControls, issueAiOrder } from './governance.js';
 import { areHostile, worldDecision, worldCountryName } from './relations.js';
 import { executeWorldOrder } from './world-orders.js';
@@ -41,6 +42,11 @@ function zoneBalance(world, zoneId, countryId) {
   const own = fleets.reduce((strength, fleet) => strength + (fleet.countryId === countryId ? navalPower(world, fleet) : 0), 0);
   const enemy = fleets.reduce((strength, fleet) => strength + (enemiesAtSea(world, countryId, fleet.countryId) ? navalPower(world, fleet) : 0), 0);
   return { own, enemy, safe: !enemy || own > enemy };
+}
+
+export function currentlyBlockades(world, fleet) {
+  return fleet.zone && fleet.ships > 0 && !fleet.order && fleet.mission === 'blockade' &&
+    fleet.blockadePort && zoneBalance(world, fleet.zone, fleet.countryId).safe;
 }
 
 function blockedPort(world, zone, port, traveler) {
@@ -357,7 +363,9 @@ function tradeRoute(world, countryId, routes, player = world.military.playerCoun
 function tradeUnitPrice(world, country, good, freight, buyer = world.military.playerCountryId) {
   const price = world.maritime.rules.markets[country]?.[good] ?? world.maritime.rules.defaults[good] ?? tradeGoods(world)[good].price;
   const seller = world.nations?.states[country];
-  return price * freight * (seller ? seller.market[good] / 100 / world.nations.states[buyer].currency : 1);
+  const treaty = bilateral(world, country, buyer)?.privilegedTrade;
+  const concession = treaty?.buyer === buyer && treaty.until > world.time.timestamp ? .85 : 1;
+  return price * freight * concession * (seller ? seller.market[good] / 100 / world.nations.states[buyer].currency : 1);
 }
 
 export function commandTrade(world, command) {

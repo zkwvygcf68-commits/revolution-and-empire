@@ -63,7 +63,7 @@ export function recordAiDecision(world, country, domain, proposal, adopted, resu
 }
 
 function governanceOrderKey(actor, order) {
-  return [actor, order.type, order.event, order.choice, order.target, order.warId, order.limit, order.action, order.amount].join(':');
+  return [actor, order.type, order.event, order.choice, order.target, order.warId, order.summit, order.opponent, order.limit, order.action, order.amount].join(':');
 }
 
 function approvalKind(order) {
@@ -74,7 +74,7 @@ function approvalKind(order) {
       (order.type === 'fiscal-debt' && ['domestic', 'foreign', 'notes'].includes(order.action) && order.amount >= 30000)) return 'borrowing';
   if (order.type === 'peace' && order.provinceId || order.type === 'congress' &&
     order.clauses?.some(row => ['cession', 'annex', 'release'].includes(row.kind))) return 'cession';
-  if (order.type === 'congress' && order.clauses?.some(row => row.kind === 'restore')) return 'regime';
+  if (order.type === 'congress' && order.clauses?.some(row => ['restore', 'regime', 'succession', 'subject', 'sphere'].includes(row.kind))) return 'regime';
   return null;
 }
 
@@ -87,7 +87,7 @@ export function issueAiOrder(world, actor, order, evidence = {}) {
   const managed = actor === governance.actor && governance.mode === 'partial';
   const permission = managed ? governance.permissions[domain] : null;
   const impacts = [approvalKind(order)];
-  if (order.type === 'congress' && order.clauses?.some(row => row.kind === 'restore')) impacts.push('regime');
+  if (order.type === 'congress' && order.clauses?.some(row => ['restore', 'regime', 'succession', 'subject', 'sphere'].includes(row.kind))) impacts.push('regime');
   if (order.type === 'history-choice' && order.rivals?.length) {
     impacts.push('war');
     if (managed && (!aiControls(world, actor, 'diplomacy') || !governance.permissions.diplomacy.orders.includes('war'))) {

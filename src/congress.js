@@ -1,3 +1,5 @@
+import { aimFulfilled, assessTreatySide, regimeWarTerms, warProvinceValue } from './war-aims.js';
+import { withNationalContext } from './national-contexts.js';
 import { mergeFiscalObligations } from './finance.js';
 import { HOUR_MS } from './world.js';
 import { bilateral, bilateralBattle, clearBilateralMarches, settleWarPair, synchronizeRelations, worldCountryName, worldDecision } from './relations.js';
@@ -27,6 +29,37 @@ export function congressWars(world) {
   return conflicts;
 }
 
+// Independent wars against the same defeated power can be negotiated together.
+export function settlementSummits(world, conflicts = congressWars(world)) {
+  const candidates = new Map();
+  for (const group of conflicts.values()) {
+    if (group.pairs.length !== 1) continue;
+    const pair = group.pairs[0], war = pair.war;
+    if (world.time.timestamp - war.since < 180 * congressDay) continue;
+    for (const loser of pair.countries) {
+      const state = world.nations.states[loser];
+      const capital = world.military.territory.get(state.government.capital);
+      if (!capital || state.fatigue < 30 || capital.ownerId !== loser || capital.controllerId === loser) continue;
+      if (!candidates.has(loser)) candidates.set(loser, { holder: capital.controllerId, pairs: [] });
+      candidates.get(loser).pairs.push(pair);
+    }
+  }
+  const summits = new Map();
+  for (const [loser, { holder, pairs }] of candidates) {
+    const belligerents = pairs.map(pair => pair.countries.find(id => id !== loser));
+    if (!belligerents.includes(holder)) continue;
+    const negotiators = belligerents.filter(id => id !== holder && bilateral(world, holder, id)?.alliance &&
+      !belligerents.some(other => bilateral(world, id, other)?.war));
+    if (!negotiators.length) continue;
+    const winners = new Set([holder, ...negotiators]);
+    const included = pairs.filter(pair => pair.countries.some(id => winners.has(id)));
+    const id = Math.min(...included.map(pair => pair.war.id));
+    summits.set(id, { id, summit: true, camps: [winners, new Set([loser])], pairs: included,
+      since: Math.min(...included.map(pair => pair.war.since)) });
+  }
+  return summits;
+}
+
 export function joinWarConference(world, actor, { warId, defender }) {
   const group = congressWars(world).get(warId);
   const root = group?.pairs.find(pair => pair.war.id === warId);
@@ -45,7 +78,7 @@ export function joinWarConference(world, actor, { warId, defender }) {
       return { error: '対立する同盟、交戦または停戦があるため参戦できません。' };
     }
   }
-  return { targets: [...group.camps[war.attackCamp ?? 0]], conflictId: warId, attackCamp: 1 - (war.attackCamp ?? 0), type: 'war',
+  return { targets: [...group.camps[war.attackCamp ?? 0]], conflictId: warId, defensiveJoin: true, attackCamp: 1 - (war.attackCamp ?? 0), type: 'war',
     reason: worldCountryName(world, war.defender) + 'との防衛協定に基づき参戦。' };
 }
 
@@ -60,7 +93,7 @@ function congressWarView(world, group, actor) {
   const opponents = camps[1 - side];
   const disputed = world.territory.filter(area =>
     area.ownerId !== area.controllerId && group.pairs.includes(bilateral(world, area.ownerId, area.controllerId)));
-  return { id: group.id, camps, opponents, territory: disputed.map(area => ({
+  return { id: group.id, summit: Boolean(group.summit), camps, opponents, aims: group.pairs.flatMap(pair => Object.entries(pair.war.aims ?? {}).map(([id, aim]) => ({ id, label: aim.label, target: pair.countries.find(country => country !== id) }))), capitals: Object.fromEntries(camps.flat().map(id => [id, world.nations.states[id].government.capital])), territory: disputed.map(area => ({
     ...area, origin: world.nations.provinces[area.id].origin,
   })) };
 }
@@ -68,24 +101,24 @@ function congressWarView(world, group, actor) {
 export function congressView(world) {
   if (!world.relations) return undefined;
   const player = world.military.playerCountryId;
-  return [...congressWars(world).values()].map(group => congressWarView(world, group, player)).filter(Boolean);
+  const conflicts = congressWars(world);
+  return [...conflicts.values(), ...settlementSummits(world, conflicts).values()].map(group =>
+    group.summit && !group.camps.some(camp => camp.has(player)) ? null : congressWarView(world, group, player)).filter(Boolean);
 }
 
-function peacePreference(world, group, id) {
-  const state = world.nations.states[id];
-  const side = group.camps.findIndex(camp => camp.has(id));
-  const enemies = group.camps[1 - side];
-  const holdings = world.territory.filter(area => area.ownerId === id);
-  const lost = holdings.filter(area => enemies.has(area.controllerId) && group.pairs.includes(bilateral(world, id, area.controllerId)));
-  const gains = world.territory.filter(area => area.controllerId === id && enemies.has(area.ownerId) &&
-    group.pairs.includes(bilateral(world, id, area.ownerId))).length;
-  const age = Math.floor((world.time.timestamp - group.since) / congressDay);
-  const occupied = Math.round(85 * lost.length / Math.max(1, holdings.length));
-  const capitalLost = lost.some(area => area.id === state.government.capital);
-  const fatigue = Math.round(state.fatigue);
-  const pressure = Math.floor(age / 40) + fatigue + occupied + (capitalLost ? 35 : 0) +
-    Math.max(0, Math.floor((45 - state.credit) / 2)) - gains * 5;
-  return { id, pressure, fatigue, occupied, age, capitalLost };
+export function evaluateConference(world, group) {
+  const holdings = new Map();
+  for (const area of world.territory) {
+    if (!holdings.has(area.ownerId)) holdings.set(area.ownerId, []);
+    holdings.get(area.ownerId).push(area);
+  }
+  return Object.fromEntries(group.camps.flatMap(camp => [...camp]).map(id =>
+    [id, assessTreatySide(world, group.pairs, id, holdings, group.since)]));
+}
+
+export function conferenceForPair(pair) {
+  const war = pair.war;
+  return { id: war.id, since: war.since, camps: [new Set([war.attacker]), new Set([war.defender])], pairs: [pair] };
 }
 
 function aggregateTerms(world, group, clauses) {
@@ -95,6 +128,8 @@ function aggregateTerms(world, group, clauses) {
   const regimes = new Map();
   const annexed = new Map();
   const subjects = new Map();
+  const security = [];
+  const used = new Set();
   const score = Object.fromEntries([...countries].map(id => [id, 14]));
   const opposed = (from, to) => group.pairs.includes(bilateral(world, from, to));
   const reject = error => ({ error });
@@ -106,6 +141,9 @@ function aggregateTerms(world, group, clauses) {
   for (const clause of clauses) {
     if (!clause || !countries.has(clause.from) || clause.from === clause.to) return reject('条項の当事国が無効です。');
     const { kind, from, to, provinceId, amount } = clause;
+    const key = [kind, from, to, provinceId].join(':');
+    if (used.has(key)) return reject('同じ条項を重複指定できません。');
+    used.add(key);
     const target = world.nations.states[to];
     if (!target) return reject('条項の相手国が無効です。');
     if (kind !== 'release' && !opposed(from, to)) return reject('条項は会議に参加する交戦国間で設定してください。');
@@ -121,14 +159,29 @@ function aggregateTerms(world, group, clauses) {
           (kind === 'cession' ? area.controllerId !== to : world.nations.provinces[provinceId].origin !== to ||
             !world.nations.profiles[to] || countries.has(to))) return reject('割譲・解放にはこの戦争で占領した未指定の領土が必要です。');
       nominate(area, to);
-    } else if (kind === 'subject' || kind === 'annex' || kind === 'restore') {
+    } else if (['guarantee', 'arms-limit', 'commerce', 'renounce', 'succession'].includes(kind)) {
+      const pair = bilateral(world, from, to);
+      const capital = world.nations.states[from].government.capital;
+      if (kind === 'arms-limit' && (!Number.isSafeInteger(clause.ceiling) ||
+          clause.ceiling < 400 || clause.ceiling > 100000)) return reject('軍備上限は400〜100,000人の整数で指定してください。');
+      if (kind === 'renounce' && pair.protector !== from) return reject('独立を承認できる宗主国を選んでください。');
+      if (kind === 'succession' && (!['royal', 'constitutional'].includes(world.nations.states[from].regime) ||
+          world.military.territory.get(capital)?.controllerId !== to)) return reject('王朝協定の強制には君主国の首都を占領する必要があります。');
+      if (kind === 'commerce' && !world.territory.some(area => area.ownerId === from && world.military.provinces.get(area.id).port)) {
+        return reject('通商権を認める国には港が必要です。');
+      }
+      if (security.some(term => term.kind === kind && bilateral(world, term.from, term.to) === pair)) return reject('安全保障条項が重複しています。');
+      security.push(clause);
+      score[from] += ({ guarantee: 8, 'arms-limit': 22, commerce: 14, renounce: 21, succession: 25 })[kind];
+      score[to] -= 8;
+    } else if (['subject', 'sphere', 'annex', 'restore', 'regime'].includes(kind)) {
       const owned = world.territory.filter(area => area.ownerId === from);
       const capital = world.nations.states[from].government.capital;
       if (!owned.length || !owned.some(area => area.id === capital && area.controllerId === to) ||
           (kind === 'annex' && (owned.some(area => area.controllerId !== to || holdings.has(area.id)) ||
             [...world.military.hostilities.get(from)].some(id => !opposed(from, id))))) return reject('首都の占領が必要です。併合には全領制圧と他戦争の終結も必要です。');
       if (annexed.has(from) || subjects.has(from) || regimes.has(from)) return reject('同じ国に複数の体制条項を指定できません。');
-      if (kind === 'subject') {
+      if (kind === 'subject' || kind === 'sphere') {
         if ((target.government.protector ?? null) || world.nations.states[from].government.protector) return reject('保護国の重複はできません。');
         subjects.set(from, to);
       } else if (kind === 'restore') {
@@ -136,6 +189,11 @@ function aggregateTerms(world, group, clauses) {
           return reject('王政復古の条件を満たしていません。');
         }
         regimes.set(from, 'constitutional');
+      } else if (kind === 'regime') {
+        if (!regimeWarTerms.includes(clause.regime) || world.nations.states[from].regime === clause.regime) {
+          return reject('変更後の政体を選んでください。');
+        }
+        regimes.set(from, clause.regime);
       } else {
         annexed.set(from, to);
         for (const area of owned) {
@@ -143,7 +201,7 @@ function aggregateTerms(world, group, clauses) {
           score[to] -= 8;
         }
       }
-      score[from] += kind === 'annex' ? 90 : kind === 'subject' ? 44 : 26;
+      score[from] += kind === 'annex' ? 90 : ['subject', 'sphere'].includes(kind) ? 44 : 26;
       score[to] -= 15;
     } else return reject('条項の種類が無効です。');
   }
@@ -154,21 +212,36 @@ function aggregateTerms(world, group, clauses) {
   if ([...holdings.values()].some(row => annexed.has(row.to) || (annexed.has(row.from) && annexed.get(row.from) !== row.to))) {
     return reject('同じ領土に競合する条項があります。');
   }
-  return { score, holdings, money, annexed, subjects, regimes };
+  if (security.some(term => annexed.has(term.from) || annexed.has(term.to))) return reject('併合される国は安全保障条項に署名できません。');
+  return { score, holdings, money, annexed, subjects, regimes, security };
 }
 
-export function previewCongress(world, actor, { warId, clauses = [] }) {
+export function previewCongress(world, actor, { warId, opponent, summit, clauses = [] }, evaluation) {
   if (!world.relations || world.time.ended || !Number.isSafeInteger(warId) || !Array.isArray(clauses) || clauses.length > 12) {
     return { error: '会議または条項が無効です。' };
   }
-  const group = congressWars(world).get(warId);
+  const bilateralWar = opponent && bilateral(world, actor, opponent);
+  if (opponent && summit) return { error: '個別講和と合同会議を同時に指定できません。' };
+  const group = opponent ? bilateralWar?.war?.id === warId && conferenceForPair(bilateralWar) :
+    (summit ? settlementSummits(world) : congressWars(world)).get(warId);
   if (!group?.camps.some(camp => camp.has(actor))) return { error: '参加している戦争を選んでください。' };
   if (group.pairs.some(pair => bilateralBattle(world, ...pair.countries))) return { error: '会議参加国同士の会戦が継続中です。' };
   const terms = aggregateTerms(world, group, clauses);
   if (terms.error) return terms;
-  const approvals = Object.entries(terms.score).map(([id, required]) => {
-    const pressure = peacePreference(world, group, id);
-    return { ...pressure, required, accepts: id === actor || pressure.pressure >= required };
+  const outlook = evaluation ?? evaluateConference(world, group);
+  const approvals = Object.entries(terms.score).map(([id, threshold]) => {
+    const position = outlook[id];
+    const unmet = group.pairs.reduce((value, pair) => {
+      const aim = pair.war.aims?.[id];
+      const enemy = pair.countries.find(country => country !== id);
+      if (!aim || aimFulfilled(aim, id, enemy, clauses)) return value;
+      return value + (aim.provinceId && world.military.territory.get(aim.provinceId)?.controllerId === id ? 12 : 0);
+    }, 0);
+    const leverage = Math.min(12, Math.floor(position.contribution / 5));
+    const concessions = threshold > 14 ? leverage : 0;
+    const benefit = threshold < 14 ? 6 : 0;
+    const required = threshold + unmet + concessions - benefit;
+    return { ...position, required, accepts: id === actor || position.pressure >= required };
   });
   return { approvals, accepted: approvals.every(row => row.accepts), group, terms };
 }
@@ -193,6 +266,7 @@ export function concludeCongress(world, actor, order) {
   const { group, terms } = quote;
   const participants = group.camps.flatMap(camp => [...camp]);
   const changed = new Map();
+  const releaseSignatories = new Map([...terms.holdings].map(([id, { area }]) => [id, area.controllerId]));
   for (const [id, balance] of terms.money) {
     nationalAccount(world, id).treasury += balance;
     const transfers = world.nations.states[id].transfers;
@@ -217,7 +291,26 @@ export function concludeCongress(world, actor, order) {
     area.controllerId = area.ownerId;
     changed.set(area.id, area);
   }
-  for (const pair of group.pairs) settleWarPair(world, pair);
+  for (const pair of group.pairs) {
+    settleWarPair(world, pair, (order.clauses ?? []).filter(term =>
+      term.kind !== 'release' || pair.countries.includes(releaseSignatories.get(term.provinceId))));
+  }
+  for (const { kind, from, to, ceiling } of terms.security) {
+    const pair = bilateral(world, from, to);
+    const nation = world.nations.states[from];
+    const until = world.time.timestamp + 3 * 365 * congressDay;
+    if (kind === 'guarantee') pair.guarantees = [...new Set([...(pair.guarantees ?? []), from])];
+    if (kind === 'arms-limit') {
+      nation.militaryLimits = [...(nation.militaryLimits ?? []).filter(row => row.until > world.time.timestamp && row.guarantor !== to),
+        { ceiling, until, guarantor: to }];
+    }
+    if (kind === 'commerce') pair.privilegedTrade = { buyer: to, until };
+    if (kind === 'succession') pair.dynasty = true;
+    if (kind === 'renounce') {
+      pair.protector = null;
+      world.nations.states[to].government.protector = null;
+    }
+  }
   for (const [id, to] of terms.subjects) {
     bilateral(world, id, to).protector = to;
     world.nations.states[id].government.protector = to;
@@ -225,7 +318,9 @@ export function concludeCongress(world, actor, order) {
   for (const [id, regime] of terms.regimes) {
     const nation = world.nations.states[id];
     nation.regime = regime;
-    if (id === world.military.playerCountryId) transitionNationalPolitics(world, regime);
+    if (id === world.military.playerCountryId || world.nationalContexts?.[id]) {
+      withNationalContext(world, id, () => transitionNationalPolitics(world, regime));
+    }
     nation.government.legitimacy = Math.max(49, nation.government.legitimacy);
   }
   for (const [id, winner] of terms.annexed) {
@@ -282,19 +377,33 @@ export function concludeCongress(world, actor, order) {
   }
   for (const id of participants) world.nations.states[id].fatigue = Math.max(0, world.nations.states[id].fatigue - 12);
   synchronizeRelations(world);
+  const clauses = order.clauses ?? [];
+  const description = clauses.map(row => {
+    const label = ({ cession: '割譲', release: '解放', indemnity: '賠償', regime: '政体変更', restore: '王政復古',
+      subject: '保護国化', annex: '併合', sphere: '勢力圏', succession: '王朝協定', renounce: '独立承認',
+      guarantee: '独立保障', 'arms-limit': '軍備制限', commerce: '通商権' })[row.kind];
+    const value = row.provinceId ? ' ' + world.military.provinces.get(row.provinceId).name :
+      row.amount ? ' ' + row.amount.toLocaleString('ja-JP') : '';
+    return label + value + '（' + worldCountryName(world, row.from) + ' → ' + worldCountryName(world, row.to) + '）';
+  }).join('、');
   for (const pair of group.pairs) {
     clearBilateralMarches(world, ...pair.countries);
-    worldDecision(world, 'peace', pair.countries, '講和会議で停戦に合意。');
+    worldDecision(world, 'peace', pair.countries, description || '相互に占領地を返還して停戦。');
   }
   world.economy.revision++;
-  if (participants.includes(world.military.playerCountryId)) {
-    const player = world.military.playerCountryId;
-    const surrendered = [...terms.holdings.values()].filter(row => row.from === player).length;
-    const acquired = [...terms.holdings.values()].filter(row => row.to === player).length;
-    applyTreatyUnrest(world, { title: '講和会議が成立', national: 4 * surrendered - 2 * acquired - 3 });
+  for (const id of participants) {
+    if (id !== world.military.playerCountryId && !world.nationalContexts?.[id]) continue;
+    const surrendered = [...terms.holdings.values()].filter(row => row.from === id).length;
+    const acquired = [...terms.holdings.values()].filter(row => row.to === id).length;
+    const indemnity = terms.money.get(id) ?? 0;
+    const restitution = Math.ceil(Math.abs(indemnity) / 9000) * (indemnity < 0 ? 2 : -1);
+    withNationalContext(world, id, () => applyTreatyUnrest(world, {
+      title: '講和成立', national: 4 * surrendered - 2 * acquired - 3 + restitution,
+    }));
   }
-  const title = '講和会議が成立';
-  const detail = participants.map(id => worldCountryName(world, id)).join('・') + 'が署名。条項 ' + (order.clauses?.length ?? 0) + '件。';
-  worldDecision(world, 'congress', participants, detail);
+  const title = order.opponent ? '個別講和が成立' : order.summit ? '戦後秩序の合同会議が成立' : '講和会議が成立';
+  const detail = participants.map(id => worldCountryName(world, id)).join('・') + 'が署名。' + (description || '相互に占領地を返還。');
+  if (!order.opponent) worldDecision(world, 'congress', participants, detail);
+  if (clauses.length) worldDecision(world, 'substantive-peace', participants, detail);
   return { title, detail, territory: [...changed.values()] };
 }

@@ -1,3 +1,5 @@
+import { estimateWarDeclaration, nationalWarAim, recordWarExpenditure } from './war-aims.js';
+import { planWarSettlement } from './peace-ai.js';
 import { planNationalFinance } from './fiscal-ai.js';
 import { canSendNationalAid, fiscalReformEligible } from './world-orders.js';
 import { withNationalContext } from './national-contexts.js';
@@ -7,7 +9,7 @@ import { nationalAccount, nationalWar } from './nations.js';
 import { bilateral, worldCountryName, worldDay, worldDecision } from './relations.js';
 import { aiControls, issueAiOrder } from './governance.js';
 import { planNationalImports } from './maritime.js';
-import { congressWars } from './congress.js';
+import { conferenceForPair, congressWars, settlementSummits } from './congress.js';
 import { commandInstitution, refreshInstitutions } from './institutions.js';
 
 const weeksFromOpening = world => Math.floor((world.time.timestamp - Date.parse(world.definitions.scenario.start)) / (7 * 24 * HOUR_MS));
@@ -24,25 +26,6 @@ function nationalStrength(world) {
     strength[army.countryId] = (strength[army.countryId] ?? 0) + army.soldiers * army.morale / 75;
   }
   return strength;
-}
-
-function meetPeaceConditions(world, pair, strength) {
-  const [a, b] = pair.countries;
-  const age = (world.time.timestamp - pair.war.since) / (24 * HOUR_MS);
-  if (age < 110) return null;
-  const first = world.nations.states[a];
-  const second = world.nations.states[b];
-  const claimant = first.fatigue > second.fatigue ? b : a;
-  const loser = claimant === a ? b : a;
-  const occupied = world.territory.filter(area => area.ownerId === loser && area.controllerId === claimant);
-  const militaryLoss = (strength[loser] ?? 0) < (strength[claimant] ?? 0) * .48;
-  const exhausted = Math.max(first.fatigue, second.fatigue);
-  const credit = Math.min(first.credit, second.credit);
-  if (!(exhausted >= 38 || (credit < 26 && age > 210) || (militaryLoss && occupied.length && age > 240) ||
-      (age > 590 && (exhausted >= 11 || occupied.length === 0)))) return null;
-  const compensation = militaryLoss && occupied.length ? Math.min(18000, Math.floor(nationalAccount(world, loser).treasury * .12)) : 0;
-  return { type: 'peace', actor: claimant, target: loser, indemnity: compensation,
-    reason: `開戦から${Math.floor(age)}日。疲弊 ${Math.round(exhausted)}、最低信用 ${Math.round(credit)}、占領地 ${occupied.length}。` };
 }
 
 function considerAllianceCall(world, war, strength) {
@@ -65,30 +48,43 @@ function advanceWorldDiplomacy(world) {
   const historical = world.strategy.mode === 'historical';
   const strength = nationalStrength(world);
   const changes = [];
-  for (const group of congressWars(world).values()) {
+  const managed = world.governance?.mode === 'partial' ? world.governance.actor : null;
+  const awaiting = new Set();
+  const conflicts = congressWars(world);
+  for (const group of [...settlementSummits(world, conflicts).values(), ...conflicts.values()]) {
+    if (group.pairs.some(pair => !pair.war || awaiting.has(pair))) continue;
     const participants = group.camps.flatMap(camp => [...camp]);
-    if (group.pairs.length < 2 || participants.some(id => !aiControls(world, id, 'diplomacy')) || !group.pairs.every(pair => meetPeaceConditions(world, pair, strength))) continue;
-    const host = [...participants].sort((a, b) => world.nations.states[a].fatigue - world.nations.states[b].fatigue)[0];
-    const result = issueAiOrder(world, host, { type: 'congress', warId: group.id, clauses: [] });
+    if (group.pairs.length < 2 || participants.some(id => !aiControls(world, id, 'diplomacy'))) continue;
+    const plan = planWarSettlement(world, group, participants.includes(managed) ? managed : null);
+    if (!plan?.order.clauses.length) continue;
+    const result = applySettlementPlan(world, plan);
+    if (result.pending) for (const pair of group.pairs) awaiting.add(pair);
     if (result.territory) changes.push(...result.territory);
   }
   for (const pair of Object.values(world.relations.pairs)) {
-    if (!pair.war) continue;
+    if (!pair.war || awaiting.has(pair)) continue;
     if (world.time.timestamp - pair.war.since < 28 * 24 * HOUR_MS) considerAllianceCall(world, pair.war, strength);
-    const peace = meetPeaceConditions(world, pair, strength);
-    if (!peace) continue;
     const human = pair.countries.find(id => !aiControls(world, id, 'diplomacy'));
-    if (human) {
-      if (!pair.war.offer) {
-        pair.war.offer = true;
-        const opponent = pair.countries.find(id => id !== human);
-        worldDecision(world, 'peace-offer', [opponent, human], worldCountryName(world, opponent) + 'が白紙講和を提案。' + peace.reason);
+    const host = human ? pair.countries.find(id => id !== human) : pair.countries.includes(managed) ? managed : null;
+    const plan = planWarSettlement(world, conferenceForPair(pair), host, true);
+    if (!plan) {
+      if (pair.war.offer && typeof pair.war.offer === 'object') {
+        delete pair.war.offer;
         world.diplomacy.revision++;
       }
       continue;
     }
-    const result = issueAiOrder(world, peace.actor, peace, { goal: '戦費を抑えて講和する',
-      reason: peace.reason, military: { attacker: Math.round(strength[peace.actor] ?? 0), opponent: Math.round(strength[peace.target] ?? 0) } });
+    if (human) {
+      const offer = { proposer: plan.host, countryId: human, warId: pair.war.id, clauses: plan.order.clauses };
+      if (JSON.stringify(pair.war.offer) !== JSON.stringify(offer)) {
+        pair.war.offer = offer;
+        worldDecision(world, 'peace-offer', [plan.host, human], worldCountryName(world, plan.host) +
+          'が講和を提案。条項 ' + offer.clauses.length + '件。');
+        world.diplomacy.revision++;
+      }
+      continue;
+    }
+    const result = applySettlementPlan(world, plan);
     if (result.territory) changes.push(...result.territory);
   }
   // Profiles express standing strategic interests. The decision still requires credit,
@@ -112,17 +108,29 @@ function advanceWorldDiplomacy(world) {
     const rivals = world.nations.states[target];
     const supply = Math.min(origin.distribution?.foodRate ?? 1, origin.distribution?.equipmentRate ?? 1);
     const ratio = (strength[actor] ?? 0) / Math.max(4000, (strength[target] ?? 0) * .65);
+    const aim = nationalWarAim(world, actor, target, goal.aim ?? 'security');
+    const estimate = estimateWarDeclaration(world, actor, target, aim, strength[actor] ?? 0, strength[target] ?? 0);
     const score = -relation.opinion * .54 + goal.pressure + (relation.balanceAlarm ?? 0) * .35 + Math.min(13, ratio * 7) + (historical ? 8 : 0) -
-      (relation.lastPeace ? 12 : 0) - (1 - supply) * 29 - origin.fatigue * .55 +
+      estimate.cost - estimate.opposition - estimate.repetition + estimate.feasibility * .42 - (1 - supply) * 29 - origin.fatigue * .55 +
       diplomacyVariation(world.relations.seed, actor + target, week);
     if (score < 52 || supply < .48 || ratio < .58 || rivals.government.status === 'annexed') continue;
-    const result = issueAiOrder(world, actor, { type: 'war', target }, { goal: goal.motive,
+    const result = issueAiOrder(world, actor, { type: 'war', target, aim }, { goal: aim.label,
       choices: [{ action: '宣戦', score: Math.round(score) }, { action: '軍事的現状維持', score: 52 }],
-      military: { ratio, supply }, diplomatic: { target, opinion: relation.opinion, alert: relation.balanceAlarm },
+      military: { ratio, supply, feasibility: estimate.feasibility }, financial: { upkeep: estimate.upkeep, cost: estimate.cost },
+      diplomatic: { target, opinion: relation.opinion, alert: relation.balanceAlarm, opposition: estimate.opposition, warMemory: estimate.repetition },
       reason: `${goal.motive}。宣戦評価 ${Math.round(score)}、必要値52。` });
     if (!result.error && !result.pending) considerAllianceCall(world, relation.war, strength);
   }
   return changes;
+}
+
+function applySettlementPlan(world, plan) {
+  const { host, order, outlook, choices, reason } = plan;
+  return issueAiOrder(world, host, order, { goal: '戦争目的と継戦能力に応じた講和', reason, choices,
+    financial: Object.fromEntries(Object.entries(outlook).map(([id, side]) => [id, side.fiscal])),
+    military: Object.fromEntries(Object.entries(outlook).map(([id, side]) =>
+      [id, { contribution: side.contribution, controlled: side.controlled, losses: side.losses, blockaded: side.blockaded }])),
+    diplomatic: { warId: order.warId, parties: Object.keys(outlook), clauses: order.clauses } });
 }
 
 function planAlliedAid(world) {
@@ -194,6 +202,7 @@ export function advanceWorldAi(world) {
   const day = worldDay(world.time.timestamp);
   if (day <= world.relations.day) return [];
   world.relations.day = day;
+  recordWarExpenditure(world);
   const elapsed = (world.time.timestamp - Date.parse(world.definitions.scenario.start)) / (24 * HOUR_MS);
   if (elapsed % 7 !== 0) return [];
   for (const id of Object.keys(world.nations.profiles)) planNationalFinance(world, id);

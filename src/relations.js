@@ -1,11 +1,11 @@
+import { aimFulfilled, openingWarAims, warAimOptions } from './war-aims.js';
 import { aiControls, localPresentation, noteWorldTimeline } from './governance.js';
 import { notifyCampaign } from './quality.js';
 import { initializeLandArmy } from './landforces.js';
-import { shiftProvincePopulation } from './population.js';
 import { HOUR_MS } from './world.js';
 import { mobilizeNationalArmy, nationalAccount } from './nations.js';
 import { cabinetModifier, isMonarchy } from './institutions.js';
-import { congressView } from './congress.js';
+import { concludeCongress, congressView } from './congress.js';
 
 const relationDay = 24 * HOUR_MS;
 export const worldDay = time => Math.floor(time / relationDay);
@@ -23,7 +23,7 @@ export function setupRelations(world, rules, seed = rules.seed) {
     }
   }
   for (const row of rules.priorities) pairs[pairKey(...row.countries)].opinion = row.opinion;
-  world.relations = { pairs, events: [], counts: {}, nextWar: 1, day: worldDay(world.time.timestamp),
+  world.relations = { pairs, events: [], counts: {}, settlements: [], nextWar: 1, day: worldDay(world.time.timestamp),
     seed: Number.isSafeInteger(seed) && seed >= 0 && seed <= 0xffffffff ? seed : rules.seed };
   world.relationRules = rules;
   world.military.hostilities = new Map(ids.map(id => [id, new Set()]));
@@ -107,9 +107,9 @@ export function worldRelationsView(world) {
   const { pairs, events, counts, seed } = world.relations;
   return { wars: Object.values(pairs).filter(pair => pair.war).map(pair => ({ countries: pair.countries, ...pair.war })),
     alliances: Object.values(pairs).filter(pair => pair.alliance).map(pair => pair.countries),
-    agreements: Object.values(pairs).filter(pair => pair.access?.length || pair.guarantees?.length || pair.dynasty || pair.protector)
-      .map(({ countries, access, guarantees, dynasty, protector }) => ({ countries, access, guarantees, dynasty, protector })),
-    conferences: congressView(world), events, counts, seed };
+    agreements: Object.values(pairs).filter(pair => pair.access?.length || pair.guarantees?.length || pair.dynasty || pair.protector || pair.privilegedTrade?.until > world.time.timestamp)
+      .map(({ countries, access, guarantees, dynasty, protector, privilegedTrade }) => ({ countries, access, guarantees, dynasty, protector, privilegedTrade })),
+    conferences: congressView(world), settlements: world.relations.settlements?.slice(-12), events, counts, seed };
 }
 
 export function clearBilateralMarches(world, a, b) {
@@ -154,12 +154,31 @@ export function bilateralBattle(world, actor, target) {
   });
 }
 
-export function settleWarPair(world, row) {
+export function settleWarPair(world, row, clauses = []) {
   const war = row.war;
+  const [a, b] = row.countries;
+  const relevant = clauses.filter(term => row.countries.includes(term.from) && (row.countries.includes(term.to) || term.kind === 'release'));
+  const outcome = { id: war.id, conflictId: war.conflictId ?? war.id, attacker: war.attacker, defender: war.defender,
+    since: war.since, endedAt: world.time.timestamp, field: war.field ?? {}, expenditure: war.expenditure ?? {}, navalLosses: war.navalLosses ?? {}, clauses: relevant,
+    goals: Object.fromEntries(row.countries.map(id => {
+      const aim = war.aims?.[id];
+      return [id, { aim, fulfilled: aimFulfilled(aim, id, id === a ? b : a, relevant) }];
+    })) };
+  const settlementDays = world.relationRules.truceDays + (relevant.length ? 365 : 0);
   row.war = null;
-  row.truce = worldDay(world.time.timestamp) + world.relationRules.truceDays;
-  row.opinion = Math.max(-36, row.opinion);
-  row.lastPeace = { ...war, endedAt: world.time.timestamp };
+  row.truce = worldDay(world.time.timestamp) + settlementDays;
+  row.opinion = Math.max(relevant.length ? -48 : -36, row.opinion + (relevant.length ? 5 : 10));
+  row.lastPeace = outcome;
+  row.memory = [...(row.memory ?? []).slice(-5), { aggressor: war.attacker, aim: war.aims?.[war.attacker],
+    endedAt: outcome.endedAt, fulfilled: outcome.goals[war.attacker].fulfilled }];
+  (world.relations.settlements ??= []).push(outcome);
+  return settlementDays;
+}
+
+export function availableWarAims(world, actor, target) {
+  const row = bilateral(world, actor, target);
+  if (!row || row.war || row.alliance || (row.truce !== null && row.truce > worldDay(world.time.timestamp))) return [];
+  return warAimOptions(world, actor, target);
 }
 
 export function applyRelationCommand(world, actor, order) {
@@ -171,17 +190,20 @@ export function applyRelationCommand(world, actor, order) {
   const b = worldCountryName(world, target);
   if (type === 'war') {
     const protector = world.nations.states[actor].government.protector;
-    if (protector && !order.conflictId && !bilateral(world, protector, target)?.war) return { error: '保護国の承認なしに宣戦できません。' };
-    if (row.war || row.alliance || row.protector || (row.truce !== null && row.truce > day) ||
+    if (protector && !(protector === target && order.aim?.kind === 'independence') && !order.conflictId && !bilateral(world, protector, target)?.war) return { error: '保護国の承認なしに宣戦できません。' };
+    if (row.war || row.alliance || (row.protector && !(order.aim?.kind === 'independence' && row.protector === target)) || (row.truce !== null && row.truce > day) ||
         [actor, target].some(id => world.nations.states[id].government.status === 'annexed')) {
       return { error: '交戦中・停戦中・同盟中の国には宣戦できません。' };
     }
+    const aims = openingWarAims(world, actor, target, order);
+    if (!aims) return { error: '国境・政体・外交関係から、この戦争目的を設定できません。' };
     const id = world.relations.nextWar++;
     row.war = { id, conflictId: order.conflictId ?? id, attackCamp: order.attackCamp ?? 0,
-      attacker: actor, defender: target, since: world.time.timestamp };
+      attacker: actor, defender: target, since: world.time.timestamp, aims };
     row.access = [];
     row.guarantees = [];
     row.dynasty = false;
+    delete row.privilegedTrade;
     row.opinion = Math.min(-45, row.opinion);
     for (const id of row.countries) {
       if (!(!world.governance?.shared && id !== world.military.playerCountryId) ||
@@ -201,7 +223,7 @@ export function applyRelationCommand(world, actor, order) {
       worldDecision(world, 'mobilization', [id], worldCountryName(world, id) + 'が予備軍' + soldiers + '人を動員。');
     }
     synchronizeRelations(world);
-    const detail = `${a}が${b}に宣戦。${reason ?? '両国の通商を停止しました。'}`;
+    const detail = `${a}が${b}に宣戦。目的は${aims[actor].label}。${reason ?? ''}`;
     worldDecision(world, 'war', [actor, target], detail);
     return { title: a + 'と' + b + 'が開戦', detail };
   }
@@ -253,37 +275,17 @@ export function applyRelationCommand(world, actor, order) {
     worldDecision(world, 'alliance', [actor, target], detail);
     return { title: '防衛同盟を締結', detail };
   }
-  if (type !== 'peace' || !row.war || bilateralBattle(world, actor, target)) {
-    return { error: '会戦中の国家とは講和できません。' };
-  }
+  if (type !== 'peace' || !row.war) return { error: '交戦中の国家を選んでください。' };
   const amount = order.indemnity ?? 0;
-  const payer = nationalAccount(world, amount >= 0 ? target : actor);
-  const recipient = nationalAccount(world, amount >= 0 ? actor : target);
-  const cession = order.provinceId && world.military.territory.get(order.provinceId);
-  if (!Number.isSafeInteger(amount) || Math.abs(amount) > payer.treasury ||
-      (order.provinceId && (!cession || !row.countries.includes(cession.ownerId) ||
-        !row.countries.includes(cession.controllerId) || cession.ownerId === cession.controllerId))) {
-    return { error: '賠償金または割譲地が無効です。' };
+  if (!Number.isSafeInteger(amount)) return { error: '賠償金を整数で指定してください。' };
+  const clauses = [];
+  if (amount) clauses.push({ kind: 'indemnity', from: amount > 0 ? target : actor,
+    to: amount > 0 ? actor : target, amount: Math.abs(amount) });
+  if (order.provinceId) {
+    const area = world.military.territory.get(order.provinceId);
+    if (!area || !row.countries.includes(area.ownerId) || !row.countries.includes(area.controllerId) ||
+      area.ownerId === area.controllerId) return { error: '条約当事国の占領地を選んでください。' };
+    clauses.push({ kind: 'cession', from: area.ownerId, to: area.controllerId, provinceId: area.id });
   }
-  settleWarPair(world, row);
-  payer.treasury -= Math.abs(amount);
-  recipient.treasury += Math.abs(amount);
-  const territory = [];
-  for (const area of world.territory) {
-    if (area.ownerId === area.controllerId || !row.countries.includes(area.ownerId) || !row.countries.includes(area.controllerId)) continue;
-    if (area === cession) {
-      if (world.population) shiftProvincePopulation(world, area.id, area.ownerId, area.controllerId);
-      else area.ownerId = area.controllerId;
-    }
-    else area.controllerId = area.ownerId;
-    territory.push(area);
-  }
-  const aState = world.nations.states[actor], bState = world.nations.states[target];
-  aState.fatigue = Math.max(0, aState.fatigue - 9);
-  bState.fatigue = Math.max(0, bState.fatigue - 9);
-  synchronizeRelations(world);
-  clearBilateralMarches(world, actor, target);
-  const detail = `${a}と${b}が講和し、${world.relationRules.truceDays}日間停戦。${reason ?? ''}`;
-  worldDecision(world, 'peace', [actor, target], detail);
-  return { title: a + 'と' + b + 'が講和', detail, territory };
+  return concludeCongress(world, actor, { warId: row.war.id, opponent: target, clauses });
 }

@@ -1,3 +1,4 @@
+import { openingWarAims, warAimNames } from './war-aims.js';
 import { restorePublicFinance } from './finance.js';
 import { restoreGovernance } from './governance.js';
 import { restoreQuality } from './quality.js';
@@ -13,7 +14,7 @@ import { refreshInstitutions, restoreInstitutions } from './institutions.js';
 import { migrateFleets, verifyNavalSave } from './naval.js';
 import { restoreColonies } from './colonies.js';
 
-const SAVE_VERSION = 15;
+const SAVE_VERSION = 16;
 const militaryFields = ['depots', 'militaryHours', 'nextBattleId'];
 const economyFields = ['account', 'rates', 'treatyTax', 'lastSettledDay', 'distribution', 'revision'];
 const societyFields = ['day', 'laws', 'events', 'revision', 'civilWar', 'nextRebel'];
@@ -94,7 +95,7 @@ function restoreFields(target, saved, fields) {
 
 export function restoreSave(world, save) {
   const { military, economy, society, diplomacy, construction, formation } = world;
-  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, SAVE_VERSION].includes(save?.version) || save.scenarioId !== world.definitions.scenario.id ||
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, SAVE_VERSION].includes(save?.version) || save.scenarioId !== world.definitions.scenario.id ||
       !Number.isSafeInteger(save.time?.timestamp) || save.time.timestamp % HOUR_MS ||
       save.time.timestamp < world.time.timestamp || save.time.timestamp > world.end ||
       !SPEEDS.includes(save.time.speed) || typeof save.time.ended !== 'boolean' ||
@@ -325,6 +326,9 @@ function restoreNationalState(world, save) {
         saved.account.civilianWorkers > saved.account.civilianPopulation ||
         !['income', 'expense'].every(key => goodNumber(saved.transfers[key])) ||
         !saved.transfers.imports || !saved.transfers.exports) throw invalidSave();
+    if (saved.militaryLimits !== undefined && (!Array.isArray(saved.militaryLimits) || saved.militaryLimits.some(row =>
+      !row || !Number.isSafeInteger(row.until) || !Number.isSafeInteger(row.ceiling) || row.ceiling < 400 ||
+      row.ceiling > 100000 || !world.nations.profiles[row.guarantor]))) throw invalidSave();
     restorePublicFinance(world, id, saved, save.version);
     states[id] = saved;
   }
@@ -368,6 +372,11 @@ function restoreRelations(world, save) {
         throw invalidSave();
       }
     }
+    if (restored.settlements === undefined) restored.settlements = [];
+    if (!Array.isArray(restored.settlements) || restored.settlements.some(row => !row || !Array.isArray(row.clauses) ||
+      !Number.isSafeInteger(row.endedAt) || row.endedAt > stamp ||
+      !Number.isSafeInteger(row.since) || row.since > row.endedAt ||
+      !world.nations.profiles[row.attacker] || !world.nations.profiles[row.defender])) throw invalidSave();
     world.relations = restored;
     for (const [id, entries] of save.foreignConstruction) {
       if (!world.nations.profiles[id] || id === player || !Array.isArray(entries)) throw invalidSave();
@@ -392,6 +401,18 @@ function restoreRelations(world, save) {
       const row = bilateral(world, a, b);
       if (row && !row.war) row.war = { id: initial.nextWar++, attacker: a, defender: b, since: war.started };
     }
+  }
+  for (const row of Object.values(world.relations.pairs)) {
+    const war = row.war;
+    if (!war) continue;
+    if (war.aims === undefined) war.aims = openingWarAims(world, war.attacker, war.defender,
+      { defensiveJoin: war.attackCamp === 1 });
+    else if (row.countries.some(id => {
+      const aim = war.aims[id];
+      return !aim || !Object.hasOwn(warAimNames, aim.kind) || typeof aim.label !== 'string' ||
+        (aim.provinceId && !world.military.provinces.has(aim.provinceId)) ||
+        (aim.beneficiary && !world.nations.profiles[aim.beneficiary]);
+    })) throw invalidSave();
   }
   world.history.wars = {};
   const revision = world.diplomacy.revision;

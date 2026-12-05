@@ -334,7 +334,7 @@ self.onmessage = ({ data: command }) => {
       const result = command.type === 'revolution-accord' ? settleRevolutionAccord(world, command.action) :
         executeWorldOrder(world, world.military.playerCountryId, {
           type: ['alliance', 'improve', 'war', 'guarantee', 'access', 'dynasty', 'join-war', 'congress'].includes(command.action) ? command.action : null,
-          target: command.countryId, warId: command.warId, clauses: command.clauses,
+          target: command.countryId, warId: command.warId, summit: command.summit, clauses: command.clauses, opponent: command.opponent, aim: command.aim,
         });
       if (!result.error && command.type !== 'revolution-accord') recordTurningPoint(world, result.title, result.detail);
       if (result.territory?.length) {

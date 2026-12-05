@@ -53,10 +53,25 @@ function census(snapshot) {
         research: snapshot.development.nations[id]?.completed }];
     }));
   const pairs = Object.values(snapshot.relations.pairs);
+  const settlements = snapshot.relations.settlements ?? [];
+  for (const row of settlements) {
+    assert.ok(row.endedAt >= row.since && row.endedAt <= snapshot.time.timestamp);
+    assert.ok(row.clauses.every(clause => clause.from !== clause.to &&
+      Object.hasOwn(countries, clause.from) && Object.hasOwn(snapshot.nationals, clause.to)));
+  }
+  const owners = Object.fromEntries(snapshot.territory.map(area => [area.id, area.ownerId]));
+  const changed = Object.entries(owners).filter(([id, owner]) => owner !== openingOwners[id]);
+  const signed = settlements.filter(row => row.clauses.length);
+  const terms = Object.create(null);
+  for (const row of signed) for (const clause of row.clauses) terms[clause.kind] = (terms[clause.kind] ?? 0) + 1;
   return { date: new Date(snapshot.time.timestamp).toISOString(), countries, openWars: pairs.filter(row => row.war).map(row => row.war),
-    counts: snapshot.relations.counts, history: snapshot.history.events };
+    counts: snapshot.relations.counts, history: snapshot.history.events,
+    settlementSummary: { count: settlements.length, white: settlements.length - signed.length,
+      purposesAttained: settlements.filter(row => row.goals[row.attacker]?.fulfilled).length, terms, changed },
+  };
 }
 
+const openingOwners = Object.fromEntries(worker.snapshot().territory.map(area => [area.id, area.ownerId]));
 worker.command({ type: 'strategy-ai-mode', mode: ai }, 'strategy-result');
 worker.command({ type: 'set-speed', speed: 2400 });
 worker.command({ type: 'toggle-pause' });
@@ -92,6 +107,6 @@ await writeFile(out, JSON.stringify({ ai, seed, control, observed: values.nation
   hours: (worker.time.timestamp - opening) / HOUR_MS, seconds: (performance.now() - started) / 1000,
   batchP95ms: batches[Math.floor(batches.length * .95)], maxSaveBytes,
   snapshotSha256: sha256(JSON.stringify(save)), years, outcome: save.campaign.outcome,
-  timeline: pick(save.governance?.timeline), aiTotals: save.governance?.totals,
+  timeline: pick(save.governance?.timeline), settlements: save.relations.settlements, aiTotals: save.governance?.totals,
 }, null, 2) + '\n');
 console.log(ai, seed, control, years.length, 'yearly samples');

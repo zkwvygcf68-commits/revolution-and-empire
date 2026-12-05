@@ -1,3 +1,5 @@
+import { bilateral } from './relations.js';
+import { recordTreatyBattle } from './war-aims.js';
 import { aiControls, issueAiOrder, localPresentation } from './governance.js';
 import { besiegedFort, fieldReadiness, initializeLandArmy, landArmyStats, landArmyView, landDay, loseArmyStores, progressSiege, readinessSpeed, recordLandLoss, spendBattleSupplies, sustainLandArmy } from './landforces.js';
 import { areAllied, areHostile } from './relations.js';
@@ -482,6 +484,7 @@ function finishBattle(world, battle, winner, reason) {
       }
     }
   }
+  recordTreatyBattle(world, battle);
   if ((!battle.countries || battle.countries.includes(world.military.playerCountryId)) && localPresentation(world) && world.governance?.mode !== 'delegated') world.time.paused = true;
 }
 
@@ -724,6 +727,8 @@ function planNationalArmy(world, army) {
   }
   const capacity = army.soldiers * army.morale / 75 * (.85 + supply / 450) * fieldReadiness(world, army);
   const adjacent = military.neighbors.get(army.provinceId);
+  const aims = [...military.hostilities.get(army.countryId)].map(id =>
+    bilateral(world, army.countryId, id)?.war?.aims?.[army.countryId]?.provinceId).filter(Boolean);
   const coalitionAllies = [...military.troops.values()].filter(unit =>
     aiControls(world, unit.countryId, 'operations') && areAllied(military, army.countryId, unit.countryId) &&
     unit.soldiers && !unit.embarked && unit !== army);
@@ -739,7 +744,7 @@ function planNationalArmy(world, army) {
       .reduce((sum, unit) => sum + unit.soldiers * unit.morale / 75, 0);
     if (enemy && capacity + presentStrength * .82 < hostile * (own ? .78 : .82)) return [];
     const terrain = military.provinces.get(edge.to).terrain;
-    const score = (enemy ? own ? 75 : 46 : 0) + (edge.to === army.objectiveId ? 15 : 0) -
+    const score = (enemy ? own ? 75 : 46 : 0) + (edge.to === army.objectiveId ? 15 : 0) + (aims.includes(edge.to) ? 18 : 0) -
       edge.distanceKm * .12 - hostile * .0018 - (['山地', '高地'].includes(terrain) ? 9 : 0);
     return [{ target: edge.to, score }];
   });

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { loadArtifact, openWorker } from './support/worker-harness.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -78,7 +79,7 @@ test('phone landscape keeps the country and suspended date after save, reload, a
     await button('書き出す').click();
     const data = JSON.parse(await readFile(await (await download).path(), 'utf8'));
     assert.equal(data.scenarioId, 'grand-gb');
-    assert.equal(data.version, 15);
+    assert.equal(data.version, 16);
     assert.equal(data.time.paused, true);
     assert.deepEqual(errors, []);
   } finally {
@@ -461,4 +462,69 @@ test('portrait fiscal panel previews and applies a funding change and displays f
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
+});
+
+test('phone portrait selects a war aim and displays the conference voting factors', async () => {
+  const { page, errors } = await open({ width: 390, height: 844 }, true);
+  try {
+    await page.goto(url + '?scenario=grand&nation=gb');
+    await page.getByRole('button', { name: '作戦を立てる', exact: true }).click();
+    await page.locator('[data-dock-tab="diplomacy-tab"]').click();
+    await page.locator('#diplomacy-country').selectOption('fr');
+    await page.getByLabel('宣戦目的').selectOption({ label: '通商権' });
+    const confirmation = new Promise(resolve => {
+      page.once('dialog', async dialog => {
+        const text = dialog.message();
+        await dialog.accept();
+        resolve(text);
+      });
+    });
+    await page.getByRole('button', { name: '宣戦布告', exact: true }).click();
+    assert.match(await confirmation, /通商権/);
+    await page.waitForFunction(() => document.querySelector('#war-aim-summary').textContent.includes('通商権'));
+    await page.locator('#congress-panel summary').click();
+    assert.match(await page.locator('#congress-aims').textContent(), /通商権/);
+    await page.getByRole('button', { name: '署名を確認', exact: true }).click();
+    await page.waitForFunction(() => document.querySelector('#congress-votes').textContent.includes('貢献'));
+    assert.equal(await page.locator('#congress-sign').isDisabled(), true);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+
+test('phone portrait confirms territorial peace and shows its signed treaty', async () => {
+  const worker = await openWorker(await loadArtifact(), { mode: 'grand-gb' });
+  const declared = worker.command({ type: 'world-diplomatic-order', action: 'war', countryId: 'fr' }, 'world-diplomatic-result');
+  assert.ok(declared.result.title);
+  const save = worker.snapshot();
+  save.territory.find(row => row.id === 'rouen').controllerId = 'gb';
+  save.nationals.fr.fatigue = 100;
+  const { page, errors } = await open({ width: 390, height: 844 }, true);
+  try {
+    await page.goto(url + '?scenario=grand&nation=gb');
+    await page.evaluate(record => localStorage.setItem('revolution-and-empire:save:grand-gb', JSON.stringify(record)), save);
+    await page.reload();
+    await page.getByRole('button', { name: '保存から再開', exact: true }).click();
+    await page.locator('[data-dock-tab="diplomacy-tab"]').click();
+    await page.locator('#diplomacy-country').selectOption('fr');
+    await page.locator('#treaty-province').selectOption('rouen');
+    const confirmation = new Promise(resolve => {
+      page.once('dialog', async dialog => {
+        const text = dialog.message();
+        await dialog.accept();
+        resolve(text);
+      });
+    });
+    await page.getByRole('button', { name: '講和を提案', exact: true }).click();
+    assert.match(await confirmation, /割譲.*ルーアン/);
+    await page.waitForFunction(() => document.querySelector('#treaty-feedback').textContent.includes('個別講和'));
+    await page.locator('#world-diplomacy > summary').click();
+    await page.locator('#world-treaties > summary').click();
+    assert.match(await page.locator('#world-treaty-list').textContent(), /割譲.*ルーアン/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
 });

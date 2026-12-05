@@ -1,3 +1,5 @@
+import { availableWarAims } from './relations.js';
+import { previewCongress } from './congress.js';
 import { notifyCampaign } from './quality.js';
 import { bilateral } from './relations.js';
 import { executeWorldOrder } from './world-orders.js';
@@ -301,9 +303,23 @@ export function previewTreaty(world, { countryId, indemnity, provinceId }) {
   const error = activeFightWith(world, countryId) ? '相手国の部隊と会戦中です。'
     : indemnity > nation.treasury ? '相手国の国庫では賠償を支払えません。'
     : indemnity < 0 && -indemnity > world.economy.account.treasury ? '自国の国庫では賠償を支払えません。' : '';
+  const player = world.military.playerCountryId;
+  const pair = bilateral(world, player, countryId);
+  if (pair?.war && !error) {
+    const clauses = [];
+    if (indemnity) clauses.push({ kind: 'indemnity', from: indemnity > 0 ? countryId : player,
+      to: indemnity > 0 ? player : countryId, amount: Math.abs(indemnity) });
+    if (term) clauses.push({ kind: 'cession', from: term.direction === 'gain' ? countryId : player,
+      to: term.direction === 'gain' ? player : countryId, provinceId: term.id });
+    const settlement = { warId: pair.war.id, opponent: countryId, clauses };
+    const quote = previewCongress(world, player, settlement);
+    const counterparty = quote.approvals?.find(row => row.id === countryId);
+    return { countryId, indemnity, term, willingness: counterparty?.pressure, demand: counterparty?.required,
+      taxChange, domestic, accepted: quote.accepted ?? false, error: quote.error ?? '', assessment: counterparty, settlement };
+  }
   return { countryId, indemnity, term, willingness, demand, territory, exhaustion, fiscal, influence, taxChange, domestic,
     accepted: !error && (willingness >= demand ||
-      (!indemnity && !term && bilateral(world, world.military.playerCountryId, countryId)?.war?.offer)), error };
+      (!indemnity && !term && bilateral(world, world.military.playerCountryId, countryId)?.war?.offer === true)), error };
 }
 
 export function concludeTreaty(world, command) {
@@ -314,12 +330,8 @@ export function concludeTreaty(world, command) {
   const nation = diplomacy.nations.get(quote.countryId);
   const player = military.playerCountryId;
   if (world.relations) {
-    const result = executeWorldOrder(world, player, { type: 'peace', target: nation.id,
-      indemnity: quote.indemnity, provinceId: quote.term?.id });
-    if (!result.error) {
-      if (quote.term) refreshConstructionSites(world);
-      applyTreatyUnrest(world, { ...quote.domestic, title: result.title });
-    }
+    const result = executeWorldOrder(world, player, { type: 'congress', ...quote.settlement });
+    if (result.territory?.length) refreshConstructionSites(world);
     return result;
   }
   const before = coalitionMembers(diplomacy).length;
@@ -369,9 +381,12 @@ export function diplomacyView(world) {
   const countries = [...diplomacy.nations.values()].map(nation => {
     const readiness = attitude(world, nation, facts);
     const relation = bilateral(world, world.military.playerCountryId, nation.id);
-    const peaceOffer = relation?.war?.offer ? { countryId: nation.id, indemnity: 0, provinceId: null } : nation.budget?.offer;
+    const storedOffer = relation?.war?.offer;
+    const peaceOffer = storedOffer === true ? { countryId: nation.id, indemnity: 0, provinceId: null } : nation.budget?.offer;
     return {
       id: nation.id, name: nation.name, atWar: nation.atWar, relation,
+      warAims: world.relations && !nation.atWar ? availableWarAims(world, world.military.playerCountryId, nation.id) : [],
+      structuredOffer: typeof storedOffer === 'object' ? storedOffer : null,
       truceDays: Math.max(0, nation.truceUntil - diplomacy.day),
       fatigue: nation.fatigue, losses: nation.lastLosses, lastAid: nation.lastAid,
       motive: nation.profile.motive, ...participation(world, nation, facts, members.length),

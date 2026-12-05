@@ -198,7 +198,7 @@ test('v5 save retains the player ledger and the new format retains pending event
   const migrated = await open('gb', v5);
   assert.ok(migrated.ready.restored);
   assert.equal(migrated.ready.economy.account.treasury, 543210);
-  assert.equal(migrated.snapshot().version, 15);
+  assert.equal(migrated.snapshot().version, 16);
 
   const start = await open('fr');
   const save = start.snapshot();

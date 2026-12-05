@@ -1,3 +1,4 @@
+import { recordTreatyNavalLoss } from './war-aims.js';
 import { fiscalReadiness } from './finance.js';
 import { developmentEffect } from './development.js';
 import { HOUR_MS } from './world.js';
@@ -196,6 +197,7 @@ export function resolveFleetEngagement(world, zone, forces, opponents) {
   if (power.some(amount => amount <= 0)) return null;
   const damage = power.map((own, i) => Math.round(navalClamp(3 + 12 * power[1 - i] / (own + power[1 - i]), 4, 14)));
   const losses = sides.map((side, i) => damageSquadron(world, side[0], damage[i]));
+  recordTreatyNavalLoss(world, a, b, losses);
   for (const side of sides) {
     const fleet = side[0];
     if (fleet.integrity < 59 || fleet.navalMorale < 47) fleet.navalRest = world.time.timestamp + oceanDay * 8;

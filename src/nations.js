@@ -1,3 +1,4 @@
+import { treatyRecruitmentRoom } from './war-aims.js';
 import { fiscalInterest, fiscalPercent, mergeFiscalObligations, publicFinanceProfile, seedPublicFinance, settlePublicFinance } from './finance.js';
 import { governedBorrowingCeiling, noteWorldTimeline } from './governance.js';
 import { campaignUpkeepFactor } from './quality.js';
@@ -445,7 +446,7 @@ export function transferNationalTrade(world, seller, buyer, good, units, cost) {
 
 export function mobilizeNationalArmy(world, id, amount) {
   const account = nationalAccount(world, id);
-  const troops = Math.min(amount, account.civilianWorkers, Math.floor(account.equipment / .3), Math.floor(account.treasury / 2));
+  const troops = Math.min(amount, treatyRecruitmentRoom(world, id), account.civilianWorkers, Math.floor(account.equipment / .3), Math.floor(account.treasury / 2));
   if (!troops) return 0;
   account.civilianPopulation -= troops;
   account.civilianWorkers -= troops;
