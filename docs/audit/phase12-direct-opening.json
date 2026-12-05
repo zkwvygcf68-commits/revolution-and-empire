@@ -1,0 +1,315 @@
+{
+  "seed": 1790,
+  "workerSha256": "25787f7ac0c461d3a24d8e8dbdd2de0177191b9f2d52cf3e209618fa9d2441e9",
+  "elapsedSeconds": 139.207353443,
+  "observations": [
+    {
+      "ai": "historical",
+      "actor": "fr",
+      "date": "1789-04-01T00:00:00.000Z",
+      "pauses": 0,
+      "seat": "paris",
+      "population": 280577,
+      "treasury": 0,
+      "civilWar": false,
+      "government": "stable",
+      "warsStarted": 6,
+      "movements": {
+        "paris-basin": "demands",
+        "north": "quiet",
+        "west": "quiet",
+        "east": "quiet",
+        "south": "quiet"
+      }
+    },
+    {
+      "ai": "historical",
+      "actor": "gb",
+      "date": "1789-04-01T00:00:00.000Z",
+      "pauses": 0,
+      "seat": "london",
+      "population": 97224,
+      "treasury": 316389,
+      "civilWar": false,
+      "government": "stable",
+      "warsStarted": 6,
+      "movements": {
+        "capital": "quiet",
+        "local-1": "quiet",
+        "local-2": "quiet"
+      }
+    },
+    {
+      "ai": "historical",
+      "actor": "es",
+      "date": "1789-04-01T00:00:00.000Z",
+      "pauses": 0,
+      "seat": "madrid",
+      "population": 105220,
+      "treasury": 213917,
+      "civilWar": false,
+      "government": "stable",
+      "warsStarted": 6,
+      "movements": {
+        "capital": "quiet",
+        "local-1": "quiet",
+        "local-2": "quiet"
+      }
+    },
+    {
+      "ai": "historical",
+      "actor": "at",
+      "date": "1789-04-01T00:00:00.000Z",
+      "pauses": 0,
+      "seat": "vienna",
+      "population": 230500,
+      "treasury": 277862,
+      "civilWar": false,
+      "government": "stable",
+      "warsStarted": 6,
+      "movements": {
+        "capital": "quiet",
+        "local-1": "quiet",
+        "local-2": "quiet",
+        "local-3": "quiet",
+        "local-4": "quiet"
+      }
+    },
+    {
+      "ai": "historical",
+      "actor": "pr",
+      "date": "1789-04-01T00:00:00.000Z",
+      "pauses": 0,
+      "seat": "berlin",
+      "population": 56120,
+      "treasury": 150874,
+      "civilWar": false,
+      "government": "stable",
+      "warsStarted": 6,
+      "movements": {
+        "capital": "quiet",
+        "local-1": "quiet"
+      }
+    },
+    {
+      "ai": "historical",
+      "actor": "ru",
+      "date": "1789-04-01T00:00:00.000Z",
+      "pauses": 0,
+      "seat": "st-petersburg",
+      "population": 330708,
+      "treasury": 219571,
+      "civilWar": false,
+      "government": "stable",
+      "warsStarted": 6,
+      "movements": {
+        "capital": "quiet",
+        "local-1": "quiet",
+        "local-2": "quiet"
+      }
+    },
+    {
+      "ai": "historical",
+      "actor": "pt",
+      "date": "1789-04-01T00:00:00.000Z",
+      "pauses": 0,
+      "seat": "lisbon",
+      "population": 30081,
+      "treasury": 47562,
+      "civilWar": false,
+      "government": "stable",
+      "warsStarted": 6,
+      "movements": {
+        "capital": "quiet",
+        "local-1": "quiet"
+      }
+    },
+    {
+      "ai": "historical",
+      "actor": "nl",
+      "date": "1789-04-01T00:00:00.000Z",
+      "pauses": 0,
+      "seat": "amsterdam",
+      "population": 20054,
+      "treasury": 154217,
+      "civilWar": false,
+      "government": "stable",
+      "warsStarted": 6,
+      "movements": {
+        "capital": "quiet"
+      }
+    },
+    {
+      "ai": "historical",
+      "actor": "pl",
+      "date": "1789-04-01T00:00:00.000Z",
+      "pauses": 0,
+      "seat": "warsaw",
+      "population": 87192,
+      "treasury": 0,
+      "civilWar": false,
+      "government": "stable",
+      "warsStarted": 6,
+      "movements": {
+        "capital": "quiet",
+        "local-1": "quiet",
+        "local-2": "quiet",
+        "local-3": "quiet"
+      }
+    },
+    {
+      "ai": "adaptive",
+      "actor": "fr",
+      "date": "1789-04-01T00:00:00.000Z",
+      "pauses": 0,
+      "seat": "paris",
+      "population": 280577,
+      "treasury": 0,
+      "civilWar": false,
+      "government": "stable",
+      "warsStarted": 6,
+      "movements": {
+        "paris-basin": "demands",
+        "north": "quiet",
+        "west": "quiet",
+        "east": "quiet",
+        "south": "quiet"
+      }
+    },
+    {
+      "ai": "adaptive",
+      "actor": "gb",
+      "date": "1789-04-01T00:00:00.000Z",
+      "pauses": 0,
+      "seat": "london",
+      "population": 97224,
+      "treasury": 316389,
+      "civilWar": false,
+      "government": "stable",
+      "warsStarted": 6,
+      "movements": {
+        "capital": "quiet",
+        "local-1": "quiet",
+        "local-2": "quiet"
+      }
+    },
+    {
+      "ai": "adaptive",
+      "actor": "es",
+      "date": "1789-04-01T00:00:00.000Z",
+      "pauses": 0,
+      "seat": "madrid",
+      "population": 105220,
+      "treasury": 213917,
+      "civilWar": false,
+      "government": "stable",
+      "warsStarted": 6,
+      "movements": {
+        "capital": "quiet",
+        "local-1": "quiet",
+        "local-2": "quiet"
+      }
+    },
+    {
+      "ai": "adaptive",
+      "actor": "at",
+      "date": "1789-04-01T00:00:00.000Z",
+      "pauses": 0,
+      "seat": "vienna",
+      "population": 230500,
+      "treasury": 277862,
+      "civilWar": false,
+      "government": "stable",
+      "warsStarted": 6,
+      "movements": {
+        "capital": "quiet",
+        "local-1": "quiet",
+        "local-2": "quiet",
+        "local-3": "quiet",
+        "local-4": "quiet"
+      }
+    },
+    {
+      "ai": "adaptive",
+      "actor": "pr",
+      "date": "1789-04-01T00:00:00.000Z",
+      "pauses": 0,
+      "seat": "berlin",
+      "population": 56120,
+      "treasury": 150874,
+      "civilWar": false,
+      "government": "stable",
+      "warsStarted": 6,
+      "movements": {
+        "capital": "quiet",
+        "local-1": "quiet"
+      }
+    },
+    {
+      "ai": "adaptive",
+      "actor": "ru",
+      "date": "1789-04-01T00:00:00.000Z",
+      "pauses": 0,
+      "seat": "st-petersburg",
+      "population": 330708,
+      "treasury": 219571,
+      "civilWar": false,
+      "government": "stable",
+      "warsStarted": 6,
+      "movements": {
+        "capital": "quiet",
+        "local-1": "quiet",
+        "local-2": "quiet"
+      }
+    },
+    {
+      "ai": "adaptive",
+      "actor": "pt",
+      "date": "1789-04-01T00:00:00.000Z",
+      "pauses": 0,
+      "seat": "lisbon",
+      "population": 30081,
+      "treasury": 47562,
+      "civilWar": false,
+      "government": "stable",
+      "warsStarted": 6,
+      "movements": {
+        "capital": "quiet",
+        "local-1": "quiet"
+      }
+    },
+    {
+      "ai": "adaptive",
+      "actor": "nl",
+      "date": "1789-04-01T00:00:00.000Z",
+      "pauses": 0,
+      "seat": "amsterdam",
+      "population": 20054,
+      "treasury": 154217,
+      "civilWar": false,
+      "government": "stable",
+      "warsStarted": 6,
+      "movements": {
+        "capital": "quiet"
+      }
+    },
+    {
+      "ai": "adaptive",
+      "actor": "pl",
+      "date": "1789-04-01T00:00:00.000Z",
+      "pauses": 0,
+      "seat": "warsaw",
+      "population": 87192,
+      "treasury": 0,
+      "civilWar": false,
+      "government": "stable",
+      "warsStarted": 6,
+      "movements": {
+        "capital": "quiet",
+        "local-1": "quiet",
+        "local-2": "quiet",
+        "local-3": "quiet"
+      }
+    }
+  ]
+}

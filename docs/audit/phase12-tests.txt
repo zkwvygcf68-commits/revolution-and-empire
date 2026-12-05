@@ -1,0 +1,105 @@
+# Phase 11の固定コミット
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs
+
+✔ tests/phase1.test.mjs (60745.686113ms)
+✔ tests/phase10.test.mjs (31853.225828ms)
+✔ tests/phase11.test.mjs (13553.378065ms)
+✔ tests/phase2.test.mjs (44474.261894ms)
+✔ tests/phase3.test.mjs (74318.146632ms)
+✔ tests/phase4.test.mjs (28300.843674ms)
+✔ tests/phase5.test.mjs (9074.654259ms)
+✔ tests/phase6.test.mjs (15422.148043ms)
+✔ tests/phase7.test.mjs (30317.43644ms)
+✔ tests/phase8.test.mjs (12275.921172ms)
+✔ tests/phase9.test.mjs (17423.874276ms)
+✔ tests/regression.test.mjs (8304.676553ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 346169.462777
+
+# Phase 12の回帰・対照試験
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs
+
+✔ tests/phase1.test.mjs (44214.091643ms)
+✔ tests/phase10.test.mjs (27598.40726ms)
+✔ tests/phase11.test.mjs (10163.888701ms)
+✔ tests/phase12.test.mjs (15292.417325ms)
+✔ tests/phase2.test.mjs (24802.887665ms)
+✔ tests/phase3.test.mjs (33914.511325ms)
+✔ tests/phase4.test.mjs (20797.665555ms)
+✔ tests/phase5.test.mjs (17099.602686ms)
+✔ tests/phase6.test.mjs (12898.038913ms)
+✔ tests/phase7.test.mjs (22306.914059ms)
+✔ tests/phase8.test.mjs (6139.279758ms)
+✔ tests/phase9.test.mjs (11063.413497ms)
+✔ tests/regression.test.mjs (6337.497235ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 252657.806171
+✔ 任命で恩賞や軍功が作られず、史実の年月が来ても実績なしで統領にならない (2383.034159ms)
+✔ 会戦中に実際に指揮したボナパルトだけが会戦の記録と軍功を得る (4444.698601ms)
+✔ 戦功・現役軍・政府・議会の基盤で統領と帝政を選べ、首都喪失後は保留案も失効する (3858.939592ms)
+✔ 突然の高い不満は即時蜂起にならず、要求への譲歩が政治運動を後退させる (1907.671209ms)
+✔ 自治・勢力参加・仲介が領土、税、国内政権と外交に異なる結果を残す (3424.386632ms)
+✔ 政府は首都を保持したまま戦闘能力を失った反乱軍から支配を回復できる (1000.731716ms)
+✔ Phase 11の任命済みセーブは軍功を捏造せず、人物と現行データを引き継ぐ (1781.671174ms)
+✔ 通常プレイでも第三国AIが同じ政治運動に反応し、国家を観察する操作では世界が変わらない (12479.659802ms)
+✔ 旧公開版で成立した無軍の帝政を同じ条件で再現すると現行版は成立しない (1399.885367ms)
+✔ 共有WorkerでAIが実効支配を再検証して歴史上の宣戦を行う (2591.547375ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35285.847052
+
+# Chromiumの操作試験
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (5398.538044ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (4607.337365ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (3823.364344ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (5484.412653ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (7578.302759ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (10800.930884ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (5787.604963ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (5106.204129ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (4628.961586ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (4200.572273ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (10981.435166ms)
+✔ a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate (7912.785964ms)
+✔ portrait tutorial, difficulty, statistics and automatic saves use the live worker (7882.72192ms)
+✔ portrait saves independent slots and validates exports before importing (8211.407816ms)
+✔ portrait can find an army, inspect a route and issue a movement order (3730.737687ms)
+✔ portrait spectator can browse a nation and take control without resetting the campaign (7682.361487ms)
+✔ portrait partial delegation submits only the configured fields and returns to direct control (4899.222683ms)
+✔ portrait fiscal panel previews and applies a funding change and displays fiscal statistics (5725.915218ms)
+✔ phone portrait selects a war aim and displays the conference voting factors (6140.360288ms)
+✔ phone portrait confirms territorial peace and shows its signed treaty (11705.367954ms)
+✔ phone portrait explains why Bonaparte cannot take power and shows the current movement (9606.127791ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 142277.474387

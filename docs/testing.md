@@ -19,3 +19,9 @@
 
 - `npm run test:phase11` は宣戦目的、継戦・白紙講和・目的に沿う割譲、合同会議での戦争の分離、政体・通商・軍備条項とセーブを検証します。旧公開ビルドからの移行は `git show 10d3c3a:index.html > /tmp/phase10-public.html` の後、`PHASE10_ARTIFACT=/tmp/phase10-public.html node tests/phase11.test.mjs` で確認できます。
 - `npm run audit:phase11 -- --ai historical --seed 1790 --out /tmp/phase11-historical-1790.json` は公開Workerを全期間動かし、従来の年度別記録に加え、全講和条約、白紙講和、宣戦側の目的達成、恒久的な所有権の移動を集計します。軍事占領は毎年の占領数に含め、割譲・解放とは区別します。
+
+## Phase 12
+
+- `PHASE11_ARTIFACT=/tmp/phase11-public.html node tests/phase12.test.mjs`。旧公開版との対照、軍功の帰属、政変の成立・失効、政治運動、内戦の合意、第三国AI、観戦の決定性を検証します。旧公開版のHTMLは `git show 50b52a8:index.html > /tmp/phase11-public.html` で取得します。
+- `npm run audit:phase12 -- --ai historical --seed 1790 --out /tmp/phase12-historical-1790.json`。既存の長期監査に軍歴、内戦の開始・終局、軍事政変の条件検証を加えました。
+- `node tests/phase12/opening.mjs /tmp/phase12-direct-opening.json`。9か国を両AIモードで90日間、通常プレイとして起動します。
