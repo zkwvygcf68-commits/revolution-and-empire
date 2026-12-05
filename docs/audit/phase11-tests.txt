@@ -1,0 +1,93 @@
+# 回帰と機能試験
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs
+
+✔ tests/phase1.test.mjs (78182.798345ms)
+✔ tests/phase10.test.mjs (25162.078813ms)
+✔ tests/phase11.test.mjs (6339.375501ms)
+✔ tests/phase2.test.mjs (29971.400837ms)
+✔ tests/phase3.test.mjs (53151.569762ms)
+✔ tests/phase4.test.mjs (15846.544759ms)
+✔ tests/phase5.test.mjs (17676.915485ms)
+✔ tests/phase6.test.mjs (35398.581712ms)
+✔ tests/phase7.test.mjs (37691.645004ms)
+✔ tests/phase8.test.mjs (14534.7805ms)
+✔ tests/phase9.test.mjs (37447.946963ms)
+✔ tests/regression.test.mjs (21513.265441ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 373011.717315
+✔ 宣戦目的は対象国・国境から検証し、国ごとに保存する (1378.973943ms)
+✔ AIは占領した戦争目的を割譲させ、条約と資源仕訳を記録する (1679.464992ms)
+✔ 白紙講和は膠着と継戦負担が重なると選ばれ、開戦直後には成立しない (2139.130623ms)
+✔ 合同会議は同盟国の独立した交戦を終結し、無関係な戦争を維持する (1280.307642ms)
+✔ 政体・通商・軍備条項を実際の政治、輸入価格、動員上限へ反映する (1666.208485ms)
+✔ v15で進行中だった戦争は日付、当事国、資金・領土を維持してv16へ移行する (1313.923096ms)
+✔ AIは週次更新で目的に沿う条約を締結し、直接操作中は同じ条件を打診する (7619.058012ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17102.616652
+
+> revolution-and-empire@0.0.0 test:diagnostics
+> node tests/phase0/diagnostics.test.mjs
+
+✔ P0-1: different countries inherit identical civilian population and productive labor (373.086471ms)
+✔ P0-1/P0-5: occupation leaves British tax unchanged and does not gate elections or survival (323.854582ms)
+✔ P0-2: state contains one complete economy and a player-relative opponent registry (111.649553ms)
+✔ P0-2: imports debit currency and credit goods but the foreign seller has no inventory ledger (885.783685ms)
+✔ P0-3: grand campaigns load neither national events nor Napoleon succession paths (396.47476ms)
+✔ P0-4: enemy fatigue alone reaches defense, peace, and 100 without casualties or occupation (17832.534211ms)
+✔ phase report matches the externally supplied observations (68.222734ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20004.273498
+
+# Chromium
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (5293.541821ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (4137.946363ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (3640.016262ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (5101.037637ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (9821.192653ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (8931.410916ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (7049.687914ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (6219.172298ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (4382.093401ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (5126.408573ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (7489.094807ms)
+✔ a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate (6021.092071ms)
+✔ portrait tutorial, difficulty, statistics and automatic saves use the live worker (7812.469256ms)
+✔ portrait saves independent slots and validates exports before importing (9459.556043ms)
+✔ portrait can find an army, inspect a route and issue a movement order (6218.691453ms)
+✔ portrait spectator can browse a nation and take control without resetting the campaign (8974.872172ms)
+✔ portrait partial delegation submits only the configured fields and returns to direct control (7627.882367ms)
+✔ portrait fiscal panel previews and applies a funding change and displays fiscal statistics (6072.014867ms)
+✔ phone portrait selects a war aim and displays the conference voting factors (5720.28802ms)
+✔ phone portrait confirms territorial peace and shows its signed treaty (14087.075628ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 139545.02034

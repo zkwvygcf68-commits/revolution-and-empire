@@ -14,3 +14,8 @@
 - `node tests/phase10/opening.mjs docs/audit/phase10-opening.json` は2つのAIと2つのシードで開始90日の国庫、債務、食料・政府を記録します。
 - `npm run audit:phase10 -- --ai historical --seed 1790 --out /tmp/phase10-historical-1790.json` は既存の公開Worker実行基盤を使って全27年を検証します。v15では未払いの繰り越しと外国の債権元本も年度末に照合します。
 - `git show c2a989c:index.html > /tmp/phase9-public.html` と `node tests/phase10/migrate.mjs /tmp/phase9-public.html` で、旧公開物が作ったv14セーブを実際に再開します。
+
+## Phase 11
+
+- `npm run test:phase11` は宣戦目的、継戦・白紙講和・目的に沿う割譲、合同会議での戦争の分離、政体・通商・軍備条項とセーブを検証します。旧公開ビルドからの移行は `git show 10d3c3a:index.html > /tmp/phase10-public.html` の後、`PHASE10_ARTIFACT=/tmp/phase10-public.html node tests/phase11.test.mjs` で確認できます。
+- `npm run audit:phase11 -- --ai historical --seed 1790 --out /tmp/phase11-historical-1790.json` は公開Workerを全期間動かし、従来の年度別記録に加え、全講和条約、白紙講和、宣戦側の目的達成、恒久的な所有権の移動を集計します。軍事占領は毎年の占領数に含め、割譲・解放とは区別します。
