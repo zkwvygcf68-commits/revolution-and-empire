@@ -6,6 +6,7 @@ import { HOUR_MS } from './world.js';
 import { mobilizeNationalArmy, nationalAccount } from './nations.js';
 import { cabinetModifier, isMonarchy } from './institutions.js';
 import { concludeCongress, congressView } from './congress.js';
+import { describeTerritory } from './statehood.js';
 
 const relationDay = 24 * HOUR_MS;
 export const worldDay = time => Math.floor(time / relationDay);
@@ -105,7 +106,15 @@ export function worldCountryName(world, country) {
 export function worldRelationsView(world) {
   if (!world.relations) return undefined;
   const { pairs, events, counts, seed } = world.relations;
-  return { wars: Object.values(pairs).filter(pair => pair.war).map(pair => ({ countries: pair.countries, ...pair.war })),
+  const statehood = world.governance?.shared && world.statehood ? {
+    chronicle: world.statehood.chronicle.slice(-12),
+    templates: world.statehoodRules.filter(row => !['union','republic','dynasty','colonial'].includes(row.path) &&
+      Date.parse(row.from) <= world.time.timestamp && !world.statehood.transformations[row.id]),
+    provinces: world.territory.filter(row => row.ownerId === world.military.playerCountryId).map(row => ({
+      id: row.id, controlled: row.controllerId === row.ownerId, status: describeTerritory(world, row),
+    })),
+  } : undefined;
+  return { statehood, wars: Object.values(pairs).filter(pair => pair.war).map(pair => ({ countries: pair.countries, ...pair.war })),
     alliances: Object.values(pairs).filter(pair => pair.alliance).map(pair => pair.countries),
     agreements: Object.values(pairs).filter(pair => pair.access?.length || pair.guarantees?.length || pair.dynasty || pair.protector || pair.privilegedTrade?.until > world.time.timestamp)
       .map(({ countries, access, guarantees, dynasty, protector, privilegedTrade }) => ({ countries, access, guarantees, dynasty, protector, privilegedTrade })),

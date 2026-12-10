@@ -30,7 +30,7 @@ export function developmentEffect(world, id, key) {
   return world.developmentEffects?.[id]?.[key] ?? 0;
 }
 
-function refreshDevelopmentEffects(world, id) {
+export function refreshDevelopmentEffects(world, id) {
   const effects = {};
   for (const key of Object.keys(world.development.nations[id].completed)) {
     for (const [effect, amount] of Object.entries(world.developmentRules.get(key).effects)) {

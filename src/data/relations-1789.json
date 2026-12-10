@@ -20,6 +20,15 @@
     "dk":{"aggression":0.35,"caution":0.76,"ambition":0.35,"maritime":0.72,"trade":0.74,"discipline":0.68,"reform":0.46,"counterrevolution":0.62,"dynasty":0.68,"balance":0.77},
     "ht":{"aggression":0.44,"caution":0.77,"ambition":0.25,"maritime":0.62,"trade":0.75,"discipline":0.7,"reform":0.83,"counterrevolution":0.15,"dynasty":0.14,"balance":0.6}
   },
+  "reorganizations": [
+    {"id":"batavian","name":"バタヴィア共和国","origin":"nl","capital":"amsterdam","provinces":["amsterdam"],"from":"1794-01-01","regime":"republic","sponsor":"fr","path":"republic"},
+    {"id":"cisalpine","name":"チザルピーナ共和国","origin":"at","capital":"milan","provinces":["milan"],"from":"1795-01-01","regime":"republic","sponsor":"fr","path":"dependency"},
+    {"id":"rhine","name":"ライン同盟","origin":"hre","capital":"cologne","provinces":["cologne","kassel","stuttgart"],"from":"1803-01-01","regime":"constitutional","sponsor":"fr","path":"dependency"},
+    {"id":"warsaw","name":"ワルシャワ公国","origin":"pl","capital":"warsaw","provinces":["warsaw","poznan"],"from":"1805-01-01","regime":"constitutional","sponsor":"fr"},
+    {"id":"naples-dynasty","name":"ナポリ王位の交代","origin":"nap","capital":"naples","provinces":["naples"],"from":"1805-01-01","regime":"constitutional","sponsor":"fr","path":"dynasty","dynasty":"ボナパルト家"},
+    {"id":"mexico","name":"メキシコ独立政府","origin":"es","capital":"veracruz","provinces":["veracruz","campeche","merida","tampico","oaxaca","tabasco"],"from":"1808-01-01","regime":"republic","colony":"new-spain","path":"colonial"},
+    {"id":"netherlands-union","name":"ネーデルラント連合王国","origin":"nl","capital":"amsterdam","provinces":["amsterdam","brussels"],"from":"1810-01-01","regime":"constitutional","path":"union"}
+  ],
   "priorities": [
     {"countries":["ru","ot"],"aggressor":"ru","opinion":-63,"earliest":"1789-01-01","pressure":27,"aim":"territory","motive":"黒海北岸とドナウの安全"},
     {"countries":["se","ru"],"aggressor":"se","opinion":-49,"earliest":"1789-01-01","pressure":20,"aim":"territory","motive":"バルト海とフィンランドの国境"},

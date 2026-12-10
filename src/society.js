@@ -12,6 +12,7 @@ import { HOUR_MS } from './world.js';
 import { economyView, fundPublicPolicy, warTaxFactor } from './economy.js';
 import { demobilizeLandArmy } from './landforces.js';
 import { raiseRebelArmy } from './military.js';
+import { createSuccessorCountry } from './statehood.js';
 
 const SOCIAL_DAY = HOUR_MS * 24;
 const socialDay = timestamp => Math.floor(timestamp / SOCIAL_DAY);
@@ -261,7 +262,11 @@ export function settleRevolutionAccord(world, action) {
   const nation = world.nations.states[id];
   const revolution = world.nations.states[enemy];
   const changed = quote.terms.areas;
-  if (action === 'independence') {
+  if (action === 'independence' && world.governance?.shared) {
+    const seat = changed.find(area => area.id === revolution.government.seat)?.id ?? changed[0].id;
+    createSuccessorCountry(world, { origin: world.statehood.foundations[id]?.origin ?? id, name: worldCountryName(world, id) + '革命共和国',
+      capital: seat, provinces: changed.map(row => row.id), regime: revolution.regime, faction: enemy });
+  } else if (action === 'independence') {
     for (const area of changed) {
       shiftProvincePopulation(world, area.id, id, enemy);
       for (const site of world.economy.industries.values()) if (site.provinceId === area.id) site.countryId = enemy;
@@ -526,7 +531,7 @@ export function recordSocialDraft(world, amount, { voluntary = false } = {}) {
     }
   }
   for (const { pop, previous } of available) {
-    const impact = (pop.drafted - previous) / pop.initial * society.types.get(pop.id).levy;
+    const impact = (pop.drafted - previous) / Math.max(1, pop.initial) * society.types.get(pop.id).levy;
     pop.anger = boundedUnrest(pop.anger + 42 * impact);
   }
   for (const region of society.regions.values()) {

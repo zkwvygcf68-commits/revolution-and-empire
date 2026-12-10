@@ -87,7 +87,7 @@ export function landArmyView(world, army) {
   };
 }
 
-function writeLogisticsTotal(world, country, good, event, amount) {
+export function writeLogisticsTotal(world, country, good, event, amount) {
   if (!amount) return;
   const totals = world.land.totals[country] ??= {};
   const item = totals[good] ??= {};

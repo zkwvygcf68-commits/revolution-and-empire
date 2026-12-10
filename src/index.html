@@ -115,6 +115,7 @@
                 <div><dt>ステート</dt><dd id="detail-state"></dd></div>
                 <div><dt>所有国</dt><dd id="detail-owner"></dd></div>
                 <div><dt id="detail-control-label">支配国</dt><dd id="detail-controller"></dd></div>
+                <div id="detail-sovereignty-row" hidden><dt>統治区分</dt><dd id="detail-sovereignty"></dd></div>
                 <div><dt>地形</dt><dd id="detail-terrain"></dd></div>
               </dl>
               <div id="state-provinces" class="connection-section" hidden><h3>ステート内のプロヴィンス</h3><div class="connections" id="state-links"></div></div>
@@ -489,6 +490,22 @@
             <button type="button" class="path-button" data-world-order="dynasty">王朝協定</button>
           </div>
           <p class="society-meta" id="treaty-agreements" hidden></p>
+          <details class="strategy-journal" id="statehood-panel" hidden>
+            <summary>国家再編・領土統治</summary>
+            <div class="build-controls">
+              <label>再編の種類<select id="statehood-action">
+                <option value="capital">首都移転</option><option value="autonomy">地方自治</option>
+                <option value="charter">国家の独立</option><option value="protectorate">保護国の設立</option>
+                <option value="union">同盟国との統合</option>
+              </select></label>
+              <label id="statehood-target-label">対象の州<select id="statehood-target"></select></label>
+              <label id="statehood-template-label" hidden>国家構想<select id="statehood-template"></select></label>
+            </div>
+            <button type="button" class="path-button" id="statehood-preview">条件と費用を確認</button>
+            <button type="button" class="path-button" id="statehood-confirm" disabled>再編を確定</button>
+            <p id="statehood-feedback" class="society-meta" role="status"></p>
+            <ul class="society-events" id="statehood-chronicle"></ul>
+          </details>
           <details class="strategy-journal" id="congress-panel" hidden>
             <summary>多国間講和・防衛参戦</summary>
             <label>戦争<select id="congress-war"></select></label>

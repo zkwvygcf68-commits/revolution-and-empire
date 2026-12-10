@@ -32,6 +32,7 @@ const workerCode = [
   await inlineModule('quality.js'),
   await inlineModule('finance.js'),
   await inlineModule('nations.js'),
+  await inlineModule('statehood.js'),
   await inlineModule('population.js'),
   await inlineModule('landforces.js'),
   await inlineModule('operations.js'),

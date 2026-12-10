@@ -48,6 +48,13 @@ export function createDiplomacyPanel(initial, send) {
   const aimInput = byId('war-aim');
   const clauseInput = byId('congress-clause');
   const congressStatus = byId('congress-status');
+  const statehoodAction = byId('statehood-action');
+  const statehoodTarget = byId('statehood-target');
+  const statehoodTemplate = byId('statehood-template');
+  const statehoodConfirm = byId('statehood-confirm');
+  const statehoodFeedback = byId('statehood-feedback');
+  let statehoodRequest = 0;
+  let statehoodQuote = null;
 
   for (const country of state.countries) countryInput.add(new Option(country.name, country.id));
   countryInput.value = state.members[0] ?? state.countries[0].id;
@@ -189,6 +196,8 @@ export function createDiplomacyPanel(initial, send) {
   function describeClause(clause) {
     const names = countryName(clause.from) + ' → ' + countryName(clause.to);
     if (clause.kind === 'indemnity') return `賠償 ${count(clause.amount)}（${names}）`;
+    if (clause.kind === 'charter') return '新国家の設立 ' + (clause.templateName ??
+      worldState?.statehood?.templates.find(row => row.id === clause.template)?.name ?? provinceNames.get(clause.provinceId) ?? '') + '（' + names + '）';
     if (clause.kind === 'cession' || clause.kind === 'release') {
       return (clause.kind === 'cession' ? '割譲 ' : '解放 ') + provinceNames.get(clause.provinceId) + '（' + names + '）';
     }
@@ -227,6 +236,15 @@ export function createDiplomacyPanel(initial, send) {
     const candidates = [];
     for (const area of group.territory) {
       candidates.push({ kind: 'cession', from: area.ownerId, to: area.controllerId, provinceId: area.id });
+      if (worldState?.statehood && area.controllerId === state.player) {
+        candidates.push({ kind: 'charter', from: area.ownerId, to: area.controllerId, provinceId: area.id });
+        for (const row of worldState.statehood.templates) {
+          if (row.capital !== area.id || !row.provinces.every(id => group.territory.some(piece =>
+            piece.id === id && piece.ownerId === area.ownerId && piece.controllerId === area.controllerId))) continue;
+          candidates.push({ kind: 'charter', from: area.ownerId, to: area.controllerId, provinceId: area.id,
+            template: row.id, templateName: row.name });
+        }
+      }
       if (area.origin !== area.ownerId && !group.camps.flat().includes(area.origin)) {
         candidates.push({ kind: 'release', from: area.ownerId, to: area.origin, provinceId: area.id });
       }
@@ -332,6 +350,55 @@ export function createDiplomacyPanel(initial, send) {
     }));
   }
 
+  function populateChoices(select, rows) {
+    const key = rows.map(row => row.id).join('|');
+    if (select.dataset.key === key) return;
+    const previous = select.value;
+    select.replaceChildren(...rows.map(row => new Option(row.name, row.id)));
+    if (rows.some(row => row.id === previous)) select.value = previous;
+    select.dataset.key = key;
+  }
+
+  function showStatehood() {
+    const view = worldState?.statehood;
+    byId('statehood-panel').hidden = !view;
+    if (!view) return;
+    const union = statehoodAction.value === 'union';
+    const owned = view.provinces.filter(row => row.controlled);
+    const selectedTemplate = statehoodTemplate.value;
+    const charter = ['charter','protectorate'].includes(statehoodAction.value);
+    byId('statehood-template-label').hidden = !charter;
+    populateChoices(statehoodTemplate, [{ id: '', name: '選択した州から設立' }, ...view.templates.filter(row =>
+      row.provinces.every(province => owned.some(area => area.id === province)))]);
+    byId('statehood-target-label').hidden = charter && Boolean(selectedTemplate);
+    populateChoices(statehoodTarget, union ? state.countries.filter(row => row.relation?.alliance) :
+      owned.map(row => ({ id: row.id, name: provinceNames.get(row.id) })));
+    statehoodConfirm.disabled = !statehoodQuote || time.ended;
+    byId('statehood-chronicle').replaceChildren(...view.chronicle.slice(-6).reverse().map(event => {
+      const line = document.createElement('li');
+      line.textContent = event.detail;
+      return line;
+    }));
+  }
+
+  function sendStatehood(type) {
+    statehoodRequest = ++sequence;
+    const action = statehoodAction.value;
+    send({ type, requestId: statehoodRequest, action, provinceId: statehoodTarget.value,
+      target: action === 'union' ? statehoodTarget.value : undefined,
+      template: ['charter','protectorate'].includes(action) ? statehoodTemplate.value : undefined });
+  }
+  for (const input of [statehoodAction, statehoodTarget, statehoodTemplate]) input.addEventListener('change', () => {
+    statehoodRequest = 0;
+    statehoodQuote = null;
+    statehoodFeedback.textContent = '';
+    showStatehood();
+  });
+  byId('statehood-preview').addEventListener('click', () => sendStatehood('statehood-preview'));
+  statehoodConfirm.addEventListener('click', () => {
+    if (statehoodQuote && window.confirm('表示された条件で国家再編を実施しますか？')) sendStatehood('statehood-order');
+  });
+
   function refreshQuote() {
     if (pending) return;
     refreshTerritoryTerms();
@@ -400,15 +467,24 @@ export function createDiplomacyPanel(initial, send) {
       send({ type: 'pause' });
       showDiplomacy();
       showWorldRelations();
+      showStatehood();
       renderConference();
       refreshQuote();
     },
     update(message) {
       state = message.diplomacy ?? state;
       worldState = message.worldRelations ?? worldState;
+      for (const row of message.countries ?? []) names.set(row.id, row.short);
+      populateChoices(countryInput, state.countries);
       time = message.time ?? time;
       economy = message.economy ?? economy;
       if (message.armies) engagements = battleContacts(message.armies);
+      if (message.type === 'statehood-result' && message.requestId === statehoodRequest) {
+        statehoodQuote = message.preview && !message.result.error ? message.result : null;
+        statehoodFeedback.textContent = message.result.error ?? (message.preview ?
+          '行政費 ' + count(message.result.cost) + 'リーヴル' : message.result.title);
+        showStatehood();
+      }
       if (message.type === 'congress-preview' && message.requestId === congressPending) {
         congressPending = 0;
         congressQuote = message.result;
@@ -431,6 +507,7 @@ export function createDiplomacyPanel(initial, send) {
       if (message.diplomacy) showDiplomacy();
       if (message.worldRelations) {
         showWorldRelations();
+        showStatehood();
         renderConference();
       }
       if (message.type === 'treaty-preview' && message.requestId === previewId && !pending && country().atWar) {

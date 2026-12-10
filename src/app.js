@@ -256,12 +256,16 @@ function mountMap({ definitions, territory: territoryRows, armies, depots, gener
   }
 
   function updateController(id) {
-    const { ownerId, controllerId } = territory.get(id);
+    const { ownerId, controllerId, sovereignty } = territory.get(id);
     const owner = countries.get(ownerId);
     byId('detail-owner').textContent = owner.name;
     byId('detail-color').style.background = owner.land;
     byId('detail-control-label').textContent = ownerId === controllerId ? '支配国' : '占領国';
     byId('detail-controller').textContent = countries.get(controllerId).name;
+    byId('detail-sovereignty-row').hidden = !sovereignty;
+    byId('detail-sovereignty').textContent = ({ sovereign: '主権領土', integrating: '統合中', integrated: '統合済み',
+      occupied: '軍事占領地', disputed: '係争地', autonomous: '自治領', colony: '植民地',
+      subject: '属国', sphere: '勢力圏', satellite: '衛星国', protectorate: '保護国' })[sovereignty] ?? '';
   }
 
   fold.addEventListener('click', () => setExpanded(fold.getAttribute('aria-expanded') !== 'true'));
@@ -275,6 +279,12 @@ function mountMap({ definitions, territory: territoryRows, armies, depots, gener
   });
   return function updateMap(message) {
     let ownershipChanged = false;
+    for (const country of message.countries ?? []) {
+      const old = countries.get(country.id);
+      if (!old) countries.set(country.id, country);
+      else Object.assign(old, country);
+    }
+    for (const row of message.worldRelations?.statehood?.provinces ?? []) territory.get(row.id).sovereignty = row.status;
     const player = actor;
     const countryName = message.politics?.countryName;
     const renamed = countryName && player.name !== countryName;
@@ -289,7 +299,7 @@ function mountMap({ definitions, territory: territoryRows, armies, depots, gener
     }
     if (ownershipChanged) refreshProvincePickers();
     if (ownershipChanged || renamed) map.refreshOwnership();
-    if ((message.territory?.length || renamed) && detailPanel.dataset.mode === 'province') updateController(selectedId);
+    if ((message.territory?.length || renamed || message.worldRelations?.statehood) && detailPanel.dataset.mode === 'province') updateController(selectedId);
     if (message.armies) mapArmies = message.armies;
     military.update(message);
   };
@@ -420,6 +430,10 @@ async function start() {
       constructionPanel?.update(data);
       formationPanel?.update(data);
       diplomacyPanel?.update(data);
+    } else if (data.type === 'statehood-result' || data.type === 'territory-update') {
+      updateMap?.(data);
+      diplomacyPanel?.update(data);
+      economyPanel?.update(data);
     } else if (data.type === 'treaty-preview' || data.type === 'congress-preview') {
       diplomacyPanel?.update(data);
     } else if (data.type === 'formation-preview' || data.type === 'operation-preview') {
@@ -436,7 +450,6 @@ async function start() {
       formationPanel?.update(data);
     }
     fiscalPanel?.update(data);
-    if (data.type === 'territory-update') updateMap?.(data);
     worldPanel?.update(data);
     politicsPanel?.update(data);
     strategyPanel?.update(data);

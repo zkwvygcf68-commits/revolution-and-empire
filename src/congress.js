@@ -1,6 +1,7 @@
 import { aimFulfilled, assessTreatySide, regimeWarTerms, warProvinceValue } from './war-aims.js';
 import { withNationalContext } from './national-contexts.js';
 import { mergeFiscalObligations } from './finance.js';
+import { createSuccessorCountry, retireStatehoodCountry, transferSovereignProvince } from './statehood.js';
 import { HOUR_MS } from './world.js';
 import { bilateral, bilateralBattle, clearBilateralMarches, settleWarPair, synchronizeRelations, worldCountryName, worldDecision } from './relations.js';
 import { nationalAccount } from './nations.js';
@@ -127,6 +128,7 @@ function aggregateTerms(world, group, clauses) {
   const money = new Map();
   const regimes = new Map();
   const annexed = new Map();
+  const charters = [];
   const subjects = new Map();
   const security = [];
   const used = new Set();
@@ -141,7 +143,7 @@ function aggregateTerms(world, group, clauses) {
   for (const clause of clauses) {
     if (!clause || !countries.has(clause.from) || clause.from === clause.to) return reject('条項の当事国が無効です。');
     const { kind, from, to, provinceId, amount } = clause;
-    const key = [kind, from, to, provinceId].join(':');
+    const key = [kind, from, to, provinceId, clause.template].join(':');
     if (used.has(key)) return reject('同じ条項を重複指定できません。');
     used.add(key);
     const target = world.nations.states[to];
@@ -153,6 +155,26 @@ function aggregateTerms(world, group, clauses) {
       money.set(to, (money.get(to) ?? 0) + amount);
       score[from] += Math.ceil(amount / 1800);
       score[to] -= Math.ceil(amount / 2400);
+    } else if (kind === 'charter') {
+      const template = clause.template && world.statehoodRules.find(row => row.id === clause.template);
+      if (!world.governance?.shared || (clause.template && (!template || ['union','republic','dynasty','colonial'].includes(template.path) || Date.parse(template.from) > world.time.timestamp ||
+          world.statehood.transformations[template.id] || charters.some(row => row.template?.id === template.id)))) {
+        return reject('この国家構想は現在選べません。');
+      }
+      const ids = template?.provinces ?? [provinceId];
+      const capital = template?.capital ?? provinceId;
+      const occupied = ids.map(id => world.military.territory.get(id));
+      const remaining = world.territory.filter(area => area.ownerId === from && !ids.includes(area.id));
+      if (!occupied.every(area => area?.ownerId === from && area.controllerId === to && !holdings.has(area.id)) ||
+          (!remaining.length && [...world.military.hostilities.get(from)].some(id => !opposed(from, id)))) {
+        return reject('新国家の設立には指定州の占領と、政府を解体する場合は他戦争の終結が必要です。');
+      }
+      for (const area of occupied) {
+        nominate(area, to);
+        holdings.get(area.id).charter = true;
+      }
+      score[from] += 11;
+      charters.push({ from, to, ids, capital, template });
     } else if (kind === 'cession' || kind === 'release') {
       const area = world.military.territory.get(provinceId);
       if (!area || area.ownerId !== from || !opposed(from, area.controllerId) || holdings.has(area.id) ||
@@ -213,7 +235,7 @@ function aggregateTerms(world, group, clauses) {
     return reject('同じ領土に競合する条項があります。');
   }
   if (security.some(term => annexed.has(term.from) || annexed.has(term.to))) return reject('併合される国は安全保障条項に署名できません。');
-  return { score, holdings, money, annexed, subjects, regimes, security };
+  return { score, holdings, money, annexed, subjects, regimes, security, charters };
 }
 
 export function previewCongress(world, actor, { warId, opponent, summit, clauses = [] }, evaluation) {
@@ -273,7 +295,13 @@ export function concludeCongress(world, actor, order) {
     transfers.indemnityIn = (transfers.indemnityIn ?? 0) + Math.max(0, balance);
     transfers.indemnityOut = (transfers.indemnityOut ?? 0) + Math.max(0, -balance);
   }
-  for (const [id, { area, from, to }] of terms.holdings) {
+  for (const [id, { area, from, to, charter }] of terms.holdings) {
+    if (charter) continue;
+    if (world.governance?.shared) {
+      transferSovereignProvince(world, area, from, to, terms.annexed.has(from) ? 'annex' : 'cession');
+      changed.set(id, area);
+      continue;
+    }
     cedeCongressProvince(world, area, from, to);
     const update = world.nations.states[to].government;
     if (update.status === 'annexed') {
@@ -295,6 +323,13 @@ export function concludeCongress(world, actor, order) {
     settleWarPair(world, pair, (order.clauses ?? []).filter(term =>
       term.kind !== 'release' || pair.countries.includes(releaseSignatories.get(term.provinceId))));
   }
+  for (const { from, to, ids, capital, template } of terms.charters) {
+    const origin = template?.origin ?? world.statehood.foundations[from]?.origin ?? from;
+    createSuccessorCountry(world, { origin, name: template?.name ?? world.military.provinces.get(capital).name + '新政府',
+      capital, provinces: ids, regime: template?.regime ?? 'constitutional', sponsor: to,
+      status: 'satellite', template: template?.id });
+    for (const id of ids) changed.set(id, world.military.territory.get(id));
+  }
   for (const { kind, from, to, ceiling } of terms.security) {
     const pair = bilateral(world, from, to);
     const nation = world.nations.states[from];
@@ -314,6 +349,8 @@ export function concludeCongress(world, actor, order) {
   for (const [id, to] of terms.subjects) {
     bilateral(world, id, to).protector = to;
     world.nations.states[id].government.protector = to;
+    world.nations.states[id].government.dependency = (order.clauses ?? []).find(row =>
+      row.from === id && row.to === to && ['sphere','subject'].includes(row.kind)).kind === 'subject' ? 'protectorate' : 'sphere';
   }
   for (const [id, regime] of terms.regimes) {
     const nation = world.nations.states[id];
@@ -324,6 +361,10 @@ export function concludeCongress(world, actor, order) {
     nation.government.legitimacy = Math.max(49, nation.government.legitimacy);
   }
   for (const [id, winner] of terms.annexed) {
+    if (world.governance?.shared) {
+      retireStatehoodCountry(world, id, winner, 'annex');
+      continue;
+    }
     const held = nationalAccount(world, id);
     const receiver = nationalAccount(world, winner);
     const loser = world.nations.states[id], victor = world.nations.states[winner];
@@ -379,7 +420,7 @@ export function concludeCongress(world, actor, order) {
   synchronizeRelations(world);
   const clauses = order.clauses ?? [];
   const description = clauses.map(row => {
-    const label = ({ cession: '割譲', release: '解放', indemnity: '賠償', regime: '政体変更', restore: '王政復古',
+    const label = ({ cession: '割譲', release: '解放', charter: '新国家の設立', indemnity: '賠償', regime: '政体変更', restore: '王政復古',
       subject: '保護国化', annex: '併合', sphere: '勢力圏', succession: '王朝協定', renounce: '独立承認',
       guarantee: '独立保障', 'arms-limit': '軍備制限', commerce: '通商権' })[row.kind];
     const value = row.provinceId ? ' ' + world.military.provinces.get(row.provinceId).name :

@@ -29,7 +29,9 @@ function institutionalDissent(world, country) {
       const group = world.industryRules.occupations[index].group;
       const row = counts[group] ??= { people: 0, dissent: 0 };
       row.people += pop.size;
+      const integration = world.statehood?.territories[area.id];
       row.dissent += pop.size * (pressures + (area.controllerId === country ? 0 : 22) +
+        (integration?.until > world.time.timestamp ? 8 : 0) +
         institutionalUnrest(world, country, group));
     }
   }

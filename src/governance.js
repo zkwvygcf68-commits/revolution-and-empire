@@ -8,14 +8,15 @@ export const governanceDomains = {
   politics: ['constitutional-reform', 'institution', 'social-policy', 'history-choice', 'revolution-accord', 'colonial-policy'],
   army: ['raise', 'reinforce', 'fiscal-demobilize'], operations: ['move', 'field-retreat', 'land-operation'],
   navy: ['yard'], navalOperations: ['fleet-mission'],
-  diplomacy: ['war', 'join-war', 'peace', 'congress', 'alliance', 'guarantee', 'access', 'dynasty', 'improve'],
+  diplomacy: ['war', 'join-war', 'peace', 'congress', 'alliance', 'guarantee', 'access', 'dynasty', 'improve', 'statehood'],
 };
 const governanceModes = ['direct', 'partial', 'delegated', 'spectator'];
 const highImpact = ['war', 'join-war', 'cession', 'regime', 'borrowing'];
 const dayHours = 24 * HOUR_MS;
 const orderDomains = Object.fromEntries(Object.entries(governanceDomains).flatMap(([domain, types]) => types.map(type => [type, domain])));
 const worldTimelineKinds = new Set(['war', 'peace', 'congress', 'civil-war-start', 'battle', 'naval-battle', 'colonial-independence',
-  'historical-choice', 'revolution', 'bankruptcy', 'constitutional-reform', 'development', 'law', 'election', 'fiscal-recovery', 'debt-accord', 'national-strategy', 'grain-aid', 'colonial-policy', 'field-operation']);
+  'historical-choice', 'revolution', 'bankruptcy', 'constitutional-reform', 'development', 'law', 'election', 'fiscal-recovery', 'debt-accord', 'national-strategy', 'grain-aid', 'colonial-policy', 'field-operation',
+  'state-founded', 'state-dissolved', 'state-restored', 'capital-changed', 'autonomy-granted', 'state-reorganized', 'dynasty-changed']);
 
 export function initializeGovernance(world, actor) {
   if (!world.nations) return;
@@ -41,7 +42,7 @@ export function noteWorldTimeline(world, event) {
   const governance = world.governance;
   if (!governance?.shared || !worldTimelineKinds.has(event.kind)) return;
   governance.timeline.push(event);
-  if (['war', 'peace', 'congress', 'historical-choice', 'revolution', 'colonial-independence'].includes(event.kind)) {
+  if (['war', 'peace', 'congress', 'historical-choice', 'revolution', 'colonial-independence', 'state-founded', 'state-dissolved', 'state-restored'].includes(event.kind)) {
     governance.highlights.push(event);
   }
 }
@@ -75,8 +76,9 @@ function approvalKind(order) {
   if (order.type === 'history-choice' && order.rivals?.length) return 'war';
   if ((order.type === 'debt-policy' && order.limit >= 30000) ||
       (order.type === 'fiscal-debt' && ['domestic', 'foreign', 'notes'].includes(order.action) && order.amount >= 30000)) return 'borrowing';
-  if (order.type === 'peace' && order.provinceId || order.type === 'congress' &&
-    order.clauses?.some(row => ['cession', 'annex', 'release'].includes(row.kind))) return 'cession';
+  if (order.type === 'statehood' && ['charter','union','protectorate'].includes(order.action) ||
+    order.type === 'peace' && order.provinceId || order.type === 'congress' &&
+    order.clauses?.some(row => ['cession', 'annex', 'release', 'charter'].includes(row.kind))) return 'cession';
   if (order.type === 'congress' && order.clauses?.some(row => ['restore', 'regime', 'succession', 'subject', 'sphere'].includes(row.kind))) return 'regime';
   return null;
 }
@@ -208,7 +210,7 @@ const playerCommandDomains = {
   'trade-order': 'trade', 'naval-war': 'diplomacy', 'strategy-development': 'technology',
   'strategy-advisor': 'politics', 'strategy-focus': 'politics', 'strategy-event': 'politics',
   'political-path': 'politics', 'political-bill': 'politics', 'institution-order': 'politics',
-  'world-diplomatic-order': 'diplomacy', 'revolution-accord': 'politics', 'conclude-treaty': 'diplomacy',
+  'world-diplomatic-order': 'diplomacy', 'statehood-order': 'diplomacy', 'revolution-accord': 'politics', 'conclude-treaty': 'diplomacy',
   'land-operation': 'operations', 'issue-formation': 'army', 'construction-priority': 'construction',
   'start-construction': 'construction', 'issue-levy': 'army', 'social-policy': 'politics',
   'issue-march': 'operations', 'retreat-army': 'operations', 'assign-general': 'army',

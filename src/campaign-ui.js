@@ -18,7 +18,8 @@ export async function campaignLaunch() {
   const nation = url.searchParams.get('nation');
   const handoff = url.searchParams.get('takeover') === '1';
   const control = url.searchParams.get('control') === 'spectator' ? 'spectator' : undefined;
-  const playable = nation && /^[a-z]{2,3}$/.test(nation);
+  const playable = nation && (/^[a-z]{2,3}$/.test(nation) ||
+    /^state-[1-9]\d*$/.test(nation) && (handoff || url.searchParams.get('resume') === '1'));
   const mode = scenario === 'grand' ? 'grand-' + (control ? 'fr' : playable || handoff ? nation : 'fr')
     : ['1789', 'republic', 'directory'].includes(scenario) ? scenario : '1792';
   let records = new Map();

@@ -17,7 +17,7 @@ const session = await openWorker(current, { mode, save: legacy });
 assert.ok(session.ready.restored, session.ready.restoreError);
 const migrated = session.snapshot();
 assert.equal(legacy.version, 12);
-assert.equal(migrated.version, 19);
+assert.equal(migrated.version, 20);
 const preserved = ['time', 'economy', 'territory', 'population', 'military', 'development', 'history'];
 for (const field of preserved) assert.deepEqual(migrated[field], legacy[field]);
 assert.equal(migrated.quality.statistics.daily.at(-1).at, legacy.time.timestamp);

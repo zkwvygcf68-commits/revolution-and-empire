@@ -79,7 +79,7 @@ test('phone landscape keeps the country and suspended date after save, reload, a
     await button('書き出す').click();
     const data = JSON.parse(await readFile(await (await download).path(), 'utf8'));
     assert.equal(data.scenarioId, 'grand-gb');
-    assert.equal(data.version, 19);
+    assert.equal(data.version, 20);
     assert.equal(data.time.paused, true);
     assert.deepEqual(errors, []);
   } finally {
@@ -189,6 +189,31 @@ test('phone portrait previews logistics before ordering a frontline defence', as
     assert.match(await page.locator('#operation-estimate').textContent(), /維持費の見込/);
     await page.locator('#operation-launch').tap();
     await page.waitForFunction(() => document.getElementById('operation-status').textContent.includes('進軍中'));
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test('phone portrait can charter a province and observe the new sovereign country', async () => {
+  const { page, errors } = await open({ width: 390, height: 844 }, true);
+  try {
+    await page.goto(url + '?scenario=grand&nation=fr');
+    await page.locator('#campaign-start').tap();
+    await page.locator('[data-dock-tab="diplomacy-tab"]').tap();
+    await page.locator('#statehood-panel summary').tap();
+    await page.locator('#statehood-action').selectOption('charter');
+    await page.locator('#statehood-target').selectOption('lyon');
+    await page.locator('#statehood-preview').tap();
+    await page.waitForFunction(() => document.getElementById('statehood-feedback').textContent.includes('14,500'));
+    page.once('dialog', dialog => dialog.accept());
+    await page.locator('#statehood-confirm').tap();
+    await page.waitForFunction(() => document.getElementById('statehood-feedback').textContent.includes('リヨン自治国'));
+    assert.match(await page.locator('#statehood-chronicle').textContent(), /リヨン自治国が成立/);
+    await page.locator('#open-world').tap();
+    await page.locator('#world-country').selectOption('state-1');
+    await page.waitForFunction(() => document.getElementById('world-country-heading').textContent === 'リヨン自治国');
+    assert.match(await page.locator('#world-overview').textContent(), /政府所在地.*リヨン/);
     assert.deepEqual(errors, []);
   } finally {
     await page.close();

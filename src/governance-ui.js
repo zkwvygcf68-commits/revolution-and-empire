@@ -128,6 +128,7 @@ export function mountWorldPanel(initial, send, navigate) {
     const rows = [
       ['政体', regimeLabels[nation.regime] ?? nation.regime], ['政府', statusLabels[nation.government.status] ?? nation.government.status],
       ['政府所在地', provinceName(nation.government.seat)], ['政権勢力', factions?.join('・') || '—'],
+      ...(nation.government.dynasty ? [['王朝', nation.government.dynasty]] : []),
       ['民間人口', showWorldNumber(nation.population)], ['国庫', showWorldNumber(nation.account.treasury)],
       ['日次収支', showWorldNumber(nation.budget?.net)], ['信用', showWorldNumber(nation.credit)],
       ['国家債務', showWorldNumber(nation.fiscal?.debt)], ['累積未払い', showWorldNumber(nation.fiscal?.arrears)],

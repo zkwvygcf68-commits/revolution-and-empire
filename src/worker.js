@@ -1,4 +1,5 @@
 import { fiscalOrderQuote, publicFinanceView } from './finance.js';
+import { describeTerritory, quoteStatehood, restoreStatehoodIdentities } from './statehood.js';
 import { configureGovernance, governanceCommandDomain, aiControls, resolveAiApproval, takeWorldCountry } from './governance.js';
 import { enableNationalContexts, switchWorldActor, forNationalContexts } from './national-contexts.js';
 import { worldObservation } from './observation.js';
@@ -50,6 +51,14 @@ function provinceName(id) {
   return world.military.provinces.get(id)?.name;
 }
 
+function territorialViews(rows) {
+  return world.statehood ? rows.map(area => ({ ...area, sovereignty: describeTerritory(world, area) })) : rows;
+}
+
+function liveCountryDefinitions() {
+  return world.statehood?.chronicle.length ? world.definitions.countries : undefined;
+}
+
 function recordBattles() {
   for (const battle of world.military.battles.values()) {
     if (battle.endedAt !== world.time.timestamp) continue;
@@ -85,6 +94,7 @@ function scheduleTick() {
     const revision = world.society.revision;
     const economyRevision = world.economy.revision;
     const diplomacyRevision = world.diplomacy.revision;
+    const statehoodRevision = world.statehood?.chronicle.length;
     const changed = new Map();
     let building = false;
     let depotsChanged = false;
@@ -173,7 +183,9 @@ function scheduleTick() {
     const alertCount = world.quality.nextAlert;
     const quality = sentAlerts === alertCount ? undefined : qualityView(world);
     sentAlerts = alertCount;
-    self.postMessage({ type: 'tick', quality, ...militaryState(), territory, society, construction, diplomacy, campaign: campaignView(world), politics: politicsView(world), strategy: strategyView(world), worldRelations: worldRelationsView(world), maritime: maritimeView(world),
+    self.postMessage({ type: 'tick', quality, ...militaryState(), territory: territorialViews(territory),
+      countries: territory.length || statehoodRevision !== world.statehood?.chronicle.length ? liveCountryDefinitions() : undefined,
+      society, construction, diplomacy, campaign: campaignView(world), politics: politicsView(world), strategy: strategyView(world), worldRelations: worldRelationsView(world), maritime: maritimeView(world),
       depots: depotsChanged ? world.military.depots : undefined, economy: economyView(world), formation: formationView(world) });
     scheduleTick();
   }, TICK_MS * batch / world.time.speed);
@@ -193,6 +205,21 @@ self.onmessage = ({ data: command }) => {
     return;
   }
   switch (command.type) {
+    case 'statehood-preview':
+    case 'statehood-order': {
+      const preview = command.type === 'statehood-preview';
+      const result = preview ? quoteStatehood(world, world.military.playerCountryId, command) :
+        executeWorldOrder(world, world.military.playerCountryId, { ...command, type: 'statehood' });
+      if (result.territory?.length && !preview) {
+        updateGovernments(world);
+        updateIndustryControl(world, result.territory);
+        invalidateSeaControl(world);
+      }
+      self.postMessage({ type: 'statehood-result', requestId: command.requestId, preview, result,
+        territory: preview ? [] : territorialViews(result.territory ?? []), countries: liveCountryDefinitions(),
+        worldRelations: worldRelationsView(world), diplomacy: diplomacyView(world), economy: economyView(world) });
+      return;
+    }
     case 'governance-state':
     case 'governance-observe':
       if (command.type === 'governance-observe' && world.nations?.states[command.country]) observerId = command.country;
@@ -212,7 +239,7 @@ self.onmessage = ({ data: command }) => {
         invalidateSeaControl(world);
       }
       self.postMessage({ type: 'governance-result', result, view: worldObservation(world, observerId) });
-      if (result.territory?.length) self.postMessage({ type: 'territory-update', territory: result.territory });
+      if (result.territory?.length) self.postMessage({ type: 'territory-update', territory: territorialViews(result.territory), countries: liveCountryDefinitions() });
       return;
     }
     case 'governance-takeover': {
@@ -283,7 +310,7 @@ self.onmessage = ({ data: command }) => {
         invalidateSeaControl(world);
       }
       self.postMessage({ type: 'maritime-result', requestId: command.requestId, result, ...militaryState(),
-        territory: result.territory, society: result.territory ? societyView(world) : undefined,
+        territory: territorialViews(result.territory ?? []), countries: result.territory?.length ? liveCountryDefinitions() : undefined, society: result.territory ? societyView(world) : undefined,
         construction: result.territory ? constructionView(world) : undefined, worldRelations: worldRelationsView(world),
         maritime: maritimeView(world), diplomacy: diplomacyView(world), depots: world.military.depots,
         economy: economyView(world), campaign: campaignView(world) });
@@ -335,7 +362,7 @@ self.onmessage = ({ data: command }) => {
         invalidateSeaControl(world);
       }
       self.postMessage({ type: 'world-diplomatic-result', requestId: command.requestId, result, ...militaryState(),
-        territory: result.territory, economy: economyView(world), diplomacy: diplomacyView(world), maritime: maritimeView(world),
+        territory: territorialViews(result.territory ?? []), countries: result.territory?.length ? liveCountryDefinitions() : undefined, economy: economyView(world), diplomacy: diplomacyView(world), maritime: maritimeView(world),
         society: societyView(world), politics: politicsView(world), construction: constructionView(world),
         worldRelations: worldRelationsView(world), campaign: campaignView(world), depots: world.military.depots });
       return;
@@ -355,7 +382,7 @@ self.onmessage = ({ data: command }) => {
         resolveCampaign(world);
       }
       self.postMessage({ type: 'treaty-result', requestId: command.requestId,
-        result, territory: result.territory, ...militaryState(), economy: economyView(world),
+        result, territory: territorialViews(result.territory ?? []), countries: result.territory?.length ? liveCountryDefinitions() : undefined, ...militaryState(), economy: economyView(world),
         diplomacy: diplomacyView(world), society: societyView(world), formation: formationView(world),
         construction: constructionView(world), campaign: campaignView(world), politics: politicsView(world), strategy: strategyView(world), worldRelations: worldRelationsView(world), maritime: maritimeView(world) });
       if (time.paused) clearTimeout(nextTick);
@@ -468,7 +495,7 @@ self.onmessage = ({ data: command }) => {
         resolveCampaign(world);
       }
       self.postMessage({ type: 'military-result', requestId: command.requestId, error: result.error,
-        territory: result.territory, ...militaryState(), society: controlChanged ? societyView(world) : undefined,
+        territory: territorialViews(result.territory ?? []), countries: result.territory?.length ? liveCountryDefinitions() : undefined, ...militaryState(), society: controlChanged ? societyView(world) : undefined,
         construction: controlChanged ? constructionView(world) : undefined,
         economy: controlChanged ? economyView(world) : undefined,
         diplomacy: controlChanged ? diplomacyView(world) : undefined, campaign: campaignView(world), politics: politicsView(world), strategy: strategyView(world) });
@@ -515,7 +542,10 @@ function restoreSession(definitions, mode, seed, save) {
   const candidate = createCampaign(definitions, save?.governance?.shared ? `grand-${save.governance.anchor}` : mode, seed);
   if (save?.governance?.shared) {
     enableNationalContexts(candidate);
+    if (save.version >= 20) restoreStatehoodIdentities(candidate, save.statehood);
     if (save.governance.actor !== save.governance.anchor) switchWorldActor(candidate, save.governance.actor);
+  } else if (candidate.statehood && save?.version >= 20) {
+    restoreStatehoodIdentities(candidate, save.statehood);
   }
   restoreSave(candidate, save);
   return candidate;
@@ -577,7 +607,7 @@ async function boot({ mode, save, seed, control, observe }) {
     const { definitions, territory } = world;
     const openingEconomy = economyView(world);
     recordQualityStatistics(world, openingEconomy);
-    self.postMessage({ type: 'ready', quality: qualityView(world), definitions, territory, ...militaryState(),
+    self.postMessage({ type: 'ready', quality: qualityView(world), definitions, territory: territorialViews(territory), ...militaryState(),
       governance: worldObservation(world, observerId), depots: world.military.depots, economy: openingEconomy, society: societyView(world),
       construction: constructionView(world), formation: formationView(world), diplomacy: diplomacyView(world),
       campaign: campaignView(world), politics: politicsView(world), strategy: strategyView(world), worldRelations: worldRelationsView(world), maritime: maritimeView(world), restored: Boolean(save && !restoreError), restoreError });

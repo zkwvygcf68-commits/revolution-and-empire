@@ -8,6 +8,7 @@ const { values } = parseArgs({ options: {
   ai: { type: 'string', default: 'historical' }, seed: { type: 'string', default: '1790' },
   out: { type: 'string' }, nation: { type: 'string', default: 'fr' }, artifact: { type: 'string' },
   control: { type: 'string', default: 'spectator' }, 'fixed-observer': { type: 'boolean', default: false },
+  'found-province': { type: 'string' },
 } });
 const { ai, out, control } = values;
 const seed = Number(values.seed);
@@ -17,7 +18,14 @@ assert.ok(Number.isSafeInteger(seed) && seed >= 0 && seed <= 0xffffffff);
 const started = performance.now();
 const artifact = await loadArtifact(values.artifact);
 const worker = await openWorker(artifact, { mode: control === 'spectator' ? 'grand-fr' : 'grand-' + values.nation,
-  control, observe: values.nation, seed });
+  control: values['found-province'] ? 'direct' : control, observe: values.nation, seed });
+if (values['found-province']) {
+  assert.equal(control, 'delegated');
+  const provinceId = values['found-province'];
+  const founded = worker.command({ type: 'statehood-order', action: 'charter', provinceId }, 'statehood-result');
+  assert.ok(founded.result.country, founded.result.error);
+  worker.command({ type: 'governance-config', mode: control }, 'governance-result');
+}
 const years = [];
 let maxSaveBytes = 0;
 function census(snapshot) {
@@ -87,6 +95,15 @@ function census(snapshot) {
     assert.equal(new Set(assigned).size, assigned.length, 'armies have unique field assignments');
   }
   const losses = field ? snapshot.land.casualtyTypes : undefined;
+  const statehood = snapshot.statehood;
+  for (const [id, row] of Object.entries(statehood?.foundations ?? {})) {
+    const country = snapshot.nationals[id];
+    assert.ok(country && row.provinces.includes(row.capital), id + ' founded territory');
+    if (country.government.status === 'annexed') {
+      assert.equal(country.government.seat, null);
+      assert.equal(countries[id].soldiers, 0);
+    }
+  }
   const strategies = strategic ? Object.fromEntries(Object.entries(strategic.plans).map(([id, plan]) => {
     assert.ok(Number.isSafeInteger(plan.until) && plan.since < plan.until && plan.policy.armyTarget >= 0);
     assert.ok(Object.values(plan.crises).every(level => Number.isFinite(level) && level >= 0 && level <= 100));
@@ -95,7 +112,9 @@ function census(snapshot) {
   })) : undefined;
   return { date: new Date(snapshot.time.timestamp).toISOString(), countries, openWars: pairs.filter(row => row.war).map(row => row.war),
     counts: snapshot.relations.counts, history: snapshot.history.events, career: snapshot.history.people.napoleon,
-    strategies, field, losses, domestic: { warsStarted: snapshot.governance?.timeline.filter(row => row.kind === 'civil-war-start').length ?? 0,
+    strategies, field, losses, statehood: statehood ? { foundations: statehood.foundations,
+      transformations: statehood.transformations, integrationCount: Object.keys(statehood.territories).length } : undefined,
+    domestic: { warsStarted: snapshot.governance?.timeline.filter(row => row.kind === 'civil-war-start').length ?? 0,
       warsRemaining: Object.keys(snapshot.nationals).filter(id =>
         id === snapshot.governance?.actor ? snapshot.society.civilWar : snapshot.nationalContexts?.[id]?.society.civilWar) },
     settlementSummary: { count: settlements.length, white: settlements.length - signed.length,
@@ -133,12 +152,13 @@ while (!worker.time.ended) {
 const save = worker.snapshot();
 assert.equal((worker.time.timestamp - opening) / HOUR_MS, 236639);
 batches.sort((a, b) => a - b);
-const pick = rows => rows?.filter(row => ['war', 'peace', 'congress', 'historical-choice', 'revolution', 'colonial-independence', 'civil-war-start', 'bankruptcy', 'national-strategy', 'grain-aid', 'colonial-policy', 'debt-accord', 'fiscal-recovery', 'field-operation'].includes(row.kind));
+const pick = rows => rows?.filter(row => ['war', 'peace', 'congress', 'historical-choice', 'revolution', 'colonial-independence', 'civil-war-start', 'bankruptcy', 'national-strategy', 'grain-aid', 'colonial-policy', 'debt-accord', 'fiscal-recovery', 'field-operation',
+  'state-founded', 'state-dissolved', 'state-restored', 'capital-changed', 'autonomy-granted', 'state-reorganized', 'dynasty-changed'].includes(row.kind));
 await writeFile(out, JSON.stringify({ ai, seed, control, observed: values.nation, fixedObserver: values['fixed-observer'], runtime: process.version,
   platform: platform() + '/' + arch(), threads: availableParallelism(), workerSha256: artifact.workerSha256,
   hours: (worker.time.timestamp - opening) / HOUR_MS, seconds: (performance.now() - started) / 1000,
   batchP95ms: batches[Math.floor(batches.length * .95)], maxSaveBytes,
-  snapshotSha256: sha256(JSON.stringify(save)), years, outcome: save.campaign.outcome,
+  snapshotSha256: sha256(JSON.stringify(save)), years, outcome: save.campaign.outcome, statehood: save.statehood, foundProvince: values['found-province'],
   timeline: pick(save.governance?.timeline), settlements: save.relations.settlements, aiTotals: save.governance?.totals,
 }, null, 2) + '\n');
 console.log(ai, seed, control, years.length, 'yearly samples');

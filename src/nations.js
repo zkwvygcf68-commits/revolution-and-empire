@@ -72,7 +72,7 @@ export function setupNations(world, rules, maritime) {
   states.rev.government.status = 'inactive';
   states[world.military.playerCountryId].account = world.economy.account;
   for (const [id, diplomacy] of world.diplomacy.nations) diplomacy.treasury = states[id].account.treasury;
-  world.nations = { states, provinces, profiles: rules.countries };
+  world.nations = { states, provinces, profiles: { ...rules.countries } };
 }
 
 export function setupRebelState(world, id) {
@@ -137,13 +137,14 @@ export function updateGovernments(world) {
 
 function territorialEconomy(world) {
   const result = {};
-  const get = id => result[id] ??= { owned: 0, operating: 0, autonomous: 0, occupiedPeople: 0, occupiedLabor: 0, colonialPeople: 0 };
+  const get = id => result[id] ??= { owned: 0, operating: 0, autonomous: 0, integrating: 0, occupiedPeople: 0, occupiedLabor: 0, colonialPeople: 0 };
   for (const area of world.territory) {
     const size = world.nations.provinces[area.id].population;
     const owner = get(area.ownerId);
     owner.owned += size;
     const home = area.ownerId === area.controllerId;
     if (home && world.nations.states[area.ownerId].autonomousProvinces?.[area.id] > world.time.timestamp) owner.autonomous += size;
+    if (home && world.statehood?.territories[area.id]?.until > world.time.timestamp) owner.integrating += size;
     get(area.controllerId).operating += size * (home ? 1 : (area.controllerId === 'rev' || world.military.rebelOwners?.has(area.controllerId)) ? .28 : .12);
     if (!home) {
       owner.occupiedPeople += size;
@@ -165,7 +166,7 @@ function prepareNationalDay(world, id, timestamp, indexed = industryByController
   const nation = states[id];
   const profile = profiles[id] ?? { productivity: .65, credit: .2, population: 0 };
   const player = id === world.military.playerCountryId;
-  const { owned = 0, operating = 0, autonomous = 0, occupiedPeople = 0, occupiedLabor = 0, colonialPeople = 0 } = economyByCountry[id] ?? {};
+  const { owned = 0, operating = 0, autonomous = 0, integrating = 0, occupiedPeople = 0, occupiedLabor = 0, colonialPeople = 0 } = economyByCountry[id] ?? {};
   const employment = owned ? Math.min(1.08, operating / owned) : (id === 'rev' || world.military.rebelOwners?.has(id)) ? nation.government.administration : 0;
   const economy = world.nationalContexts?.[id]?.economy ?? world.economy;
   const social = world.nationalContexts?.[id]?.society ?? (player ? world.society : null);
@@ -191,7 +192,8 @@ function prepareNationalDay(world, id, timestamp, indexed = industryByController
   const taxPolicy = reforms.tax * (politics ? rates.taxPerWorker / economy.baseTaxPerWorker *
     (politics.taxEnacted ? politics.rules.taxMultiplier : 1) : 1);
   return { profile, nation, soldiers, employment, atWar, militaryDemand, season: rates.foodSeasonMultipliers[month],
-    occupiedPeople, occupiedLabor, autonomyShare: autonomous / Math.max(1, owned), totals, logistics: logistics?.[id] ?? (logistics ? [] : null), industry: nationalIndustryContext(world, id, indexed[id] ?? [], atWar, rates.foodSeasonMultipliers[month]),
+    occupiedPeople, occupiedLabor, autonomyShare: autonomous / Math.max(1, owned),
+    integrationShare: integrating / Math.max(1, owned), totals, logistics: logistics?.[id] ?? (logistics ? [] : null), industry: nationalIndustryContext(world, id, indexed[id] ?? [], atWar, rates.foodSeasonMultipliers[month]),
     taxPolicy, upkeepFactor: campaignUpkeepFactor(world, id), technicalTax: 1 + developmentEffect(world, id, 'tax'),
     harvestPolicy: reforms.harvest * (1 + developmentEffect(world, id, 'harvest')),
     interestDiscount: developmentEffect(world, id, 'interest'), creditBonus: developmentEffect(world, id, 'credit'), fiscalCabinet: cabinetModifier(world, id, 'finance'), navalUpkeep: maritimeUpkeep(world, id), infrastructure,
@@ -213,7 +215,8 @@ export function calculateNationalDay(context, account) {
   const output = (industry ? Math.max(0, industry.employed - sectorWorkers) / .967 : labor) * productivity * capitalFactor;
   const income = Math.round(output * .9 + (industry?.wages ?? 0) + (industry?.constructionWorkers ?? 0) * .53);
   const administration = fiscalPercent(nation, 'administration');
-  const collection = nation.government.administration * (.45 + .55 * administration) * (1 - .18 * (context.autonomyShare ?? 0));
+  const collection = nation.government.administration * (.45 + .55 * administration) *
+    (1 - .18 * (context.autonomyShare ?? 0) - .22 * (context.integrationShare ?? 0));
   const privilege = nation.fiscal.taxReformed ? 0 : context.financeProfile.privilege ?? 0;
   const taxBase = income * collection * nation.taxReform * (context.technicalTax ?? 1);
   const baseTax = Math.round(taxBase * (profile.taxRate ?? .105));
@@ -221,7 +224,8 @@ export function calculateNationalDay(context, account) {
   const buildingRevenue = Math.round((industry ? Math.max(0, industry.profit) : totals.revenue * employment) * .12 * nation.government.administration);
   const upkeep = Math.round(militaryDemand * .165 * (context.upkeepFactor ?? 1) * fiscalPercent(nation, 'army'));
   const navalUpkeep = Math.round(context.navalUpkeep * fiscalPercent(nation, 'navy'));
-  const administrative = Math.round(account.civilianPopulation * .0308 * nation.government.administration * administration);
+  const administrative = Math.round(account.civilianPopulation * (.0308 + .014 * (context.integrationShare ?? 0)) *
+    nation.government.administration * administration);
   const court = Math.round(administrative * (nation.regime === 'royal' ? .13 : .03) * fiscalPercent(nation, 'court'));
   const publicWorks = Math.floor((output * .014 + context.infrastructure * 5) * nation.government.administration * fiscalPercent(nation, 'works'));
   const storage = Math.round((account.food + account.equipment * 4 + account.ore) * .00027 * fiscalPercent(nation, 'storage'));
@@ -383,7 +387,7 @@ export function settleNations(world, timestamp) {
   const logistics = collectMilitaryShipments(world, supplyAt);
   const remittances = [];
   for (const [id, nation] of Object.entries(world.nations.states)) {
-    if (((id === 'rev' || world.military.rebelOwners?.has(id)) && nation.government.status === 'inactive') || (id === 'ht' && !nation.government.capital)) continue;
+    if ((['inactive', 'annexed'].includes(nation.government.status) && !nation.government.capital)) continue;
     const context = prepareNationalDay(world, id, timestamp, indexed, regional, logistics);
     const result = calculateNationalDay(context, nationalAccount(world, id));
     const { account, debt, credit, currency, fiscal, suspended, foreignRemittances, inventories, market, budget, distribution, industry, householdFunds, businessFunds, deliveries } = result;

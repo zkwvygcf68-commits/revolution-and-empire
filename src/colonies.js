@@ -1,3 +1,4 @@
+import { transferSovereignProvince } from './statehood.js';
 import { fiscalReadiness } from './finance.js';
 import { localPresentation } from './governance.js';
 import { HOUR_MS } from './world.js';
@@ -41,8 +42,11 @@ function colonyTransfer(world, rule, from, uprising) {
   const residents = transferred.reduce((sum, area) => sum + world.nations.provinces[area.id].population, 0);
   const share = Math.min(.15, residents / Math.max(1, origin.civilianPopulation));
   for (const area of transferred) {
-    shiftProvincePopulation(world, area.id, from, successor);
-    area.controllerId = successor;
+    if (world.governance?.shared) transferSovereignProvince(world, area, from, successor, 'founding');
+    else {
+      shiftProvincePopulation(world, area.id, from, successor);
+      area.controllerId = successor;
+    }
   }
   Object.assign(nation.government, { capital: port, seat: port, status: 'stable', administration: .86, legitimacy: 64,
     lostAt: null, reopensAt: null, controller: null });

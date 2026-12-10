@@ -1,4 +1,5 @@
 import { advanceTheaters } from './theaters.js';
+import { advanceHistoricalReorganizations } from './statehood.js';
 import { runNationalPolicies } from './national-policy-ai.js';
 import { refreshNationalAi } from './national-ai.js';
 import { directStrategicDiplomacy } from './strategic-diplomacy.js';
@@ -227,5 +228,5 @@ export function advanceWorldAi(world) {
     planNationalImports(world);
     planAlliedAid(world);
   }
-  return advanceWorldDiplomacy(world, strategicMap);
+  return [...advanceWorldDiplomacy(world, strategicMap), ...advanceHistoricalReorganizations(world)];
 }
