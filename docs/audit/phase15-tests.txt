@@ -1,0 +1,165 @@
+Phase 15 — GitHub Pages release candidate
+Linux x64 / Node.js v24.22.3 / Chromium 156
+Commit at audit start: 9b418ae2997a840d29475e119e9cea5ad81dde58
+
+39d0a4c609e27a4c1426c4886c6955a8b4b5537353dc682167d644d7701a8830  index.html
+
+$ npm test (unchanged Phase 14 baseline)
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs
+
+✔ tests/phase1.test.mjs (13870.905991ms)
+✔ tests/phase10.test.mjs (9066.522863ms)
+✔ tests/phase11.test.mjs (2126.29375ms)
+✔ tests/phase12.test.mjs (4384.190846ms)
+✔ tests/phase13.test.mjs (2151.547304ms)
+✔ tests/phase14.test.mjs (2033.82967ms)
+✔ tests/phase2.test.mjs (8169.166212ms)
+✔ tests/phase3.test.mjs (21262.377879ms)
+✔ tests/phase4.test.mjs (5729.121383ms)
+✔ tests/phase5.test.mjs (3555.270146ms)
+✔ tests/phase6.test.mjs (7039.5073ms)
+✔ tests/phase7.test.mjs (7534.411515ms)
+✔ tests/phase8.test.mjs (2611.837057ms)
+✔ tests/phase9.test.mjs (7910.348594ms)
+✔ tests/regression.test.mjs (5052.135007ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 102520.182035
+
+$ npm run build && git diff --check && cmp index.html /tmp/re-phase15-publish.html
+passed
+
+$ PHASE14_ARTIFACT=/tmp/re-phase15-v19.html node tests/phase15.test.mjs
+✔ 州を分離すると新しい主権国家が生まれ、人口・公債・備蓄が保存される (7499.563749ms)
+✔ 同盟国の統合は国の資産、債務、予備役と生存部隊を一度だけ継承する (1804.205238ms)
+✔ 制圧した他国領の新政府を講和で承認し、同じ州への割譲は併記できない (1020.099329ms)
+✔ 首都の移転と自治は費用を支払って発効し、占領と領土所有を区別する (1102.107387ms)
+✔ ワルシャワ公国は指定地域を制圧した講和から成立する (1159.340074ms)
+✔ 年代が来ただけでは政変せず、政権動揺と革命派同盟の条件を満たすと成立する (2445.019599ms)
+✔ 革命政府は講和後に通常の国家へ移行し、兵力と資産を維持して新たな外交ができる (2110.793473ms)
+✔ 新国家の動員は人口がゼロの集団を含んでも不満を数値として計算する (1468.904153ms)
+✔ Phase 14の公開セーブから国境・時刻・軍事台帳を維持する (3909.452769ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22638.949634
+
+$ node tests/phase12/opening.mjs /tmp/re-phase15-publish/direct-opening.json
+18 completed (204.1s)
+
+$ CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (9607.208059ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (6977.138998ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (6497.57331ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (7141.57497ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (18883.61561ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (18216.872776ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (9312.274766ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (9201.462229ms)
+✔ phone portrait previews logistics before ordering a frontline defence (8475.227804ms)
+✔ phone portrait can charter a province and observe the new sovereign country (15230.134536ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (11647.549074ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (9822.685554ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (16384.982169ms)
+✔ a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate (11828.02417ms)
+✔ portrait tutorial, difficulty, statistics and automatic saves use the live worker (10563.604898ms)
+✔ portrait saves independent slots and validates exports before importing (12285.956061ms)
+✔ portrait can find an army, inspect a route and issue a movement order (7836.169621ms)
+✔ portrait spectator can browse a nation and take control without resetting the campaign (9205.253412ms)
+✔ portrait spectator shows distinct national strategies and annual plans (6113.977105ms)
+✔ portrait partial delegation submits only the configured fields and returns to direct control (7664.746104ms)
+✔ portrait fiscal panel previews and applies a funding change and displays fiscal statistics (8332.61782ms)
+✔ phone portrait selects a war aim and displays the conference voting factors (6597.040766ms)
+✔ phone portrait confirms territorial peace and shows its signed treaty (13447.151812ms)
+✔ phone portrait explains why Bonaparte cannot take power and shows the current movement (9302.715849ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 250905.950307
+
+$ PHASE14_ARTIFACT=/tmp/re-phase15-v19.html PHASE13_ARTIFACT=/tmp/re-phase14-v18.html PHASE12_ARTIFACT=/tmp/re-phase13-baseline.html PHASE11_ARTIFACT=/tmp/re-phase12-baseline.html npm test
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs tests/phase15.test.mjs
+
+✔ tests/phase1.test.mjs (104192.599409ms)
+✔ tests/phase10.test.mjs (96656.340822ms)
+✔ tests/phase11.test.mjs (12226.726147ms)
+✔ tests/phase12.test.mjs (30576.04472ms)
+✔ tests/phase13.test.mjs (22822.765282ms)
+✔ tests/phase14.test.mjs (9689.017677ms)
+✔ tests/phase15.test.mjs (13243.576815ms)
+✔ tests/phase2.test.mjs (62874.594454ms)
+✔ tests/phase3.test.mjs (122011.26198ms)
+✔ tests/phase4.test.mjs (33981.130186ms)
+✔ tests/phase5.test.mjs (21489.428676ms)
+✔ tests/phase6.test.mjs (36819.739804ms)
+✔ tests/phase7.test.mjs (48355.990196ms)
+✔ tests/phase8.test.mjs (21895.927516ms)
+✔ tests/phase9.test.mjs (45730.571194ms)
+✔ tests/regression.test.mjs (31120.598632ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 713729.362241
+
+$ npm run audit:phase15 (both AI and seeds 1790/1791; France direct; Lyon founded and delegated)
+historical 1790 1794-01-05T00:00:00.000Z
+historical 1790 1799-01-09T00:00:00.000Z
+historical 1790 1804-01-04T00:00:00.000Z
+historical 1790 1809-01-07T00:00:00.000Z
+historical 1790 1814-01-01T00:00:00.000Z
+historical 1790 spectator 27 yearly samples
+historical 1791 1794-01-05T00:00:00.000Z
+historical 1791 1799-01-09T00:00:00.000Z
+historical 1791 1804-01-04T00:00:00.000Z
+historical 1791 1809-01-07T00:00:00.000Z
+historical 1791 1814-01-01T00:00:00.000Z
+historical 1791 spectator 27 yearly samples
+adaptive 1790 1794-01-05T00:00:00.000Z
+adaptive 1790 1799-01-09T00:00:00.000Z
+adaptive 1790 1804-01-04T00:00:00.000Z
+adaptive 1790 1809-01-07T00:00:00.000Z
+adaptive 1790 1814-01-01T00:00:00.000Z
+adaptive 1790 spectator 27 yearly samples
+adaptive 1791 1794-01-05T00:00:00.000Z
+adaptive 1791 1799-01-09T00:00:00.000Z
+adaptive 1791 1804-01-04T00:00:00.000Z
+adaptive 1791 1809-01-07T00:00:00.000Z
+adaptive 1791 1814-01-01T00:00:00.000Z
+adaptive 1791 spectator 27 yearly samples
+historical 1790 1794-01-08T00:00:00.000Z
+historical 1790 1799-01-04T00:00:00.000Z
+historical 1790 1804-01-09T00:00:00.000Z
+historical 1790 1809-01-02T00:00:00.000Z
+historical 1790 1814-01-06T00:00:00.000Z
+historical 1790 direct 27 yearly samples
+adaptive 1790 1794-01-05T00:00:00.000Z
+adaptive 1790 1799-01-09T00:00:00.000Z
+adaptive 1790 1804-01-04T00:00:00.000Z
+adaptive 1790 1809-01-07T00:00:00.000Z
+adaptive 1790 1814-01-01T00:00:00.000Z
+adaptive 1790 delegated 27 yearly samples

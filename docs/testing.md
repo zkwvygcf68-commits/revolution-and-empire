@@ -1,7 +1,7 @@
 # テストと監査
 
 - `npm run build` はモジュールとデータから公開HTMLを生成し、埋め込みWorkerとクライアントを構文検査する。
-- `npm test` はPhase 0〜14の回帰と統合テストを実行する。`npm run test:phase9` は観察先の独立性、委任権限、引き継ぎ、保存・復元の固有試験を実行する。
+- `npm test` はPhase 0〜15の回帰と統合テストを実行する。`npm run test:phase9` は観察先の独立性、委任権限、引き継ぎ、保存・復元の固有試験を実行する。
 - `CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser` はヘッドレスChromiumでスマートフォンの縦・横画面、タブレット、PCを検証する。iOS・iPadOS・Androidの実機検証は別途記録する。
 - `npm run audit:phase9 -- --ai historical --seed 1790 --out docs/audit/phase9-historical-1790.json` は公開HTMLのWorkerを1789〜1815年まで観戦モードで実行する。AIは `historical` と `adaptive`、AI運営モードは既定の `spectator` と `delegated` を指定できる。対照の無操作プレイヤーには `--control direct --nation fr` などを指定する。
 - 長期監査は毎年、全国家の国庫、在庫、債務、人口、軍、領土、政府、技術、戦争を保存する。財政と在庫の保存式を検証し、終了時に時刻、スナップショットのSHA-256、バッチp95、最大セーブサイズを記録する。短期の能動的な命令試験、開始時に命令だけを実行する試験、27年の継続意思決定試験は実施条件を明記する。
@@ -37,3 +37,9 @@
 - `git show b4bffdd:index.html > /tmp/phase13-public.html` と `PHASE13_ARTIFACT=/tmp/phase13-public.html npm run test:phase14` で、共同作戦の事前評価と結果、補給断絶、復員・召集の保存則、海上輸送、戦域配属、旧公開版からの再開を検証します。
 - `npm run audit:phase14 -- --ai historical --seed 1790 --out /tmp/phase14-historical-1790.json`。戦域、予備隊・予備役、動員、作戦の件数、損耗原因を年次で保存します。アクティブな操作国がある対照は `--control direct --nation fr` を指定します。
 - `CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser` では「軍編成」から作戦を見積もり、命令を出すまでをスマートフォン縦画面で検証します。
+
+## Phase 15
+
+- `git show 9b418ae:index.html > /tmp/phase14-public.html` と `PHASE14_ARTIFACT=/tmp/phase14-public.html npm run test:phase15` で、新国家の人口・備蓄・公債、統合時の軍・艦隊の移管、占領と所有、革命の独立、国家の引き継ぎとv19セーブを検証します。
+- `npm run audit:phase15 -- --ai historical --seed 1790 --out /tmp/phase15-historical-1790.json` を両モード・両シードで実行します。`--control delegated --found-province lyon` を加えると、リヨンで国家を設立してから全期間を委任できます。再編履歴と、国家が消滅した際に軍や政府を継続しないことを確認します。
+- `CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser` では「外交」の国家再編から新国家の成立、観戦画面の切り替えを縦画面で検証します。
