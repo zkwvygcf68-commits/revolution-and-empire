@@ -1,5 +1,6 @@
+import { refreshDevelopmentEffects } from './development.js';
 import { fiscalReadiness } from './finance.js';
-import { developmentEffect } from './development.js';
+import { regionalDevelopmentEffect } from './technology-rollout.js';
 import { areHostile } from './relations.js';
 import { apportion, nationalAccount } from './nations.js';
 
@@ -118,6 +119,9 @@ export function shiftProvincePopulation(world, provinceId, from, to) {
   next.civilianPopulation += people;
   next.civilianWorkers += workers;
   world.military.territory.get(provinceId).ownerId = to;
+  const development = world.development?.nations[from];
+  if (development) development.projects = development.projects.filter(project => project.provinceId !== provinceId);
+  refreshDevelopmentEffects(world, from);
   world.population.revisions[from] = [old.civilianPopulation, old.civilianWorkers];
   world.population.revisions[to] = [next.civilianPopulation, next.civilianWorkers];
   if ([from, to].includes(world.military.playerCountryId)) updatePopulationPolitics(world);
@@ -170,7 +174,6 @@ export function advancePopulation(world) {
     const account = nationalAccount(world, id);
     const state = world.nations.states[id];
     const prior = account.civilianPopulation;
-    const schooling = developmentEffect(world, id, 'literacy') * fiscalReadiness(state, 'education');
     const shortage = Math.min(1, (state.distribution?.civilianFoodShortage ?? 0) / Math.max(1, prior * .61));
     let births = 0, deaths = 0;
     for (const region of rows) {
@@ -196,6 +199,7 @@ export function advancePopulation(world) {
       const conversions = Math.min(jobseekers.size, Math.floor(Math.max(0, demand - crafts.workers) * .045));
       if (conversions) transferCohort(jobseekers, crafts, conversions);
       if (!occupied && !shortage && month % 12 === 0) {
+        const schooling = regionalDevelopmentEffect(world, id, region.id, 'literacy') * fiscalReadiness(state, 'education');
         for (const cohort of region.cohorts) cohort.literacy = Math.min(100, cohort.literacy + (cohort.workers ? 1 + schooling : 0));
       }
     }

@@ -29,6 +29,7 @@ if (values['found-province']) {
 const years = [];
 let maxSaveBytes = 0;
 function census(snapshot) {
+  const localAdoption = snapshot.development.installations;
   const countries = Object.fromEntries(Object.entries(snapshot.nationals)
     .filter(([, row]) => row.government.status !== 'inactive').map(([id, row]) => {
       const holdings = snapshot.territory.filter(area => area.ownerId === id);
@@ -51,6 +52,11 @@ function census(snapshot) {
           if (Object.hasOwn(stock, key)) assert.ok(Number.isFinite(stock[key]) && stock[key] >= 0, id + ' inventory ' + key);
         }
       }
+      const institute = snapshot.development.nations[id];
+      const adoption = localAdoption ? holdings.filter(area => area.controllerId === id)
+        .flatMap(area => Object.entries(localAdoption[area.id] ?? {}).filter(([key]) => institute.completed[key] !== undefined)
+          .map(([technology, record]) => ({ province: area.id, technology, level: record.level }))) : undefined;
+      if (adoption) assert.ok(adoption.every(record => Number.isSafeInteger(record.level) && record.level >= 1 && record.level <= 100));
       return [id, { treasury: row.account.treasury, food: row.account.food, debt: row.debt, defaults: row.defaults,
         population: row.account.civilianPopulation, soldiers, territory: holdings.length,
         occupied: holdings.filter(area => area.controllerId !== id).length, government: row.government.status,
@@ -59,7 +65,10 @@ function census(snapshot) {
           paper: row.fiscal.notes, rate: row.budget?.interestRate, life: row.budget?.life, currency: row.currency, revenues: row.budget?.revenues,
           efficiency: row.budget?.collection } : undefined,
         civilOutcome: row.civilOutcome,
-        research: snapshot.development.nations[id]?.completed }];
+        research: institute.completed, technology: adoption ? {
+          spent: institute.spent, rolloutSpent: institute.rolloutSpent, sources: institute.sources, active: institute.active,
+          operating: new Set(adoption.map(record => record.province)).size, adoption,
+        } : undefined }];
     }));
   const pairs = Object.values(snapshot.relations.pairs);
   const settlements = snapshot.relations.settlements ?? [];
@@ -175,12 +184,12 @@ assert.equal((worker.time.timestamp - opening) / HOUR_MS, 236639);
 batches.sort((a, b) => a - b);
 const pick = rows => rows?.filter(row => ['war', 'peace', 'congress', 'historical-choice', 'revolution', 'colonial-independence', 'civil-war-start', 'bankruptcy', 'national-strategy', 'grain-aid', 'colonial-policy', 'debt-accord', 'fiscal-recovery', 'field-operation',
   'state-founded', 'state-dissolved', 'state-restored', 'capital-changed', 'autonomy-granted', 'state-reorganized', 'dynasty-changed',
-  'ruler-changed', 'regency', 'succession-dispute', 'succession-endorsement', 'dynastic-marriage', 'person-appointed', 'person-departure', 'military-promotion'].includes(row.kind));
+  'ruler-changed', 'regency', 'succession-dispute', 'succession-endorsement', 'dynastic-marriage', 'person-appointed', 'person-departure', 'military-promotion', 'development', 'technology-rollout'].includes(row.kind));
 await writeFile(out, JSON.stringify({ ai, seed, control, observed: values.nation, fixedObserver: values['fixed-observer'], runtime: process.version,
   platform: platform() + '/' + arch(), threads: availableParallelism(), workerSha256: artifact.workerSha256,
   hours: (worker.time.timestamp - opening) / HOUR_MS, seconds: (performance.now() - started) / 1000,
   batchP95ms: batches[Math.floor(batches.length * .95)], maxSaveBytes,
-  snapshotSha256: sha256(JSON.stringify(save)), years, outcome: save.campaign.outcome, statehood: save.statehood, people: save.people, foundProvince: values['found-province'],
+  snapshotSha256: sha256(JSON.stringify(save)), years, outcome: save.campaign.outcome, statehood: save.statehood, people: save.people, installations: save.development.installations, foundProvince: values['found-province'],
   timeline: pick(save.governance?.timeline), settlements: save.relations.settlements, aiTotals: save.governance?.totals,
 }, null, 2) + '\n');
 console.log(ai, seed, control, years.length, 'yearly samples');

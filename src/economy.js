@@ -1,3 +1,4 @@
+import { refreshDevelopmentEffects } from './development.js';
 import { treatyRecruitmentRoom } from './war-aims.js';
 import { publicFinanceView } from './finance.js';
 import { campaignUpkeepFactor } from './quality.js';
@@ -68,6 +69,7 @@ export function registerIndustry(world, id, provinceId, output, countryId = worl
 }
 
 export function updateIndustryControl(world, territory) {
+  for (const id of new Set(territory.map(area => area.ownerId))) refreshDevelopmentEffects(world, id);
   if (territory.some(row => [...world.economy.industries.values()].some(site => site.provinceId === row.id))) {
     world.economy.revision++;
   }

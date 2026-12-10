@@ -136,6 +136,11 @@ export function mountWorldPanel(initial, send, navigate) {
       ...(nation.people?.heirs.length ? [['継承順位', nation.people.heirs.map(row => row.name).join(' → ')]] : []),
       ...(nation.people?.dispute ? [['継承争い', nation.people.dispute.options.map(row => row.name).join('・')]] : []),
       ...(nation.people?.offices.length ? [['政府役職', nation.people.offices.map(row => row.office + ' ' + row.name).join('・')]] : []),
+      ...(nation.development ? [
+        ['研究と普及', nation.development.learned + '技術・普及済み ' + nation.development.operating + '地域'],
+        ['研究計画', nation.development.research ?? '保留'],
+        ...(nation.development.latest.length ? [['最近の研究', nation.development.latest.join('・')]] : []),
+      ] : []),
       ['民間人口', showWorldNumber(nation.population)], ['国庫', showWorldNumber(nation.account.treasury)],
       ['日次収支', showWorldNumber(nation.budget?.net)], ['信用', showWorldNumber(nation.credit)],
       ['国家債務', showWorldNumber(nation.fiscal?.debt)], ['累積未払い', showWorldNumber(nation.fiscal?.arrears)],

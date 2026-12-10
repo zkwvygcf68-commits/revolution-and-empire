@@ -52,3 +52,11 @@
 `npm run audit:phase16 -- --ai historical --seed 1790 --nation fr --out /tmp/re-phase16.json` は同じWorkerで1789〜1815年を進め、毎年の国別財政・人口・技術と人物・国家の状態を記録します。各年に死亡・失脚した人物の指揮権、解体国の人事、双方向の婚姻の一致を検証します。観戦の対照試験は同じseedで観察先を固定する試行と変更する試行の終了セーブを比較します。
 
 `node tests/phase16/opening.mjs --seed 1790 --out /tmp/phase16-opening.json` は9か国×両AIモードの通常プレイを開始90日間進め、人物状態のセーブ再開と観察先変更を検証します。[Phase 16監査](audit/phase16.md)
+
+## Phase 17 技術・普及
+
+`PHASE16_ARTIFACT=/path/to/phase16/index.html npm run test:phase17` を使うと、公開用Workerの研究完了、地域への導入と調達、財政・物資決済、通商伝播、占領、部分委任、保存・観察の一致、v21移行を確認できます。ブラウザでは縦画面で導入費を確認し、計画の開始と停止を試験します。
+
+`npm run audit:phase17 -- --ai historical --seed 1790 --nation fr --out /tmp/phase17.json` は、1789〜1815年の世界を進めて、研究日時、伝播元、研究・普及費、各地域の導入率を毎年集計します。`--control direct` は無操作プレイヤーの比較、`--fixed-observer` は観察先変更の対照です。
+
+`node tests/phase17/opening.mjs --out /tmp/phase17-opening.json` は同じ初等教育を選んだ9か国×両AIモードを最初の月次更新まで進め、研究点と保存再開を比較します。[監査結果と生データ](audit/phase17.md)

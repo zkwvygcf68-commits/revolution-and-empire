@@ -152,6 +152,7 @@ export function transferSovereignProvince(world, area, from, to, kind = 'cession
   if (inheritedAutonomy) delete inheritedAutonomy[area.id];
   shiftProvincePopulation(world, area.id, from, to);
   area.controllerId = to;
+  refreshDevelopmentEffects(world, to);
   for (const site of world.economy.industries.values()) if (site.provinceId === area.id) site.countryId = to;
   for (const depot of world.military.depots) if (depot.provinceId === area.id && depot.countryId === from) depot.countryId = to;
   if (world.statehood) {

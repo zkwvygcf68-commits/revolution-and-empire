@@ -96,6 +96,10 @@ test('education buildings consume materials and finance, industry, land and navy
   for (const id of ['cadastre', 'public-credit', 'mechanized-spinning', 'staff-college', 'naval-dockyards']) {
     developed.development.nations.gb.completed[id] = save.time.timestamp;
   }
+  const studied = await open('gb', developed);
+  assert.equal(studied.ready.economy.flows.tax, noTech.ready.economy.flows.tax);
+  developed.development.installations.london = Object.fromEntries(
+    Object.keys(developed.development.nations.gb.completed).map(id => [id, { level: 100, since: save.time.timestamp, spent: 0 }]));
   const tech = await open('gb', developed);
   assert.ok(tech.ready.restored, tech.ready.restoreError);
   assert.ok(tech.ready.economy.flows.tax > noTech.ready.economy.flows.tax);
@@ -199,7 +203,7 @@ test('national figures have availability windows and save v11 upgrades without c
   const migrated = await open('gb', old);
   assert.ok(migrated.ready.restored, migrated.ready.restoreError);
   const saved = migrated.snapshot();
-  assert.equal(saved.version, 21);
+  assert.equal(saved.version, 22);
   assert.deepEqual(saved.economy.account, old.economy.account);
   assert.deepEqual(saved.territory, old.territory);
   assert.deepEqual(saved.population, old.population);

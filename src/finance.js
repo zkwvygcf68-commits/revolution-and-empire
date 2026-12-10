@@ -1,3 +1,4 @@
+import { developmentEffect } from './development.js';
 import { aiControls } from './governance.js';
 import { bilateral, worldDecision, worldCountryName } from './relations.js';
 import { demobilizeLandArmy } from './landforces.js';
@@ -80,8 +81,8 @@ function distributeFiscalMoney(amount, demands) {
   });
 }
 
-export function fiscalMarketRoom(nation, profile, tax) {
-  const room = Math.round(tax * 365 * (2.20 + profile.market * .65) * nation.credit / 100) - nation.debt;
+export function fiscalMarketRoom(nation, profile, tax, institutions = 0) {
+  const room = Math.round(tax * 365 * (2.20 + profile.market * .65) * (1 + institutions) * nation.credit / 100) - nation.debt;
   const liquidityReserve = Math.max(tax * 5, nation.account.civilianPopulation * .16);
   const savings = Math.floor(Math.max(0, (nation.householdFunds ?? 0) + (nation.businessFunds ?? 0) - liquidityReserve));
   return Math.max(0, Math.min(room, savings));
@@ -121,7 +122,7 @@ export function settlePublicFinance(context, account, revenues, operating, alrea
   const net = surplus - investment - arrearsPaid;
   const available = startingTreasury + net + preFinancing - lending;
   const borrowing = stressed || !nation.government.seat ? 0 :
-    Math.min(fiscalMarketRoom(nation, financeProfile, revenues.tax), Math.max(0, -available), context.borrowingCeiling ?? Infinity);
+    Math.min(fiscalMarketRoom(nation, financeProfile, revenues.tax, context.creditBonus), Math.max(0, -available), context.borrowingCeiling ?? Infinity);
   let unpaid = Math.max(0, -available - borrowing);
   const couponsDeferred = grace ? Math.min(interest.domestic, unpaid) : 0;
   const treasuryRoom = Math.max(0, available + borrowing);
@@ -297,7 +298,7 @@ export function fiscalOrderQuote(world, actor, order) {
   if (['domestic', 'foreign', 'support', 'notes', 'redeem', 'sell', 'church'].includes(action) &&
       (!Number.isSafeInteger(amount) || amount < 500 || amount > 500000)) return fiscalError('500〜500,000の金額を指定してください。');
   if (action === 'domestic') {
-    const room = fiscalMarketRoom(nation, profile, tax);
+    const room = fiscalMarketRoom(nation, profile, tax, developmentEffect(world, actor, 'credit'));
     if (amount > room || nation.credit < 23 || arrears > tax * 2) return fiscalError('公債の引受余力は' + room.toLocaleString('ja-JP') + '。信用と未払いも審査します。');
     return { title, cashCost: 0, amount, coupon: fiscal.coupons, maturity: fiscal.maturity };
   }

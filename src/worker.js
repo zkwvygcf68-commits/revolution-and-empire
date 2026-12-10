@@ -1,3 +1,4 @@
+import { rolloutView } from './technology-rollout.js';
 import { advancePeople, peopleView } from './people.js';
 import { fiscalOrderQuote, publicFinanceView } from './finance.js';
 import { describeTerritory, quoteStatehood, restoreStatehoodIdentities } from './statehood.js';
@@ -330,6 +331,9 @@ self.onmessage = ({ data: command }) => {
         economy: economyView(world), campaign: campaignView(world) });
       return;
     }
+    case 'development-sites':
+      self.postMessage({ type: 'development-sites', rollout: rolloutView(world, world.military.playerCountryId) });
+      return;
     case 'strategy-development':
     case 'strategy-ai-mode':
     case 'strategy-advisor':
@@ -338,6 +342,8 @@ self.onmessage = ({ data: command }) => {
       const result = commandStrategy(world, command);
       if (!result.error && result.detail) recordTurningPoint(world, result.title, result.detail);
       self.postMessage({ type: 'strategy-result', requestId: command.requestId, result,
+        rollout: command.type === 'strategy-development' && ['deploy', 'withdraw'].includes(command.action)
+          ? rolloutView(world, world.military.playerCountryId) : undefined,
         strategy: strategyView(world), economy: economyView(world), diplomacy: diplomacyView(world),
         politics: politicsView(world), society: societyView(world), campaign: campaignView(world), construction: constructionView(world),
         worldRelations: worldRelationsView(world) });

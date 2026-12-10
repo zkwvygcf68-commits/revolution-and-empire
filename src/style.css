@@ -807,3 +807,18 @@ body { grid-template-rows: 76px auto minmax(0, 1fr) 45px; }
   min-height: 44px;
   margin: 0;
 }
+
+#technology-deployment-form {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+#technology-deployment-form select, #technology-deployment-form button, #strategy-development summary {
+  min-height: 44px;
+  min-width: 0;
+}
+#strategy-development summary {
+  padding-block: 12px;
+  cursor: pointer;
+  color: var(--gold);
+}

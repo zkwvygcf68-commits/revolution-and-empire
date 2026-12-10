@@ -7,7 +7,7 @@ import { orderNationalHistoryChoice } from './history.js';
 import { commandInstitution, quoteInstitutionLaw } from './institutions.js';
 import { enactSocialPolicy, quoteRevolutionAccord, quoteSocialPolicy, settleRevolutionAccord } from './society.js';
 import { issueFormation, previewFormation } from './formation.js';
-import { commandDevelopment } from './development.js';
+import { commandDevelopment, quoteDevelopmentOrder } from './development.js';
 import { landArmyMix } from './landforces.js';
 import { mobilizeNationalArmy, nationalAccount, nationalWar } from './nations.js';
 import { transitionNationalPolitics } from './politics.js';
@@ -180,6 +180,8 @@ export function quoteWorldOrder(world, actor, order) {
       case 'promotion-order':
       case 'admiral-order':
         return quotePersonalOrder(world, actor, order).cost ?? Infinity;
+      case 'strategy-development':
+        return quoteDevelopmentOrder(world, actor, order);
       case 'statehood':
         return quoteStatehood(world, actor, order).cost ?? Infinity;
       case 'land-operation': {

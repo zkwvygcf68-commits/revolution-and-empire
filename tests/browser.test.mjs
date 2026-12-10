@@ -79,7 +79,7 @@ test('phone landscape keeps the country and suspended date after save, reload, a
     await button('書き出す').click();
     const data = JSON.parse(await readFile(await (await download).path(), 'utf8'));
     assert.equal(data.scenarioId, 'grand-gb');
-    assert.equal(data.version, 21);
+    assert.equal(data.version, 22);
     assert.equal(data.time.paused, true);
     assert.deepEqual(errors, []);
   } finally {
@@ -654,6 +654,37 @@ test('phone portrait opens the court roster, reads the line of succession, and d
     await page.waitForFunction(() => document.querySelector('#strategy-people-result')?.textContent.includes('解任しました'));
     assert.doesNotMatch(await page.locator('#strategy-court').textContent(), /財務大臣/);
     const width = await page.locator('#strategy-people-order').evaluate(node => node.getBoundingClientRect().right);
+    assert.ok(width <= 390);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test('phone portrait separates learned technology from local deployment and shows material costs', async () => {
+  const worker = await openWorker(await loadArtifact(), { mode: 'grand-gb' });
+  const save = worker.snapshot();
+  save.development.nations.gb.completed.cadastre = save.time.timestamp;
+  const { page, errors } = await open({ width: 390, height: 844 }, true);
+  const button = name => page.getByRole('button', { name, exact: true });
+  try {
+    await page.goto(url + '?scenario=grand&nation=gb');
+    await page.evaluate(record => localStorage.setItem('revolution-and-empire:save:grand-gb', JSON.stringify(record)), save);
+    await page.reload();
+    await button('保存から再開').tap();
+    await page.locator('[data-module-group="country"]').tap();
+    await page.getByRole('tab', { name: '国家方針', exact: true }).tap();
+    await button('技術・制度').tap();
+    await page.locator('#technology-choice').selectOption('cadastre');
+    await page.locator('#technology-province').selectOption('london');
+    assert.match(await page.locator('#technology-quote').textContent(), /毎月.*リーヴル.*建設資材.*普及率 0%/);
+    assert.equal(await page.locator('#strategy-development-list').getByText('1789年に研究完了', { exact: true }).count(), 1);
+    await button('普及を開始').tap();
+    await page.waitForFunction(() => document.querySelector('#technology-projects')?.textContent.includes('ロンドン'));
+    assert.match(await page.locator('#technology-projects').textContent(), /ロンドン.*0%/);
+    await page.locator('#technology-projects').getByRole('button', { name: '一時停止' }).tap();
+    await page.waitForFunction(() => document.querySelector('#technology-projects')?.textContent.includes('実施中 0'));
+    const width = await page.locator('#technology-province').evaluate(node => node.getBoundingClientRect().right);
     assert.ok(width <= 390);
     assert.deepEqual(errors, []);
   } finally {

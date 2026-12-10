@@ -1,5 +1,5 @@
 import { treatyRecruitmentRoom } from './war-aims.js';
-import { developmentEffect } from './development.js';
+import { regionalDevelopmentEffect } from './technology-rollout.js';
 import { addCorps, applyLandRefit, demobilizeLandArmy, initializeLandArmy, landArmyMerge, landArmyMix, landArmySplit, landOrganizationView, landRefitQuote } from './landforces.js';
 import { reconcilePopulation, updatePopulationPolitics } from './population.js';
 import { HOUR_MS } from './world.js';
@@ -116,7 +116,7 @@ export function previewFormation(world, command) {
   if (world.land && (!template || !Object.hasOwn(world.landRules.templates, template))) return { error: '兵種編制を選んでください。' };
   const mobilization = recruitment === 'reserve' ? .52 : recruitment === 'emergency' ? .72 : 1;
   const hours = recruitHours(rules, action, amount) * mobilization *
-    (1 - developmentEffect(world, world.military.playerCountryId, 'training')) *
+    (1 - regionalDevelopmentEffect(world, playerCountryId, provinceId, 'training')) *
     (world.land ? ({ siege: 1.45, guard: 1.5, mobile: 1.35, reserve: .78 }[template] ?? 1) : 1);
   const duration = Math.ceil(hours);
   if (world.time.timestamp + hours * HOUR_MS > world.end) {

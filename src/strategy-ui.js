@@ -27,6 +27,70 @@ export function createStrategyPanel(initial, send) {
   let lastTree;
   let lastPeople;
   let lastDevelopment;
+  let rollout;
+  let lastRolloutMonth;
+  const technologyChoice = strategyNode('technology-choice');
+  const technologyProvince = strategyNode('technology-province');
+  const technologyDeploy = strategyNode('technology-deploy');
+  const rolloutGoods = { materials: '建設資材', timber: '木材', iron: '鉄', coal: '石炭', equipment: '軍需品' };
+
+  function refreshRollout() {
+    if (!state.development) return;
+    const date = new Date(state.stamp);
+    lastRolloutMonth = date.getUTCFullYear() * 12 + date.getUTCMonth();
+    send({ type: 'development-sites' });
+  }
+
+  function renderRolloutTargets(keep = false) {
+    const technology = rollout?.technologies.find(item => item.id === technologyChoice.value);
+    const selected = keep ? technologyProvince.value : '';
+    const candidates = technology?.candidates ?? [];
+    technologyProvince.replaceChildren(new Option('地域を選択', ''), ...candidates.map(quote =>
+      new Option(quote.name + '　' + quote.level + '%', quote.province)));
+    if (candidates.some(quote => quote.province === selected)) technologyProvince.value = selected;
+    technologyProvince.disabled = !candidates.length;
+    const regions = technology?.regions ?? [];
+    strategyNode('technology-coverage').replaceChildren(...(regions.length ? regions.map(row =>
+      strategyText('li', row.name + '　' + row.level + '%' + (row.controlled ? '' : '（占領中）'))) :
+      [strategyText('li', '導入済みの地域はありません。')]));
+    renderRolloutQuote();
+  }
+
+  function renderRolloutQuote() {
+    const current = rollout?.technologies.find(item => item.id === technologyChoice.value);
+    const quote = current?.candidates.find(item => item.province === technologyProvince.value);
+    const busy = rollout && rollout.projects.length >= rollout.max;
+    const detail = strategyNode('technology-quote');
+    if (quote) {
+      const goods = Object.entries(quote.materials).map(([key, qty]) => rolloutGoods[key] + ' ' + strategyNumber(qty)).join('・');
+      detail.textContent = '毎月 ' + strategyNumber(quote.cost) + ' リーヴルと' + goods +
+        '。普及率 ' + quote.level + '% → ' + (quote.level + quote.rate) + '%。' +
+        (quote.blocked ? ' ' + quote.blocked : '') + (busy ? ' 計画は上限に達しています。' : '');
+    } else detail.textContent = current?.candidates.length ? '導入先を選ぶと、月額と必要資材を確認できます。' :
+      current ? '適格な導入先がありません。' : '研究を終えると普及を始められます。';
+    technologyDeploy.disabled = Boolean(!quote || busy || pending || state.ended);
+  }
+
+  function renderRollout() {
+    const current = technologyChoice.value;
+    technologyChoice.replaceChildren(new Option('技術を選択', ''), ...rollout.technologies.map(item => new Option(item.name, item.id)));
+    if (rollout.technologies.some(item => item.id === current)) technologyChoice.value = current;
+    technologyChoice.disabled = !rollout.technologies.length;
+    const projects = rollout.projects.map(project => {
+      const card = document.createElement('article');
+      const cancel = strategyText('button', '一時停止');
+      cancel.type = 'button';
+      cancel.dataset.rolloutStop = project.id;
+      cancel.dataset.province = project.provinceId;
+      cancel.disabled = Boolean(pending || state.ended);
+      card.append(strategyText('strong', project.province + ' · ' + project.name),
+        strategyText('p', project.level + '%。' + (project.last?.blocked || '次の月次更新で実施します。')), cancel);
+      return card;
+    });
+    strategyNode('technology-projects').replaceChildren(strategyText('p',
+      '実施中 ' + rollout.projects.length + ' / ' + rollout.max + '件。累計支出 ' + strategyNumber(rollout.spent) + ' リーヴル。'), ...projects);
+    renderRolloutTargets(true);
+  }
   let personalPending = null;
   let personalOrders = [];
   const peopleOrder = strategyNode('strategy-people-order');
@@ -214,7 +278,9 @@ export function createStrategyPanel(initial, send) {
       `月額 ${strategyNumber(research.cost)} リーヴル。資金不足の月は資金なしで進みます。累計支出 ${strategyNumber(research.spent)}。`;
     const sources = { administration: '行政', education: '識字・教育', academies: '大学', domain: '分野の経験', exchange: '対外交流', funding: '研究予算' };
     const lastPlan = research.plans.find(plan => plan.id === research.last?.id);
-    strategyNode('strategy-development-last').textContent = lastPlan ? `前回の月次集計 · ${lastPlan.name}` : '';
+    strategyNode('strategy-development-last').textContent = lastPlan ? `前回 · ${lastPlan.name}` +
+      (research.last.points === undefined ? '' : ` ＋${research.last.points}点。専門能力・資金の制約 −${research.last.penalty}点。`) +
+      (research.last.partners?.length ? ' 伝播元 ' + research.last.partners.map(id => state.ai.find(row => row.id === id)?.name ?? id).join('・') + '。' : '') : '';
     strategyNode('strategy-development-breakdown').replaceChildren(...(research.last ? Object.entries(sources).map(([id, label]) => {
       const row = document.createElement('div');
       row.append(strategyText('dt', label), strategyText('dd', '+' + research.last.inputs[id]));
@@ -224,7 +290,7 @@ export function createStrategyPanel(initial, send) {
       const card = document.createElement('article');
       const active = research.active === plan.id;
       const complete = plan.completed !== null;
-      const progress = strategyText('p', complete ? `${yearLabel(plan.completed)}に導入` :
+      const progress = strategyText('p', complete ? `${yearLabel(plan.completed)}に研究完了` :
         `${active ? '研究中　' : ''}${plan.progress} / ${plan.points}点${plan.error ? '。' + plan.error : ''}`);
       card.append(strategyText('strong', `${plan.category} · ${plan.name}`), strategyText('p', plan.detail), progress);
       if (!complete) {
@@ -252,9 +318,20 @@ export function createStrategyPanel(initial, send) {
     if (view === 'tree') renderTree();
     if (view === 'people') showPeopleAndEvents();
     if (view === 'ai') showAI();
-    if (view === 'development') showDevelopment();
+    if (view === 'development') {
+      showDevelopment();
+      renderRolloutQuote();
+    }
   }
 
+  technologyChoice.addEventListener('change', () => renderRolloutTargets());
+  technologyProvince.addEventListener('change', renderRolloutQuote);
+  strategyNode('technology-refresh').addEventListener('click', refreshRollout);
+  strategyNode('technology-deployment-form').addEventListener('submit', event => {
+    event.preventDefault();
+    if (technologyDeploy.disabled) return;
+    run('strategy-development', { action: 'deploy', id: technologyChoice.value, provinceId: technologyProvince.value });
+  });
   strategyNode('strategy-development-fund').addEventListener('click', () =>
     run('strategy-development', { action: 'fund', enabled: !state.development.funded }));
   strategyNode('strategy-development-stop').addEventListener('click', () =>
@@ -268,6 +345,7 @@ export function createStrategyPanel(initial, send) {
     if (target.dataset.strategyView) {
       view = target.dataset.strategyView;
       if (view === 'people') send({ type: 'people-state' });
+      if (view === 'development') refreshRollout();
       feed.textContent = '';
       renderStrategy();
     } else if (target.dataset.focus) {
@@ -275,6 +353,8 @@ export function createStrategyPanel(initial, send) {
       feed.textContent = '';
       renderStrategy();
       panel.querySelector(`[data-focus="${selected}"]`)?.focus({ preventScroll: true });
+    } else if (target.dataset.rolloutStop) {
+      run('strategy-development', { action: 'withdraw', id: target.dataset.rolloutStop, provinceId: target.dataset.province });
     } else if (target.dataset.research) {
       const id = target.dataset.research;
       run('strategy-development', { action: 'research', id });
@@ -302,9 +382,16 @@ export function createStrategyPanel(initial, send) {
       send({ type: 'pause' });
       delete tab.dataset.news;
       if (view === 'people') send({ type: 'people-state' });
+      if (view === 'development') refreshRollout();
       renderStrategy();
     },
     update(message) {
+      if (message.rollout) rollout = message.rollout;
+      if (pending && message.type === 'governance-denied' && message.requestId === pending && !panel.hidden) {
+        pending = 0;
+        feed.textContent = message.result.error;
+        renderStrategy();
+      }
       if (message.type === 'people-state' || message.type === 'people-result') renderCourt(message.view);
       if (personalPending !== null && message.requestId === personalPending &&
           ['people-result', 'governance-denied'].includes(message.type)) {
@@ -312,14 +399,22 @@ export function createStrategyPanel(initial, send) {
         peopleResult.textContent = message.result.error ?? message.result.title;
         peopleExecute.disabled = peopleOrder.value === '';
       }
-      if (!message.strategy) return;
+      if (!message.strategy) {
+        if (message.rollout) renderRollout();
+        return;
+      }
       if (panel.hidden && message.strategy.alert !== state.alert) tab.dataset.news = 'true';
       state = message.strategy;
       if (message.type === 'strategy-result' && message.requestId === pending) {
         pending = 0;
         feed.textContent = message.result.error ?? message.result.title;
       }
-      if (!panel.hidden) renderStrategy();
+      if (message.rollout) renderRollout();
+      if (!panel.hidden) {
+        renderStrategy();
+        const date = new Date(state.stamp);
+        if (view === 'development' && date.getUTCFullYear() * 12 + date.getUTCMonth() !== lastRolloutMonth) refreshRollout();
+      }
     },
   };
 }

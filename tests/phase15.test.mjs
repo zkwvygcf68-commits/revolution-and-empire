@@ -227,7 +227,7 @@ test('Phase 14の公開セーブから国境・時刻・軍事台帳を維持す
     const worker = await open(before);
     assert.equal(worker.ready.restored, true, worker.ready.restoreError);
     const after = worker.snapshot();
-    assert.equal(after.version, 21);
+    assert.equal(after.version, 22);
     assert.deepEqual(after.territory, before.territory);
     assert.deepEqual(after.military, before.military);
     assert.equal(after.time.timestamp, before.time.timestamp);

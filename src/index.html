@@ -655,6 +655,20 @@
           <p id="strategy-development-budget" class="society-meta"></p>
           <p id="strategy-development-last" class="society-meta"></p>
           <dl id="strategy-development-breakdown" class="strategy-budget"></dl>
+          <section aria-labelledby="technology-deployment-heading">
+            <h4 id="technology-deployment-heading">地域への普及</h4>
+            <div id="technology-projects" class="strategy-records"></div>
+            <form id="technology-deployment-form">
+              <label for="technology-choice">研究済みの技術</label>
+              <select id="technology-choice"></select>
+              <label for="technology-province">導入する地域</label>
+              <select id="technology-province"></select>
+              <p id="technology-quote" class="society-meta" aria-live="polite"></p>
+              <button id="technology-deploy" type="submit" disabled>普及を開始</button>
+              <button id="technology-refresh" type="button">地域を更新</button>
+            </form>
+            <details><summary>地域ごとの普及率</summary><ul id="technology-coverage" class="society-events"></ul></details>
+          </section>
         </section>
         <section class="construction-column construction-progress">
           <h3>技術と制度</h3>

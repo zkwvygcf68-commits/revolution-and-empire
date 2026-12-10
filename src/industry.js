@@ -1,6 +1,7 @@
-import { developmentEffect } from './development.js';
+import { regionalDevelopmentEffect } from './technology-rollout.js';
 import { nationalAccount } from './nations.js';
 
+const industrialResearch = { textiles: 'textiles', iron: 'iron', food: 'harvest' };
 const industryClamp = (value, lo, hi) => Math.max(lo, Math.min(hi, value));
 
 export function setupIndustry(world, rules) {
@@ -67,13 +68,14 @@ export function nationalIndustryContext(world, country, sites, atWar, season) {
     const access = localMarketAccess(world, site.provinceId, country);
     const occupation = area.ownerId === country ? 1 : .52;
     const industrialLabor = Math.floor(local.workers * (area.ownerId === country ? .24 : .08));
-    return [{ id, ...site, recipe, access, labor: industrialLabor, occupation }];
+    const installation = world.development?.installations[site.provinceId];
+    const technology = installation ? Object.fromEntries(Object.keys(recipe.output).filter(good => industrialResearch[good])
+      .map(good => [good, regionalDevelopmentEffect(world, country, site.provinceId, industrialResearch[good])])) : null;
+    return [{ id, ...site, recipe, access, labor: industrialLabor, occupation, technology }];
   });
   rows.sort((a, b) => Object.keys(a.recipe.input).length - Object.keys(b.recipe.input).length ||
     (a.recipe.output.iron ? -1 : 0) - (b.recipe.output.iron ? -1 : 0));
-  const technology = { textiles: developmentEffect(world, country, 'textiles'), iron: developmentEffect(world, country, 'iron'),
-    food: developmentEffect(world, country, 'harvest') };
-  return { rules, rows, atWar, season, technology, market: state.market, currency: state.currency,
+  return { rules, rows, atWar, season, market: state.market, currency: state.currency,
     reserve: state.householdFunds, projects: state.constructionLabor ?? 0 };
 }
 
@@ -121,7 +123,7 @@ export function processIndustries(context, account, controlledLabor, forecastLab
       cost += used * price(good);
     }
     for (const [good, quantity] of Object.entries(recipe.output)) {
-      const units = Math.floor(quantity * activity * (recipe.seasonal ? season : 1) * (1 + (context.technology?.[good] ?? 0)));
+      const units = Math.floor(quantity * activity * (recipe.seasonal ? season : 1) * (1 + (site.technology?.[good] ?? 0)));
       outputs[good] = units;
       remaining[good] += units;
       produced[good] = (produced[good] ?? 0) + units;
