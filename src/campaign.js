@@ -1,3 +1,4 @@
+import { setupNationalProgrammes } from './national-programmes.js';
 import { setupPeople } from './people.js';
 import { setupStatehood } from './statehood.js';
 import { setupPublicFinance } from './finance.js';
@@ -100,7 +101,8 @@ export function createCampaign(definitions, mode, seed) {
   if (maritime) setupMaritime(world, maritime);
   if (grand) {
     setupNations(world, definitions.nations, maritime);
-    setupHistory(world, [...definitions.history, ...definitions.nationalStories.events]);
+    setupHistory(world, [...definitions.history, ...definitions.nationalStories.events,
+      ...definitions.nationalProgrammes.events.map(event => ({ ...event, programme: true }))]);
     setupRelations(world, definitions.relations, seed);
     setupIndustry(world, definitions.industry);
     setupPublicFinance(world, definitions.finance);
@@ -112,6 +114,7 @@ export function createCampaign(definitions, mode, seed) {
     setupDevelopment(world, definitions.development);
     setupStatehood(world, definitions.relations.reorganizations ?? []);
     setupPeople(world, definitions.people);
+    setupNationalProgrammes(world, definitions.nationalProgrammes);
   }
   setupQuality(world);
   if (grand) {

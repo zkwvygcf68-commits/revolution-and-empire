@@ -25,6 +25,7 @@ export function createStrategyPanel(initial, send) {
   let serial = 0;
   let pending = 0;
   let lastTree;
+  let lastProgramme;
   let lastPeople;
   let lastDevelopment;
   let rollout;
@@ -157,7 +158,30 @@ export function createStrategyPanel(initial, send) {
     return button;
   }
 
+  function renderProgramme() {
+    const programme = state.programme;
+    const key = JSON.stringify(programme);
+    if (lastProgramme === key) return;
+    lastProgramme = key;
+    strategyNode('national-programme').hidden = !programme;
+    if (!programme) return;
+    strategyNode('national-programme-title').textContent = programme.title;
+    strategyNode('national-programme-summary').textContent = programme.selected ? '採択済み　' + programme.selected :
+      programme.expired ? '方針の決定期限が過ぎました。' : programme.description + ' ' +
+      Number(programme.from.slice(0, 4)) + '年以降。' + programme.trigger;
+    const button = strategyNode('national-programme-events');
+    button.hidden = !(programme.ready || programme.milestone?.ready);
+    strategyNode('national-programme-routes').replaceChildren(...programme.tracks.map(track => {
+      const item = document.createElement('article');
+      item.append(strategyText('strong', track.name), strategyText('p', track.description),
+        strategyText('p', Number(track.episode.from.slice(0, 4)) + '年以降 · ' + track.episode.title),
+        strategyText('p', track.episode.choice ? '決定済み　' + track.episode.choice : track.episode.text));
+      return item;
+    }));
+  }
+
   function renderTree() {
+    renderProgramme();
     const key = JSON.stringify([selected, state.focuses, state.active?.id]);
     if (key !== lastTree) {
       lastTree = key;
@@ -324,6 +348,12 @@ export function createStrategyPanel(initial, send) {
     }
   }
 
+  strategyNode('national-programme-events').addEventListener('click', () => {
+    view = 'people';
+    send({ type: 'people-state' });
+    renderStrategy();
+    strategyNode('strategy-events').querySelector('button:not(:disabled)')?.focus();
+  });
   technologyChoice.addEventListener('change', () => renderRolloutTargets());
   technologyProvince.addEventListener('change', renderRolloutQuote);
   strategyNode('technology-refresh').addEventListener('click', refreshRollout);

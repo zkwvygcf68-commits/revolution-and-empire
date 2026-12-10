@@ -1,3 +1,4 @@
+import { nationalProgrammeView } from './national-programmes.js';
 import { napoleonPoliticalBasis } from './political-career.js';
 import { developmentExpense, developmentView, supportDevelopment } from './development.js';
 import { nationalAccount } from './nations.js';
@@ -205,7 +206,7 @@ export function strategyView(world) {
   const { strategy, time } = world;
   if (!strategy) return undefined;
   return {
-    development: developmentView(world), mode: strategy.mode, active: strategy.active, stamp: time.timestamp, alert: strategy.alert, history: strategy.history,
+    programme: nationalProgrammeView(world, world.military.playerCountryId, true), development: developmentView(world), mode: strategy.mode, active: strategy.active, stamp: time.timestamp, alert: strategy.alert, history: strategy.history,
     focuses: strategy.focuses.map(focus => ({ ...focus, legacy: Boolean(world.development && focus.track && !focus.whenChoice), completed: strategy.completed.includes(focus.id), blocked: focusBlock(world, focus) })),
     people: strategy.people.map(person => ({
       ...person, available: personAvailable(world, person), influence: nationalInfluence(world, person.id),

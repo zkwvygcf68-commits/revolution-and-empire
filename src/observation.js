@@ -1,3 +1,4 @@
+import { nationalProgrammeView } from './national-programmes.js';
 import { nationalDevelopmentSummary } from './development.js';
 import { peopleView } from './people.js';
 import { nationalPlan, nationalStrategyNames } from './national-ai.js';
@@ -41,7 +42,7 @@ export function worldObservation(world, requested, options = {}) {
     decisions: governance.decisions.filter(row => row.country === country).slice(-20).reverse(),
     recentWorldDecisions: governance.highlights.slice(-12).reverse(),
     nation: { id: country, name: worldCountryName(world, country), account: state.account, budget: state.budget,
-      population: state.account.civilianPopulation, development: nationalDevelopmentSummary(world, country),
+      programme: nationalProgrammeView(world, country), population: state.account.civilianPopulation, development: nationalDevelopmentSummary(world, country),
       government: state.government, people: peopleView(world, country), regime: state.regime, fiscal: publicFinanceView(world, country), cabinet: cabinet?.government,
       parties: cabinet?.rules.parties.map(({ id, name }) => ({ id, name })),
       fatigue: state.fatigue, credit: state.credit, territories: territories.length,

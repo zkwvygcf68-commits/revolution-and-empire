@@ -1,3 +1,4 @@
+import { nationalProgramme } from './national-programmes.js';
 import { nationalPlan } from './national-ai.js';
 import { fiscalReadiness } from './finance.js';
 import { aiControls, issueAiOrder } from './governance.js';
@@ -212,6 +213,7 @@ function recommendDevelopment(world, id, row, pool, casualties) {
   const preference = world.developmentProfiles[id]?.priorities ?? [];
   const mode = world.strategy.mode;
   const programme = nationalPlan(world, id);
+  const agenda = nationalProgramme(world, id);
   const choices = [];
   for (const plan of world.developmentRules.values()) {
     if (developmentBlock(world, id, plan)) continue;
@@ -223,9 +225,10 @@ function recommendDevelopment(world, id, row, pool, casualties) {
       agriculture: nation.market.food > 128 ? 10 : 0, army: nationalWar(world, id) ? 9 : 0,
       industry: (nation.industry?.valueAdded ?? 0) > 0 ? 3 : 0 }[plan.domain] ?? 0;
     const strategy = programme?.policy.research.indexOf(plan.domain) ?? -1;
+    const emphasis = agenda?.research.indexOf(plan.domain) ?? -1;
     const activeFields = Object.keys(row.completed).filter(key => world.developmentRules.get(key).domain === plan.domain).length;
     const score = (relevant ? 8 : -14) + analysis.skill * 1.65 - analysis.gap * 4 +
-      (strategy < 0 ? 0 : 11 - strategy * 4) + analysis.exchange.length * 2 +
+      (strategy < 0 ? 0 : 11 - strategy * 4) + (emphasis < 0 ? 0 : 7 - emphasis * 2) + analysis.exchange.length * 2 +
       (mode === 'historical' ? interest * 1.45 + need : interest * .65 + need * 2) +
       8 * (row.progress[plan.id] ?? 0) / plan.points - activeFields * 4 - plan.diffusion.complexity * .7;
     choices.push({ id: plan.id, score: Math.round(score) });

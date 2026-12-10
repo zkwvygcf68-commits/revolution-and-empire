@@ -21,6 +21,7 @@
     "ht":{"aggression":0.44,"caution":0.77,"ambition":0.25,"maritime":0.62,"trade":0.75,"discipline":0.7,"reform":0.83,"counterrevolution":0.15,"dynasty":0.14,"balance":0.6}
   },
   "reorganizations": [
+    {"id":"britain-ireland-union","name":"グレートブリテン及びアイルランド連合王国","origin":"gb","partner":"ie","capital":"london","provinces":["london","dublin"],"crossing":["cardiff","dublin"],"from":"1798-01-01","regime":"westminster","path":"union"},
     {"id":"batavian","name":"バタヴィア共和国","origin":"nl","capital":"amsterdam","provinces":["amsterdam"],"from":"1794-01-01","regime":"republic","sponsor":"fr","path":"republic"},
     {"id":"cisalpine","name":"チザルピーナ共和国","origin":"at","capital":"milan","provinces":["milan"],"from":"1795-01-01","regime":"republic","sponsor":"fr","path":"dependency"},
     {"id":"rhine","name":"ライン同盟","origin":"hre","capital":"cologne","provinces":["cologne","kassel","stuttgart"],"from":"1803-01-01","regime":"constitutional","sponsor":"fr","path":"dependency"},

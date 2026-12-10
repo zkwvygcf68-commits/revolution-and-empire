@@ -3,7 +3,7 @@ import { commandOperation, quoteOperation } from './operations.js';
 import { commandStatehood, quoteStatehood } from './statehood.js';
 import { executeFiscalPolicy, fiscalOrderQuote, fiscalPercent } from './finance.js';
 import { withNationalContext } from './national-contexts.js';
-import { orderNationalHistoryChoice } from './history.js';
+import { orderNationalHistoryChoice, quoteHistoricalOrder } from './history.js';
 import { commandInstitution, quoteInstitutionLaw } from './institutions.js';
 import { enactSocialPolicy, quoteRevolutionAccord, quoteSocialPolicy, settleRevolutionAccord } from './society.js';
 import { issueFormation, previewFormation } from './formation.js';
@@ -212,7 +212,7 @@ export function quoteWorldOrder(world, actor, order) {
       case 'revolution-accord': return quoteRevolutionAccord(world, order.action).cost ?? Infinity;
       case 'social-policy': return quoteSocialPolicy(world, order)?.cost ?? Infinity;
       case 'institution': return quoteInstitutionLaw(world, actor, order.law)?.cost ?? Infinity;
-      case 'history-choice': return world.historyRules.find(row => row.id === order.event)?.choices.find(row => row.id === order.choice)?.cost ?? 0;
+      case 'history-choice': return quoteHistoricalOrder(world, actor, order);
       case 'congress': return (order.clauses ?? []).reduce((total, row) =>
         total + (row.kind === 'indemnity' && row.from === actor ? row.amount : 0), 0);
       case 'peace': return Math.max(0, -(order.indemnity || 0));

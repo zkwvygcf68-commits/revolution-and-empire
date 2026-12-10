@@ -1,0 +1,1724 @@
+{
+  "profiles": {
+    "fr": {
+      "event": "fr-settlement",
+      "title": "革命後の国家",
+      "description": "革命の成果を国内制度に定着させるか、大陸の同盟と軍を通じて守ります。",
+      "tracks": [
+        {
+          "id": "continental",
+          "name": "大陸の同盟と国民軍",
+          "goal": "balance",
+          "research": [
+            "army",
+            "industry"
+          ],
+          "description": "列強との競争に備えて陸軍を優先します。英仏戦が続けば通商戦を検討できます。",
+          "followup": "fr-continental-system"
+        },
+        {
+          "id": "civil",
+          "name": "法典と商業による安定",
+          "goal": "industry",
+          "research": [
+            "administration",
+            "finance"
+          ],
+          "description": "議会・行政と中立国の市場を保護します。フランスで編纂された法典の制度を地方へ展開します。",
+          "followup": "fr-code-enforcement"
+        }
+      ]
+    },
+    "gb": {
+      "event": "gb-parliament",
+      "title": "議会と海洋帝国",
+      "description": "公債で艦隊と同盟国を支えるか、議会の代表改革と通商・産業への資金配分を選びます。",
+      "tracks": [
+        {
+          "id": "coalitions",
+          "name": "海軍と対仏支援",
+          "goal": "overseas",
+          "research": [
+            "navy",
+            "finance"
+          ],
+          "description": "海軍支出を優先し、受け入れる大陸諸国への援助や通商の足場を確保します。",
+          "followup": "gb-india-charter"
+        },
+        {
+          "id": "reform",
+          "name": "議会改革と商業",
+          "goal": "industry",
+          "research": [
+            "industry",
+            "finance"
+          ],
+          "description": "産業と通商に支出を向け、アイルランドとの連合は同意と議会の条件に従います。",
+          "followup": "gb-irish-union"
+        }
+      ]
+    },
+    "at": {
+      "event": "at-imperial",
+      "title": "ハプスブルク領と帝国",
+      "description": "ハンガリーなど諸領の自治を認めるか、行政を統合しドイツ諸邦・イタリアへの影響力を維持します。",
+      "tracks": [
+        {
+          "id": "estates",
+          "name": "諸領の合意による統治",
+          "goal": "balance",
+          "research": [
+            "administration",
+            "education"
+          ],
+          "description": "ハンガリー諸領と合意し、王朝関係と周辺諸邦との防衛を維持します。",
+          "followup": "at-german-balance"
+        },
+        {
+          "id": "central",
+          "name": "中央行政と徴税改革",
+          "goal": "industry",
+          "research": [
+            "administration",
+            "industry"
+          ],
+          "description": "徴税と行政を統合します。イタリアの工業・市場と国内の資金を結び付けます。",
+          "followup": "at-italian-balance"
+        }
+      ]
+    },
+    "pr": {
+      "event": "pr-mobilization",
+      "title": "王国の軍制と社会改革",
+      "description": "実務将校の軍制改革を進めるか、諸邦との外交と領主階級との妥協を優先します。",
+      "tracks": [
+        {
+          "id": "reform",
+          "name": "士官教育と軍制改革",
+          "goal": "balance",
+          "research": [
+            "army",
+            "education"
+          ],
+          "description": "士官学校の設置、参謀教育、農奴制改革を進めます。",
+          "followup": "pr-land-reform"
+        },
+        {
+          "id": "compact",
+          "name": "諸邦との防衛と均衡",
+          "goal": "prestige",
+          "research": [
+            "administration",
+            "finance"
+          ],
+          "description": "大規模動員を避け、周辺諸邦との安全保障を積み上げます。",
+          "followup": "pr-german-defense"
+        }
+      ]
+    },
+    "ru": {
+      "event": "ru-frontiers",
+      "title": "帝国の統治と国境防衛",
+      "description": "農村・行政の改革を進めるか、輸送と防衛を優先して広い国境を守ります。",
+      "tracks": [
+        {
+          "id": "council",
+          "name": "法と行政による改革",
+          "goal": "industry",
+          "research": [
+            "administration",
+            "agriculture"
+          ],
+          "description": "評議会と国内行政を強化し、農村制度の改正を検討します。",
+          "followup": "ru-serfdom"
+        },
+        {
+          "id": "frontier",
+          "name": "国境の備蓄と連合",
+          "goal": "balance",
+          "research": [
+            "army",
+            "agriculture"
+          ],
+          "description": "国境の補給拠点と外交を優先し、商業と対仏・対オスマン関係を調整します。",
+          "followup": "ru-trade-pressure"
+        }
+      ]
+    },
+    "es": {
+      "event": "es-crownlands",
+      "title": "王朝・地方評議会・海外領",
+      "description": "王朝の統一を財政と海軍で守るか、地方評議会と海外領に代表・自治を渡します。",
+      "tracks": [
+        {
+          "id": "juntas",
+          "name": "地方評議会と憲章",
+          "goal": "ideology",
+          "research": [
+            "administration",
+            "education"
+          ],
+          "description": "本土の地方評議会を承認し、海外領にも代表権を求める声を反映します。",
+          "followup": "es-american-representation"
+        },
+        {
+          "id": "crown",
+          "name": "王室と大西洋通商",
+          "goal": "overseas",
+          "research": [
+            "navy",
+            "finance"
+          ],
+          "description": "海軍と王室の港を守り、植民地間の財政運営と防衛協定を優先します。",
+          "followup": "es-atlantic-charter"
+        }
+      ]
+    },
+    "pt": {
+      "event": "pt-atlantic",
+      "title": "リスボンと大西洋の宮廷",
+      "description": "英国への海上依存を広げるか、本土と海外で複数の取引先と行政の選択肢を保ちます。",
+      "tracks": [
+        {
+          "id": "london",
+          "name": "英国との大西洋同盟",
+          "goal": "overseas",
+          "research": [
+            "navy",
+            "finance"
+          ],
+          "description": "同盟と船団を使い、ブラジルへの移転以後の現地行政も検討します。",
+          "followup": "pt-brazil-charter"
+        },
+        {
+          "id": "neutral",
+          "name": "イベリアの通商中立",
+          "goal": "industry",
+          "research": [
+            "finance",
+            "administration"
+          ],
+          "description": "開港した本土からの複線的な交易を目指し、財政改革を優先します。",
+          "followup": "pt-lisbon-recovery"
+        }
+      ]
+    },
+    "nl": {
+      "event": "nl-states",
+      "title": "商業共和国と国内再編",
+      "description": "フランスと大陸市場を結び付けるか、連邦自治と金融・海運を維持するかを選びます。",
+      "tracks": [
+        {
+          "id": "batavian",
+          "name": "バタヴィア改革と大陸市場",
+          "goal": "ideology",
+          "research": [
+            "administration",
+            "industry"
+          ],
+          "description": "中央の財政・行政を整え、フランスとの関係を取引に結び付けます。",
+          "followup": "nl-batavian-reassembly"
+        },
+        {
+          "id": "merchant",
+          "name": "連邦自治と海上金融",
+          "goal": "overseas",
+          "research": [
+            "finance",
+            "navy"
+          ],
+          "description": "都市の自治を守り、海運・植民地の利益を市場と金融につなげます。",
+          "followup": "nl-overseas-company"
+        }
+      ]
+    },
+    "pl": {
+      "event": "pl-commonwealth",
+      "title": "憲法と分割の危機",
+      "description": "国会改革と周辺国の保障を積み上げるか、地域の自治と中立貿易で国家の存続を図ります。",
+      "tracks": [
+        {
+          "id": "constitution",
+          "name": "憲政と列強の保障",
+          "goal": "balance",
+          "research": [
+            "administration",
+            "army"
+          ],
+          "description": "憲法の実務を強め、分割を抑止する同盟を検討します。",
+          "followup": "pl-constitutional-defense"
+        },
+        {
+          "id": "neutral",
+          "name": "連邦自治と武装中立",
+          "goal": "survival",
+          "research": [
+            "finance",
+            "agriculture"
+          ],
+          "description": "地方の自治と穀物輸送・予算の再建を優先します。",
+          "followup": "pl-grain-neutrality"
+        }
+      ]
+    }
+  },
+  "events": [
+    {
+      "id": "fr-settlement",
+      "country": "fr",
+      "title": "革命の制度か、大陸での対抗か",
+      "from": "1794-01-01",
+      "until": "1809-01-01",
+      "text": "革命後の財政と対外戦争をどう立て直すか、政府が方針を決めます。",
+      "when": {
+        "after": [
+          "estates"
+        ],
+        "effectiveGovernment": true,
+        "any": [
+          {
+            "war": true
+          },
+          {
+            "technology": "cadastre"
+          },
+          {
+            "minLegitimacy": 58
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "continental",
+          "name": "国民軍と大陸の安全を優先",
+          "text": "陸軍予算125%。周辺との戦争に備え、軍制研究を優先します。",
+          "action": {
+            "kind": "budget",
+            "category": "army",
+            "rate": 125
+          },
+          "historical": 7,
+          "adaptive": 4,
+          "favors": [
+            "war"
+          ]
+        },
+        {
+          "id": "civil",
+          "name": "民政と市場の再建を優先",
+          "text": "行政に125%を配分し、継承・所有と租税の一貫した制度を優先します。",
+          "action": {
+            "kind": "budget",
+            "category": "administration",
+            "rate": 125
+          },
+          "historical": 4,
+          "adaptive": 7,
+          "favors": [
+            "peace",
+            "solvency"
+          ]
+        }
+      ],
+      "window": 90
+    },
+    {
+      "id": "fr-continental-system",
+      "country": "fr",
+      "title": "大陸封鎖と中立貿易",
+      "from": "1806-01-01",
+      "until": "1814-01-01",
+      "text": "英仏戦の継続により、イギリスとの通商をどこまで制限するかが争点になります。",
+      "when": {
+        "afterChoice": {
+          "fr-settlement": [
+            "continental"
+          ]
+        },
+        "warsWith": [
+          "gb"
+        ],
+        "controls": [
+          "brest"
+        ],
+        "effectiveGovernment": true
+      },
+      "choices": [
+        {
+          "id": "block",
+          "name": "国内港に対英禁輸を定める",
+          "text": "イギリスとの通商を禁じます。政策は和平後も撤回するまで続きます。",
+          "action": {
+            "kind": "embargo",
+            "target": "gb"
+          },
+          "historical": 8,
+          "adaptive": 4
+        },
+        {
+          "id": "neutral-trade",
+          "name": "中立国との通商を確保",
+          "text": "スペイン・オランダ・ポルトガルの受け入れ可能な相手と通商権を交渉します。",
+          "action": {
+            "kind": "commerce",
+            "partners": [
+              "es",
+              "nl",
+              "pt"
+            ]
+          },
+          "historical": 4,
+          "adaptive": 8
+        }
+      ],
+      "window": 90
+    },
+    {
+      "id": "fr-code-enforcement",
+      "country": "fr",
+      "title": "法典の施行と地方の権限",
+      "from": "1800-01-01",
+      "until": "1815-10-01",
+      "text": "法典や登記制度が整うにつれ、地方の徴税と行政をどう統一するかが問われます。",
+      "when": {
+        "afterChoice": {
+          "fr-settlement": [
+            "civil"
+          ]
+        },
+        "effectiveGovernment": true,
+        "any": [
+          {
+            "technology": "legal-code"
+          },
+          {
+            "afterChoice": {
+              "fr-code": [
+                "codify"
+              ]
+            }
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "uniform",
+          "name": "郡と地所を新台帳へ登録",
+          "text": "徴税の身分差を見直し、法典の研究と地方への普及を進めます。",
+          "action": {
+            "kind": "institution",
+            "law": "equal-tax"
+          },
+          "historical": 7,
+          "adaptive": 6
+        },
+        {
+          "id": "municipal",
+          "name": "地方に実務権限を残す",
+          "text": "リヨンに5年間の自治を認め、地方の不満を抑える余地を作ります。",
+          "action": {
+            "kind": "autonomy",
+            "provinces": [
+              "lyon"
+            ]
+          },
+          "historical": 4,
+          "adaptive": 7
+        }
+      ],
+      "window": 90
+    },
+    {
+      "id": "fr-return",
+      "country": "fr",
+      "title": "亡命したボナパルトの帰還",
+      "from": "1814-09-01",
+      "until": "1815-08-31",
+      "text": "復古政府への支持が弱まり、軍功のある亡命者に軍が再び結集する可能性が生じます。",
+      "when": {
+        "afterChoice": {
+          "restoration": [
+            "restored"
+          ]
+        },
+        "regimes": [
+          "royal",
+          "constitutional"
+        ],
+        "maxLegitimacy": 62,
+        "effectiveGovernment": true,
+        "careerExile": true
+      },
+      "choices": [
+        {
+          "id": "recall",
+          "name": "復帰を認めて統領政府を組織",
+          "text": "軍功、現役軍の支持、正統性、首都支配を再検証した上で統領政府を再組織します。",
+          "action": {
+            "kind": "recall"
+          },
+          "historical": 7,
+          "adaptive": 3,
+          "regime": "consulate"
+        },
+        {
+          "id": "charter",
+          "name": "復古政府を立憲化する",
+          "text": "立憲君主制と国内行政への支出によって軍の政権介入を抑えます。",
+          "action": {
+            "kind": "budget",
+            "category": "administration",
+            "rate": 125
+          },
+          "historical": 5,
+          "adaptive": 8,
+          "regime": "constitutional"
+        }
+      ],
+      "window": 90
+    },
+    {
+      "id": "gb-parliament",
+      "country": "gb",
+      "title": "公債・船団・議会の配分",
+      "from": "1793-01-01",
+      "until": "1808-01-01",
+      "text": "戦争と産業活動を背景に、議会が海軍や公共投資への予算を議論します。",
+      "when": {
+        "regimes": [
+          "westminster",
+          "constitutional"
+        ],
+        "effectiveGovernment": true,
+        "any": [
+          {
+            "war": true
+          },
+          {
+            "technology": "public-credit"
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "coalitions",
+          "name": "海軍力を維持する",
+          "text": "海軍予算125%。艦隊と大陸の均衡を重視します。",
+          "action": {
+            "kind": "budget",
+            "category": "navy",
+            "rate": 125
+          },
+          "historical": 8,
+          "adaptive": 5,
+          "favors": [
+            "war"
+          ]
+        },
+        {
+          "id": "reform",
+          "name": "産業と議会に資金を移す",
+          "text": "公共事業予算125%。工業・金融の研究と議会取引を優先します。",
+          "action": {
+            "kind": "budget",
+            "category": "works",
+            "rate": 125
+          },
+          "historical": 5,
+          "adaptive": 8,
+          "favors": [
+            "peace"
+          ]
+        }
+      ],
+      "window": 90
+    },
+    {
+      "id": "gb-india-charter",
+      "country": "gb",
+      "title": "インド行政と海上権益",
+      "from": "1798-01-01",
+      "until": "1815-01-01",
+      "text": "商業権と現地行政の両立が問われます。",
+      "when": {
+        "afterChoice": {
+          "gb-parliament": [
+            "coalitions"
+          ]
+        },
+        "colonies": [
+          "british-india"
+        ],
+        "effectiveGovernment": true
+      },
+      "choices": [
+        {
+          "id": "company",
+          "name": "現地政府に行政を委ねる",
+          "text": "インドの現地自治を拡大し、徴税の一部を現地に残します。",
+          "action": {
+            "kind": "colony",
+            "colony": "british-india",
+            "policy": "autonomy"
+          },
+          "historical": 5,
+          "adaptive": 7
+        },
+        {
+          "id": "assistance",
+          "name": "大陸の同盟を資金で支える",
+          "text": "同盟・交戦・国庫の条件が整った時にオーストリアなどへ実際に戦費を送ります。",
+          "action": {
+            "kind": "subsidy",
+            "partners": [
+              "at",
+              "pr",
+              "ru"
+            ]
+          },
+          "historical": 8,
+          "adaptive": 5
+        }
+      ],
+      "window": 90
+    },
+    {
+      "id": "gb-irish-union",
+      "country": "gb",
+      "title": "アイルランド議会と連合",
+      "from": "1798-01-01",
+      "until": "1815-10-01",
+      "text": "海峡の両岸で、対等な関係と統合の条件を協議します。",
+      "when": {
+        "afterChoice": {
+          "gb-parliament": [
+            "reform"
+          ]
+        },
+        "effectiveGovernment": true,
+        "partners": [
+          "ie"
+        ]
+      },
+      "choices": [
+        {
+          "id": "union",
+          "name": "アイルランドの同意を条件に統合",
+          "text": "同盟、友好度50以上、双方の平時と政権の支持を条件に統合します。",
+          "action": {
+            "kind": "union",
+            "target": "ie",
+            "template": "britain-ireland-union"
+          },
+          "historical": 8,
+          "adaptive": 4
+        },
+        {
+          "id": "trade",
+          "name": "議会を維持したまま通商協定",
+          "text": "関係と交易路の条件を満たせば、アイルランドに独自の議会を残したまま通商協定を結びます。",
+          "action": {
+            "kind": "commerce",
+            "partners": [
+              "ie"
+            ]
+          },
+          "historical": 5,
+          "adaptive": 8
+        }
+      ],
+      "window": 90
+    },
+    {
+      "id": "at-imperial",
+      "country": "at",
+      "title": "ハンガリー議会と帝国の行政",
+      "from": "1794-01-01",
+      "until": "1808-01-01",
+      "text": "レオポルト期以後、多言語の諸領で政治権限を配分します。",
+      "when": {
+        "after": [
+          "at-diets"
+        ],
+        "controls": [
+          "budapest"
+        ],
+        "effectiveGovernment": true
+      },
+      "choices": [
+        {
+          "id": "estates",
+          "name": "ハンガリー議会の自治を認める",
+          "text": "ブダペストとトランシルヴァニアに自治を認めます。徴税と中央の権限が一部低下します。",
+          "action": {
+            "kind": "autonomy",
+            "provinces": [
+              "budapest",
+              "transylvania"
+            ]
+          },
+          "historical": 8,
+          "adaptive": 4,
+          "favors": [
+            "unrest"
+          ]
+        },
+        {
+          "id": "central",
+          "name": "徴税機関と行政費を統合する",
+          "text": "行政予算125%。等税の施行と各地方での技術普及を優先します。",
+          "action": {
+            "kind": "budget",
+            "category": "administration",
+            "rate": 125
+          },
+          "historical": 5,
+          "adaptive": 7,
+          "favors": [
+            "solvency"
+          ]
+        }
+      ],
+      "window": 90
+    },
+    {
+      "id": "at-german-balance",
+      "country": "at",
+      "title": "帝国諸邦の安全保障",
+      "from": "1803-01-01",
+      "until": "1815-10-01",
+      "text": "ドイツ諸邦への外圧を受け、帝国と王朝の安全をどのように守るかを選びます。",
+      "when": {
+        "afterChoice": {
+          "at-imperial": [
+            "estates"
+          ]
+        },
+        "partners": [
+          "hre"
+        ],
+        "effectiveGovernment": true
+      },
+      "choices": [
+        {
+          "id": "league",
+          "name": "諸邦と相互防衛を取り決める",
+          "text": "親交のあるドイツ諸邦またはプロイセンと、防衛同盟を締結します。",
+          "action": {
+            "kind": "defense",
+            "partners": [
+              "hre",
+              "pr"
+            ]
+          },
+          "historical": 8,
+          "adaptive": 5
+        },
+        {
+          "id": "court",
+          "name": "王朝協定を通じて調整する",
+          "text": "同意する君主国と王朝協定を結びます。軍事参戦は既存の外交権限に従います。",
+          "action": {
+            "kind": "dynasty",
+            "partners": [
+              "pr",
+              "ru"
+            ]
+          },
+          "historical": 5,
+          "adaptive": 8
+        }
+      ],
+      "window": 90
+    },
+    {
+      "id": "at-italian-balance",
+      "country": "at",
+      "title": "イタリア諸領の統治",
+      "from": "1797-01-01",
+      "until": "1815-10-01",
+      "text": "ミラノの徴税と商業を維持し、戦争と占領の危険に備えます。",
+      "when": {
+        "afterChoice": {
+          "at-imperial": [
+            "central"
+          ]
+        },
+        "controls": [
+          "milan"
+        ],
+        "effectiveGovernment": true
+      },
+      "choices": [
+        {
+          "id": "lombardy",
+          "name": "ロンバルディアの自治を認める",
+          "text": "ミラノの都市行政を5年間、地域の機関に委ねます。",
+          "action": {
+            "kind": "autonomy",
+            "provinces": [
+              "milan"
+            ]
+          },
+          "historical": 5,
+          "adaptive": 8
+        },
+        {
+          "id": "credit",
+          "name": "本土の公債引受を優先",
+          "text": "研究費125%。金融制度の研究を選べる財政体制を維持します。",
+          "action": {
+            "kind": "budget",
+            "category": "research",
+            "rate": 125
+          },
+          "historical": 7,
+          "adaptive": 6
+        }
+      ],
+      "window": 90
+    },
+    {
+      "id": "pr-mobilization",
+      "country": "pr",
+      "title": "常備軍か、行政と諸邦の防衛か",
+      "from": "1795-01-01",
+      "until": "1812-01-01",
+      "text": "領邦の財政と近隣の軍備から、軍と行政の配分を再考します。",
+      "when": {
+        "effectiveGovernment": true,
+        "any": [
+          {
+            "technology": "staff-college"
+          },
+          {
+            "losses": 1400
+          },
+          {
+            "war": true
+          },
+          {
+            "technology": "elementary"
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "reform",
+          "name": "参謀と士官の教育を優先",
+          "text": "教育予算125%。軍事経験、教育施設、技術の導入を優先します。",
+          "action": {
+            "kind": "budget",
+            "category": "education",
+            "rate": 125
+          },
+          "historical": 8,
+          "adaptive": 5,
+          "favors": [
+            "war"
+          ]
+        },
+        {
+          "id": "compact",
+          "name": "諸邦安保を財政で支える",
+          "text": "宮廷費75%。兵力の拡大より先に、財政と周辺諸邦との協定を優先します。",
+          "action": {
+            "kind": "budget",
+            "category": "court",
+            "rate": 75
+          },
+          "historical": 5,
+          "adaptive": 8,
+          "favors": [
+            "peace"
+          ]
+        }
+      ],
+      "window": 90
+    },
+    {
+      "id": "pr-land-reform",
+      "country": "pr",
+      "title": "農奴制改革と将校団",
+      "from": "1800-01-01",
+      "until": "1815-10-01",
+      "text": "将校教育の進展を背景に、農村の労働制約と軍の募集を議論します。",
+      "when": {
+        "afterChoice": {
+          "pr-mobilization": [
+            "reform"
+          ]
+        },
+        "technology": "staff-college",
+        "effectiveGovernment": true
+      },
+      "choices": [
+        {
+          "id": "emancipation",
+          "name": "農地契約を見直す",
+          "text": "議席と裁可を満たせば、土地制度を改正します。人材と軍の再編には実地の投資も必要です。",
+          "action": {
+            "kind": "institution",
+            "law": "land-tenure"
+          },
+          "historical": 8,
+          "adaptive": 7
+        },
+        {
+          "id": "research",
+          "name": "土地制度を維持して軍務教育",
+          "text": "研究費125%。既得権と妥協し、士官と参謀の教育を続けます。",
+          "action": {
+            "kind": "budget",
+            "category": "research",
+            "rate": 125
+          },
+          "historical": 5,
+          "adaptive": 5
+        }
+      ],
+      "window": 90
+    },
+    {
+      "id": "pr-german-defense",
+      "country": "pr",
+      "title": "ドイツ諸邦と解放の条件",
+      "from": "1805-01-01",
+      "until": "1815-11-01",
+      "text": "国境が圧迫された際に、解放戦争か防衛を共にする相手を選びます。",
+      "when": {
+        "afterChoice": {
+          "pr-mobilization": [
+            "compact"
+          ]
+        },
+        "effectiveGovernment": true,
+        "any": [
+          {
+            "war": true
+          },
+          {
+            "opinionBelow": {
+              "fr": 10
+            }
+          },
+          {
+            "minCredit": 62
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "allies",
+          "name": "近隣諸邦と防衛同盟",
+          "text": "受諾可能な諸邦、オーストリア、ロシアと防衛同盟を交渉します。",
+          "action": {
+            "kind": "defense",
+            "partners": [
+              "hre",
+              "at",
+              "ru"
+            ]
+          },
+          "historical": 8,
+          "adaptive": 7
+        },
+        {
+          "id": "neutral",
+          "name": "独立した商業圏を守る",
+          "text": "オランダ、イギリス、ポーランドの受諾可能な相手との通商を維持します。",
+          "action": {
+            "kind": "commerce",
+            "partners": [
+              "nl",
+              "gb",
+              "pl"
+            ]
+          },
+          "historical": 5,
+          "adaptive": 7
+        }
+      ],
+      "window": 90
+    },
+    {
+      "id": "ru-frontiers",
+      "country": "ru",
+      "title": "評議会と広域統治",
+      "from": "1798-01-01",
+      "until": "1811-01-01",
+      "text": "徴税、農奴制、北方と南方の輸送に限られた予算を振り分けます。",
+      "when": {
+        "effectiveGovernment": true,
+        "any": [
+          {
+            "after": [
+              "ru-council"
+            ]
+          },
+          {
+            "technology": "cadastre"
+          },
+          {
+            "war": true
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "council",
+          "name": "評議会と国内行政を強化",
+          "text": "行政予算125%。台帳と農業の発展を優先します。",
+          "action": {
+            "kind": "budget",
+            "category": "administration",
+            "rate": 125
+          },
+          "historical": 5,
+          "adaptive": 8,
+          "favors": [
+            "peace"
+          ]
+        },
+        {
+          "id": "frontier",
+          "name": "国境の備えを優先",
+          "text": "公共事業予算125%。軍需輸送と国境の備蓄を戦略の柱にします。",
+          "action": {
+            "kind": "budget",
+            "category": "works",
+            "rate": 125
+          },
+          "historical": 8,
+          "adaptive": 5,
+          "favors": [
+            "war"
+          ]
+        }
+      ],
+      "window": 90
+    },
+    {
+      "id": "ru-serfdom",
+      "country": "ru",
+      "title": "農奴制と地方官の権限",
+      "from": "1801-01-01",
+      "until": "1815-10-01",
+      "text": "農村の移動や負担をめぐり、行政支持と貴族の利害が衝突します。",
+      "when": {
+        "afterChoice": {
+          "ru-frontiers": [
+            "council"
+          ]
+        },
+        "controls": [
+          "moscow"
+        ],
+        "effectiveGovernment": true
+      },
+      "choices": [
+        {
+          "id": "reform",
+          "name": "法的拘束を緩和する",
+          "text": "裁可と支持を確認して土地制度を改正します。",
+          "action": {
+            "kind": "institution",
+            "law": "land-tenure"
+          },
+          "historical": 5,
+          "adaptive": 8
+        },
+        {
+          "id": "local",
+          "name": "地方行政に裁量を残す",
+          "text": "ノヴゴロドに自治を認め、中央の課税と統治に代償を払います。",
+          "action": {
+            "kind": "autonomy",
+            "provinces": [
+              "novgorod"
+            ]
+          },
+          "historical": 7,
+          "adaptive": 5
+        }
+      ],
+      "window": 90
+    },
+    {
+      "id": "ru-trade-pressure",
+      "country": "ru",
+      "title": "バルト海・黒海の通商",
+      "from": "1805-01-01",
+      "until": "1815-10-01",
+      "text": "大陸の通商制約と国境の緊張が両方の海への物資調達に影響します。",
+      "when": {
+        "afterChoice": {
+          "ru-frontiers": [
+            "frontier"
+          ]
+        },
+        "controls": [
+          "riga",
+          "crimea"
+        ],
+        "effectiveGovernment": true
+      },
+      "choices": [
+        {
+          "id": "baltic",
+          "name": "英国・中立国との通商を開く",
+          "text": "受諾するイギリス、スウェーデン、デンマークと交易を維持します。",
+          "action": {
+            "kind": "commerce",
+            "partners": [
+              "gb",
+              "se",
+              "dk"
+            ]
+          },
+          "historical": 7,
+          "adaptive": 8
+        },
+        {
+          "id": "danube",
+          "name": "南方で緊張緩和を探る",
+          "text": "オスマン帝国または周辺国と受け入れ可能な通商協定を結びます。交戦中は締結できません。",
+          "action": {
+            "kind": "commerce",
+            "partners": [
+              "ot",
+              "at"
+            ]
+          },
+          "historical": 5,
+          "adaptive": 7
+        }
+      ],
+      "window": 90
+    },
+    {
+      "id": "es-crownlands",
+      "country": "es",
+      "title": "半島防衛と地方評議会",
+      "from": "1801-01-01",
+      "until": "1814-01-01",
+      "text": "戦争や債務によって、王室が本土と海外を統治する権限が問われます。",
+      "when": {
+        "controls": [
+          "sevilla"
+        ],
+        "any": [
+          {
+            "war": true
+          },
+          {
+            "capitalLost": true
+          },
+          {
+            "after": [
+              "es-cadiz"
+            ]
+          },
+          {
+            "debtPerWorker": 21
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "juntas",
+          "name": "地方評議会を承認",
+          "text": "バレンシアとサラゴサに5年間の自治を認め、中央の徴税に代償を払います。",
+          "action": {
+            "kind": "autonomy",
+            "provinces": [
+              "valencia",
+              "zaragoza"
+            ]
+          },
+          "historical": 7,
+          "adaptive": 5,
+          "favors": [
+            "war",
+            "unrest"
+          ]
+        },
+        {
+          "id": "crown",
+          "name": "海軍と王室港を守る",
+          "text": "海軍予算125%。対外通商と植民地の財政を守ります。",
+          "action": {
+            "kind": "budget",
+            "category": "navy",
+            "rate": 125
+          },
+          "historical": 6,
+          "adaptive": 7,
+          "favors": [
+            "peace"
+          ]
+        }
+      ],
+      "window": 90
+    },
+    {
+      "id": "es-american-representation",
+      "country": "es",
+      "title": "ヌエバ・エスパーニャの代表",
+      "from": "1808-01-01",
+      "until": "1815-10-01",
+      "text": "本国の政治改革が、メキシコの議会参加や独立を求める動きと結び付きます。",
+      "when": {
+        "afterChoice": {
+          "es-crownlands": [
+            "juntas"
+          ]
+        },
+        "colonies": [
+          "new-spain"
+        ]
+      },
+      "choices": [
+        {
+          "id": "delegates",
+          "name": "海外議会の自治を拡大",
+          "text": "ヌエバ・エスパーニャに自治を渡し、現地の不満と本国収入を下げます。",
+          "action": {
+            "kind": "colony",
+            "colony": "new-spain",
+            "policy": "autonomy"
+          },
+          "historical": 7,
+          "adaptive": 8
+        },
+        {
+          "id": "equality",
+          "name": "海外領の強制労働を廃止",
+          "text": "現地で有効な場合は、国庫を使って奴隷制を廃止し移行を支援します。",
+          "action": {
+            "kind": "colony",
+            "colony": "new-spain",
+            "policy": "abolish"
+          },
+          "historical": 5,
+          "adaptive": 7
+        }
+      ],
+      "window": 90
+    },
+    {
+      "id": "es-atlantic-charter",
+      "country": "es",
+      "title": "大西洋通商の取決め",
+      "from": "1795-01-01",
+      "until": "1815-10-01",
+      "text": "艦隊維持と海外税収の間で、輸送経路を守る条件を選びます。",
+      "when": {
+        "afterChoice": {
+          "es-crownlands": [
+            "crown"
+          ]
+        },
+        "colonies": [
+          "cuba"
+        ],
+        "controls": [
+          "sevilla"
+        ]
+      },
+      "choices": [
+        {
+          "id": "escort",
+          "name": "イベリアと同盟港を結ぶ",
+          "text": "ポルトガル、イギリス、フランスのうち受諾可能な相手と通商権を結びます。",
+          "action": {
+            "kind": "commerce",
+            "partners": [
+              "pt",
+              "gb",
+              "fr"
+            ]
+          },
+          "historical": 6,
+          "adaptive": 8
+        },
+        {
+          "id": "island",
+          "name": "キューバの商業を地方管理とする",
+          "text": "キューバの自治を認め、船団の遅れと課税の対立を和らげます。",
+          "action": {
+            "kind": "colony",
+            "colony": "cuba",
+            "policy": "autonomy"
+          },
+          "historical": 7,
+          "adaptive": 5
+        }
+      ],
+      "window": 90
+    },
+    {
+      "id": "pt-atlantic",
+      "country": "pt",
+      "title": "大西洋の同盟か、イベリアの均衡か",
+      "from": "1792-01-01",
+      "until": "1809-01-01",
+      "text": "海上貿易とフランス・スペインとの国境をどう守るか決めます。",
+      "when": {
+        "effectiveGovernment": true,
+        "any": [
+          {
+            "war": true
+          },
+          {
+            "debtPerWorker": 20
+          },
+          {
+            "technology": "public-credit"
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "london",
+          "name": "英国と船団の通商を確保",
+          "text": "友好度と航路を満たせば英国と通商協定を結びます。",
+          "action": {
+            "kind": "commerce",
+            "partners": [
+              "gb"
+            ]
+          },
+          "historical": 8,
+          "adaptive": 5,
+          "favors": [
+            "war"
+          ]
+        },
+        {
+          "id": "neutral",
+          "name": "本土の財政再建を優先",
+          "text": "宮廷費75%。通商相手を一国に集中させず、税制と金融を優先します。",
+          "action": {
+            "kind": "budget",
+            "category": "court",
+            "rate": 75
+          },
+          "historical": 5,
+          "adaptive": 8,
+          "favors": [
+            "peace"
+          ]
+        }
+      ],
+      "window": 90
+    },
+    {
+      "id": "pt-brazil-charter",
+      "country": "pt",
+      "title": "ブラジル宮廷と開港",
+      "from": "1807-01-01",
+      "until": "1815-11-01",
+      "text": "大西洋の安全と本土の戦況により、海外でも行政権の配分を選べます。",
+      "when": {
+        "afterChoice": {
+          "pt-atlantic": [
+            "london"
+          ]
+        },
+        "colonies": [
+          "brazil"
+        ],
+        "any": [
+          {
+            "afterChoice": {
+              "pt-court": [
+                "rio"
+              ]
+            }
+          },
+          {
+            "war": true
+          },
+          {
+            "capitalLost": true
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "rio",
+          "name": "リオを政府所在地にする",
+          "text": "新首都の支配と行政費、政府の正統性が必要です。",
+          "action": {
+            "kind": "capital",
+            "province": "rio-janeiro"
+          },
+          "historical": 8,
+          "adaptive": 5
+        },
+        {
+          "id": "autonomy",
+          "name": "ブラジルの自治を拡大",
+          "text": "現地自治を認め、植民地支配を本土の財政から分散します。",
+          "action": {
+            "kind": "colony",
+            "colony": "brazil",
+            "policy": "autonomy"
+          },
+          "historical": 5,
+          "adaptive": 8
+        }
+      ],
+      "window": 90
+    },
+    {
+      "id": "pt-lisbon-recovery",
+      "country": "pt",
+      "title": "本土の税制とイベリア市場",
+      "from": "1798-01-01",
+      "until": "1815-10-01",
+      "text": "リスボンで再建するための信用と食料調達を確保します。",
+      "when": {
+        "afterChoice": {
+          "pt-atlantic": [
+            "neutral"
+          ]
+        },
+        "controls": [
+          "lisbon"
+        ],
+        "effectiveGovernment": true
+      },
+      "choices": [
+        {
+          "id": "equity",
+          "name": "身分別の税負担を見直す",
+          "text": "実際に財政改革を施行し、身分特権を縮小します。財政と正統性の条件を再検証します。",
+          "action": {
+            "kind": "equity"
+          },
+          "historical": 5,
+          "adaptive": 8
+        },
+        {
+          "id": "iberia",
+          "name": "スペインとの通商を守る",
+          "text": "平時かつ友好度と交易路を満たす場合にイベリアの通商協定を結びます。",
+          "action": {
+            "kind": "commerce",
+            "partners": [
+              "es",
+              "nl"
+            ]
+          },
+          "historical": 7,
+          "adaptive": 6
+        }
+      ],
+      "window": 90
+    },
+    {
+      "id": "nl-states",
+      "country": "nl",
+      "title": "連邦と大陸の改革",
+      "from": "1794-01-01",
+      "until": "1809-01-01",
+      "text": "国内の連邦自治と、フランス・イギリスとの海上利害が競合します。",
+      "when": {
+        "controls": [
+          "amsterdam"
+        ],
+        "effectiveGovernment": true,
+        "any": [
+          {
+            "after": [
+              "nl-batavia"
+            ]
+          },
+          {
+            "technology": "public-credit"
+          },
+          {
+            "war": true
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "batavian",
+          "name": "大陸型の中央行政を採用",
+          "text": "行政予算125%。中央の税制・工業を優先します。",
+          "action": {
+            "kind": "budget",
+            "category": "administration",
+            "rate": 125
+          },
+          "historical": 8,
+          "adaptive": 5,
+          "favors": [
+            "unrest"
+          ]
+        },
+        {
+          "id": "merchant",
+          "name": "都市の自治と信用を守る",
+          "text": "研究費125%。公債・海軍の技術を優先します。",
+          "action": {
+            "kind": "budget",
+            "category": "research",
+            "rate": 125
+          },
+          "historical": 5,
+          "adaptive": 8,
+          "favors": [
+            "peace"
+          ]
+        }
+      ],
+      "window": 90
+    },
+    {
+      "id": "nl-batavian-reassembly",
+      "country": "nl",
+      "title": "バタヴィアの議会と対仏関係",
+      "from": "1795-01-01",
+      "until": "1815-10-01",
+      "text": "国内改革の成果を大陸の同盟と結び付けるか、都市の協定を維持します。",
+      "when": {
+        "afterChoice": {
+          "nl-states": [
+            "batavian"
+          ]
+        },
+        "controls": [
+          "amsterdam"
+        ],
+        "effectiveGovernment": true
+      },
+      "choices": [
+        {
+          "id": "french",
+          "name": "改革と防衛協定でバタヴィア共和国を成立させる",
+          "text": "アムステルダムの支配、共和政、国内の等税改革、フランスの同盟受諾が揃うと、バタヴィア共和国として再編できます。",
+          "action": {
+            "kind": "batavia",
+            "partners": [
+              "fr"
+            ]
+          },
+          "historical": 8,
+          "adaptive": 5
+        },
+        {
+          "id": "urban",
+          "name": "アムステルダムの自治を守る",
+          "text": "都市自治を5年間認め、制度統合を地方との合意に委ねます。",
+          "action": {
+            "kind": "autonomy",
+            "provinces": [
+              "amsterdam"
+            ]
+          },
+          "historical": 5,
+          "adaptive": 8
+        }
+      ],
+      "window": 90
+    },
+    {
+      "id": "nl-overseas-company",
+      "country": "nl",
+      "title": "海外商業と連邦信用",
+      "from": "1798-01-01",
+      "until": "1815-10-01",
+      "text": "海外の事業と国家の負担をどう分けるかが議題になります。",
+      "when": {
+        "afterChoice": {
+          "nl-states": [
+            "merchant"
+          ]
+        },
+        "effectiveGovernment": true
+      },
+      "choices": [
+        {
+          "id": "ports",
+          "name": "港・船団の取引を守る",
+          "text": "イギリス、ポルトガル、スペインの受諾可能な相手と通商協定を締結します。",
+          "action": {
+            "kind": "commerce",
+            "partners": [
+              "gb",
+              "pt",
+              "es"
+            ]
+          },
+          "historical": 7,
+          "adaptive": 8
+        },
+        {
+          "id": "autonomy",
+          "name": "カリブの行政を委ねる",
+          "text": "オランダ領アンティルの自治を認めます。海外の行政費と中央への資金移転に影響します。",
+          "action": {
+            "kind": "colony",
+            "colony": "dutch-antilles",
+            "policy": "autonomy"
+          },
+          "historical": 5,
+          "adaptive": 7
+        }
+      ],
+      "window": 90
+    },
+    {
+      "id": "pl-commonwealth",
+      "country": "pl",
+      "title": "共和国の防衛と諸領の合意",
+      "from": "1792-01-01",
+      "until": "1808-01-01",
+      "text": "五月憲法の後、列強からの圧力に対する具体的な財政・統治方針を選びます。",
+      "when": {
+        "after": [
+          "pl-may"
+        ],
+        "controls": [
+          "warsaw"
+        ],
+        "effectiveGovernment": true
+      },
+      "choices": [
+        {
+          "id": "constitution",
+          "name": "憲政政府と兵站を優先",
+          "text": "公共事業予算125%。軍と首都の補給路を維持する行政を優先します。",
+          "action": {
+            "kind": "budget",
+            "category": "works",
+            "rate": 125
+          },
+          "historical": 8,
+          "adaptive": 5,
+          "favors": [
+            "war"
+          ]
+        },
+        {
+          "id": "neutral",
+          "name": "リトアニア諸領との連邦合意",
+          "text": "ヴィリニュスに自治を認め、中央の税収と引き換えに地方との合意を図ります。",
+          "action": {
+            "kind": "autonomy",
+            "provinces": [
+              "vilnius"
+            ]
+          },
+          "historical": 5,
+          "adaptive": 8,
+          "favors": [
+            "unrest",
+            "peace"
+          ]
+        }
+      ],
+      "window": 90
+    },
+    {
+      "id": "pl-constitutional-defense",
+      "country": "pl",
+      "title": "ワルシャワの防衛承認",
+      "from": "1792-06-01",
+      "until": "1815-10-01",
+      "text": "分割を避けるため、軍備だけでなく外部の将来の関与を交渉します。",
+      "when": {
+        "afterChoice": {
+          "pl-commonwealth": [
+            "constitution"
+          ]
+        },
+        "controls": [
+          "warsaw"
+        ],
+        "effectiveGovernment": true
+      },
+      "choices": [
+        {
+          "id": "guarantees",
+          "name": "同盟国と相互防衛を確約",
+          "text": "受け入れ可能なプロイセン、オーストリア、フランスと防衛関係を結びます。",
+          "action": {
+            "kind": "defense",
+            "partners": [
+              "pr",
+              "at",
+              "fr"
+            ]
+          },
+          "historical": 8,
+          "adaptive": 6
+        },
+        {
+          "id": "tax",
+          "name": "既得権の税負担を見直す",
+          "text": "支持と行政費を確保できれば、身分別の免税特権を縮小します。",
+          "action": {
+            "kind": "equity"
+          },
+          "historical": 5,
+          "adaptive": 8
+        }
+      ],
+      "window": 90
+    },
+    {
+      "id": "pl-grain-neutrality",
+      "country": "pl",
+      "title": "バルト穀物と連邦の中立",
+      "from": "1793-01-01",
+      "until": "1815-10-01",
+      "text": "グダニスクの交易に依存しながら、周辺の分割交渉に巻き込まれない道を探ります。",
+      "when": {
+        "afterChoice": {
+          "pl-commonwealth": [
+            "neutral"
+          ]
+        },
+        "controls": [
+          "gdansk"
+        ],
+        "effectiveGovernment": true
+      },
+      "choices": [
+        {
+          "id": "trade",
+          "name": "穀物通商の協定を結ぶ",
+          "text": "オランダ、イギリス、プロイセンの受諾可能な市場に交易権を求めます。",
+          "action": {
+            "kind": "commerce",
+            "partners": [
+              "nl",
+              "gb",
+              "pr"
+            ]
+          },
+          "historical": 7,
+          "adaptive": 8
+        },
+        {
+          "id": "reserves",
+          "name": "備蓄の維持を優先",
+          "text": "備蓄予算125%。食料価格と補給を守り、軍事的な拡大を抑えます。",
+          "action": {
+            "kind": "budget",
+            "category": "storage",
+            "rate": 125
+          },
+          "historical": 6,
+          "adaptive": 6
+        }
+      ],
+      "window": 90
+    }
+  ]
+}

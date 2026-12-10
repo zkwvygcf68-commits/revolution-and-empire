@@ -31,3 +31,11 @@
 王位には生存、継承順位、忠誠、支持という条件があります。未成年や療養中の元首は在位のまま摂政を置けます。正統性が低いとき、首都を喪失しているとき、または支持が逆転する場合は複数の請求者が競合します。外国は候補の支持を表明でき、決着後は双方の関係が変化します。王政復古は未解決の王位請求、元首の生存、政府所在地、正統性を参照します。[ウィーンのヨーゼフ2世](https://www.britannica.com/biography/Joseph-II) · [レオポルト2世](https://www.britannica.com/biography/Leopold-II-Holy-Roman-emperor) · [エカチェリーナ2世](https://www.britannica.com/biography/Catherine-the-Great) · [フリードリヒ・ヴィルヘルム2世](https://www.britannica.com/biography/Frederick-William-II) · [カルロス4世](https://www.britannica.com/biography/Charles-IV-king-of-Spain)
 
 開始後の配偶者候補は、成人、国籍、家、既婚、健康、交戦、両国の友好度を照合して選びます。婚姻は両国の王朝協定と友好度に反映します。軍事人事は生存、登用可能時期、現役部隊を照合し、任命や昇進の根拠を経歴に記録します。政治人事では職務能力、忠誠、思想、元首との人脈を評価します。[小ピット](https://www.britannica.com/biography/William-Pitt-the-Younger) · [ネルソン](https://www.britannica.com/biography/Horatio-Nelson) · [ナポレオン](https://www.britannica.com/biography/Napoleon-I)
+
+## 国家の進路と続く政策判断
+
+開始年と終了年で機会の期間を定め、既存イベントの採択、研究、政府の実効支配、交戦相手、港や海外領の支配を組み合わせて進路を開きます。基本は90日以内の選択です。通常プレイで保留すると、その機会は失効します。既存の歴史イベントには従来の期限と判断ルールを使います。
+
+進路は国ごとの選択を記録し、選んだ側で次の節目を開きます。例えば連合のためには平時、同盟、アイルランド政府の支持、カーディフとダブリンの航路、統合費を照合します。フランスの大陸封鎖はイギリスとの戦争とブレストの支配が前提です。復古後の帰還は、本人が存命で亡命中であることに加え、実際の戦果と軍務、政府の状態、現役軍を再検証します。[国別の進路と制約](audit/phase18.md)
+
+史実に由来する主題には、英仏の大陸封鎖、ナポレオンの百日天下、イギリスとアイルランドの連合法、半島戦争、バタヴィア共和国、ポルトガル宮廷のブラジル移転、ハプスブルク領の統治とポーランド分割を使いました。年代は選択できる時期を決める設計値で、統合の友好度や市場の協定価格などもゲーム用の条件です。[大陸封鎖](https://www.britannica.com/event/Continental-System) · [百日天下](https://www.britannica.com/event/Hundred-Days-French-history) · [英国連合法](https://www.legislation.gov.uk/apgb/Geo3/39-40/67/contents) · [半島戦争](https://www.britannica.com/event/Peninsular-War) · [バタヴィア共和国](https://www.britannica.com/place/Batavian-Republic) · [ジョアン6世](https://www.britannica.com/biography/John-VI-king-of-Portugal) · [レオポルト2世](https://www.britannica.com/biography/Leopold-II-Holy-Roman-emperor) · [ポーランド分割](https://www.britannica.com/place/Poland/The-First-Partition)

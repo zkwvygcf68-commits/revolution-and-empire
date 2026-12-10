@@ -79,7 +79,7 @@ test('phone landscape keeps the country and suspended date after save, reload, a
     await button('書き出す').click();
     const data = JSON.parse(await readFile(await (await download).path(), 'utf8'));
     assert.equal(data.scenarioId, 'grand-gb');
-    assert.equal(data.version, 22);
+    assert.equal(data.version, 23);
     assert.equal(data.time.paused, true);
     assert.deepEqual(errors, []);
   } finally {
@@ -686,6 +686,45 @@ test('phone portrait separates learned technology from local deployment and show
     await page.waitForFunction(() => document.querySelector('#technology-projects')?.textContent.includes('実施中 0'));
     const width = await page.locator('#technology-province').evaluate(node => node.getBoundingClientRect().right);
     assert.ok(width <= 390);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test('phone portrait displays a national route and enacts its historical decision', async () => {
+  const worker = await openWorker(await loadArtifact(), { mode: 'grand-fr', control: 'direct' });
+  const save = worker.snapshot();
+  const stamp = Date.UTC(1794, 5, 12);
+  const day = Math.floor(stamp / 86400000);
+  save.time.timestamp = stamp;
+  for (const state of [save.history, save.society, save.diplomacy, save.maritime, save.relations]) state.day = day;
+  save.economy.lastSettledDay = day;
+  for (const context of Object.values(save.nationalContexts)) {
+    context.society.day = day;
+    context.economy.lastSettledDay = day;
+  }
+  save.population.month = save.development.month = 1794 * 12 + 5;
+  save.nationals.fr.government.legitimacy = save.politics.legitimacy = 75;
+  save.history.events.estates = { country: 'fr', opened: Date.UTC(1789, 4, 5), expires: Date.UTC(1789, 5, 1),
+    choice: 'assembly', resolvedAt: Date.UTC(1789, 4, 9) };
+  save.history.events['fr-settlement'] = { country: 'fr', opened: stamp, expires: stamp + 90 * 86400000, choice: null };
+
+  const { page, errors } = await open({ width: 390, height: 844 }, true);
+  const button = name => page.getByRole('button', { name, exact: true });
+  try {
+    await page.goto(url + '?scenario=grand&nation=fr');
+    await page.evaluate(record => localStorage.setItem('revolution-and-empire:save:grand-fr', JSON.stringify(record)), save);
+    await page.reload();
+    await button('保存から再開').tap();
+    await page.locator('[data-module-group="country"]').tap();
+    await page.getByRole('tab', { name: '国家方針', exact: true }).tap();
+    assert.match(await page.locator('#national-programme').textContent(), /大陸の同盟と国民軍.*法典と商業による安定/s);
+    await button('進路の選択肢を開く').tap();
+    await button('民政と市場の再建を優先').tap();
+    await page.waitForFunction(() => document.querySelector('#strategy-feedback')?.textContent.includes('革命の制度'));
+    await button('方針ツリー').tap();
+    assert.match(await page.locator('#national-programme-summary').textContent(), /採択済み.*法典と商業による安定/);
     assert.deepEqual(errors, []);
   } finally {
     await page.close();

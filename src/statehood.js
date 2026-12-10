@@ -119,7 +119,7 @@ export function restoreStatehoodIdentities(world, payload) {
   }
 }
 
-function adoptStatehoodIdentity(world, id, name) {
+export function adoptStatehoodIdentity(world, id, name) {
   const rows = world.definitions.countries;
   const index = rows.findIndex(row => row.id === id);
   rows[index] = { ...rows[index], name, short: name };
@@ -350,12 +350,19 @@ export function quoteStatehood(world, actor, order) {
   const target = world.nations.states[order.target];
   const relation = bilateral(world, actor, order.target);
   if (order.action === 'union') {
+    const treaty = world.statehoodRules.find(rule => rule.id === order.template && rule.path === 'union' &&
+      rule.origin === actor && rule.partner === order.target && world.time.timestamp >= Date.parse(rule.from));
+    const treatyCrossing = treaty?.crossing && controlled(treaty.crossing[0]) &&
+      world.military.territory.get(treaty.crossing[1])?.ownerId === order.target &&
+      world.definitions.adjacencies.some(({ kind, fromId, toId }) => kind === 'sea' &&
+        (fromId === treaty.crossing[0] && toId === treaty.crossing[1] || fromId === treaty.crossing[1] && toId === treaty.crossing[0]));
+    const landBorder = world.territory.some(area => area.ownerId === actor && world.military.neighbors.get(area.id).some(edge =>
+      world.military.territory.get(edge.to).ownerId === order.target));
     if (!target?.government.seat || !relation?.alliance || relation.opinion < 50 ||
         world.military.hostilities.get(actor)?.size || world.military.hostilities.get(order.target)?.size ||
         target.government.legitimacy < 50 || (target.government.protector && target.government.protector !== actor) ||
-        !world.territory.some(area => area.ownerId === actor && world.military.neighbors.get(area.id).some(edge =>
-          world.military.territory.get(edge.to).ownerId === order.target))) {
-      return { error: '統合には隣接する同盟国、友好度50以上、双方の平時と相手の政府支持が必要です。' };
+        (!landBorder && !treatyCrossing)) {
+      return { error: '統合には陸上の隣接か条約指定の航路、同盟、友好度50以上、双方の平時と相手の政府支持が必要です。' };
     }
     if (target.account.civilianPopulation > state.account.civilianPopulation * .72) return { error: '対等な規模の国家はこの方式で統合できません。' };
     if (world.nationalContexts[order.target]?.society.civilWar || world.territory.some(area =>

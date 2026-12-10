@@ -1,3 +1,4 @@
+import { applyProgrammeAction, programmeAuthority, programmeChoiceScore, programmeConditions, quoteProgrammeAction } from './national-programmes.js';
 import { peopleCanServe, syncPersonalGovernment } from './people.js';
 import { advanceBonaparteCareer, commissionBonaparteCommand, napoleonPoliticalBasis, newNapoleonCareer } from './political-career.js';
 import { aiControls, issueAiOrder } from './governance.js';
@@ -45,7 +46,7 @@ function historyFacts(world, id) {
 }
 
 function matchesHistory(world, when, facts) {
-  return (!when.regimes || when.regimes.includes(facts.regime)) &&
+  return programmeConditions(world, facts.id, when) && (!when.regimes || when.regimes.includes(facts.regime)) &&
     (!when.after || when.after.every(id => world.history.events[id]?.choice)) &&
     (!when.afterChoice || Object.entries(when.afterChoice).every(([id, choices]) => choices.includes(world.history.events[id]?.choice))) &&
     (!when.controls || when.controls.every(id => historyControls(world, facts.id, id))) &&
@@ -103,7 +104,9 @@ function eligibleHistoryRivals(world, country, rivals) {
 }
 
 function historyChoiceBlock(world, country, choice, facts) {
-  if (choice.cost && nationalAccount(world, country).treasury < choice.cost) return '決定に必要な国庫資金が不足しています。';
+  const action = quoteProgrammeAction(world, country, choice.action);
+  if (action.error) return action.error;
+  if ((choice.cost ?? 0) + action.cost > nationalAccount(world, country).treasury) return '決定に必要な国庫資金が不足しています。';
   if (choice.capital && !historyControls(world, country, choice.capital)) return '移転先を自国が支配している必要があります。';
   if (choice.commission && !peopleCanServe(world, 'napoleon', country)) return 'ナポレオンは現在の条件では登用できません。';
   if (choice.commission && ![...world.military.troops.values()].some(army => army.countryId === country && army.soldiers >= 700)) {
@@ -125,7 +128,7 @@ function historyDecisionBlock(world, definition, state, facts) {
 
 function rankHistoricalChoices(world, definition, facts) {
   const mode = world.strategy.mode;
-  const score = choice => choice[mode] + (choice.rivals ? (facts.credit - 60) / 18 - facts.instability / 35 : 0) +
+  const score = choice => choice[mode] + programmeChoiceScore(world, definition.country, choice, facts) + (choice.rivals ? (facts.credit - 60) / 18 - facts.instability / 35 : 0) +
     (choice.regime === 'directory' && facts.regime === 'terror' ? 2 : 0) +
     (mode === 'adaptive' ? (choice.cost ? -Math.min(5, 2 * choice.cost / Math.max(1, nationalAccount(world, facts.id).treasury)) : 0) +
       (choice.capital && facts.capitalLost ? 5 : 0) + (choice.credit && facts.credit < 45 ? 3 : 0) : 0);
@@ -138,6 +141,10 @@ function applyHistoryChoice(world, definition, choice) {
   const player = world.military.playerCountryId;
   const nation = world.nations.states[country];
   const state = world.history.events[definition.id];
+  const result = choice.action ? applyProgrammeAction(world, country, choice.action) : null;
+  if (result?.error) return result;
+  if (choice.action) state.programmeEvidence = { action: choice.action.kind, cost: result.cost,
+    target: result.target ?? null, provinces: result.provinces ?? [] };
   if (choice.mandate) {
     const facts = historyFacts(world, country);
     const { career } = facts;
@@ -193,7 +200,8 @@ function applyHistoryChoice(world, definition, choice) {
   }
   if (choice.regime) syncPersonalGovernment(world, country);
   if (definition.text || world.governance?.shared) worldDecision(world, 'historical-choice', [country], title + '。' + choice.name + '。' + choice.text);
-  return logNationalHistory(world, title, choice.name + '。' + choice.text);
+  const note = logNationalHistory(world, title, choice.name + '。' + choice.text);
+  return result?.territory ? { ...note, territory: result.territory } : note;
 }
 
 function logNationalHistory(world, title, detail) {
@@ -220,14 +228,19 @@ export function advanceHistory(world) {
     const managed = world.governance?.shared && aiControls(world, definition.country, 'politics');
     if (!state && facts.seat && matchesHistory(world, definition.when, facts)) {
       world.history.events[definition.id] = { country: definition.country, opened: stamp,
-        expires: Math.min(definition.end, stamp + 14 * historicalDay), choice: null };
+        expires: Math.min(definition.end, stamp + (definition.window ?? 14) * historicalDay), choice: null };
       if (isPlayer && !managed) {
         notifyCampaign(world, 'history', definition.title, '国家方針の「人物・イベント」で決定できます。');
-        notes.push(logNationalHistory(world, definition.title, '国家方針の「人物・イベント」で決定できます。保留時は14日以内に政府が判断します。'));
+        const deadline = definition.programme ? '判断を見送ると、この機会は期限後に失効します。' : '保留時は14日以内に政府が判断します。';
+        notes.push(logNationalHistory(world, definition.title, '国家方針の「人物・イベント」で決定できます。' + deadline));
         continue;
       }
     }
     const pending = world.history.events[definition.id];
+    if (definition.programme && pending && isPlayer && !managed) {
+      if (stamp >= pending.expires) pending.expired = true;
+      continue;
+    }
     if (!pending || state && !managed && stamp < pending.expires) continue;
     if (managed && world.governance.pending.some(row => row.proposal.order.event === definition.id && stamp < row.expires)) continue;
     const blocked = historyDecisionBlock(world, definition, pending, facts);
@@ -246,6 +259,12 @@ export function advanceHistory(world) {
       ranked = ranked.filter(({ choice }) => (!choice.regime || !world.governance.approvals.includes('regime')) &&
         (!choice.rivals?.length || !world.governance.approvals.includes('war')));
     }
+    if (definition.programme && isPlayer && world.governance.mode === 'partial') {
+      ranked = ranked.filter(({ choice }) => {
+        const authority = programmeAuthority(world, definition.country, { event: definition.id, choice: choice.id });
+        return authority?.allowed && (stamp < pending.expires || !world.governance.approvals.includes(authority.impact));
+      });
+    }
     const best = ranked[0];
     if (!best) {
       if (stamp >= pending.expires) pending.expired = true;
@@ -254,7 +273,7 @@ export function advanceHistory(world) {
     if (managed) {
       const result = issueAiOrder(world, definition.country, { type: 'history-choice', event: definition.id,
         choice: best.choice.id, regime: best.choice.regime, rivals: best.choice.rivals }, {
-        goal: definition.title, cost: best.choice.cost ?? 0, choices: ranked.map(row => ({ action: row.choice.name, score: row.score })),
+        goal: definition.title, cost: (best.choice.cost ?? 0) + (quoteProgrammeAction(world, definition.country, best.choice.action).cost ?? 0), choices: ranked.map(row => ({ action: row.choice.name, score: row.score })),
         reason: best.choice.text, expires: pending.expires,
       });
       if (result.title) notes.push(result);
@@ -269,7 +288,7 @@ export function nationalHistoryView(world) {
   return world.historyRules.flatMap(definition => {
     const state = world.history.events[definition.id];
     if (!state || state.expired || (!state.choice && state.country !== world.military.playerCountryId)) return [];
-    const facts = historyFacts(world, state.country);
+    const facts = state.choice ? null : historyFacts(world, state.country);
     const status = state.choice ? '' : historyDecisionBlock(world, definition, state, facts);
     return [{ id: definition.id, title: definition.title, text: world.definitions.countries.find(row => row.id === state.country).short,
       detail: definition.text, selected: state.choice, choices: definition.choices.map(choice =>
@@ -278,6 +297,14 @@ export function nationalHistoryView(world) {
           return { ...choice, disabled: Boolean(reason), reason };
         }), opened: state.opened, expires: state.expires }];
   });
+}
+
+export function quoteHistoricalOrder(world, actor, order) {
+  const definition = world.historyRules.find(row => row.id === order.event && row.country === actor);
+  const choice = definition?.choices.find(row => row.id === order.choice);
+  if (!choice) return Infinity;
+  const quote = quoteProgrammeAction(world, actor, choice.action);
+  return (choice.cost ?? 0) + (quote.cost ?? Infinity);
 }
 
 export function commandNationalHistory(world, id, choiceId) {

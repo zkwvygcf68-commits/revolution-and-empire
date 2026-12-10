@@ -70,6 +70,13 @@ function census(snapshot) {
           operating: new Set(adoption.map(record => record.province)).size, adoption,
         } : undefined }];
     }));
+  const programmes = Object.fromEntries(Object.entries(snapshot.history.events).filter(([, row]) => row.programmeEvidence));
+  for (const row of Object.values(programmes)) {
+    const evidence = row.programmeEvidence;
+    assert.ok(row.choice && Number.isSafeInteger(row.resolvedAt) && row.resolvedAt <= snapshot.time.timestamp);
+    assert.ok(Number.isSafeInteger(evidence.cost) && evidence.cost >= 0);
+    assert.ok(evidence.target === null || evidence.target !== row.country && snapshot.nationals[evidence.target]);
+  }
   const pairs = Object.values(snapshot.relations.pairs);
   const settlements = snapshot.relations.settlements ?? [];
   if (snapshot.version >= 17) for (const [event, choice] of [['brumaire', 'consulate'], ['empire', 'empire']]) {
@@ -141,7 +148,7 @@ function census(snapshot) {
       courts: Object.fromEntries(Object.entries(snapshot.people.courts).filter(([, row]) => row.head || row.claim || Object.keys(row.offices).length)),
       activeBonds: snapshot.people.bonds.filter(row => row.ended === null), deaths: Object.values(snapshot.people.persons).filter(row => row.status === 'dead').length,
     } : undefined,
-    counts: snapshot.relations.counts, history: snapshot.history.events, career: snapshot.history.people.napoleon,
+    counts: snapshot.relations.counts, programmes, history: snapshot.history.events, career: snapshot.history.people.napoleon,
     strategies, field, losses, statehood: statehood ? { foundations: statehood.foundations,
       transformations: statehood.transformations, integrationCount: Object.keys(statehood.territories).length } : undefined,
     domestic: { warsStarted: snapshot.governance?.timeline.filter(row => row.kind === 'civil-war-start').length ?? 0,
@@ -184,7 +191,7 @@ assert.equal((worker.time.timestamp - opening) / HOUR_MS, 236639);
 batches.sort((a, b) => a - b);
 const pick = rows => rows?.filter(row => ['war', 'peace', 'congress', 'historical-choice', 'revolution', 'colonial-independence', 'civil-war-start', 'bankruptcy', 'national-strategy', 'grain-aid', 'colonial-policy', 'debt-accord', 'fiscal-recovery', 'field-operation',
   'state-founded', 'state-dissolved', 'state-restored', 'capital-changed', 'autonomy-granted', 'state-reorganized', 'dynasty-changed',
-  'ruler-changed', 'regency', 'succession-dispute', 'succession-endorsement', 'dynastic-marriage', 'person-appointed', 'person-departure', 'military-promotion', 'development', 'technology-rollout'].includes(row.kind));
+  'ruler-changed', 'regency', 'succession-dispute', 'succession-endorsement', 'dynastic-marriage', 'person-appointed', 'person-departure', 'military-promotion', 'development', 'technology-rollout', 'commercial-agreement'].includes(row.kind));
 await writeFile(out, JSON.stringify({ ai, seed, control, observed: values.nation, fixedObserver: values['fixed-observer'], runtime: process.version,
   platform: platform() + '/' + arch(), threads: availableParallelism(), workerSha256: artifact.workerSha256,
   hours: (worker.time.timestamp - opening) / HOUR_MS, seconds: (performance.now() - started) / 1000,

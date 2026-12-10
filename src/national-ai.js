@@ -1,3 +1,4 @@
+import { nationalProgramme } from './national-programmes.js';
 import { HOUR_MS } from './world.js';
 import { currentlyBlockades } from './maritime.js';
 import { worldDecision, worldCountryName } from './relations.js';
@@ -171,6 +172,8 @@ function pickStrategy(world, id, map, facts, traits, previous) {
   };
   const day = world.relations.day;
   const emergency = c.capital >= 80 || c.revolution >= 77 || c.food >= 76 || c.bankruptcy >= 78;
+  const programme = nationalProgramme(world, id);
+  if (programme) strengths[programme.goal] += emergency ? 3 : 17;
   if (emergency) strengths.survival += 40;
   const sorted = Object.entries(strengths).map(([goal, score]) => ({ goal, score: Math.round(score) })).sort((a, b) => b.score - a.score);
   if (previous && day < previous.review && (!emergency || previous.goal === 'survival')) return { goal: previous.goal, review: previous.review, ranked: sorted };
@@ -221,10 +224,11 @@ export function refreshNationalAi(world) {
     const traits = nationalTraits(world, id);
     const facts = crisisReport(world, id, map, prior);
     const selected = pickStrategy(world, id, map, facts, traits, prior);
-    const changed = !prior || selected.goal !== prior.goal;
+    const commitment = nationalProgramme(world, id)?.id ?? null;
+    const changed = !prior || selected.goal !== prior.goal || (prior.commitment ?? null) !== commitment;
     const since = changed ? day : prior.since;
     const policy = changed || prior.policy.until <= day ? annualProgramme(selected.goal, facts, traits, nation, map.strength[id], day) : prior.policy;
-    const plan = { ...facts, traits, ...selected, since, until: changed ? day + 2 * 365 : prior.until, policy,
+    const plan = { ...facts, traits, ...selected, commitment, since, until: changed ? day + 2 * 365 : prior.until, policy,
       priority: Object.entries(facts.crises).filter(([, value]) => value >= 44).sort((a, b) => b[1] - a[1]).slice(0, 3)
         .map(([key, level]) => ({ key, level, reason: crisisNames[key] })) };
     ai.plans[id] = plan;

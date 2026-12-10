@@ -19,7 +19,7 @@ import { migrateFleets, verifyNavalSave } from './naval.js';
 import { restoreColonies } from './colonies.js';
 import { operationKinds } from './operations.js';
 
-const SAVE_VERSION = 22;
+const SAVE_VERSION = 23;
 const militaryFields = ['depots', 'militaryHours', 'nextBattleId'];
 const economyFields = ['account', 'rates', 'treatyTax', 'lastSettledDay', 'distribution', 'revision'];
 const societyFields = ['day', 'laws', 'events', 'revision', 'civilWar', 'nextRebel'];
@@ -101,7 +101,7 @@ function restoreFields(target, saved, fields) {
 
 export function restoreSave(world, save) {
   const { military, economy, society, diplomacy, construction, formation } = world;
-  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, SAVE_VERSION].includes(save?.version) || save.scenarioId !== world.definitions.scenario.id ||
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, SAVE_VERSION].includes(save?.version) || save.scenarioId !== world.definitions.scenario.id ||
       !Number.isSafeInteger(save.time?.timestamp) || save.time.timestamp % HOUR_MS ||
       save.time.timestamp < world.time.timestamp || save.time.timestamp > world.end ||
       !SPEEDS.includes(save.time.speed) || typeof save.time.ended !== 'boolean' ||
@@ -350,9 +350,14 @@ function restoreNationalState(world, save) {
   states[player].account = world.economy.account;
   for (const [id, state] of Object.entries(save.history.events)) {
     const definition = world.historyRules.find(row => row.id === id);
-    if (!definition || state.country !== definition.country ||
-        (state.choice !== null && !definition.choices.some(choice => choice.id === state.choice)) ||
+    const selected = definition?.choices.find(choice => choice.id === state.choice);
+    if (!definition || state.country !== definition.country || (state.choice !== null && !selected) ||
         !Number.isSafeInteger(state.opened) || !Number.isSafeInteger(state.expires)) throw invalidSave();
+    const evidence = state.programmeEvidence;
+    if (evidence && (!selected?.action || evidence.action !== selected.action.kind ||
+        !Number.isSafeInteger(evidence.cost) || evidence.cost < 0 || !Array.isArray(evidence.provinces) ||
+        evidence.provinces.some(key => !world.military.provinces.has(key)) ||
+        evidence.target !== null && (!states[evidence.target] || evidence.target === state.country))) throw invalidSave();
   }
   world.history = save.history;
   if (world.history.people.napoleon) {

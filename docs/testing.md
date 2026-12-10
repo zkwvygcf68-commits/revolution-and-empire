@@ -60,3 +60,9 @@
 `npm run audit:phase17 -- --ai historical --seed 1790 --nation fr --out /tmp/phase17.json` は、1789〜1815年の世界を進めて、研究日時、伝播元、研究・普及費、各地域の導入率を毎年集計します。`--control direct` は無操作プレイヤーの比較、`--fixed-observer` は観察先変更の対照です。
 
 `node tests/phase17/opening.mjs --out /tmp/phase17-opening.json` は同じ初等教育を選んだ9か国×両AIモードを最初の月次更新まで進め、研究点と保存再開を比較します。[監査結果と生データ](audit/phase17.md)
+
+## Phase 18 国家固有の進路
+
+`PHASE17_ARTIFACT=/path/to/phase17/index.html npm run test:phase18` で主要9か国の両進路、条件が変わった後の拒否、通商決済、国家統合、政権交代、部分委任、v22公開セーブの移行を検証します。ブラウザではスマートフォン縦画面で「国家方針」から進路を開き、歴史決定、採択済みの表示まで操作します。
+
+`npm run audit:phase18 -- --ai historical --seed 1790 --nation fr --out /tmp/phase18.json` で従来の年次監査に進路の選択と政策の記録を追加します。`--fixed-observer` は観察先固定、`--control direct` は選択国を無操作のまま進める対照です。[結果と生データ](audit/phase18.md)

@@ -822,3 +822,15 @@ body { grid-template-rows: 76px auto minmax(0, 1fr) 45px; }
   cursor: pointer;
   color: var(--gold);
 }
+
+.national-programme {
+  margin-bottom: 18px;
+  padding: 12px;
+  border: 1px solid #536052;
+}
+.national-programme .strategy-records {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 8px 16px;
+}
+#national-programme-events { min-height: 44px; margin-top: 10px; }

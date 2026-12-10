@@ -424,7 +424,7 @@ async function start() {
       formationPanel?.update(data);
       diplomacyPanel?.update(data);
     } else if (data.type === 'social-result' || data.type === 'construction-result' || data.type === 'politics-result' || data.type === 'strategy-result') {
-      if (data.type === 'politics-result') updateMap?.(data);
+      if (data.type === 'politics-result' || data.territory?.length) updateMap?.(data);
       economyPanel?.update(data);
       societyPanel?.update(data);
       constructionPanel?.update(data);

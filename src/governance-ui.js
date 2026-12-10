@@ -136,6 +136,8 @@ export function mountWorldPanel(initial, send, navigate) {
       ...(nation.people?.heirs.length ? [['継承順位', nation.people.heirs.map(row => row.name).join(' → ')]] : []),
       ...(nation.people?.dispute ? [['継承争い', nation.people.dispute.options.map(row => row.name).join('・')]] : []),
       ...(nation.people?.offices.length ? [['政府役職', nation.people.offices.map(row => row.office + ' ' + row.name).join('・')]] : []),
+      ...(nation.programme ? [['国家の進路', nation.programme.selected ?? nation.programme.title],
+        ...(nation.programme.milestone ? [['次の節目', nation.programme.milestone.choice ?? nation.programme.milestone.title]] : [])] : []),
       ...(nation.development ? [
         ['研究と普及', nation.development.learned + '技術・普及済み ' + nation.development.operating + '地域'],
         ['研究計画', nation.development.research ?? '保留'],

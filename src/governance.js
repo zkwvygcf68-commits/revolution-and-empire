@@ -1,3 +1,4 @@
+import { programmeAuthority } from './national-programmes.js';
 import { HOUR_MS } from './world.js';
 import { executeWorldOrder, quoteWorldOrder } from './world-orders.js';
 import { enableNationalContexts, switchWorldActor } from './national-contexts.js';
@@ -15,7 +16,7 @@ const highImpact = ['war', 'join-war', 'cession', 'regime', 'borrowing'];
 const dayHours = 24 * HOUR_MS;
 const orderDomains = Object.fromEntries(Object.entries(governanceDomains).flatMap(([domain, types]) => types.map(type => [type, domain])));
 const worldTimelineKinds = new Set(['war', 'peace', 'congress', 'civil-war-start', 'battle', 'naval-battle', 'colonial-independence',
-  'historical-choice', 'revolution', 'bankruptcy', 'constitutional-reform', 'development', 'law', 'election', 'fiscal-recovery', 'debt-accord', 'technology-rollout', 'national-strategy', 'grain-aid', 'colonial-policy', 'field-operation',
+  'historical-choice', 'commercial-agreement', 'revolution', 'bankruptcy', 'constitutional-reform', 'development', 'law', 'election', 'fiscal-recovery', 'debt-accord', 'technology-rollout', 'national-strategy', 'grain-aid', 'colonial-policy', 'field-operation',
   'state-founded', 'state-dissolved', 'state-restored', 'capital-changed', 'autonomy-granted', 'state-reorganized', 'dynasty-changed', 'ruler-changed', 'regency', 'succession-dispute', 'succession-endorsement',
   'dynastic-marriage', 'person-appointed', 'person-departure', 'military-promotion']);
 
@@ -97,6 +98,11 @@ export function issueAiOrder(world, actor, order, evidence = {}) {
   const managed = actor === governance.actor && governance.mode === 'partial';
   const permission = managed ? governance.permissions[domain] : null;
   const impacts = [approvalKind(order)];
+  if (managed && order.type === 'history-choice') {
+    const authority = programmeAuthority(world, actor, order);
+    if (authority && !authority.allowed) return { error: '国家の進路に必要な分野の委任権限または予算がありません。' };
+    if (authority?.impact) impacts.push(authority.impact);
+  }
   if (order.type === 'congress' && order.clauses?.some(row => ['restore', 'regime', 'succession', 'subject', 'sphere'].includes(row.kind))) impacts.push('regime');
   if (order.type === 'history-choice' && order.rivals?.length) {
     impacts.push('war');
@@ -151,8 +157,10 @@ export function resolveAiApproval(world, id, accepted) {
   const permission = governance.permissions[domain];
   const cost = quoteWorldOrder(world, actor, proposal.order);
   if (!accepted) (governance.denials ??= {})[governanceOrderKey(actor, proposal.order)] = world.time.timestamp + 90 * dayHours;
+  const authority = proposal.order.type === 'history-choice' ? programmeAuthority(world, actor, proposal.order) : null;
   const result = !accepted ? { title: '提案を見送りました。' } :
     !permission.enabled || !permission.orders.includes(proposal.order.type) || !Number.isFinite(cost) || cost > permission.limit ||
+      (authority && !authority.allowed) ||
       (proposal.order.rivals?.length && (!governance.permissions.diplomacy.enabled || !governance.permissions.diplomacy.orders.includes('war')))
       ? { error: '現在の権限または予算では実施できません。' } : executeWorldOrder(world, actor, proposal.order);
   recordAiDecision(world, actor, domain, proposal, accepted ? result.error ? 'blocked' : 'accepted' : 'rejected', result);

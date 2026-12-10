@@ -116,7 +116,11 @@ function scheduleTick() {
       else for (const event of advancePolitics(world)) recordTurningPoint(world, event.title, event.detail);
       const previousSocialEvent = world.society.events[0];
       const previousDiplomaticEvent = world.diplomacy.events[0];
-      for (const note of advanceHistory(world)) recordTurningPoint(world, note.title, note.detail);
+      const historicalChanges = [];
+      for (const note of advanceHistory(world)) {
+        recordTurningPoint(world, note.title, note.detail);
+        if (note.territory) historicalChanges.push(...note.territory);
+      }
       for (const event of advanceMaritime(world)) recordTurningPoint(world, event.title, event.detail);
       if (world.time.timestamp % (24 * HOUR_MS) === 0) {
         for (const note of advanceDevelopment(world)) recordTurningPoint(world, note.title, note.detail);
@@ -131,7 +135,7 @@ function scheduleTick() {
           advanceSociety(world);
         });
       } else advanceSociety(world);
-      const territory = [...(world.revolutionControl ?? []), ...(world.overseasControl ?? []), ...advanceArmies(world)];
+      const territory = [...historicalChanges, ...(world.revolutionControl ?? []), ...(world.overseasControl ?? []), ...advanceArmies(world)];
       world.revolutionControl = null;
       world.overseasControl = null;
       for (const row of territory) changed.set(row.id, row);
@@ -341,7 +345,15 @@ self.onmessage = ({ data: command }) => {
     case 'strategy-event': {
       const result = commandStrategy(world, command);
       if (!result.error && result.detail) recordTurningPoint(world, result.title, result.detail);
+      if (result.territory?.length) {
+        updateGovernments(world);
+        updateIndustryControl(world, result.territory);
+        refreshConstructionSites(world);
+        invalidateSeaControl(world);
+      }
       self.postMessage({ type: 'strategy-result', requestId: command.requestId, result,
+        territory: result.territory?.length ? territorialViews(result.territory) : undefined,
+        countries: result.territory?.length ? liveCountryDefinitions() : undefined,
         rollout: command.type === 'strategy-development' && ['deploy', 'withdraw'].includes(command.action)
           ? rolloutView(world, world.military.playerCountryId) : undefined,
         strategy: strategyView(world), economy: economyView(world), diplomacy: diplomacyView(world),
@@ -579,7 +591,7 @@ async function loadData(path) {
 
 async function boot({ mode, save, seed, control, observe }) {
   try {
-    const [map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies, development, nationalStories, finance, people] = await Promise.all([
+    const [map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies, development, nationalStories, finance, people, nationalProgrammes] = await Promise.all([
       loadData('./data/europe-1789.json'),
       loadData('./data/military-1789.json'),
       loadData('./data/economy-1789.json'),
@@ -604,8 +616,9 @@ async function boot({ mode, save, seed, control, observe }) {
       loadData('./data/national-stories-1789.json'),
       loadData('./data/finance-1789.json'),
       loadData('./data/people-1789.json'),
+      loadData('./data/national-programmes-1789.json'),
     ]);
-    const definitionsByModule = { map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies, development, nationalStories, finance, people };
+    const definitionsByModule = { map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies, development, nationalStories, finance, people, nationalProgrammes };
     openingDefinitions = definitionsByModule;
     const spectator = control === 'spectator' && mode?.startsWith('grand-');
     openingMode = spectator && !save ? 'grand-fr' : mode;
