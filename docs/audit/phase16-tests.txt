@@ -1,0 +1,129 @@
+Node.js 24.22.3、Chromium 156.0.8078.79、Linux x64
+
+## live-regression
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs tests/phase15.test.mjs tests/phase16.test.mjs
+
+✔ tests/phase1.test.mjs (208281.03037ms)
+✔ tests/phase10.test.mjs (120841.359415ms)
+✔ tests/phase11.test.mjs (24720.364597ms)
+✔ tests/phase12.test.mjs (42366.680832ms)
+✔ tests/phase13.test.mjs (23066.803603ms)
+✔ tests/phase14.test.mjs (22117.968144ms)
+✔ tests/phase15.test.mjs (19388.612645ms)
+✔ tests/phase16.test.mjs (51745.6941ms)
+✔ tests/phase2.test.mjs (63349.637944ms)
+✔ tests/phase3.test.mjs (79151.69979ms)
+✔ tests/phase4.test.mjs (19559.367966ms)
+✔ tests/phase5.test.mjs (14291.633238ms)
+✔ tests/phase6.test.mjs (35957.628285ms)
+✔ tests/phase7.test.mjs (44888.4349ms)
+✔ tests/phase8.test.mjs (21146.365539ms)
+✔ tests/phase9.test.mjs (39225.322723ms)
+✔ tests/regression.test.mjs (17410.170265ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 847731.548675
+
+## live-special
+✔ 名簿閲覧は世界を変えず、任免による能力・人脈・失職が政府に反映される (2109.905111ms)
+✔ 退位で未成年の王位継承と外国の支持が競合し、決着後も摂政と新元首を区別する (7472.340511ms)
+✔ 王朝婚の成立条件を再確認し、双方の人物・宮廷間の関係を一致させる (2512.391151ms)
+✔ 会戦の軍功だけで昇進し、死亡すれば指揮権と再任資格を失う (4989.401418ms)
+✔ 提督を就任前に任命できず、就任後は艦隊の戦力表示とセーブに反映する (2933.388014ms)
+✔ 摂政の発生と観察先・保存再開の決定性を同じ命令列で確認する (28124.380097ms)
+✔ 公開済みv20のセーブ移行で政治・軍・資産を保持し、架空の軍功を与えない (5265.779458ms)
+✔ 死亡者を政府の役職に置いた不整合なセーブを拒否する (4306.424828ms)
+✔ 統領政府から帝政になると就任済みの元首に王朝が付く (3723.023655ms)
+✔ 部分委任による王位継承案は操作国の承認を待つ (14176.475555ms)
+✔ 開幕時に実在した婚姻を引き継いだ元首は新しい王朝婚を結べない (1307.154127ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76990.02502
+
+## live-browser
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (12146.281751ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (18029.513547ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (11270.506815ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (10702.823003ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (27595.417301ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (30704.134719ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (13157.356461ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (14978.599378ms)
+✔ phone portrait previews logistics before ordering a frontline defence (11054.037727ms)
+✔ phone portrait can charter a province and observe the new sovereign country (16450.299214ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (10398.138977ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (10970.441365ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (17113.101512ms)
+✔ a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate (12481.453011ms)
+✔ portrait tutorial, difficulty, statistics and automatic saves use the live worker (18348.975056ms)
+✔ portrait saves independent slots and validates exports before importing (19870.856682ms)
+✔ portrait can find an army, inspect a route and issue a movement order (12194.168933ms)
+✔ portrait spectator can browse a nation and take control without resetting the campaign (15494.167881ms)
+✔ portrait spectator shows distinct national strategies and annual plans (10197.414018ms)
+✔ portrait partial delegation submits only the configured fields and returns to direct control (8525.383936ms)
+✔ portrait fiscal panel previews and applies a funding change and displays fiscal statistics (11215.811005ms)
+✔ phone portrait selects a war aim and displays the conference voting factors (9159.416764ms)
+✔ phone portrait confirms territorial peace and shows its signed treaty (20391.183215ms)
+✔ phone portrait explains why Bonaparte cannot take power and shows the current movement (20708.286512ms)
+✔ phone portrait opens the court roster, reads the line of succession, and dismisses a minister (10529.646707ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 374310.660775
+
+## diagnostics
+✔ P0-1: different countries inherit identical civilian population and productive labor (160.909231ms)
+✔ P0-1/P0-5: occupation leaves British tax unchanged and does not gate elections or survival (194.948928ms)
+✔ P0-2: state contains one complete economy and a player-relative opponent registry (158.657391ms)
+✔ P0-2: imports debit currency and credit goods but the foreign seller has no inventory ledger (335.451503ms)
+✔ P0-3: grand campaigns load neither national events nor Napoleon succession paths (301.396208ms)
+✔ P0-4: enemy fatigue alone reaches defense, peace, and 100 without casualties or occupation (5204.778079ms)
+✔ phase report matches the externally supplied observations (57.645511ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6445.790871
+
+## live-opening
+historical fr ルイ16世 20
+historical gb ジョージ3世 8
+historical es カルロス4世 5
+historical at ヨーゼフ2世 8
+historical pr フリードリヒ・ヴィルヘルム2世 10
+historical ru エカチェリーナ2世 10
+historical pt マリア1世 3
+historical nl ヴィレム5世 2
+historical pl スタニスワフ・アウグスト 1
+adaptive fr ルイ16世 20
+adaptive gb ジョージ3世 8
+adaptive es カルロス4世 5
+adaptive at ヨーゼフ2世 8
+adaptive pr フリードリヒ・ヴィルヘルム2世 10
+adaptive ru エカチェリーナ2世 10
+adaptive pt マリア1世 3
+adaptive nl ヴィレム5世 2
+adaptive pl スタニスワフ・アウグスト 1

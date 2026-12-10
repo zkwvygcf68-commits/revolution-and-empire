@@ -1,0 +1,477 @@
+{
+  "workerSha256": "48d8ec979ee3c54b56819cb3e9d7770442bb12fdc92980b92f26d2d88e9f4efc",
+  "seed": 1790,
+  "hours": 2160,
+  "result": [
+    {
+      "country": "fr",
+      "ai": "historical",
+      "start": -5711731200000,
+      "end": -5703955200000,
+      "pauses": 0,
+      "openingHead": "ルイ16世",
+      "endingHead": "ルイ16世",
+      "roster": 20,
+      "heirs": [
+        {
+          "id": "louis-joseph",
+          "name": "ルイ・ジョゼフ",
+          "age": 7
+        },
+        {
+          "id": "louis-charles",
+          "name": "ルイ・シャルル",
+          "age": 4
+        },
+        {
+          "id": "louis-xviii",
+          "name": "ルイ・スタニスラス",
+          "age": 33
+        }
+      ],
+      "offices": [
+        {
+          "id": "necker",
+          "office": "財務大臣",
+          "name": "ジャック・ネッケル",
+          "key": "finance"
+        }
+      ],
+      "regent": null,
+      "govt": "stable",
+      "treasury": 0,
+      "restored": true
+    },
+    {
+      "country": "gb",
+      "ai": "historical",
+      "start": -5711731200000,
+      "end": -5703955200000,
+      "pauses": 0,
+      "openingHead": "ジョージ3世",
+      "endingHead": "ジョージ3世",
+      "roster": 8,
+      "heirs": [
+        {
+          "id": "george-iv",
+          "name": "ジョージ・オーガスタス・フレデリック",
+          "age": 26
+        }
+      ],
+      "offices": [
+        {
+          "id": "pitt",
+          "office": "首相・首席閣僚",
+          "name": "ウィリアム・ピット（小ピット）",
+          "key": "premier"
+        }
+      ],
+      "regent": null,
+      "govt": "stable",
+      "treasury": 316389,
+      "restored": true
+    },
+    {
+      "country": "es",
+      "ai": "historical",
+      "start": -5711731200000,
+      "end": -5703955200000,
+      "pauses": 0,
+      "openingHead": "カルロス4世",
+      "endingHead": "カルロス4世",
+      "roster": 5,
+      "heirs": [
+        {
+          "id": "ferdinand-vii",
+          "name": "フェルナンド7世",
+          "age": 4
+        },
+        {
+          "id": "carlos-maria",
+          "name": "カルロス・マリア・イシドロ",
+          "age": 1
+        }
+      ],
+      "offices": [],
+      "regent": null,
+      "govt": "stable",
+      "treasury": 254418,
+      "restored": true
+    },
+    {
+      "country": "at",
+      "ai": "historical",
+      "start": -5711731200000,
+      "end": -5703955200000,
+      "pauses": 0,
+      "openingHead": "ヨーゼフ2世",
+      "endingHead": "ヨーゼフ2世",
+      "roster": 8,
+      "heirs": [
+        {
+          "id": "leopold-ii",
+          "name": "レオポルト2世",
+          "age": 41
+        },
+        {
+          "id": "francis-ii",
+          "name": "フランツ2世",
+          "age": 21
+        },
+        {
+          "id": "archduke-charles",
+          "name": "カール大公",
+          "age": 17
+        }
+      ],
+      "offices": [],
+      "regent": null,
+      "govt": "stable",
+      "treasury": 263400,
+      "restored": true
+    },
+    {
+      "country": "pr",
+      "ai": "historical",
+      "start": -5711731200000,
+      "end": -5703955200000,
+      "pauses": 0,
+      "openingHead": "フリードリヒ・ヴィルヘルム2世",
+      "endingHead": "フリードリヒ・ヴィルヘルム2世",
+      "roster": 10,
+      "heirs": [
+        {
+          "id": "frederick-william-iii",
+          "name": "フリードリヒ・ヴィルヘルム3世",
+          "age": 18
+        }
+      ],
+      "offices": [],
+      "regent": null,
+      "govt": "stable",
+      "treasury": 148459,
+      "restored": true
+    },
+    {
+      "country": "ru",
+      "ai": "historical",
+      "start": -5711731200000,
+      "end": -5703955200000,
+      "pauses": 0,
+      "openingHead": "エカチェリーナ2世",
+      "endingHead": "エカチェリーナ2世",
+      "roster": 10,
+      "heirs": [
+        {
+          "id": "paul-i",
+          "name": "パーヴェル1世",
+          "age": 34
+        },
+        {
+          "id": "alexander-i",
+          "name": "アレクサンドル1世",
+          "age": 11
+        },
+        {
+          "id": "constantine-pavlovich",
+          "name": "コンスタンチン大公",
+          "age": 9
+        }
+      ],
+      "offices": [],
+      "regent": null,
+      "govt": "stable",
+      "treasury": 231465,
+      "restored": true
+    },
+    {
+      "country": "pt",
+      "ai": "historical",
+      "start": -5711731200000,
+      "end": -5703955200000,
+      "pauses": 0,
+      "openingHead": "マリア1世",
+      "endingHead": "マリア1世",
+      "roster": 3,
+      "heirs": [
+        {
+          "id": "joao-vi",
+          "name": "ジョアン王子",
+          "age": 21
+        }
+      ],
+      "offices": [],
+      "regent": null,
+      "govt": "stable",
+      "treasury": 50887,
+      "restored": true
+    },
+    {
+      "country": "nl",
+      "ai": "historical",
+      "start": -5711731200000,
+      "end": -5703955200000,
+      "pauses": 0,
+      "openingHead": "ヴィレム5世",
+      "endingHead": "ヴィレム5世",
+      "roster": 2,
+      "heirs": [],
+      "offices": [],
+      "regent": null,
+      "govt": "stable",
+      "treasury": 156085,
+      "restored": true
+    },
+    {
+      "country": "pl",
+      "ai": "historical",
+      "start": -5711731200000,
+      "end": -5703955200000,
+      "pauses": 0,
+      "openingHead": "スタニスワフ・アウグスト",
+      "endingHead": "スタニスワフ・アウグスト",
+      "roster": 1,
+      "heirs": [],
+      "offices": [],
+      "regent": null,
+      "govt": "stable",
+      "treasury": 0,
+      "restored": true
+    },
+    {
+      "country": "fr",
+      "ai": "adaptive",
+      "start": -5711731200000,
+      "end": -5703955200000,
+      "pauses": 0,
+      "openingHead": "ルイ16世",
+      "endingHead": "ルイ16世",
+      "roster": 20,
+      "heirs": [
+        {
+          "id": "louis-joseph",
+          "name": "ルイ・ジョゼフ",
+          "age": 7
+        },
+        {
+          "id": "louis-charles",
+          "name": "ルイ・シャルル",
+          "age": 4
+        },
+        {
+          "id": "louis-xviii",
+          "name": "ルイ・スタニスラス",
+          "age": 33
+        }
+      ],
+      "offices": [
+        {
+          "id": "necker",
+          "office": "財務大臣",
+          "name": "ジャック・ネッケル",
+          "key": "finance"
+        }
+      ],
+      "regent": null,
+      "govt": "stable",
+      "treasury": 0,
+      "restored": true
+    },
+    {
+      "country": "gb",
+      "ai": "adaptive",
+      "start": -5711731200000,
+      "end": -5703955200000,
+      "pauses": 0,
+      "openingHead": "ジョージ3世",
+      "endingHead": "ジョージ3世",
+      "roster": 8,
+      "heirs": [
+        {
+          "id": "george-iv",
+          "name": "ジョージ・オーガスタス・フレデリック",
+          "age": 26
+        }
+      ],
+      "offices": [
+        {
+          "id": "pitt",
+          "office": "首相・首席閣僚",
+          "name": "ウィリアム・ピット（小ピット）",
+          "key": "premier"
+        }
+      ],
+      "regent": null,
+      "govt": "stable",
+      "treasury": 316389,
+      "restored": true
+    },
+    {
+      "country": "es",
+      "ai": "adaptive",
+      "start": -5711731200000,
+      "end": -5703955200000,
+      "pauses": 0,
+      "openingHead": "カルロス4世",
+      "endingHead": "カルロス4世",
+      "roster": 5,
+      "heirs": [
+        {
+          "id": "ferdinand-vii",
+          "name": "フェルナンド7世",
+          "age": 4
+        },
+        {
+          "id": "carlos-maria",
+          "name": "カルロス・マリア・イシドロ",
+          "age": 1
+        }
+      ],
+      "offices": [],
+      "regent": null,
+      "govt": "stable",
+      "treasury": 254418,
+      "restored": true
+    },
+    {
+      "country": "at",
+      "ai": "adaptive",
+      "start": -5711731200000,
+      "end": -5703955200000,
+      "pauses": 0,
+      "openingHead": "ヨーゼフ2世",
+      "endingHead": "ヨーゼフ2世",
+      "roster": 8,
+      "heirs": [
+        {
+          "id": "leopold-ii",
+          "name": "レオポルト2世",
+          "age": 41
+        },
+        {
+          "id": "francis-ii",
+          "name": "フランツ2世",
+          "age": 21
+        },
+        {
+          "id": "archduke-charles",
+          "name": "カール大公",
+          "age": 17
+        }
+      ],
+      "offices": [],
+      "regent": null,
+      "govt": "stable",
+      "treasury": 263400,
+      "restored": true
+    },
+    {
+      "country": "pr",
+      "ai": "adaptive",
+      "start": -5711731200000,
+      "end": -5703955200000,
+      "pauses": 0,
+      "openingHead": "フリードリヒ・ヴィルヘルム2世",
+      "endingHead": "フリードリヒ・ヴィルヘルム2世",
+      "roster": 10,
+      "heirs": [
+        {
+          "id": "frederick-william-iii",
+          "name": "フリードリヒ・ヴィルヘルム3世",
+          "age": 18
+        }
+      ],
+      "offices": [],
+      "regent": null,
+      "govt": "stable",
+      "treasury": 148459,
+      "restored": true
+    },
+    {
+      "country": "ru",
+      "ai": "adaptive",
+      "start": -5711731200000,
+      "end": -5703955200000,
+      "pauses": 0,
+      "openingHead": "エカチェリーナ2世",
+      "endingHead": "エカチェリーナ2世",
+      "roster": 10,
+      "heirs": [
+        {
+          "id": "paul-i",
+          "name": "パーヴェル1世",
+          "age": 34
+        },
+        {
+          "id": "alexander-i",
+          "name": "アレクサンドル1世",
+          "age": 11
+        },
+        {
+          "id": "constantine-pavlovich",
+          "name": "コンスタンチン大公",
+          "age": 9
+        }
+      ],
+      "offices": [],
+      "regent": null,
+      "govt": "stable",
+      "treasury": 204827,
+      "restored": true
+    },
+    {
+      "country": "pt",
+      "ai": "adaptive",
+      "start": -5711731200000,
+      "end": -5703955200000,
+      "pauses": 0,
+      "openingHead": "マリア1世",
+      "endingHead": "マリア1世",
+      "roster": 3,
+      "heirs": [
+        {
+          "id": "joao-vi",
+          "name": "ジョアン王子",
+          "age": 21
+        }
+      ],
+      "offices": [],
+      "regent": null,
+      "govt": "stable",
+      "treasury": 50887,
+      "restored": true
+    },
+    {
+      "country": "nl",
+      "ai": "adaptive",
+      "start": -5711731200000,
+      "end": -5703955200000,
+      "pauses": 0,
+      "openingHead": "ヴィレム5世",
+      "endingHead": "ヴィレム5世",
+      "roster": 2,
+      "heirs": [],
+      "offices": [],
+      "regent": null,
+      "govt": "stable",
+      "treasury": 156085,
+      "restored": true
+    },
+    {
+      "country": "pl",
+      "ai": "adaptive",
+      "start": -5711731200000,
+      "end": -5703955200000,
+      "pauses": 0,
+      "openingHead": "スタニスワフ・アウグスト",
+      "endingHead": "スタニスワフ・アウグスト",
+      "roster": 1,
+      "heirs": [],
+      "offices": [],
+      "regent": null,
+      "govt": "stable",
+      "treasury": 0,
+      "restored": true
+    }
+  ]
+}
