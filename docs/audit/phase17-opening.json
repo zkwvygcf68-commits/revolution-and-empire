@@ -1,0 +1,277 @@
+{
+  "seed": 1790,
+  "workerSha256": "d99c58935dc929c7f43520598d8363f6da62d34e715cb40e47540b52f13ae5a8",
+  "hours": 744,
+  "samples": [
+    {
+      "id": "fr",
+      "ai": "historical",
+      "progress": 10,
+      "inputs": {
+        "administration": 2,
+        "education": 5,
+        "academies": 0,
+        "domain": 2,
+        "exchange": 1,
+        "funding": 0
+      },
+      "cost": 0,
+      "restored": true
+    },
+    {
+      "id": "gb",
+      "ai": "historical",
+      "progress": 9,
+      "inputs": {
+        "administration": 2,
+        "education": 5,
+        "academies": 0,
+        "domain": 2,
+        "exchange": 0,
+        "funding": 0
+      },
+      "cost": 0,
+      "restored": true
+    },
+    {
+      "id": "es",
+      "ai": "historical",
+      "progress": 11,
+      "inputs": {
+        "administration": 2,
+        "education": 5,
+        "academies": 0,
+        "domain": 2,
+        "exchange": 2,
+        "funding": 0
+      },
+      "cost": 0,
+      "restored": true
+    },
+    {
+      "id": "at",
+      "ai": "historical",
+      "progress": 8,
+      "inputs": {
+        "administration": 2,
+        "education": 3,
+        "academies": 0,
+        "domain": 2,
+        "exchange": 1,
+        "funding": 0
+      },
+      "cost": 0,
+      "restored": true
+    },
+    {
+      "id": "pr",
+      "ai": "historical",
+      "progress": 10,
+      "inputs": {
+        "administration": 2,
+        "education": 4,
+        "academies": 0,
+        "domain": 3,
+        "exchange": 1,
+        "funding": 0
+      },
+      "cost": 0,
+      "restored": true
+    },
+    {
+      "id": "ru",
+      "ai": "historical",
+      "progress": 8,
+      "inputs": {
+        "administration": 2,
+        "education": 3,
+        "academies": 0,
+        "domain": 2,
+        "exchange": 1,
+        "funding": 0
+      },
+      "cost": 0,
+      "restored": true
+    },
+    {
+      "id": "pt",
+      "ai": "historical",
+      "progress": 9,
+      "inputs": {
+        "administration": 2,
+        "education": 5,
+        "academies": 0,
+        "domain": 2,
+        "exchange": 0,
+        "funding": 0
+      },
+      "cost": 0,
+      "restored": true
+    },
+    {
+      "id": "nl",
+      "ai": "historical",
+      "progress": 9,
+      "inputs": {
+        "administration": 2,
+        "education": 5,
+        "academies": 0,
+        "domain": 2,
+        "exchange": 0,
+        "funding": 0
+      },
+      "cost": 0,
+      "restored": true
+    },
+    {
+      "id": "pl",
+      "ai": "historical",
+      "progress": 8,
+      "inputs": {
+        "administration": 2,
+        "education": 3,
+        "academies": 0,
+        "domain": 3,
+        "exchange": 0,
+        "funding": 0
+      },
+      "cost": 0,
+      "restored": true
+    },
+    {
+      "id": "fr",
+      "ai": "adaptive",
+      "progress": 10,
+      "inputs": {
+        "administration": 2,
+        "education": 5,
+        "academies": 0,
+        "domain": 2,
+        "exchange": 1,
+        "funding": 0
+      },
+      "cost": 0,
+      "restored": true
+    },
+    {
+      "id": "gb",
+      "ai": "adaptive",
+      "progress": 9,
+      "inputs": {
+        "administration": 2,
+        "education": 5,
+        "academies": 0,
+        "domain": 2,
+        "exchange": 0,
+        "funding": 0
+      },
+      "cost": 0,
+      "restored": true
+    },
+    {
+      "id": "es",
+      "ai": "adaptive",
+      "progress": 11,
+      "inputs": {
+        "administration": 2,
+        "education": 5,
+        "academies": 0,
+        "domain": 2,
+        "exchange": 2,
+        "funding": 0
+      },
+      "cost": 0,
+      "restored": true
+    },
+    {
+      "id": "at",
+      "ai": "adaptive",
+      "progress": 8,
+      "inputs": {
+        "administration": 2,
+        "education": 3,
+        "academies": 0,
+        "domain": 2,
+        "exchange": 1,
+        "funding": 0
+      },
+      "cost": 0,
+      "restored": true
+    },
+    {
+      "id": "pr",
+      "ai": "adaptive",
+      "progress": 10,
+      "inputs": {
+        "administration": 2,
+        "education": 4,
+        "academies": 0,
+        "domain": 3,
+        "exchange": 1,
+        "funding": 0
+      },
+      "cost": 0,
+      "restored": true
+    },
+    {
+      "id": "ru",
+      "ai": "adaptive",
+      "progress": 8,
+      "inputs": {
+        "administration": 2,
+        "education": 3,
+        "academies": 0,
+        "domain": 2,
+        "exchange": 1,
+        "funding": 0
+      },
+      "cost": 0,
+      "restored": true
+    },
+    {
+      "id": "pt",
+      "ai": "adaptive",
+      "progress": 9,
+      "inputs": {
+        "administration": 2,
+        "education": 5,
+        "academies": 0,
+        "domain": 2,
+        "exchange": 0,
+        "funding": 0
+      },
+      "cost": 0,
+      "restored": true
+    },
+    {
+      "id": "nl",
+      "ai": "adaptive",
+      "progress": 9,
+      "inputs": {
+        "administration": 2,
+        "education": 5,
+        "academies": 0,
+        "domain": 2,
+        "exchange": 0,
+        "funding": 0
+      },
+      "cost": 0,
+      "restored": true
+    },
+    {
+      "id": "pl",
+      "ai": "adaptive",
+      "progress": 8,
+      "inputs": {
+        "administration": 2,
+        "education": 3,
+        "academies": 0,
+        "domain": 3,
+        "exchange": 0,
+        "funding": 0
+      },
+      "cost": 0,
+      "restored": true
+    }
+  ]
+}

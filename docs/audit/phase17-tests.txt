@@ -1,0 +1,110 @@
+## Phase 16基準版の独立回帰
+✔ module sources rebuild the deployed HTML byte for byte (1317.264309ms)
+✔ manual periodic clock, auto-stop on the conditional 1792 war decision, and resume (4711.994739ms)
+✔ map owns stable connected provinces and grand modes use their own ports and armies (1582.192156ms)
+✔ first-day player treasury and food reconcile with daily net and flows (2636.138414ms)
+✔ war interrupts a paid grain contract and affects inventory, price and supply (5764.689374ms)
+✔ route validation, blockade, and repeatable save/resume during sea transport (4276.217954ms)
+✔ construction, focus effects and branch locks use the Worker command and tick path (30161.529986ms)
+✔ v4 saves acquire maritime defaults and incompatible scenario saves are rejected (1176.046963ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 51718.549889
+
+## Node回帰ファイル
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs tests/phase15.test.mjs tests/phase16.test.mjs tests/phase17.test.mjs
+
+✔ tests/phase1.test.mjs (141155.462527ms)
+✔ tests/phase10.test.mjs (111733.267219ms)
+✔ tests/phase11.test.mjs (18095.760223ms)
+✔ tests/phase12.test.mjs (33090.745147ms)
+✔ tests/phase13.test.mjs (22763.644527ms)
+✔ tests/phase14.test.mjs (28130.427873ms)
+✔ tests/phase15.test.mjs (11217.257418ms)
+✔ tests/phase16.test.mjs (62653.139603ms)
+✔ tests/phase17.test.mjs (70090.389902ms)
+✔ tests/phase2.test.mjs (67711.710598ms)
+✔ tests/phase3.test.mjs (143651.247865ms)
+✔ tests/phase4.test.mjs (20239.304072ms)
+✔ tests/phase5.test.mjs (13640.110062ms)
+✔ tests/phase6.test.mjs (22500.159015ms)
+✔ tests/phase7.test.mjs (34663.554881ms)
+✔ tests/phase8.test.mjs (13344.026796ms)
+✔ tests/phase9.test.mjs (61407.364407ms)
+✔ tests/regression.test.mjs (28357.974028ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 904581.935845
+
+## Phase 17の個別テスト
+
+> revolution-and-empire@0.0.0 test:phase17
+> node --test --test-isolation=none tests/phase17.test.mjs
+
+✔ 研究を完了しても税率は変わらず、地域への投資だけが台帳と普及率へ反映される (27203.59547ms)
+✔ 蒸気動力は製鉄所・技師・石炭を使い、同じ国の別の産地へ自動適用されない (12911.3318ms)
+✔ 識字・大学・産業と通商相手が学習へ加わり、専門能力が不足すると先進研究は遅れる (573.624314ms)
+✔ 首都以外の占領でも導入効果と施工を止め、再開時に済んだ投資を再計上しない (5235.978614ms)
+✔ v21の公開HTMLの研究済み効果を保ち、旧セーブに無かった費用や研究を書き加えない (3654.367938ms)
+✔ 観察国への切り替えは研究・所蔵設備・財政への書き込みを行わない (31590.528761ms)
+✔ 研究を部分委任したときは継続中の普及にも予算上限を適用する (8408.139498ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 90379.630191
+
+## Chromium UI
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (11396.821291ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (10407.857653ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (6507.150597ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (6890.661959ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (21983.350078ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (24478.045673ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (12899.92198ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (13740.180874ms)
+✔ phone portrait previews logistics before ordering a frontline defence (10346.760386ms)
+✔ phone portrait can charter a province and observe the new sovereign country (11629.008996ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (10968.383436ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (11752.158833ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (24355.269519ms)
+✔ a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate (11931.673486ms)
+✔ portrait tutorial, difficulty, statistics and automatic saves use the live worker (13571.857163ms)
+✔ portrait saves independent slots and validates exports before importing (14227.625602ms)
+✔ portrait can find an army, inspect a route and issue a movement order (9307.746096ms)
+✔ portrait spectator can browse a nation and take control without resetting the campaign (14494.915265ms)
+✔ portrait spectator shows distinct national strategies and annual plans (7403.724658ms)
+✔ portrait partial delegation submits only the configured fields and returns to direct control (7970.911053ms)
+✔ portrait fiscal panel previews and applies a funding change and displays fiscal statistics (8187.26925ms)
+✔ phone portrait selects a war aim and displays the conference voting factors (7341.153156ms)
+✔ phone portrait confirms territorial peace and shows its signed treaty (16359.857982ms)
+✔ phone portrait explains why Bonaparte cannot take power and shows the current movement (14226.354312ms)
+✔ phone portrait opens the court roster, reads the line of succession, and dismisses a minister (5386.290695ms)
+✔ phone portrait separates learned technology from local deployment and shows material costs (8103.117818ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 316186.735312
