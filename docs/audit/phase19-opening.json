@@ -1,0 +1,276 @@
+{
+  "workerSha256": "fd64a009cf9fce12620cb818fd67ffc6881a2f642b9b3148472993a7d06fa26a",
+  "node": "v24.22.3",
+  "samples": [
+    {
+      "ai": "historical",
+      "atlas": "classic",
+      "provinces": 242,
+      "startupMs": 1315.443218,
+      "batchMedianMs": 1696.0016969999997,
+      "batchMaxMs": 2179.610597000001,
+      "initialSaveBytes": 517984,
+      "endingSaveBytes": 1093708,
+      "portugal": {
+        "treasury": 33140,
+        "civilianPopulation": 30081,
+        "civilianWorkers": 18048,
+        "food": 55811,
+        "equipment": 4100,
+        "ore": 900,
+        "sugar": 3412,
+        "coffee": 0,
+        "cotton": 89,
+        "timber": 2885,
+        "iron": 1116,
+        "textiles": 0,
+        "materials": 2885,
+        "coal": 2885,
+        "fodder": 697,
+        "ammunition": 3067,
+        "debt": 387818,
+        "regime": "royal",
+        "fiscal": "watch",
+        "government": "stable"
+      },
+      "brazil": {
+        "autonomy": 12,
+        "bondage": true,
+        "unrest": 54.34196329359497,
+        "highDays": 0,
+        "stocks": {
+          "sugar": 6813,
+          "coffee": 3540,
+          "cotton": 6448
+        },
+        "treasury": 209,
+        "nextConvoy": null,
+        "auto": true,
+        "last": {
+          "outcome": "delivered",
+          "goods": {
+            "sugar": 3462
+          },
+          "timestamp": -5704041600000
+        },
+        "lastTax": 27,
+        "independent": false
+      }
+    },
+    {
+      "ai": "historical",
+      "atlas": "expanded",
+      "provinces": 435,
+      "startupMs": 2806.8773699999983,
+      "batchMedianMs": 1920.868269000006,
+      "batchMaxMs": 2405.519975000003,
+      "initialSaveBytes": 723807,
+      "endingSaveBytes": 1356576,
+      "portugal": {
+        "treasury": 30210,
+        "civilianPopulation": 30081,
+        "civilianWorkers": 18048,
+        "food": 61960,
+        "equipment": 4100,
+        "ore": 900,
+        "sugar": 0,
+        "coffee": 0,
+        "cotton": 39,
+        "timber": 2885,
+        "iron": 1116,
+        "textiles": 0,
+        "materials": 2885,
+        "coal": 2885,
+        "fodder": 697,
+        "ammunition": 3067,
+        "debt": 388111,
+        "regime": "royal",
+        "fiscal": "watch",
+        "government": "stable"
+      },
+      "brazil": {
+        "autonomy": 12,
+        "bondage": true,
+        "unrest": 54.32102679293467,
+        "highDays": 0,
+        "stocks": {
+          "sugar": 9374,
+          "coffee": 3525,
+          "cotton": 6406,
+          "food": 9374
+        },
+        "treasury": 639,
+        "nextConvoy": null,
+        "auto": true,
+        "last": {
+          "outcome": "delivered",
+          "goods": {
+            "food": 3462
+          },
+          "timestamp": -5704041600000,
+          "specie": 0
+        },
+        "lastTax": 27,
+        "independent": false,
+        "local": {
+          "market": "monopoly",
+          "food": 6568,
+          "price": 104,
+          "garrison": 0,
+          "residents": 7818,
+          "workers": 4687,
+          "production": 1360,
+          "consumption": 821,
+          "shortfall": 0,
+          "expense": 6,
+          "openingFood": 6568,
+          "spoilage": 14,
+          "discarded": 0,
+          "loaded": 525,
+          "petition": 0
+        }
+      },
+      "remittances": {
+        "dispatched": 0,
+        "delivered": 0,
+        "returned": 0,
+        "lost": 0
+      }
+    },
+    {
+      "ai": "adaptive",
+      "atlas": "classic",
+      "provinces": 242,
+      "startupMs": 1018.9161279999971,
+      "batchMedianMs": 1600.5916510000025,
+      "batchMaxMs": 2304.048885999997,
+      "initialSaveBytes": 517984,
+      "endingSaveBytes": 1091033,
+      "portugal": {
+        "treasury": 33140,
+        "civilianPopulation": 30081,
+        "civilianWorkers": 18048,
+        "food": 55811,
+        "equipment": 4100,
+        "ore": 900,
+        "sugar": 3412,
+        "coffee": 0,
+        "cotton": 89,
+        "timber": 2885,
+        "iron": 1116,
+        "textiles": 0,
+        "materials": 2885,
+        "coal": 2885,
+        "fodder": 697,
+        "ammunition": 3067,
+        "debt": 387818,
+        "regime": "royal",
+        "fiscal": "watch",
+        "government": "stable"
+      },
+      "brazil": {
+        "autonomy": 12,
+        "bondage": true,
+        "unrest": 54.34196329359497,
+        "highDays": 0,
+        "stocks": {
+          "sugar": 6813,
+          "coffee": 3540,
+          "cotton": 6448
+        },
+        "treasury": 209,
+        "nextConvoy": null,
+        "auto": true,
+        "last": {
+          "outcome": "delivered",
+          "goods": {
+            "sugar": 3462
+          },
+          "timestamp": -5704041600000
+        },
+        "lastTax": 27,
+        "independent": false
+      }
+    },
+    {
+      "ai": "adaptive",
+      "atlas": "expanded",
+      "provinces": 435,
+      "startupMs": 2421.250748999999,
+      "batchMedianMs": 1435.714175999994,
+      "batchMaxMs": 1679.5944510000118,
+      "initialSaveBytes": 723807,
+      "endingSaveBytes": 1354806,
+      "portugal": {
+        "treasury": 30210,
+        "civilianPopulation": 30081,
+        "civilianWorkers": 18048,
+        "food": 61960,
+        "equipment": 4100,
+        "ore": 900,
+        "sugar": 0,
+        "coffee": 0,
+        "cotton": 39,
+        "timber": 2885,
+        "iron": 1116,
+        "textiles": 0,
+        "materials": 2885,
+        "coal": 2885,
+        "fodder": 697,
+        "ammunition": 3067,
+        "debt": 388111,
+        "regime": "royal",
+        "fiscal": "watch",
+        "government": "stable"
+      },
+      "brazil": {
+        "autonomy": 12,
+        "bondage": true,
+        "unrest": 54.32102679293467,
+        "highDays": 0,
+        "stocks": {
+          "sugar": 9374,
+          "coffee": 3525,
+          "cotton": 6406,
+          "food": 9374
+        },
+        "treasury": 639,
+        "nextConvoy": null,
+        "auto": true,
+        "last": {
+          "outcome": "delivered",
+          "goods": {
+            "food": 3462
+          },
+          "timestamp": -5704041600000,
+          "specie": 0
+        },
+        "lastTax": 27,
+        "independent": false,
+        "local": {
+          "market": "monopoly",
+          "food": 6568,
+          "price": 104,
+          "garrison": 0,
+          "residents": 7818,
+          "workers": 4687,
+          "production": 1360,
+          "consumption": 821,
+          "shortfall": 0,
+          "expense": 6,
+          "openingFood": 6568,
+          "spoilage": 14,
+          "discarded": 0,
+          "loaded": 525,
+          "petition": 0
+        }
+      },
+      "remittances": {
+        "dispatched": 0,
+        "delivered": 0,
+        "returned": 0,
+        "lost": 0
+      }
+    }
+  ]
+}

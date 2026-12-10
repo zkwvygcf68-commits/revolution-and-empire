@@ -1,0 +1,129 @@
+Phase 18 baseline npm test
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs tests/phase15.test.mjs tests/phase16.test.mjs tests/phase17.test.mjs tests/phase18.test.mjs
+
+✔ tests/phase1.test.mjs (14425.2138ms)
+✔ tests/phase10.test.mjs (9462.575764ms)
+✔ tests/phase11.test.mjs (2224.513135ms)
+✔ tests/phase12.test.mjs (5544.431585ms)
+✔ tests/phase13.test.mjs (2105.133344ms)
+✔ tests/phase14.test.mjs (2025.582782ms)
+✔ tests/phase15.test.mjs (1349.715642ms)
+✔ tests/phase16.test.mjs (5281.537624ms)
+✔ tests/phase17.test.mjs (9267.275343ms)
+✔ tests/phase18.test.mjs (7207.716706ms)
+✔ tests/phase2.test.mjs (8060.140502ms)
+✔ tests/phase3.test.mjs (17287.72593ms)
+✔ tests/phase4.test.mjs (5807.104815ms)
+✔ tests/phase5.test.mjs (3533.268058ms)
+✔ tests/phase6.test.mjs (7719.403964ms)
+✔ tests/phase7.test.mjs (8029.510619ms)
+✔ tests/phase8.test.mjs (2622.512942ms)
+✔ tests/phase9.test.mjs (8321.562121ms)
+✔ tests/regression.test.mjs (5407.207842ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 125702.216738
+
+Phase 19 npm test with archived Phase 10–18 artifacts
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs tests/phase15.test.mjs tests/phase16.test.mjs tests/phase17.test.mjs tests/phase18.test.mjs tests/phase19.test.mjs
+
+✔ tests/phase1.test.mjs (96816.739354ms)
+✔ tests/phase10.test.mjs (62798.251186ms)
+✔ tests/phase11.test.mjs (26296.027996ms)
+✔ tests/phase12.test.mjs (49500.074518ms)
+✔ tests/phase13.test.mjs (14921.295178ms)
+✔ tests/phase14.test.mjs (13562.565807ms)
+✔ tests/phase15.test.mjs (13751.617902ms)
+✔ tests/phase16.test.mjs (33800.582555ms)
+✔ tests/phase17.test.mjs (77955.473232ms)
+✔ tests/phase18.test.mjs (31380.905914ms)
+✔ tests/phase19.test.mjs (9790.837348ms)
+✔ tests/phase2.test.mjs (37330.370303ms)
+✔ tests/phase3.test.mjs (103984.040822ms)
+✔ tests/phase4.test.mjs (23285.25594ms)
+✔ tests/phase5.test.mjs (19106.772328ms)
+✔ tests/phase6.test.mjs (53813.680762ms)
+✔ tests/phase7.test.mjs (62303.768579ms)
+✔ tests/phase8.test.mjs (13941.389141ms)
+✔ tests/phase9.test.mjs (61203.692317ms)
+✔ tests/regression.test.mjs (42199.422542ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 847976.657727
+
+Phase 19 targeted tests with the actual v23 artifact
+
+> revolution-and-empire@0.0.0 test:phase19
+> node --test --test-isolation=none tests/phase19.test.mjs
+
+✔ 新しいキャンペーンは435州となり、旧州の所有国、人口・労働総数と軍の初期所在地が一致する (3739.449308ms)
+✔ 東インドから本国への航路は喜望峰を経由し、黒海とナイルに航路がつながる (2206.837909ms)
+✔ ブラジルからの輸送で食料と送金は到着時だけ本国に入り、航海中のセーブを再開できる (3725.314028ms)
+✔ 封鎖による帰港と通商破壊を送金・貨物から決済する (1979.107363ms)
+✔ 現地市場を開くと現地の供給に労働を回し、穀物の在庫と消費が一致する (3795.268892ms)
+✔ 独立要求を承認すると、支配地・現地資産を新国家へ引き継ぎ、保存後も復元する (3537.965137ms)
+✔ v23公開版は旧地図で復帰し、セーブ済みの国庫・人口・領土を引き継ぐ (2184.356896ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21940.668736
+
+Chromium browser regression
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (5474.552892ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (5111.550582ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (4818.610208ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (7189.182507ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (18176.352366ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (16985.548554ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (7328.533599ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (7773.393343ms)
+✔ phone portrait previews logistics before ordering a frontline defence (9518.1302ms)
+✔ phone portrait can charter a province and observe the new sovereign country (11227.54957ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (10557.903197ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (8541.451561ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (14906.256585ms)
+✔ a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate (8744.88059ms)
+✔ portrait tutorial, difficulty, statistics and automatic saves use the live worker (10535.789951ms)
+✔ portrait saves independent slots and validates exports before importing (14863.982133ms)
+✔ portrait can find an army, inspect a route and issue a movement order (8912.334958ms)
+✔ portrait spectator can browse a nation and take control without resetting the campaign (15345.818219ms)
+✔ portrait spectator shows distinct national strategies and annual plans (11978.474159ms)
+✔ portrait partial delegation submits only the configured fields and returns to direct control (9800.553665ms)
+✔ portrait fiscal panel previews and applies a funding change and displays fiscal statistics (8268.390859ms)
+✔ phone portrait selects a war aim and displays the conference voting factors (8054.614353ms)
+✔ phone portrait confirms territorial peace and shows its signed treaty (15472.527196ms)
+✔ phone portrait explains why Bonaparte cannot take power and shows the current movement (17376.235244ms)
+✔ phone portrait opens the court roster, reads the line of succession, and dismisses a minister (7245.689864ms)
+✔ phone portrait separates learned technology from local deployment and shows material costs (16492.243488ms)
+✔ phone portrait displays a national route and enacts its historical decision (17191.05123ms)
+✔ phone portrait finds the Cape and operates its colonial market on the expanded atlas (7889.115794ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 306305.538083
