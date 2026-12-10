@@ -12,7 +12,8 @@ export function setupLandForces(world, rules) {
   world.landRules = rules;
   world.landTemplateStats = {};
   world.land = { corps: {}, nextCorps: 1, forts: { ...rules.forts }, sieges: {}, orders: {}, nextOrder: 1,
-    shipments: [], day: Math.floor(world.time.timestamp / landDay), totals: {}, casualtyTypes: {} };
+    shipments: [], day: Math.floor(world.time.timestamp / landDay), totals: {}, casualtyTypes: {},
+    strategy: { countries: {}, reserves: {}, activity: {} } };
   for (const army of world.military.troops.values()) initializeLandArmy(world, army, rules.openingTemplates[army.id], true);
 }
 
@@ -97,6 +98,15 @@ export function recordLandLoss(world, country, reason, count) {
   if (!world.land || !count) return;
   const row = world.land.casualtyTypes[country] ??= {};
   row[reason] = (row[reason] ?? 0) + count;
+}
+
+export function landTransportCapacity(world, route) {
+  const winter = route.season === '冬' ? .76 : 1;
+  const caps = [['source:' + route.sourceId, world.landRules.sourceCapacity]];
+  if (route.warehouseId) caps.push(['warehouse:' + route.warehouseId, world.landRules.warehouseCapacity]);
+  for (const edge of route.legs) caps.push([[edge.from, edge.to].sort().join(':'), world.landRules.transport[edge.road]]);
+  const factor = landLimit(.42 + route.pathLevel / 125, .42, 1);
+  return route.sourceId && route.pathLevel > 0 ? caps.map(([id, value]) => [id, Math.floor(value * winter * factor)]) : [];
 }
 
 export function collectMilitaryShipments(world, findRoute, country = null) {
@@ -354,6 +364,13 @@ export function landArmyMerge(world, keeper, donor) {
 
 export function demobilizeLandArmy(world, army) {
   const account = nationalAccount(world, army.countryId);
+  const reserves = world.land.strategy?.reserves;
+  if (reserves) reserves[army.countryId] = (reserves[army.countryId] ?? 0) +
+    Math.floor(army.soldiers * Math.min(1, army.land.training / 80));
+  if (world.land.strategy) {
+    const activity = world.land.strategy.activity[army.countryId] ??= {};
+    activity.demobilized = (activity.demobilized ?? 0) + army.soldiers;
+  }
   account.civilianPopulation += army.soldiers;
   account.civilianWorkers += army.soldiers;
   for (const [good, qty] of Object.entries(army.land.stocks)) {
@@ -382,6 +399,10 @@ export function landOrganizationView(world) {
   const country = world.military.playerCountryId;
   const armies = [...world.military.troops.values()].filter(army => army.countryId === country && army.soldiers && army.land);
   return {
+    readiness: world.land.strategy?.countries[country] ?? null,
+    reserve: Math.min(world.land.strategy?.reserves[country] ?? 0, world.economy.account.civilianWorkers),
+    fleets: world.maritime?.fleets.filter(row => row.countryId === country &&
+      !row.order && row.ships).map(({ id, name }) => ({ id, name })) ?? [],
     templates: Object.entries(world.landRules.templates).map(([id, template]) => ({ id, name: template.name })),
     corps: Object.values(world.land.corps).filter(corps => corps.countryId === country && armies.some(army => army.land.corpsId === corps.id))
       .map(corps => ({ ...corps, armyIds: armies.filter(army => army.land.corpsId === corps.id).map(army => army.id) })),

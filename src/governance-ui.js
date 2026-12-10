@@ -142,6 +142,11 @@ export function mountWorldPanel(initial, send, navigate) {
         ['年間計画', '備蓄目標 ' + nation.strategy.policy.grainReserve + '日・陸軍 ' + showWorldNumber(nation.strategy.policy.armyTarget) + '人・艦艇 ' + nation.strategy.policy.navalTarget + '隻'],
         ['外交判断', nation.strategy.diplomacy?.reason ?? '定期評価中'],
       ] : []),
+      ...(nation.theater ? [
+        ['主戦場', nation.theater.fronts[0] ? provinceName(nation.theater.fronts[0].home) + ' → ' +
+          provinceName(nation.theater.fronts[0].target) : 'なし'],
+        ['動員', '現役目標 ' + showWorldNumber(nation.theater.target) + '人・予備役 ' + showWorldNumber(nation.reserves) + '人'],
+      ] : []),
       ['陸軍兵力', showWorldNumber(nation.armies.reduce((sum, army) => sum + army.soldiers, 0))],
     ];
     worldNode('world-overview').replaceChildren(...rows.flatMap(([label, value]) => [worldText('dt', label), worldText('dd', value)]));

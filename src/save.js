@@ -16,8 +16,9 @@ import { refreshPoliticalIdentity } from './politics.js';
 import { refreshInstitutions, restoreInstitutions } from './institutions.js';
 import { migrateFleets, verifyNavalSave } from './naval.js';
 import { restoreColonies } from './colonies.js';
+import { operationKinds } from './operations.js';
 
-const SAVE_VERSION = 18;
+const SAVE_VERSION = 19;
 const militaryFields = ['depots', 'militaryHours', 'nextBattleId'];
 const economyFields = ['account', 'rates', 'treatyTax', 'lastSettledDay', 'distribution', 'revision'];
 const societyFields = ['day', 'laws', 'events', 'revision', 'civilWar', 'nextRebel'];
@@ -98,7 +99,7 @@ function restoreFields(target, saved, fields) {
 
 export function restoreSave(world, save) {
   const { military, economy, society, diplomacy, construction, formation } = world;
-  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, SAVE_VERSION].includes(save?.version) || save.scenarioId !== world.definitions.scenario.id ||
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, SAVE_VERSION].includes(save?.version) || save.scenarioId !== world.definitions.scenario.id ||
       !Number.isSafeInteger(save.time?.timestamp) || save.time.timestamp % HOUR_MS ||
       save.time.timestamp < world.time.timestamp || save.time.timestamp > world.end ||
       !SPEEDS.includes(save.time.speed) || typeof save.time.ended !== 'boolean' ||
@@ -483,5 +484,14 @@ function restoreLandForces(world, save) {
       throw invalidSave();
     }
   }
-  world.land = state;
+  const field = state.strategy;
+  if (save.version >= 19 && (!field?.countries || !field.reserves || !field.activity ||
+    Object.entries(field.reserves).some(([id, amount]) => !world.nations.states[id] || !integer(amount)) ||
+    Object.entries(field.countries).some(([id, plan]) => !world.nations.states[id] || !Array.isArray(plan?.fronts) ||
+      !integer(plan.target) || !integer(plan.reserveTarget) || !Number.isSafeInteger(plan.reconsiderAt) ||
+      plan.fronts.some(row => !world.military.provinces.has(row.home) || !world.military.provinces.has(row.target) ||
+        !integer(row.allocation))) ||
+    Object.values(state.orders).some(row => row.kind && (!Object.hasOwn(operationKinds, row.kind) ||
+      !Array.isArray(row.armyIds) || !world.military.provinces.has(row.destinationId))))) throw invalidSave();
+  world.land = { ...state, strategy: field ?? world.land.strategy };
 }

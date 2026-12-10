@@ -59,7 +59,9 @@ function adjustNationalForces(world, id, plan, sites) {
   if (!jobs || !aiControls(world, id, 'army') || [...jobs.values()].some(row => row.completedAt === null)) return;
   const threatened = nationalWar(world, id) || plan.civil || plan.crises.isolation >= 58 ||
     plan.crises.capital >= 50 || plan.crises.buildup >= 37;
-  const desired = plan.policy.armyTarget * (threatened ? 1.35 : 1);
+  const field = world.land?.strategy.countries[id];
+  const desired = field?.atWar ? Math.max(field.target, field.reserveTarget + field.fronts.reduce((sum, row) => sum + row.allocation, 0)) :
+    plan.policy.armyTarget * (threatened ? 1.35 : 1);
   if (plan.crises.food >= 58 || plan.crises.bankruptcy >= 70 || plan.crises.supply >= 55 ||
       nation.soldiers >= desired * .86 || nation.credit < 37 ||
       nation.account.treasury < strategicReserve(world, id, nation.budget.spending, 24) * .7 ||
@@ -67,7 +69,12 @@ function adjustNationalForces(world, id, plan, sites) {
   const site = withNationalContext(world, id, () => sites.find(area => hasBarracks(world, area.id)));
   if (!site) return;
   const amount = Math.max(1200, Math.min(2400, Math.floor((desired - nation.soldiers) / 100) * 100));
-  const order = { type: 'raise', amount, provinceId: site.id };
+  const reserve = world.land?.strategy.reserves[id] ?? 0;
+  const recruitment = reserve >= amount ? 'reserve' :
+    field?.atWar && nation.soldiers < desired * .53 && nation.government.legitimacy >= 52 && plan.crises.revolution < 55 ?
+      'emergency' : 'volunteer';
+  const order = { type: 'raise', amount, provinceId: site.id, recruitment,
+    ...(recruitment === 'emergency' ? { template: 'reserve' } : {}) };
   const quote = withNationalContext(world, id, () => previewFormation(world, { ...order, action: 'raise' }));
   if (quote.error || quote.cashCost > nation.account.treasury) return;
   issueAiOrder(world, id, order, { goal: threatened ? '脅威に応じた防衛軍の再建' : '年間の防衛兵力を確保',

@@ -6,7 +6,7 @@ export const governanceDomains = {
   budget: ['budget-policy', 'budget-plan', 'aid', 'grain-aid'], tax: ['fiscal-reform', 'fiscal-equity'], debt: ['debt-policy', 'fiscal-debt'], construction: ['build'],
   investment: ['invest'], trade: ['trade'], technology: ['strategy-development'],
   politics: ['constitutional-reform', 'institution', 'social-policy', 'history-choice', 'revolution-accord', 'colonial-policy'],
-  army: ['raise', 'reinforce', 'fiscal-demobilize'], operations: ['move', 'field-retreat'],
+  army: ['raise', 'reinforce', 'fiscal-demobilize'], operations: ['move', 'field-retreat', 'land-operation'],
   navy: ['yard'], navalOperations: ['fleet-mission'],
   diplomacy: ['war', 'join-war', 'peace', 'congress', 'alliance', 'guarantee', 'access', 'dynasty', 'improve'],
 };
@@ -15,7 +15,7 @@ const highImpact = ['war', 'join-war', 'cession', 'regime', 'borrowing'];
 const dayHours = 24 * HOUR_MS;
 const orderDomains = Object.fromEntries(Object.entries(governanceDomains).flatMap(([domain, types]) => types.map(type => [type, domain])));
 const worldTimelineKinds = new Set(['war', 'peace', 'congress', 'civil-war-start', 'battle', 'naval-battle', 'colonial-independence',
-  'historical-choice', 'revolution', 'bankruptcy', 'constitutional-reform', 'development', 'law', 'election', 'fiscal-recovery', 'debt-accord', 'national-strategy', 'grain-aid', 'colonial-policy']);
+  'historical-choice', 'revolution', 'bankruptcy', 'constitutional-reform', 'development', 'law', 'election', 'fiscal-recovery', 'debt-accord', 'national-strategy', 'grain-aid', 'colonial-policy', 'field-operation']);
 
 export function initializeGovernance(world, actor) {
   if (!world.nations) return;
@@ -87,6 +87,9 @@ export function issueAiOrder(world, actor, order, evidence = {}) {
   const domain = orderDomains[order.type];
   const requestKey = governanceOrderKey(actor, order);
   if (!aiControls(world, actor, domain)) return { error: 'この分野は直接操作中です。' };
+  if (order.type === 'land-operation' && order.kind === 'landing' && !aiControls(world, actor, 'navalOperations')) {
+    return { error: '上陸作戦には海軍作戦の権限が必要です。' };
+  }
   const managed = actor === governance.actor && governance.mode === 'partial';
   const permission = managed ? governance.permissions[domain] : null;
   const impacts = [approvalKind(order)];
@@ -119,7 +122,7 @@ export function issueAiOrder(world, actor, order, evidence = {}) {
     return { pending: true };
   }
   const failures = world.relations?.nationalAi?.rejected;
-  const attempt = [actor, order.type, order.action, order.target, order.armyId, order.provinceId,
+  const attempt = [actor, order.type, order.action, order.target, order.armyId ?? order.armyIds?.join(','), order.provinceId,
     order.destinationId, order.good, order.law, order.event, order.choice, order.id, order.category].join(':');
   const rejected = failures?.[attempt];
   if (rejected && rejected.until > world.time.timestamp) return { error: rejected.error };

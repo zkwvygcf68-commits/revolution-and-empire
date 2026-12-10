@@ -17,7 +17,7 @@ const resumed = await openWorker(current, { mode, seed, save: v13 });
 assert.equal(v13.version, 13);
 assert.equal(resumed.ready.restored, true);
 const v14 = resumed.snapshot();
-assert.equal(v14.version, 18);
+assert.equal(v14.version, 19);
 assert.equal(v14.governance.mode, 'direct');
 const preserved = ['time', 'economy', 'territory', 'nationals', 'military', 'history', 'quality'];
 for (const field of preserved) {

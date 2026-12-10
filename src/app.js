@@ -422,7 +422,7 @@ async function start() {
       diplomacyPanel?.update(data);
     } else if (data.type === 'treaty-preview' || data.type === 'congress-preview') {
       diplomacyPanel?.update(data);
-    } else if (data.type === 'formation-preview') {
+    } else if (data.type === 'formation-preview' || data.type === 'operation-preview') {
       formationPanel?.update(data);
       diplomacyPanel?.update(data);
     } else if (data.type === 'economy-preview') {

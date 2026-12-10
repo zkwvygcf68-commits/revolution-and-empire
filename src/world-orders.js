@@ -1,3 +1,4 @@
+import { commandOperation, quoteOperation } from './operations.js';
 import { executeFiscalPolicy, fiscalOrderQuote, fiscalPercent } from './finance.js';
 import { withNationalContext } from './national-contexts.js';
 import { orderNationalHistoryChoice } from './history.js';
@@ -34,6 +35,8 @@ export function executeWorldOrder(world, actor, order) {
   const state = world.nations?.states[actor];
   if (!state || (world.governance?.shared ? world.military.rebelOwners?.has(actor) : actor === world.military.internalEnemyId) || world.time.ended) return { error: '国家はこの命令を実行できません。' };
   switch (order.type) {
+    case 'land-operation':
+      return commandOperation(world, actor, order);
     case 'grain-aid':
       return sendGrainAid(world, actor, order.target);
     case 'colonial-policy':
@@ -163,6 +166,11 @@ export function executeWorldOrder(world, actor, order) {
 export function quoteWorldOrder(world, actor, order) {
   return withNationalContext(world, actor, () => {
     switch (order.type) {
+      case 'land-operation': {
+        if (order.action === 'cancel-operation') return 0;
+        const quote = quoteOperation(world, actor, order);
+        return quote.error ? Infinity : quote.projectedExpense;
+      }
       case 'aid': return Math.round(1500 * fiscalPercent(world.nations.states[actor], 'aid'));
       case 'budget-plan':
       case 'fiscal-equity':

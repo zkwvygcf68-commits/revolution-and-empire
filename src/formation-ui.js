@@ -26,9 +26,13 @@ export function createFormationPanel(initial, send) {
   const generalInput = byId('formation-general');
   const templateInput = byId('formation-template');
   const otherInput = byId('formation-other');
+  const recruitmentInput = byId('formation-recruitment');
   const corpsInput = byId('operation-corps');
   const stagingInput = byId('operation-staging');
   const destinationInput = byId('operation-destination');
+  const kindInput = byId('operation-kind');
+  const fleetInput = byId('operation-fleet');
+  const estimate = byId('operation-estimate');
   const group = byId('operation-armies');
   const confirm = byId('formation-confirm');
   const feedback = byId('formation-feedback');
@@ -44,6 +48,7 @@ export function createFormationPanel(initial, send) {
   let requestId = 0;
   let pending = 0;
   let forecastId = 0;
+  let operationForecastId = 0;
   let forecastKey;
   let quote;
   amountInput.value = 2500;
@@ -75,7 +80,7 @@ export function createFormationPanel(initial, send) {
   function readDecision() {
     return { action, armyId: armyInput.value, provinceId: barracksInput.value,
       amount: amountInput.valueAsNumber, generalId: generalInput.value || null,
-      template: templateInput.value || null, otherArmyId: otherInput.value };
+      template: templateInput.value || null, otherArmyId: otherInput.value, recruitment: recruitmentInput.value };
   }
 
   function decisionKey() {
@@ -100,7 +105,7 @@ export function createFormationPanel(initial, send) {
   function showEstimate() {
     confirm.textContent = actionLabels[action];
     confirm.disabled = Boolean(pending || !quote || quote.error);
-    const parts = [armyInput, barracksInput, amountInput, generalInput, templateInput, otherInput];
+    const parts = [armyInput, barracksInput, amountInput, generalInput, templateInput, otherInput, recruitmentInput];
     for (const input of parts) input.disabled = Boolean(pending);
     const selected = army();
     byId('formation-treasury').textContent = `国庫 ${count(economy.account.treasury)} リーヴル`;
@@ -118,7 +123,8 @@ export function createFormationPanel(initial, send) {
     effect.textContent = '';
     if (quote && !quote.error) {
       if (action === 'split') effect.textContent = `元の軍 ${count(quote.left)} 人 ／ 別働軍 ${count(quote.amount)} 人`;
-      if (action === 'raise') effect.textContent = `完成時に ${count(quote.amount)} 人の新軍を編成。民間労働力は募集時に減少します。`;
+      if (action === 'raise') effect.textContent = `完成時に ${count(quote.amount)} 人の新軍を編成。民間労働力は募集時に減少します。` +
+        (quote.recruitment === 'emergency' ? '緊急動員で国内の反発が高まります。' : '');
       if (action === 'reinforce') effect.textContent = `訓練後、${provinces.get(quote.provinceId)}の兵舎で ${count(quote.amount)} 人を配属します。`;
       if (action === 'refit') effect.textContent = '編制変更により兵種構成が変わり、組織率が低下します。';
       if (action === 'corps') effect.textContent = '二軍を同じ軍団に所属させ、作戦命令でまとめて選べます。';
@@ -160,6 +166,7 @@ export function createFormationPanel(initial, send) {
     for (const mode of modes) mode.setAttribute('aria-pressed', action === mode.dataset.formationAction);
     byId('formation-army-row').hidden = action === 'raise';
     byId('formation-barracks-row').hidden = action !== 'raise';
+    byId('formation-recruitment-row').hidden = !state.land || action !== 'raise';
     byId('formation-amount-row').hidden = !['split', 'raise', 'reinforce'].includes(action);
     byId('formation-template-row').hidden = !state.land || !['raise', 'refit'].includes(action);
     byId('formation-other-row').hidden = !['corps', 'merge'].includes(action);
@@ -195,6 +202,7 @@ export function createFormationPanel(initial, send) {
   generalInput.addEventListener('change', changeDecision);
   templateInput.addEventListener('change', changeDecision);
   otherInput.addEventListener('change', changeDecision);
+  recruitmentInput.addEventListener('change', changeDecision);
 
   function commandOperation(action, fields) {
     if (pending) return;
@@ -208,12 +216,22 @@ export function createFormationPanel(initial, send) {
     byId('field-operations').hidden = !land;
     byId('field-logistics').hidden = !land;
     if (!land) return;
+    const field = land.readiness;
+    byId('field-readiness').textContent = `召集可能な予備役 ${count(land.reserve ?? 0)}人` +
+      (field ? ` ／ 現役 ${count(field.soldiers)}人・${field.atWar ? '戦時' : '平時'}目標 ${count(field.target)}人` +
+        (field.reserveSoldiers ? `・首都の予備隊 ${count(field.reserveSoldiers)}人` : '') : '');
+    byId('theater-list').replaceChildren(...(field?.fronts ?? []).map((front, index) => {
+      const line = document.createElement('li');
+      line.textContent = `${index === 0 ? '主戦場' : '副次戦場'} · ${provinces.get(front.home)} → ${provinces.get(front.target)} · 配分 ${count(front.assignedSoldiers ?? 0)} / ${count(front.allocation)}人`;
+      return line;
+    }));
     const own = armyRows.filter(row => row.player && row.soldiers);
     const country = own[0]?.countryId;
     const locations = [...provinces].map(([id, name]) => ({ id, name }));
     options(stagingInput, [{ id: '', name: '集結せず進軍' }, ...locations.filter(row => control.get(row.id) === country)], row => row.id, row => row.name);
     options(destinationInput, [{ id: '', name: '目標を選択' }, ...locations], row => row.id, row => row.name);
     options(corpsInput, [{ id: '', name: '軍を複数選択' }, ...land.corps], row => row.id, row => row.name);
+    options(fleetInput, [{ id: '', name: '艦隊を選択' }, ...(land.fleets ?? [])], row => row.id, row => row.name);
     group.hidden = Boolean(corpsInput.value);
     const selected = new Set([...group.querySelectorAll('input:checked')].map(input => input.value));
     const available = own.filter(army => !army.order && !army.battleId && !army.embarked);
@@ -231,11 +249,11 @@ export function createFormationPanel(initial, send) {
         group.append(label);
       }
     }
-    const statuses = { staging: '集結中', marching: '進軍中', blocked: '待機中', complete: '完了', cancelled: '中止' };
+    const statuses = { staging: '集結中', marching: '進軍中', blocked: '待機中', holding: '地点を維持中', complete: '完了', cancelled: '中止' };
     byId('operation-status').replaceChildren(...land.orders.slice(-12).reverse().map(order => {
       const line = document.createElement('li');
       line.textContent = `${provinces.get(order.destinationId)} · ${statuses[order.status]}${order.reason ? ' · ' + order.reason : ''} `;
-      if (['staging', 'marching', 'blocked'].includes(order.status)) {
+      if (['staging', 'marching', 'blocked', 'holding'].includes(order.status)) {
         const cancel = document.createElement('button');
         cancel.type = 'button';
         cancel.textContent = '中止';
@@ -257,11 +275,24 @@ export function createFormationPanel(initial, send) {
     }));
   }
 
-  corpsInput.addEventListener('change', () => { group.hidden = Boolean(corpsInput.value); });
-  byId('operation-launch').addEventListener('click', () => commandOperation('launch-operation', {
+  const readOperation = () => ({
     armyIds: [...group.querySelectorAll('input:checked')].map(input => input.value),
     corpsId: corpsInput.value, stagingId: stagingInput.value, destinationId: destinationInput.value,
-  }));
+    kind: kindInput.value, fleetId: fleetInput.value,
+  });
+  for (const input of [corpsInput, stagingInput, destinationInput, kindInput, fleetInput, group]) {
+    input.addEventListener('change', () => {
+      group.hidden = Boolean(corpsInput.value);
+      byId('operation-fleet-row').hidden = kindInput.value !== 'landing';
+      operationForecastId = 0;
+      estimate.textContent = '';
+    });
+  }
+  byId('operation-preview').addEventListener('click', () => {
+    operationForecastId = ++requestId;
+    send({ type: 'preview-operation', requestId: operationForecastId, ...readOperation() });
+  });
+  byId('operation-launch').addEventListener('click', () => commandOperation('launch-operation', readOperation()));
 
   confirm.addEventListener('click', () => {
     if (!quote || quote.error || pending || confirm.disabled) return;
@@ -298,6 +329,13 @@ export function createFormationPanel(initial, send) {
       if (message.type === 'formation-preview' && message.requestId === forecastId && !pending) {
         quote = message.result;
         showEstimate();
+      }
+      if (message.type === 'operation-preview' && message.requestId === operationForecastId) {
+        const plan = message.result;
+        const rate = Number.isFinite(plan.capacity) ? Math.round(plan.capacity / Math.max(1, plan.demand) * 100) : null;
+        estimate.textContent = [plan.error, rate === null ? '' :
+          `到着まで約${trainingDuration(plan.hours) || '0時間'} · 携行${plan.reserveDays}日分 · 到着後の補給 ${rate}％ · 維持費の見込 ${count(plan.projectedExpense)}リーヴル`,
+          ...(plan.warnings ?? [])].filter(Boolean).join(' ／ ');
       }
       if (message.type === 'formation-result' || (forecastKey !== decisionKey() && !pending)) refreshQuote();
     },

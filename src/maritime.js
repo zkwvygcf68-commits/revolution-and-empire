@@ -216,10 +216,9 @@ function transportBlock(world, fleet, army, port, underway = false) {
   return '';
 }
 
-export function issueTransport(world, { fleetId, armyId, portId }) {
-  const player = world.military.playerCountryId;
-  const fleet = playerFleet(world, fleetId);
-  const army = world.military.troops.get(armyId);
+export function previewTransport(world, { fleetId, armyId, portId }, player = world.military.playerCountryId, projected = null) {
+  const fleet = world.maritime.fleets.find(row => row.id === fleetId && row.countryId === player);
+  const army = projected ?? world.military.troops.get(armyId);
   if (world.time.ended || !fleet?.ships || fleet.order || !army?.soldiers || army.countryId !== player ||
       army.order || army.battleId || army.embarked || controlledBy(world, army.provinceId) !== player ||
       !world.maritime.zones.get(fleet.zone).ports.includes(army.provinceId)) return maritimeFailure('同じ海域の自国港に駐留する部隊と、待機中の艦隊を選んでください。');
@@ -229,6 +228,15 @@ export function issueTransport(world, { fleetId, armyId, portId }) {
   const blocked = route ? maritimeTransportRisk(world, fleet, army, portId, route, false) : transportBlock(world, fleet, army, portId);
   if (blocked) return maritimeFailure(blocked);
   const remaining = route?.hours ?? (fleet.zone === 'atlantic' ? 30 : 18);
+  return { remaining, route };
+}
+
+export function issueTransport(world, { fleetId, armyId, portId }, actor = world.military.playerCountryId) {
+  const plan = previewTransport(world, { fleetId, armyId, portId }, actor);
+  if (plan.error) return plan;
+  const { remaining, route } = plan;
+  const fleet = world.maritime.fleets.find(row => row.id === fleetId);
+  const army = world.military.troops.get(armyId);
   fleet.order = { kind: 'transport', armyId, portId, remaining, blocked: '', ...(route ? { route } : {}) };
   army.embarked = fleet.id;
   world.maritime.supplyCache.clear();
@@ -247,8 +255,8 @@ function maritimeTransportRisk(world, fleet, army, port, route, underway) {
   return '';
 }
 
-export function cancelTransport(world, fleetId) {
-  const fleet = playerFleet(world, fleetId);
+export function cancelTransport(world, fleetId, actor = world.military.playerCountryId) {
+  const fleet = world.maritime.fleets.find(row => row.id === fleetId && row.countryId === actor);
   if (world.time.ended || fleet?.order?.kind !== 'transport') return maritimeFailure('輸送中の艦隊を選んでください。');
   const army = world.military.troops.get(fleet.order.armyId);
   if (controlledBy(world, army.provinceId) !== fleet.countryId ||

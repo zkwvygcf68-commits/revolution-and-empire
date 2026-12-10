@@ -164,7 +164,7 @@ test('v4 saves acquire maritime defaults and incompatible scenario saves are rej
   delete old.maritime;
   const migrated = await open('grand-gb', old);
   assert.equal(migrated.ready.restored, true);
-  assert.equal(migrated.snapshot().version, 18);
+  assert.equal(migrated.snapshot().version, 19);
   assert.ok(migrated.ready.maritime.fleets.length);
   const foreign = await open('grand-es', old);
   assert.equal(foreign.ready.restored, false);

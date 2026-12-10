@@ -120,10 +120,10 @@ export function settlePublicFinance(context, account, revenues, operating, alrea
     Number(fiscalPercent(nation, 'works') >= .75);
   const net = surplus - investment - arrearsPaid;
   const available = startingTreasury + net + preFinancing - lending;
-  const couponsDeferred = grace ? Math.max(0, Math.min(interest.domestic, -available)) : 0;
   const borrowing = stressed || !nation.government.seat ? 0 :
     Math.min(fiscalMarketRoom(nation, financeProfile, revenues.tax), Math.max(0, -available), context.borrowingCeiling ?? Infinity);
   let unpaid = Math.max(0, -available - borrowing);
+  const couponsDeferred = grace ? Math.min(interest.domestic, unpaid) : 0;
   const treasuryRoom = Math.max(0, available + borrowing);
   let repayRoom = Math.min(treasuryRoom, Math.max(0, net), Math.floor(Math.max(0, treasuryRoom - reserve) *
     .010 * fiscalPercent(nation, 'redemption')));

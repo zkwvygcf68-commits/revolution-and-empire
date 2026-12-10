@@ -79,7 +79,7 @@ test('phone landscape keeps the country and suspended date after save, reload, a
     await button('書き出す').click();
     const data = JSON.parse(await readFile(await (await download).path(), 'utf8'));
     assert.equal(data.scenarioId, 'grand-gb');
-    assert.equal(data.version, 18);
+    assert.equal(data.version, 19);
     assert.equal(data.time.paused, true);
     assert.deepEqual(errors, []);
   } finally {
@@ -167,6 +167,28 @@ test('phone landscape can refit a formation and send two armies to a staging poi
     await page.waitForFunction(() => document.querySelector('#operation-status').textContent.includes('集結中'));
     await page.locator('#operation-status button').click();
     await page.waitForFunction(() => document.querySelector('#operation-status').textContent.includes('中止'));
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test('phone portrait previews logistics before ordering a frontline defence', async () => {
+  const { page, errors } = await open({ width: 390, height: 844 }, true);
+  try {
+    await page.goto(url + '?scenario=grand&nation=fr');
+    await page.locator('#campaign-start').tap();
+    await page.locator('[data-module-group="military"]').tap();
+    await page.locator('#module-dialog').getByRole('tab', { name: '軍編成', exact: true }).tap();
+    await page.locator('#field-operations summary').tap();
+    await page.locator('#operation-kind').selectOption('defence');
+    await page.locator('#operation-armies input[value="north"]').check();
+    await page.locator('#operation-destination').selectOption('reims');
+    await page.locator('#operation-preview').tap();
+    await page.waitForFunction(() => document.getElementById('operation-estimate').textContent.includes('到着後の補給'));
+    assert.match(await page.locator('#operation-estimate').textContent(), /維持費の見込/);
+    await page.locator('#operation-launch').tap();
+    await page.waitForFunction(() => document.getElementById('operation-status').textContent.includes('進軍中'));
     assert.deepEqual(errors, []);
   } finally {
     await page.close();

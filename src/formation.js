@@ -7,6 +7,7 @@ import { assignGeneral, isPlayerArmy } from './military.js';
 import { commitRecruitment, recruitmentFunding } from './economy.js';
 import { hasBarracks } from './construction.js';
 import { recordSocialDraft } from './society.js';
+import { recordFieldActivity } from './operations.js';
 
 const validFormationCount = value => Number.isSafeInteger(value) && value > 0;
 
@@ -91,6 +92,16 @@ export function previewFormation(world, command) {
   if (amount > rules.maximumPerTraining) {
     return { error: `一度に訓練できる上限は ${rules.maximumPerTraining} 人です。` };
   }
+  const recruitment = action === 'raise' && world.land ? (command.recruitment ?? 'volunteer') : 'volunteer';
+  if (!['volunteer', 'reserve', 'emergency'].includes(recruitment)) return { error: '動員区分を選んでください。' };
+  const nation = world.nations?.states[playerCountryId];
+  if (recruitment === 'reserve' && amount > (world.land.strategy.reserves[playerCountryId] ?? 0)) {
+    return { error: '利用できる予備役の人数を超えています。' };
+  }
+  if (recruitment === 'emergency' && (!(world.military.hostilities?.get(playerCountryId)?.size ||
+      world.society?.civilWar) || nation.government.legitimacy < 40)) {
+    return { error: '緊急動員には戦争または内戦と正統性40以上が必要です。' };
+  }
   if (action === 'reinforce') {
     if (activeReinforcement(world, armyId)) return { error: 'この軍の補充は手配済みです。' };
     if (amount > army.authorizedStrength - army.soldiers) {
@@ -102,13 +113,17 @@ export function previewFormation(world, command) {
   }
   const template = world.land ? (action === 'reinforce' ? army.land?.template : command.template ?? 'line') : null;
   if (world.land && (!template || !Object.hasOwn(world.landRules.templates, template))) return { error: '兵種編制を選んでください。' };
-  const hours = recruitHours(rules, action, amount) * (1 - developmentEffect(world, world.military.playerCountryId, 'training')) * (world.land ? ({ siege: 1.45, guard: 1.5, mobile: 1.35, reserve: .78 }[template] ?? 1) : 1);
+  const mobilization = recruitment === 'reserve' ? .52 : recruitment === 'emergency' ? .72 : 1;
+  const hours = recruitHours(rules, action, amount) * mobilization *
+    (1 - developmentEffect(world, world.military.playerCountryId, 'training')) *
+    (world.land ? ({ siege: 1.45, guard: 1.5, mobile: 1.35, reserve: .78 }[template] ?? 1) : 1);
   const duration = Math.ceil(hours);
   if (world.time.timestamp + hours * HOUR_MS > world.end) {
     return { error: 'キャンペーン終了までに訓練が完了しません。' };
   }
-  return { action, armyId: action === 'reinforce' ? armyId : null, provinceId, amount, hours: duration, template,
-    ...recruitmentFunding(world, amount, rules) };
+  return { action, armyId: action === 'reinforce' ? armyId : null, provinceId, amount, hours: duration, template, recruitment,
+    ...recruitmentFunding(world, amount, { ...rules, cashPerRecruit: recruitment === 'reserve' ?
+      Math.ceil(rules.cashPerRecruit * .75) : rules.cashPerRecruit }) };
 }
 
 function createPlayerArmy(world, { provinceId, amount, morale, detached, template }) {
@@ -160,7 +175,12 @@ export function issueFormation(world, command) {
     return { title: `${detached.name}を編成しました。`, newArmyId: detached.id };
   }
   commitRecruitment(world, amount, plan);
-  recordSocialDraft(world, amount, { voluntary: true });
+  if (world.land && action === 'raise') {
+    const country = world.military.playerCountryId;
+    if (plan.recruitment === 'reserve') world.land.strategy.reserves[country] -= amount;
+    recordFieldActivity(world, country, 'mobilized:' + plan.recruitment, amount);
+  }
+  recordSocialDraft(world, amount, { voluntary: plan.recruitment !== 'emergency' });
   const job = { ...plan, id: world.formation.nextJob++, remaining: plan.hours, completedAt: null, result: '' };
   world.formation.jobs.set(job.id, job);
   return { title: action === 'raise' ? '新軍の訓練を開始しました。' : '補充兵の訓練を開始しました。' };
@@ -181,7 +201,7 @@ export function advanceFormation(world) {
     if (job.remaining > 0 && --job.remaining > 0) continue;
     const target = job.armyId && troops.get(job.armyId);
     if (target?.soldiers && (target.order || target.battleId || target.provinceId !== job.provinceId)) continue;
-    const morale = world.formation.rules.trainedMorale;
+    const morale = world.formation.rules.trainedMorale - (job.recruitment === 'emergency' ? 8 : 0);
     if (target?.soldiers) {
       target.morale = (target.soldiers * target.morale + job.amount * morale) / (target.soldiers + job.amount);
       landArmyMix(world, target, job.amount);

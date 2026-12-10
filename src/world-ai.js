@@ -1,3 +1,4 @@
+import { advanceTheaters } from './theaters.js';
 import { runNationalPolicies } from './national-policy-ai.js';
 import { refreshNationalAi } from './national-ai.js';
 import { directStrategicDiplomacy } from './strategic-diplomacy.js';
@@ -91,6 +92,7 @@ function advanceWorldDiplomacy(world, strategicMap) {
     if (result.territory) changes.push(...result.territory);
   }
   if (strategicMap) {
+    advanceTheaters(world, strategicMap);
     directStrategicDiplomacy(world, strategicMap, war => considerAllianceCall(world, war, strength));
     return changes;
   }

@@ -5,7 +5,7 @@ import { worldObservation } from './observation.js';
 import { updatePopulationPolitics } from './population.js';
 import { configureQuality, notifyCampaign, qualityView, recordQualityStatistics } from './quality.js';
 import { advanceDevelopment } from './development.js';
-import { advanceLandOperations, commandOperation } from './operations.js';
+import { advanceLandOperations, commandOperation, quoteOperation } from './operations.js';
 import { commandInstitution } from './institutions.js';
 import { congressQuote } from './congress.js';
 import { politicalParties } from './politics.js';
@@ -361,6 +361,10 @@ self.onmessage = ({ data: command }) => {
       if (time.paused) clearTimeout(nextTick);
       return;
     }
+    case 'preview-operation':
+      self.postMessage({ type: 'operation-preview', requestId: command.requestId,
+        result: quoteOperation(world, world.military.playerCountryId, command) });
+      return;
     case 'land-operation': {
       const result = commandOperation(world, world.military.playerCountryId, command);
       if (!result.error) recordTurningPoint(world, result.title);

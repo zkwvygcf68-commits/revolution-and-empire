@@ -194,9 +194,9 @@ function marchOrigins(world, army) {
   return { origins: [...prefixes.keys()], prefixes };
 }
 
-export function previewMarch(world, armyId, destinationId, hourMs) {
+export function previewMarch(world, armyId, destinationId, hourMs, projected = null) {
   const { military, time, end } = world;
-  const army = military.troops.get(armyId);
+  const army = projected ?? military.troops.get(armyId);
   const rejected = error => ({ error });
   if (!army || !military.territory.has(destinationId)) return rejected('軍または目的地が見つかりません。');
   if (!army.soldiers) return rejected('この軍は解散しています。');
@@ -302,7 +302,7 @@ function advanceMovement(world) {
   }
 }
 
-export function supplyAt(world, army) {
+export function supplyAt(world, army, projectedObjective = false) {
   const { depots, neighbors } = world.military;
   const friendly = id => isFriendly(world.military, army, id);
   const controlledDepots = depots.filter(depot => depot.countryId === army.countryId && friendly(depot.provinceId));
@@ -311,7 +311,7 @@ export function supplyAt(world, army) {
   const national = world.economy?.countryId === army.countryId ? world.economy.distribution :
     world.nations?.states[army.countryId].distribution ?? null;
   const loss = (edge, roadFactor = 1, seasonFactor = 1) => edge.distanceKm * .12 * roadFactor * seasonFactor;
-  const contact = army.battleId || world.land?.sieges[army.provinceId]?.attacker === army.countryId;
+  const contact = projectedObjective || army.battleId || world.land?.sieges[army.provinceId]?.attacker === army.countryId;
   const cost = edge => friendly(edge.from) && (friendly(edge.to) || (contact && edge.to === army.provinceId))
     ? loss(edge, ROAD_FACTORS[edge.road].supplyLoss, season.distanceLoss) : Infinity;
   const portCosts = new Map(maritimeSupplyPorts(world, army.countryId).filter(id => !sources.includes(id)).map(id => [id, 29]));
@@ -663,13 +663,16 @@ function recoverMorale(world, hours = 1) {
 
 function planEnemyMovement(world) {
   const military = world.military;
+  const committed = new Set(Object.values(world.land?.orders ?? {}).filter(row =>
+    ['staging', 'marching', 'blocked', 'holding'].includes(row.status)).flatMap(row => row.armyIds));
   for (const army of military.troops.values()) {
     const faction = military.rebelOwners?.has(army.countryId);
     const atWar = military.hostilities?.get(army.countryId)?.size || military.enemies.has(army.countryId) ||
       faction && !military.independentRebels.has(army.countryId) ||
       world.governance?.shared && world.nationalContexts[army.countryId] &&
         world.nations.states[world.nationalContexts[army.countryId].rebelId].government.status !== 'inactive';
-    if (!atWar || !aiControls(world, army.countryId, 'operations') || !army.soldiers || army.order || army.battleId || army.embarked) continue;
+    if (!atWar || !aiControls(world, army.countryId, 'operations') || !army.soldiers || army.order ||
+        army.battleId || army.embarked || committed.has(army.id)) continue;
     if (faction) {
       if (army.objectiveId && army.objectiveId !== army.provinceId && army.morale >= 46) {
         issueMarch(world, army.id, army.objectiveId, HOUR_MS);
@@ -711,6 +714,9 @@ function planNationalArmy(world, army) {
   const occupied = military.territory.get(army.provinceId);
   if (world.land && besiegedFort(world, occupied, army) && (army.land?.fulfilled?.food ?? 1) > .45 &&
       world.land.sieges[occupied.id]?.attacker === army.countryId) return;
+  const field = world.land?.strategy.countries[army.countryId];
+  if (army.provinceId === state.government.seat && field?.reserveArmyIds?.includes(army.id) &&
+      occupied.controllerId === army.countryId) return;
   const strategy = nationalPlan(world, army.countryId);
   const recovery = strategy?.goal === 'survival' && (strategy.crises.food > 51 ||
     strategy.crises.bankruptcy > 67 || strategy.crises.revolution > 58);

@@ -236,7 +236,7 @@ test('Phase 11の任命済みセーブは軍功を捏造せず、人物と現行
   const restored = await open(before);
   assert.ok(restored.ready.restored);
   const after = restored.snapshot();
-  assert.equal(after.version, 18);
+  assert.equal(after.version, 19);
   assert.equal(after.history.events.napoleon.choice, 'commission');
   assert.deepEqual(after.territory, before.territory);
   assert.deepEqual(after.economy.account, before.economy.account);

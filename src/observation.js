@@ -47,6 +47,8 @@ export function worldObservation(world, requested, options = {}) {
       fleets: world.maritime.fleets.filter(row => row.countryId === country).map(({ name, ships }) => ({ name, ships })),
       strategy: plan ? { ...plan, label: nationalStrategyNames[plan.goal],
         diplomacy: world.relations.nationalAi.decisions[country] ?? null } : null,
+      theater: world.land?.strategy.countries[country] ?? null,
+      reserves: world.land?.strategy.reserves[country] ?? 0,
       civilWar: Boolean(local?.society.civilWar), civilOutcome: state.civilOutcome,
       unrest: local ? Math.round(Math.max(0, ...[...local.society.regions.values()].map(row => row.previousUnrest ?? 0))) : null,
       atWar: Boolean(nationalWar(world, country)), relations },

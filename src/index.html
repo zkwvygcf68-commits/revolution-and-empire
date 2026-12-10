@@ -390,6 +390,9 @@
           <div class="build-controls formation-fields">
             <label id="formation-army-row">対象の軍<select id="formation-army"></select></label>
             <label id="formation-barracks-row" hidden>兵舎<select id="formation-barracks"></select></label>
+            <label id="formation-recruitment-row" hidden>動員区分<select id="formation-recruitment">
+              <option value="volunteer">志願兵</option><option value="reserve">予備役を召集</option><option value="emergency">緊急動員</option>
+            </select></label>
             <label id="formation-amount-row">人数<input id="formation-amount" type="number" inputmode="numeric" min="1" step="1"></label>
             <label id="formation-general-row" hidden>将軍<select id="formation-general"></select></label>
             <label id="formation-template-row" hidden>兵種編制<select id="formation-template"></select></label>
@@ -406,12 +409,23 @@
           <ul class="construction-projects" id="formation-jobs"></ul>
           <details class="strategy-journal" id="field-operations" hidden>
             <summary>軍団と作戦計画</summary>
+            <p id="field-readiness" class="society-meta"></p>
+            <ul id="theater-list" class="society-events"></ul>
             <div class="build-controls">
+              <label>作戦の種類<select id="operation-kind">
+                <option value="march">集結・進軍</option><option value="offensive">段階攻勢</option>
+                <option value="defence">防衛線</option><option value="siege">要塞攻略</option>
+                <option value="withdrawal">戦略的撤退</option><option value="relief">増援・補給拠点の確保</option>
+                <option value="landing">上陸作戦</option>
+              </select></label>
               <label>参加する軍団<select id="operation-corps"></select></label>
               <fieldset id="operation-armies"><legend>作戦に参加する軍</legend></fieldset>
               <label>集結地<select id="operation-staging"></select></label>
               <label>作戦目標<select id="operation-destination"></select></label>
+              <label id="operation-fleet-row" hidden>輸送艦隊<select id="operation-fleet"></select></label>
             </div>
+            <button type="button" class="path-button" id="operation-preview">所要時間と補給を見積もる</button>
+            <p id="operation-estimate" class="society-meta" aria-live="polite"></p>
             <button type="button" class="path-button" id="operation-launch">作戦を開始</button>
             <ul id="operation-status" class="society-events"></ul>
           </details>
