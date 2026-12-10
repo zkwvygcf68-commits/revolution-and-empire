@@ -1,0 +1,145 @@
+Phase 14 — GitHub Pages release candidate
+Linux x64 / Node.js v24.22.3 / Chromium 156
+Commit at audit start: b4bffdd918f1d9d03424c40a9f625c342c28d314
+
+ff01c4d600fa2ffbdc6e3f5a56e231d563c05866d391bc5c72dd06166df05140  index.html
+
+$ git archive b4bffdd | tar ...; node tests/regression.test.mjs (fixed Phase 13 baseline)
+✔ module sources rebuild the deployed HTML byte for byte (367.955272ms)
+✔ manual periodic clock, auto-stop on the conditional 1792 war decision, and resume (248.143552ms)
+✔ map owns stable connected provinces and grand modes use their own ports and armies (126.833571ms)
+✔ first-day player treasury and food reconcile with daily net and flows (254.88129ms)
+✔ war interrupts a paid grain contract and affects inventory, price and supply (497.888067ms)
+✔ route validation, blockade, and repeatable save/resume during sea transport (281.225313ms)
+✔ construction, focus effects and branch locks use the Worker command and tick path (3252.224727ms)
+✔ v4 saves acquire maritime defaults and incompatible scenario saves are rejected (132.682286ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5167.84599
+
+$ npm run build && git diff --check && cmp index.html /tmp/re-phase14-final.html
+passed
+
+$ PHASE13_ARTIFACT=/tmp/re-phase14-v18.html node tests/phase14.test.mjs
+✔ 共同作戦は二段階の行軍、携行物資、道路容量、費用を見積もり、防衛行動を段階進行する (7885.396501ms)
+✔ 携行物資のない軍は補給断絶時に攻勢に出られず、同じ命令を実行しても出発しない (898.415399ms)
+✔ 復員者の一部を予備役とし、召集は一度だけ労働力・在庫・国庫を消費して訓練に入る (1796.060869ms)
+✔ 上陸は兵力枠・港の条件・海上経路を確認し、海軍の輸送状態として保存する (3390.98271ms)
+✔ 戦域割当は主戦場・副次戦場と予備隊を兵力目標から配分し、観察切替で変化しない (3203.070917ms)
+✔ 方面軍AIは戦争目的に合わせ、既存の軍を共通命令で要塞攻略へ割り当てる (821.525723ms)
+✔ Phase 13公開版のv18セーブは進行中の作戦と兵力を維持してv19に移行する (1944.583209ms)
+✔ 利払い猶予中は戦費を公債で補った後の不足分だけを未払いとして配分する (350.769342ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20318.720989
+
+$ CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (12401.30953ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (6378.550469ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (6037.963761ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (7515.015519ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (9995.146765ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (15152.594158ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (8214.623462ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (8510.061269ms)
+✔ phone portrait previews logistics before ordering a frontline defence (5985.386439ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (7327.992644ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (7492.036869ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (13411.688393ms)
+✔ a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate (9373.869427ms)
+✔ portrait tutorial, difficulty, statistics and automatic saves use the live worker (10467.31454ms)
+✔ portrait saves independent slots and validates exports before importing (8252.743047ms)
+✔ portrait can find an army, inspect a route and issue a movement order (5501.48713ms)
+✔ portrait spectator can browse a nation and take control without resetting the campaign (14885.237987ms)
+✔ portrait spectator shows distinct national strategies and annual plans (9104.789858ms)
+✔ portrait partial delegation submits only the configured fields and returns to direct control (6656.919771ms)
+✔ portrait fiscal panel previews and applies a funding change and displays fiscal statistics (5413.901449ms)
+✔ phone portrait selects a war aim and displays the conference voting factors (4624.18778ms)
+✔ phone portrait confirms territorial peace and shows its signed treaty (12772.767511ms)
+✔ phone portrait explains why Bonaparte cannot take power and shows the current movement (17114.588102ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 213542.769965
+
+$ node tests/phase12/opening.mjs /tmp/re-phase14-final/direct-opening.json
+18 completed (179.2s)
+
+$ PHASE13_ARTIFACT=/tmp/re-phase14-v18.html PHASE12_ARTIFACT=/tmp/re-phase13-baseline.html PHASE11_ARTIFACT=/tmp/re-phase12-baseline.html npm test
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs
+
+✔ tests/phase1.test.mjs (106214.208924ms)
+✔ tests/phase10.test.mjs (44712.222985ms)
+✔ tests/phase11.test.mjs (10241.455478ms)
+✔ tests/phase12.test.mjs (45309.492664ms)
+✔ tests/phase13.test.mjs (20470.434565ms)
+✔ tests/phase14.test.mjs (15683.060911ms)
+✔ tests/phase2.test.mjs (46604.915845ms)
+✔ tests/phase3.test.mjs (87378.368548ms)
+✔ tests/phase4.test.mjs (17499.462337ms)
+✔ tests/phase5.test.mjs (11719.255068ms)
+✔ tests/phase6.test.mjs (23211.904509ms)
+✔ tests/phase7.test.mjs (24691.179412ms)
+✔ tests/phase8.test.mjs (8715.57487ms)
+✔ tests/phase9.test.mjs (24101.204824ms)
+✔ tests/regression.test.mjs (17082.027257ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 503758.651366
+
+$ npm run audit:phase14 (historical/adaptive, seeds 1790/1791 spectator; historical 1790 direct FR)
+historical 1790 1794-01-05T00:00:00.000Z
+historical 1790 1799-01-09T00:00:00.000Z
+historical 1790 1804-01-04T00:00:00.000Z
+historical 1790 1809-01-07T00:00:00.000Z
+historical 1790 1814-01-01T00:00:00.000Z
+historical 1790 spectator 27 yearly samples
+historical 1791 1794-01-05T00:00:00.000Z
+historical 1791 1799-01-09T00:00:00.000Z
+historical 1791 1804-01-04T00:00:00.000Z
+historical 1791 1809-01-07T00:00:00.000Z
+historical 1791 1814-01-01T00:00:00.000Z
+historical 1791 spectator 27 yearly samples
+adaptive 1790 1794-01-05T00:00:00.000Z
+adaptive 1790 1799-01-09T00:00:00.000Z
+adaptive 1790 1804-01-04T00:00:00.000Z
+adaptive 1790 1809-01-07T00:00:00.000Z
+adaptive 1790 1814-01-01T00:00:00.000Z
+adaptive 1790 spectator 27 yearly samples
+adaptive 1791 1794-01-05T00:00:00.000Z
+adaptive 1791 1799-01-09T00:00:00.000Z
+adaptive 1791 1804-01-04T00:00:00.000Z
+adaptive 1791 1809-01-07T00:00:00.000Z
+adaptive 1791 1814-01-01T00:00:00.000Z
+adaptive 1791 spectator 27 yearly samples
+historical 1790 1794-01-08T00:00:00.000Z
+historical 1790 1799-01-04T00:00:00.000Z
+historical 1790 1804-01-09T00:00:00.000Z
+historical 1790 1809-01-02T00:00:00.000Z
+historical 1790 1814-01-06T00:00:00.000Z
+historical 1790 direct 27 yearly samples
