@@ -1,0 +1,149 @@
+Phase 17 baseline npm test
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs tests/phase15.test.mjs tests/phase16.test.mjs tests/phase17.test.mjs
+
+✔ tests/phase1.test.mjs (16657.688856ms)
+✔ tests/phase10.test.mjs (10175.730637ms)
+✔ tests/phase11.test.mjs (2393.684892ms)
+✔ tests/phase12.test.mjs (5478.167935ms)
+✔ tests/phase13.test.mjs (2261.163727ms)
+✔ tests/phase14.test.mjs (2962.371951ms)
+✔ tests/phase15.test.mjs (1516.725437ms)
+✔ tests/phase16.test.mjs (4871.292525ms)
+✔ tests/phase17.test.mjs (10130.751432ms)
+✔ tests/phase2.test.mjs (8671.836815ms)
+✔ tests/phase3.test.mjs (16879.996334ms)
+✔ tests/phase4.test.mjs (6054.074247ms)
+✔ tests/phase5.test.mjs (3823.260749ms)
+✔ tests/phase6.test.mjs (7835.387764ms)
+✔ tests/phase7.test.mjs (7240.496788ms)
+✔ tests/phase8.test.mjs (2942.423315ms)
+✔ tests/phase9.test.mjs (8352.840144ms)
+✔ tests/regression.test.mjs (5172.945393ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 123436.849389
+
+Phase 18 npm test with archived Phase 10–17 artifacts
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs tests/phase15.test.mjs tests/phase16.test.mjs tests/phase17.test.mjs tests/phase18.test.mjs
+
+✔ tests/phase1.test.mjs (88450.589188ms)
+✔ tests/phase10.test.mjs (73722.382294ms)
+✔ tests/phase11.test.mjs (28234.143228ms)
+✔ tests/phase12.test.mjs (44863.673112ms)
+✔ tests/phase13.test.mjs (27036.21185ms)
+✔ tests/phase14.test.mjs (19054.3999ms)
+✔ tests/phase15.test.mjs (13179.488037ms)
+✔ tests/phase16.test.mjs (45216.039718ms)
+✔ tests/phase17.test.mjs (50873.983918ms)
+✔ tests/phase18.test.mjs (52635.931002ms)
+✔ tests/phase2.test.mjs (67335.136786ms)
+✔ tests/phase3.test.mjs (74407.362512ms)
+✔ tests/phase4.test.mjs (20035.582405ms)
+✔ tests/phase5.test.mjs (22961.933577ms)
+✔ tests/phase6.test.mjs (58136.224725ms)
+✔ tests/phase7.test.mjs (60458.309161ms)
+✔ tests/phase8.test.mjs (23902.393899ms)
+✔ tests/phase9.test.mjs (28951.190393ms)
+✔ tests/regression.test.mjs (18446.698728ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 818056.461117
+
+Phase 18 targeted tests with the actual v22 artifact
+
+> revolution-and-empire@0.0.0 test:phase18
+> node --test --test-isolation=none tests/phase18.test.mjs
+
+✔ 主要9か国に別々の進路と、選んだ後に続く固有の節目がある (6262.511403ms)
+✔ 自治は全対象の支配と資金を検証し、失敗した選択は支払いも記録も行わない (622.988948ms)
+✔ 不利な戦況にあっても日付だけで大陸封鎖は開かず、開いた後も和平で条件を再検証する (847.239768ms)
+✔ 通商協定は同意を得た相手との実際の輸入価格を変え、会計にも記録される (601.333991ms)
+✔ アイルランド統合には相手国の同意が必要で、成立後の領土・財政・識別名を保存する (503.53403ms)
+✔ バタヴィア共和国には国内制度改革とフランスの同意が要る (452.958781ms)
+✔ 亡命からの帰還には過去の戦果と現在の軍が必要で、成立するとナポレオンが元首になる (366.164633ms)
+✔ 分野委任を越える通商決定をAIが実行せず、手動を保留した場合の進路は失効する (622.219989ms)
+✔ v22の公開版セーブを移行し、未選択の進路と旧来の財政や領土を保持する (801.946765ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11181.791804
+
+Chromium browser regression
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (8883.563757ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (8269.230039ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (7705.201321ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (6788.499375ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (18825.532923ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (19795.922235ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (10135.300321ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (11282.179816ms)
+✔ phone portrait previews logistics before ordering a frontline defence (9983.158091ms)
+✔ phone portrait can charter a province and observe the new sovereign country (6831.118697ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (8792.214247ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (8908.535958ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (20443.80302ms)
+✔ a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate (12033.428335ms)
+✔ portrait tutorial, difficulty, statistics and automatic saves use the live worker (11703.55499ms)
+✔ portrait saves independent slots and validates exports before importing (20374.529075ms)
+✔ portrait can find an army, inspect a route and issue a movement order (8791.474963ms)
+✔ portrait spectator can browse a nation and take control without resetting the campaign (14201.683272ms)
+✔ portrait spectator shows distinct national strategies and annual plans (10540.29432ms)
+✔ portrait partial delegation submits only the configured fields and returns to direct control (5464.911346ms)
+✔ portrait fiscal panel previews and applies a funding change and displays fiscal statistics (6091.558587ms)
+✔ phone portrait selects a war aim and displays the conference voting factors (5854.200249ms)
+✔ phone portrait confirms territorial peace and shows its signed treaty (15881.069527ms)
+✔ phone portrait explains why Bonaparte cannot take power and shows the current movement (16587.726335ms)
+✔ phone portrait opens the court roster, reads the line of succession, and dismisses a minister (6825.077457ms)
+✔ phone portrait separates learned technology from local deployment and shows material costs (13802.42296ms)
+✔ phone portrait displays a national route and enacts its historical decision (16375.50375ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 311698.883043
+
+Historical baseline diagnostics
+
+> revolution-and-empire@0.0.0 test:diagnostics
+> node tests/phase0/diagnostics.test.mjs
+
+✔ P0-1: different countries inherit identical civilian population and productive labor (979.301254ms)
+✔ P0-1/P0-5: occupation leaves British tax unchanged and does not gate elections or survival (1017.506252ms)
+✔ P0-2: state contains one complete economy and a player-relative opponent registry (412.732507ms)
+✔ P0-2: imports debit currency and credit goods but the foreign seller has no inventory ledger (1488.975501ms)
+✔ P0-3: grand campaigns load neither national events nor Napoleon succession paths (703.352786ms)
+✔ P0-4: enemy fatigue alone reaches defense, peace, and 100 without casualties or occupation (30083.838856ms)
+✔ phase report matches the externally supplied observations (113.63048ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34829.237425
