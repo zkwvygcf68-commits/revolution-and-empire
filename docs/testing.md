@@ -66,3 +66,9 @@
 `PHASE17_ARTIFACT=/path/to/phase17/index.html npm run test:phase18` で主要9か国の両進路、条件が変わった後の拒否、通商決済、国家統合、政権交代、部分委任、v22公開セーブの移行を検証します。ブラウザではスマートフォン縦画面で「国家方針」から進路を開き、歴史決定、採択済みの表示まで操作します。
 
 `npm run audit:phase18 -- --ai historical --seed 1790 --nation fr --out /tmp/phase18.json` で従来の年次監査に進路の選択と政策の記録を追加します。`--fixed-observer` は観察先固定、`--control direct` は選択国を無操作のまま進める対照です。[結果と生データ](audit/phase18.md)
+
+## Phase 19 地図と海外行政
+
+`PHASE18_ARTIFACT=/path/to/phase18/index.html npm run test:phase19` は435州の実行時接続、初期の人口・軍の保存、喜望峰航路、送金と封鎖、自治領の政治・食料・独立、v23公開版の再開を確認します。Chromiumでは縦画面で新地域に切り替え、地名を検索して現地市場の政策を変更します。
+
+`node tests/phase19/opening.mjs --out /tmp/phase19-opening.json` で両AIの開始90日を旧地図と拡張地図で比較します。`npm run audit:phase19 -- --ai historical --seed 1790 --nation fr --out /tmp/phase19.json` は新しい地図で全期間を進め、通常の年次項目に現地の食料収支、送金、領土数を記録します。旧地図を明示する場合は `--atlas classic` を付けます。[試験環境、結果、生データ](audit/phase19.md)

@@ -1,0 +1,37 @@
+{
+  "panels": {
+    "andes": {"bounds":[-83,-39,-48,3],"origin":[3700,-448],"scale":14,"name":"南米西岸・ラプラタ"},
+    "africa-east": {"bounds":[15,-36,39,34],"origin":[4230,-441],"scale":14,"name":"ナイル・喜望峰"},
+    "eastern-ocean": {"bounds":[97,-10,126,21],"origin":[3740,205],"scale":16,"name":"東南アジア・フィリピン"}
+  },
+  "regions": [
+    {"id":"rio-plata","name":"リオ・デ・ラ・プラタ副王領","panel":"andes","codes":["ARG","URY","PRY"],"bounds":[-66,-37,-52, -24],"towns":[["buenos-aires","ブエノスアイレス",-58.38,-34.60,"es","沿岸",true],["montevideo","モンテビデオ",-56.16,-34.91,"es","沿岸",true],["santa-fe-plata","サンタフェ",-60.70,-31.64,"es","平地",false],["corrientes","コリエンテス",-58.83,-27.47,"es","平地",false],["asuncion","アスンシオン",-57.58,-25.28,"es","平地",false],["cordoba-plata","コルドバ",-64.18,-31.41,"es","丘陵",false],["rosario-plata","ロサリオ",-60.65,-32.95,"es","平地",false]]},
+    {"id":"peru-viceroyalty","name":"ペルー副王領","panel":"andes","codes":["PER"],"bounds":[-82,-18,-70,-4],"towns":[["callao","カヤオ",-77.15,-12.06,"es","沿岸",true],["trujillo-peru","トルヒーリョ",-79.03,-8.11,"es","沿岸",true],["piura","ピウラ",-80.63,-5.19,"es","平地",false],["arequipa","アレキパ",-71.54,-16.40,"es","山岳",false],["cusco","クスコ",-71.97,-13.52,"es","山岳",false],["huamanga","ワマンガ",-74.22,-13.16,"es","山岳",false]]},
+    {"id":"nile-egypt","name":"エジプト・ナイル流域","panel":"africa-east","codes":["EGY"],"bounds":[28.4,24,33.2,32],"towns":[["alexandria","アレクサンドリア",29.92,31.20,"ot","沿岸",true],["rosetta","ロゼッタ",30.42,31.40,"ot","沿岸",true],["damietta","ダミエッタ",31.81,31.41,"ot","沿岸",true],["cairo","カイロ",31.24,30.04,"ot","平地",false],["fayoum","ファイユーム",30.84,29.31,"ot","平地",false],["asyut","アスユート",31.18,27.18,"ot","平地",false],["qena","ケナ",32.72,26.16,"ot","平地",false],["luxor","ルクソール",32.64,25.69,"ot","平地",false]]},
+    {"id":"cape-colony","name":"オランダ領ケープ","panel":"africa-east","codes":["ZAF"],"bounds":[17.4,-35.2,26.6,-31.4],"towns":[["cape-town","ケープタウン",18.42,-33.93,"nl","沿岸",true],["stellenbosch","ステレンボッシュ",18.86,-33.94,"nl","平地",false],["swellendam","スウェレンダム",20.45,-34.02,"nl","丘陵",false],["graaff-reinet","フラーフ＝ライネト",24.53,-32.25,"nl","丘陵",false],["mossel-bay","モッセル湾",22.15,-34.18,"nl","沿岸",true]]},
+    {"id":"straits-settlements","name":"マラッカ海峡の港","panel":"eastern-ocean","towns":[["malacca","マラッカ",102.25,2.19,"nl","沿岸",true],["penang","ペナン",100.33,5.41,"gb","沿岸",true]]},
+    {"id":"dutch-java","name":"ジャワ島北岸のオランダ領港","panel":"eastern-ocean","towns":[["batavia-port","バタヴィア",106.82,-6.13,"nl","沿岸",true],["cirebon","チレボン",108.56,-6.70,"nl","沿岸",true],["semarang","スマラン",110.42,-6.97,"nl","沿岸",true],["surabaya","スラバヤ",112.75,-7.24,"nl","沿岸",true]]},
+    {"id":"spanish-philippines","name":"スペイン領フィリピン","panel":"eastern-ocean","codes":["PHL"],"bounds":[119,9.2,126,19],"towns":[["manila","マニラ",120.98,14.59,"es","沿岸",true],["cavite","カビテ",120.89,14.48,"es","沿岸",true],["vigan","ビガン",120.39,17.57,"es","沿岸",true],["naga","ヌエバ・カセレス",123.18,13.62,"es","平地",false],["cebu","セブ",123.89,10.32,"es","沿岸",true],["iloilo","イロイロ",122.56,10.70,"es","沿岸",true],["tarlac","タルラック",120.59,15.48,"es","平地",false]]}
+  ],
+  "zones": [
+    {"id":"levant","name":"東地中海・ナイル河口","states":["nile-egypt"],"ports":["constantinople"]},
+    {"id":"black-sea","name":"黒海","ports":["constantinople","kherson","crimea","azov","ochakov"]},
+    {"id":"rio-plata-ocean","name":"ラプラタ河口","states":["rio-plata"]},
+    {"id":"pacific-south","name":"南東太平洋","states":["peru-viceroyalty"]},
+    {"id":"cape","name":"喜望峰航路","states":["cape-colony"]},
+    {"id":"malacca-strait","name":"マラッカ海峡","states":["straits-settlements","dutch-java"]},
+    {"id":"south-china-sea","name":"南シナ海・フィリピン沿岸","states":["spanish-philippines"]}
+  ],
+  "links": [["med","central",152],["central","levant",234],["levant","black-sea",176],["south-atlantic","rio-plata-ocean",168],["rio-plata-ocean","pacific-south",1060],["west-africa","cape",558],["south-atlantic","cape",567],["cape","indian",770],["indian","malacca-strait",436],["malacca-strait","south-china-sea",327]],
+  "removeLinks": [["west-africa","indian"]],
+  "additionalGoods": {"brazil":{"food":0.17}},
+  "jurisdictions": [
+    {"id":"rio-plata","state":"rio-plata","owner":"es","port":"buenos-aires","home":"sevilla","goods":{"food":0.15,"timber":0.035},"autonomy":36},
+    {"id":"peru","state":"peru-viceroyalty","owner":"es","port":"callao","home":"sevilla","goods":{"ore":0.09,"cotton":0.029},"autonomy":30},
+    {"id":"cape-administration","state":"cape-colony","owner":"nl","port":"cape-town","home":"amsterdam","goods":{"food":0.16,"timber":0.038},"autonomy":34,"bondage":true},
+    {"id":"malacca","state":"straits-settlements","owner":"nl","port":"malacca","home":"amsterdam","goods":{"coffee":0.04,"timber":0.037},"autonomy":30},
+    {"id":"penang","state":"straits-settlements","owner":"gb","port":"penang","home":"cardiff","goods":{"timber":0.061,"food":0.075},"autonomy":38},
+    {"id":"dutch-java","state":"dutch-java","owner":"nl","port":"batavia-port","home":"amsterdam","goods":{"coffee":0.077,"sugar":0.075,"food":0.12},"autonomy":34,"bondage":true},
+    {"id":"philippines","state":"spanish-philippines","owner":"es","port":"manila","home":"sevilla","goods":{"cotton":0.052,"sugar":0.047,"food":0.09},"autonomy":26,"bondage":true}
+  ]
+}

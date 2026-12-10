@@ -571,7 +571,9 @@ function restoreSession(definitions, mode, seed, save) {
   if (save?.scenarioId !== mode && !(save?.governance?.mode === 'spectator' && mode?.startsWith('grand-'))) {
     throw Error('シナリオが一致しません。');
   }
-  const candidate = createCampaign(definitions, save?.governance?.shared ? `grand-${save.governance.anchor}` : mode, seed);
+  if (save.version >= 24 && !['classic', 'expanded'].includes(save.atlasEdition)) throw Error('地図の保存形式が無効です。');
+  const candidate = createCampaign(definitions, save?.governance?.shared ? `grand-${save.governance.anchor}` : mode, seed,
+    save.version >= 24 ? save.atlasEdition : 'classic');
   if (save?.governance?.shared) {
     enableNationalContexts(candidate);
     if (save.version >= 20) restoreStatehoodIdentities(candidate, save.statehood);
@@ -589,9 +591,9 @@ async function loadData(path) {
   return response.json();
 }
 
-async function boot({ mode, save, seed, control, observe }) {
+async function boot({ mode, save, seed, control, observe, atlas }) {
   try {
-    const [map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies, development, nationalStories, finance, people, nationalProgrammes] = await Promise.all([
+    const [map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies, development, nationalStories, finance, people, nationalProgrammes, atlasSurvey, atlasRegions] = await Promise.all([
       loadData('./data/europe-1789.json'),
       loadData('./data/military-1789.json'),
       loadData('./data/economy-1789.json'),
@@ -617,8 +619,10 @@ async function boot({ mode, save, seed, control, observe }) {
       loadData('./data/finance-1789.json'),
       loadData('./data/people-1789.json'),
       loadData('./data/national-programmes-1789.json'),
+      loadData('./data/atlas-1789-expanded.json'),
+      loadData('./data/atlas-regions.json'),
     ]);
-    const definitionsByModule = { map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies, development, nationalStories, finance, people, nationalProgrammes };
+    const definitionsByModule = { map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies, development, nationalStories, finance, people, nationalProgrammes, atlasSurvey, atlasRegions };
     openingDefinitions = definitionsByModule;
     const spectator = control === 'spectator' && mode?.startsWith('grand-');
     openingMode = spectator && !save ? 'grand-fr' : mode;
@@ -634,7 +638,7 @@ async function boot({ mode, save, seed, control, observe }) {
       }
     }
     if (!world) {
-      world = createCampaign(definitionsByModule, openingMode, seed);
+      world = createCampaign(definitionsByModule, openingMode, seed, atlas === 'classic' ? 'classic' : 'expanded');
       if (control === 'direct' && world.governance) enableNationalContexts(world);
       else if (control && control !== 'direct') configureGovernance(world, { mode: control });
     }

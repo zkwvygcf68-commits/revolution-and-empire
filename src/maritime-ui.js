@@ -157,17 +157,22 @@ export function createMaritimePanel(initial, send) {
     const area = colonies.rows.find(row => row.id === colonyInput.value);
     seaNode('colony-administration').textContent = area ? `${area.independent ? '独立' : !area.owned ? '支配を喪失' : area.bondage ? '奴隷制あり' : '奴隷制なし'} ／ 人口 ${seaNumber(area.population)}・自治 ${area.autonomy}%・不満 ${Math.round(area.unrest)}% ／ 現地税収 ${seaNumber(area.lastTax)}/日` : '統治する海外領がありません。';
     seaNode('colony-stock').textContent = area ? '現地在庫 ' + formatGoods(area.stocks) : '';
+    const local = area?.local;
+    seaNode('colony-local').textContent = local ? `${local.market === 'open' ? '現地市場を開放中' : '本国の通商独占'} ／ 現地国庫 ${seaNumber(area.treasury)}・行政と駐屯費 ${seaNumber(local.expense)}/日 ／ 穀物備蓄 ${seaNumber(local.food)}・物価 ${local.price}・不足 ${seaNumber(local.shortfall)} ／ 駐屯兵 ${seaNumber(local.garrison)}・独立要求 ${local.petition}%` : '';
     for (const button of panel.querySelectorAll('[data-colony-action]')) {
       const action = button.dataset.colonyAction;
-      button.hidden = action === 'independence' && !area?.successor;
+      button.hidden = action === 'independence' && !area?.successor || action === 'market' && !local;
       button.disabled = Boolean(pending || state.ended || !area?.owned || area.independent ||
         (action === 'abolish' && !area.bondage) || (action === 'autonomy' && area.autonomy >= 75));
       if (action === 'auto' && area) button.textContent = area.auto ? '自動船団を停止' : '自動船団を開始';
+      if (action === 'market' && local) button.textContent = local.market === 'open' ? '本国の通商独占を復活' : '現地市場を開放';
     }
     seaNode('colony-convoys').replaceChildren(...colonies.convoys.map(voyage => seaText('li',
-      `${names.get(voyage.from)} → ${names.get(voyage.to)} · ${formatGoods(voyage.cargo)} · ${voyage.blocked ? '封鎖で待機' : '残り' + (voyage.days - voyage.elapsed) + '日'}`)));
+      `${names.get(voyage.from)} → ${names.get(voyage.to)} · ${formatGoods(voyage.cargo)}${voyage.specie ? ' · 送金 ' + seaNumber(voyage.specie) : ''} · ${voyage.blocked ? '封鎖で待機' : '残り' + (voyage.days - voyage.elapsed) + '日'}`)));
     seaNode('colony-receipts').replaceChildren(...Object.entries(colonies.totals).map(([id, row]) => seaText('li',
       `${state.goods[id].name} · 到着 ${seaNumber(row.delivered)}・帰港 ${seaNumber(row.returned)}・喪失 ${seaNumber(row.lost)}`)));
+    const money = colonies.remittances;
+    seaNode('colony-remittances').textContent = money ? `送金累計 ／ 到着 ${seaNumber(money.delivered)}・帰港 ${seaNumber(money.returned)}・喪失 ${seaNumber(money.lost)} リーヴル` : '';
     estimate.textContent = '';
   }
 

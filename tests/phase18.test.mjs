@@ -224,7 +224,7 @@ test('v22の公開版セーブを移行し、未選択の進路と旧来の財�
   else old.version = 22;
   const migrated = await open('fr', old);
   assert.ok(migrated.ready.restored);
-  assert.equal(migrated.snapshot().version, 23);
+  assert.equal(migrated.snapshot().version, 24);
   assert.equal(migrated.ready.strategy.programme.selected, null);
   assert.deepEqual(migrated.snapshot().territory, old.territory);
   assert.deepEqual(migrated.snapshot().economy.account, old.economy.account);

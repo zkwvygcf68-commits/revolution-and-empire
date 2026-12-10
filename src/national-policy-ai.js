@@ -89,6 +89,7 @@ function planContingencies(world, id, plan, map) {
     if (unrest) {
       const colony = world.colonies[unrest.key];
       const action = colony.bondage && plan.traits.reform >= .56 && nation.account.treasury >= 9500 ? 'abolish' :
+        colony.local?.market === 'monopoly' && colony.local.price >= 128 ? 'market' :
         colony.autonomy < 75 ? 'autonomy' : '';
       if (action) issueAiOrder(world, id, { type: 'colonial-policy', action, colonyId: unrest.key },
         { goal: '植民地の反乱を予防し、通商を維持', reason: '植民地の不満と現地統治費を比較し、移行政策を選択。' });

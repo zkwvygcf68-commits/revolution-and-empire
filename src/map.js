@@ -155,7 +155,12 @@ export function createMap(canvas, definitions, countries, territory, onSelect, o
   const [atlasX, atlasY] = atlas.origin;
   const views = new Map(atlas.views.map(view => [view.id, view]));
   let activeView = atlas.views[0];
-  const geometry = provinces.map(province => ({ ...province, path: pathFor(province.polygon, true) }));
+  const geometry = provinces.map(province => {
+    const xs = province.polygon.map(point => point[0]);
+    const ys = province.polygon.map(point => point[1]);
+    return { ...province, path: pathFor(province.polygon, true),
+      left: Math.min(...xs), top: Math.min(...ys), right: Math.max(...xs), bottom: Math.max(...ys) };
+  });
   const byId = new Map(geometry.map(province => [province.id, province]));
   let mode = 'political';
   let land = makeLand(definitions, geometry, countries, territory, mode);
@@ -266,7 +271,7 @@ export function createMap(canvas, definitions, countries, territory, onSelect, o
       const sy = y + py * scale;
       const active = selected === province.id;
       if (sx < -80 || sx > width + 80 || sy < -30 || sy > height + 30) continue;
-      if (!active && (scale < .35 || (!MAJOR_CITIES.has(province.id) && scale < .58))) continue;
+      if (!active && (scale < .35 || (!MAJOR_CITIES.has(province.id) && scale < .58) || (province.surveyParent && scale < 1.05))) continue;
       context.beginPath();
       context.arc(sx, sy, active ? 5 : MAJOR_CITIES.has(province.id) ? 3 : 1.7, 0, TAU);
       context.fillStyle = active ? '#f5d791' : '#4d4c3c';
@@ -275,7 +280,8 @@ export function createMap(canvas, definitions, countries, territory, onSelect, o
       context.fill();
       context.stroke();
 
-      if (!active && (!province.latin || (scale < .89 && !MAJOR_CITIES.has(province.id)))) continue;
+      if (!active && ((!province.latin && !(province.coordinates && province.port && scale >= .9)) ||
+          (scale < .89 && !MAJOR_CITIES.has(province.id)))) continue;
       context.font = `${active ? '700' : '500'} ${active ? 15 : Math.min(15, 9 + scale * 1.8)}px ${POINT_FONT}`;
       context.textAlign = 'left';
       context.textBaseline = 'middle';
@@ -291,13 +297,8 @@ export function createMap(canvas, definitions, countries, territory, onSelect, o
   function paintOccupation() {
     for (const { id, ownerId, controllerId } of territory.values()) {
       if (ownerId === controllerId) continue;
-      const { path, polygon } = byId.get(id);
-      const xs = polygon.map(point => point[0]);
-      const ys = polygon.map(point => point[1]);
-      const left = Math.min(...xs);
-      const top = Math.min(...ys);
-      const right = Math.max(...xs);
-      const bottom = Math.max(...ys);
+      const { path, left, top, right, bottom } = byId.get(id);
+      if (x + right * scale < 0 || x + left * scale > width || y + bottom * scale < 0 || y + top * scale > height) continue;
       const depth = bottom - top;
       context.save();
       context.clip(path);
@@ -395,7 +396,8 @@ export function createMap(canvas, definitions, countries, territory, onSelect, o
     const py = (point.y - y) / scale;
     context.save();
     context.resetTransform();
-    const province = geometry.find(item => context.isPointInPath(item.path, px, py));
+    const province = geometry.find(item => px >= item.left && px <= item.right && py >= item.top && py <= item.bottom &&
+      context.isPointInPath(item.path, px, py));
     context.restore();
     if (province) onSelect(province.id);
   }

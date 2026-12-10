@@ -44,13 +44,16 @@ export function grandDefinitions(definitions, player, allowNational = false) {
     grand: true, playerCountryId: player, defaultProvinceId: profile.capital, briefing: profile.brief,
     objective: '1815年末まで国家を運営します。海軍・通商から輸入、護衛、輸送、封鎖を指示できます。',
     guidance: '国力に合わせて通商と軍備を整え、必要に応じて外交から宣戦・講和します。長期進行は ×240 と ×2400 で調整できます。' };
-  const regions = profile.regions ? profile.regions.map(([seat, name, provinces], index) => ({
+  const regionalDefinitions = profile.regions ? profile.regions.map(([seat, name, provinces], index) => ({
     id: index === 0 ? 'capital' : 'local-' + index, name, provinces, seat, rebelBase: provinces.at(-1),
     rebelSoldiers: index === 0 ? 9400 : 5400, baseline: index === 0 ? 26 : 23, initial: index === 0 ? 45 : 38,
     food: index === 0 ? 1.1 : .9, tax: 1, draft: 1,
     population: index === 0 ? { farmers: 13000, workers: 19500, merchants: 5500, notables: 2000 }
       : { farmers: 17000, workers: 9000, merchants: 2900, notables: 1100 },
   })) : society.regions.map(region => ({ ...region, initial: region.initial - 9, baseline: region.baseline - 9 }));
+  const regions = regionalDefinitions.map(region => ({ ...region, provinces: [...region.provinces,
+    ...map.provinces.filter(row => row.surveyParent && region.provinces.includes(row.surveyParent) &&
+      !region.provinces.includes(row.id)).map(row => row.id)] }));
   return { ...definitions, grand: profile, map: { ...map, scenario },
     military: { ...military, playerCountryId: player, enemyCountryIds: [], allowNeutralArmies: true,
       armies: [...military.armies, ...maritime.armies], generals: [...military.generals, ...maritime.generals],
@@ -63,10 +66,10 @@ export function grandDefinitions(definitions, player, allowNational = false) {
     construction: { ...construction, countryId: player, defaultProvinceId: profile.capital, existingBarracks: profile.barracks } };
 }
 
-export function createCampaign(definitions, mode, seed) {
+export function createCampaign(definitions, mode, seed, edition = 'expanded') {
   let grandSources;
   if (mode?.startsWith('grand-')) {
-    grandSources = expandOverseasDefinitions(definitions);
+    grandSources = expandOverseasDefinitions(definitions, edition === 'expanded');
     definitions = grandDefinitions(grandSources, mode.slice(6), true);
     mode = '1789';
   }
@@ -80,6 +83,7 @@ export function createCampaign(definitions, mode, seed) {
     [name === 'フランス王国' ? 'フランス共和国' : name, ...label]) } : map.atlas;
   const countries = republic ? map.countries.map(country => country.id === 'fr' ? { ...country, name: 'フランス共和国' } : country) : map.countries;
   const world = initializeWorld(short ? { ...map, atlas, countries, scenario } : map);
+  world.atlasEdition = grand ? edition : 'classic';
   setupMilitary(world, short ? { ...military, enemyCountryIds: scenario.openingEnemies,
     armies: military.armies.filter(army => army.countryId === military.playerCountryId || scenario.openingEnemies.includes(army.countryId))
       .map(army => directory && army.id === 'reserve' ? { ...army, provinceId: 'lille' } : army) } : military);

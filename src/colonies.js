@@ -1,4 +1,4 @@
-import { transferSovereignProvince } from './statehood.js';
+import { createSuccessorCountry, transferSovereignProvince } from './statehood.js';
 import { fiscalReadiness } from './finance.js';
 import { localPresentation } from './governance.js';
 import { HOUR_MS } from './world.js';
@@ -23,11 +23,40 @@ export function setupColonies(world, definitions) {
     autonomy: law.autonomy ?? 12, bondage: Boolean(law.bondage), unrest: law.bondage ? 53 : 28, highDays: 0,
     stocks: Object.fromEntries(Object.keys(law.goods).map(good => [good, 0])),
     treasury: 0, nextConvoy: null, auto: true, last: null, lastTax: 0, independent: false,
+    ...(world.atlasEdition === 'expanded' ? { local: { market: 'monopoly', food: 0, price: 100, garrison: 0,
+      residents: 0, workers: 0, production: 0, consumption: 0, shortfall: 0, expense: 0,
+      openingFood: 0, spoilage: 0, discarded: 0, loaded: 0, petition: 0 } } : {}),
   }]));
 }
 
 function colonyAuthority(world, law) {
   return world.military.territory.get(law.port);
+}
+
+function canNegotiateColony(world, rule, state) {
+  return world.governance?.shared && state.local?.petition >= 70 && state.local.residents >= 1000 &&
+    rule.provinces.every(id => {
+      const area = world.military.territory.get(id);
+      return area.ownerId === colonyAuthority(world, rule).ownerId && area.controllerId === area.ownerId;
+    });
+}
+
+function handOverColonyReserve(state, recipient) {
+  recipient.treasury += state.treasury;
+  state.treasury = 0;
+  for (const [good, amount] of Object.entries(state.stocks)) {
+    recipient[good] += amount;
+    state.stocks[good] = 0;
+  }
+  if (state.local) {
+    recipient.food += state.local.food;
+    state.local.loaded += state.local.food;
+    state.local.food = 0;
+  }
+  state.independent = true;
+  state.bondage = false;
+  state.unrest = Math.min(55, state.unrest);
+  state.auto = false;
 }
 
 function colonyTransfer(world, rule, from, uprising) {
@@ -56,16 +85,7 @@ function colonyTransfer(world, rule, from, uprising) {
     origin[key] -= seized;
     recipient[key] += seized;
   }
-  recipient.treasury += state.treasury;
-  state.treasury = 0;
-  for (const [good, amount] of Object.entries(state.stocks)) {
-    recipient[good] += amount;
-    state.stocks[good] = 0;
-  }
-  state.independent = true;
-  state.bondage = false;
-  state.unrest = Math.min(55, state.unrest);
-  state.auto = false;
+  handOverColonyReserve(state, recipient);
   if (uprising) {
     const soldiers = mobilizeNationalArmy(world, successor, Math.min(3400, Math.floor(recipient.civilianWorkers * .44)));
     if (soldiers) raiseRebelArmy(world, { id: 'colonial-' + successor, countryId: successor, provinceId: port,
@@ -84,6 +104,11 @@ function colonialLedger(world, country, good) {
   return ledger[good] ??= { dispatched: 0, delivered: 0, returned: 0, lost: 0 };
 }
 
+function colonialRemittances(world, country) {
+  world.ocean.remittances ??= {};
+  return world.ocean.remittances[country] ??= { dispatched: 0, delivered: 0, returned: 0, lost: 0 };
+}
+
 function charterCargo(world, country, rule, state, routeBetween) {
   const area = colonyAuthority(world, rule);
   if (area.ownerId !== area.controllerId) return { error: '出港地を支配していません。' };
@@ -99,26 +124,37 @@ function charterCargo(world, country, rule, state, routeBetween) {
   if (!route) return { error: '本国まで開かれた航路がありません。' };
   const cargo = {};
   let available = route.capacity;
-  for (const [good, stock] of Object.entries(state.stocks)) {
+  const account = nationalAccount(world, country);
+  const stocks = Object.entries(state.stocks);
+  if (state.local && account.food < account.civilianWorkers * 9) stocks.sort(([a], [b]) => Number(b === 'food') - Number(a === 'food'));
+  for (const [good, stock] of stocks) {
     const amount = Math.min(stock, available);
     if (!amount) continue;
     cargo[good] = amount;
     available -= amount;
   }
   const quantity = Object.values(cargo).reduce((a, b) => a + b, 0);
-  if (quantity < 35) return { error: '積荷が35単位に達していません。' };
+  const retained = state.local ? Math.max(35, state.local.expense * (state.local.market === 'open' ? 28 : 14)) : 0;
   const fee = Math.ceil(24 + quantity * (.09 + route.hours / 5400));
-  const account = nationalAccount(world, country);
-  if (account.treasury < fee) return { error: '船団を雇うための国庫が不足しています。' };
-  account.treasury -= fee;
+  const specie = state.local ? Math.floor(Math.max(0, state.treasury - retained - fee) * .8) : 0;
+  if (quantity < 35 && specie < 50) return { error: '積荷35単位または送金50リーヴルが必要です。' };
+  const colonialFreight = state.local ? Math.min(fee, Math.max(0, state.treasury - retained - specie)) : 0;
+  const nationalFreight = fee - colonialFreight;
+  if (account.treasury < nationalFreight) return { error: '船団を雇うための国庫が不足しています。' };
+  account.treasury -= nationalFreight;
+  state.treasury -= colonialFreight + specie;
   const transfers = world.nations.states[country].transfers;
-  transfers.convoyCost = (transfers.convoyCost ?? 0) + fee;
+  transfers.convoyCost = (transfers.convoyCost ?? 0) + nationalFreight;
   for (const [good, amount] of Object.entries(cargo)) {
     state.stocks[good] -= amount;
     colonialLedger(world, country, good).dispatched += amount;
   }
   const voyage = { id: world.ocean.nextConvoy++, colonyId: rule.id, country, from: rule.port, to: route.destination,
     zones: route.zones, days: Math.max(1, Math.ceil(route.hours / 24)), elapsed: 0, blocked: 0, cargo, fee, departed: world.time.timestamp };
+  if (state.local) {
+    Object.assign(voyage, { specie, colonialFreight });
+    colonialRemittances(world, country).dispatched += specie;
+  }
   world.ocean.convoys.push(voyage);
   world.economy.revision++;
   return { title: '植民地船団が出航', convoy: voyage.id };
@@ -135,9 +171,21 @@ export function colonyCommand(world, actor, command, routeBetween) {
     state.auto = !state.auto;
     return { title: state.auto ? '自動船団を開始' : '自動船団を停止' };
   }
+  if (command.action === 'market' && state.local) {
+    state.local.market = state.local.market === 'monopoly' ? 'open' : 'monopoly';
+    const title = state.local.market === 'open' ? '現地市場を開放' : '本国の通商独占を復活';
+    worldDecision(world, 'colonial-policy', [actor], rule.name + 'で' + title + '。');
+    return { title };
+  }
   if (command.action === 'independence') {
-    if (!rule.successor) return { error: 'この地域には独立を交渉する政府がありません。' };
-    const territory = colonyTransfer(world, rule, actor, false);
+    if (rule.successor) return { title: '独立を承認', territory: colonyTransfer(world, rule, actor, false) };
+    if (!canNegotiateColony(world, rule, state)) return { error: '独立交渉には現地の独立要求70と全域の実効支配が必要です。' };
+    const origin = world.statehood.foundations[actor]?.origin ?? actor;
+    const successor = createSuccessorCountry(world, { origin, name: rule.name + '自治共和国', regime: 'republic',
+      provinces: rule.provinces, capital: rule.port, sponsor: actor, status: 'independent' });
+    handOverColonyReserve(state, nationalAccount(world, successor));
+    const territory = rule.provinces.map(id => world.military.territory.get(id));
+    worldDecision(world, 'colonial-independence', [actor, successor], rule.name + 'の独立を承認しました。');
     return { title: '独立を承認', territory };
   }
   if (command.action === 'autonomy') {
@@ -169,7 +217,13 @@ function landConvoy(world, convoy) {
     transfers.colonialImports[good] = (transfers.colonialImports[good] ?? 0) + amount;
     colonialLedger(world, convoy.country, good).delivered += amount;
   }
-  world.colonies[convoy.colonyId].last = { outcome: 'delivered', goods: convoy.cargo, timestamp: world.time.timestamp };
+  if (convoy.specie) {
+    account.treasury += convoy.specie;
+    transfers.colonialIncome = (transfers.colonialIncome ?? 0) + convoy.specie;
+    colonialRemittances(world, convoy.country).delivered += convoy.specie;
+  }
+  world.colonies[convoy.colonyId].last = { outcome: 'delivered', goods: convoy.cargo, timestamp: world.time.timestamp,
+    ...(convoy.specie === undefined ? {} : { specie: convoy.specie }) };
   world.economy.revision++;
 }
 
@@ -193,7 +247,12 @@ function advanceConvoys(world, riskAt) {
         if (returned) state.stocks[good] += amount;
         colonialLedger(world, convoy.country, good)[outcome] += amount;
       }
-      state.last = { outcome, goods: convoy.cargo, timestamp: world.time.timestamp };
+      if (convoy.specie) {
+        if (returned) state.treasury += convoy.specie;
+        colonialRemittances(world, convoy.country)[outcome] += convoy.specie;
+      }
+      state.last = { outcome, goods: convoy.cargo, timestamp: world.time.timestamp,
+        ...(convoy.specie === undefined ? {} : { specie: convoy.specie }) };
       worldDecision(world, 'convoy-interrupted', [convoy.country], world.colonyRules[convoy.colonyId].name + 'の船団が' +
         (returned ? '封鎖により帰港。' : '積荷を喪失。'));
       continue;
@@ -204,6 +263,11 @@ function advanceConvoys(world, riskAt) {
         const lost = Math.floor(amount * risk.raid);
         convoy.cargo[good] -= lost;
         colonialLedger(world, convoy.country, good).lost += lost;
+      }
+      if (convoy.specie) {
+        const seized = Math.floor(convoy.specie * risk.raid);
+        convoy.specie -= seized;
+        colonialRemittances(world, convoy.country).lost += seized;
       }
       if (!convoy.raided) {
         convoy.raided = true;
@@ -219,11 +283,48 @@ function advanceConvoys(world, riskAt) {
   world.ocean.convoys = result;
 }
 
+function colonialLocalEconomy(world, rule, state, administered, garrison, factor, capitalOpen) {
+  const local = state.local;
+  const region = administered.reduce((sum, id) => {
+    const profile = world.population.provinces[id];
+    sum.residents += world.nations.provinces[id].population;
+    sum.workers += profile.workers;
+    const terrain = world.military.provinces.get(id).terrain;
+    sum.land += profile.workers * ({ 山岳: .72, 丘陵: .92, 沿岸: 1.07 }[terrain] ?? 1);
+    return sum;
+  }, { residents: 0, workers: 0, land: 0 });
+  const openMarket = local.market === 'open';
+  const production = Math.round(region.land * (.29 + (rule.goods.food ?? 0) * .7) * factor * (openMarket ? 1.13 : 1));
+  const demand = Math.round(region.residents * .105 + garrison * .05);
+  const available = Math.floor(local.food * .998) + production;
+  const consumption = Math.min(available, demand);
+  const shortfall = demand - consumption;
+  const reserve = available - consumption;
+  const foodCargo = capitalOpen && Object.hasOwn(rule.goods, 'food') ?
+    Math.min(Math.max(0, reserve - demand * (openMarket ? 16 : 8)), Math.round(region.workers * rule.goods.food * factor)) : 0;
+  const ceiling = Math.max(0, demand * 28);
+  const price = Math.round((local.price + Math.min(240, Math.max(72,
+    111 + 124 * shortfall / Math.max(1, demand) - 24 * reserve / Math.max(1, ceiling) + (capitalOpen ? 0 : 20)))) / 2);
+  const expense = capitalOpen ? Math.round(region.residents * (.00075 + state.autonomy * .000006) + garrison * .018) : 0;
+  const closing = Math.min(ceiling, reserve - foodCargo);
+  Object.assign(local, { residents: region.residents, workers: region.workers, garrison, production, consumption,
+    shortfall, openingFood: local.food, spoilage: local.food + production - available,
+    discarded: reserve - foodCargo - closing, loaded: foodCargo, food: closing, price, expense });
+  return { foodCargo, openMarket };
+}
+
 export function advanceColonies(world, routeBetween, riskAt) {
   if (!world.colonies) return [];
   advanceConvoys(world, riskAt);
   const today = Math.floor(world.time.timestamp / colonyDay);
   const changes = [];
+  const station = new Map();
+  if (world.atlasEdition === 'expanded') for (const army of world.military.troops.values()) {
+    if (!army.embarked && !army.battleId && world.military.provinces.get(army.provinceId)?.overseas &&
+        world.military.territory.get(army.provinceId)?.controllerId === army.countryId) {
+      station.set(army.provinceId, (station.get(army.provinceId) ?? 0) + army.soldiers);
+    }
+  }
   for (const [id, rule] of Object.entries(world.colonyRules)) {
     const state = world.colonies[id];
     const authority = colonyAuthority(world, rule);
@@ -235,12 +336,21 @@ export function advanceColonies(world, routeBetween, riskAt) {
       return row.ownerId === country && row.controllerId === country;
     });
     const workers = administered.reduce((sum, key) => sum + world.population.provinces[key].workers, 0);
+    const garrison = administered.reduce((sum, key) => sum + (station.get(key) ?? 0), 0);
     const rates = world.nations.states[country];
     const distress = Math.max(0, (rates.market.food - 118) * .47) + rates.fatigue * .11;
-    const pressure = 31 + distress + (state.bondage ? 26 : -12) - state.autonomy * .29 +
+    const local = state.local;
+    const open = authority.ownerId === authority.controllerId;
+    const impact = local ? Math.max(0, local.price - 105) * .26 - (local.market === 'open' ? 7 : 0) -
+      Math.min(9, garrison / 150) : 0;
+    const pressure = 31 + distress + impact + (state.bondage ? 26 : -12) - state.autonomy * .29 +
       (authority.ownerId === authority.controllerId ? 0 : 25) +
       (rule.successor && world.time.timestamp >= Date.UTC(1791, 7, 22) && state.bondage ? 31 : 0);
     state.unrest = limitColony(state.unrest + (pressure - state.unrest) * .055);
+    if (local) {
+      const grievance = state.unrest + state.autonomy * .25 - (local.market === 'open' ? 12 : 0) - Math.min(20, garrison / 90);
+      local.petition = Math.round(limitColony(local.petition + Math.max(-2, Math.min(2, (grievance - 69) / 9))));
+    }
     state.highDays = state.unrest >= 76 ? state.highDays + 1 : 0;
     if (rule.successor && state.highDays >= 18) {
       const revolt = colonyTransfer(world, rule, country, true);
@@ -250,13 +360,24 @@ export function advanceColonies(world, routeBetween, riskAt) {
       }
     }
     const factor = Math.max(.18, (1 - state.unrest * .006)) * (!state.bondage && !relieved ? .82 : 1);
-    const tax = Math.round(workers * .011 * factor * (1 - state.autonomy * .009) * (.45 + .55 * fiscalReadiness(rates, 'colonial')));
+    const colonial = local ? colonialLocalEconomy(world, rule, state, administered, garrison, factor, open) : null;
+    const tax = Math.round(workers * .011 * factor * (1 - state.autonomy * .009) * (.45 + .55 * fiscalReadiness(rates, 'colonial')) *
+      (colonial?.openMarket ? .75 : 1));
     state.lastTax = tax;
     state.treasury += tax;
+    if (local) {
+      local.expense = Math.min(state.treasury, local.expense);
+      state.treasury -= local.expense;
+    }
     for (const [good, units] of Object.entries(rule.goods)) {
-      state.stocks[good] = Math.min(Math.max(300, workers * 2), Math.floor(state.stocks[good] * .996) + Math.round(workers * units * factor));
+      const output = colonial && good === 'food' ? colonial.foodCargo : Math.round(workers * units * factor * (colonial?.openMarket ? .82 : 1));
+      state.stocks[good] = Math.min(Math.max(300, workers * 2), Math.floor(state.stocks[good] * .996) + output);
     }
     if (today % 7 !== 0) continue;
+    if (local) {
+      if (state.auto) charterCargo(world, country, rule, state, routeBetween);
+      continue;
+    }
     const account = nationalAccount(world, country);
     const reserve = Math.round(state.treasury * .8);
     if (administered.includes(rule.port) && reserve) {
@@ -277,10 +398,12 @@ export function coloniesView(world, actor) {
     if (authority.ownerId !== actor && rule.owner !== actor) continue;
     const population = rule.provinces.reduce((sum, key) => sum + world.nations.provinces[key].population, 0);
     rows.push({ id, name: rule.name, port: world.military.provinces.get(rule.port).name, population,
-      owned: authority.ownerId === actor && authority.controllerId === actor, successor: rule.successor,
+      owned: authority.ownerId === actor && authority.controllerId === actor,
+      successor: rule.successor ?? (canNegotiateColony(world, rule, world.colonies[id]) ? true : undefined),
       ...world.colonies[id] });
   }
-  return { rows, totals: world.ocean.totals[actor] ?? {}, convoys: world.ocean.convoys.filter(row => row.country === actor) };
+  return { rows, totals: world.ocean.totals[actor] ?? {}, remittances: world.ocean.remittances?.[actor],
+    convoys: world.ocean.convoys.filter(row => row.country === actor) };
 }
 
 export function restoreColonies(world, data) {
@@ -292,6 +415,12 @@ export function restoreColonies(world, data) {
       !Number.isFinite(saved.autonomy) || !Number.isFinite(saved.unrest) ||
       typeof saved.bondage !== 'boolean' || typeof saved.independent !== 'boolean' || typeof saved.auto !== 'boolean') {
       throw Error('海外領セーブが無効です。');
+    }
+    if (original.local && (!['monopoly', 'open'].includes(saved.local?.market) ||
+      ['food', 'price', 'garrison', 'residents', 'workers', 'production', 'consumption', 'shortfall', 'expense', 'openingFood', 'spoilage', 'discarded', 'loaded', 'petition']
+        .some(key => !Number.isSafeInteger(saved.local[key]) || saved.local[key] < 0) || saved.local.food !==
+      saved.local.openingFood + saved.local.production - saved.local.consumption - saved.local.spoilage - saved.local.discarded - saved.local.loaded)) {
+      throw Error('現地市場セーブが無効です。');
     }
   }
   world.colonies = data;

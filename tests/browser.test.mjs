@@ -79,7 +79,7 @@ test('phone landscape keeps the country and suspended date after save, reload, a
     await button('書き出す').click();
     const data = JSON.parse(await readFile(await (await download).path(), 'utf8'));
     assert.equal(data.scenarioId, 'grand-gb');
-    assert.equal(data.version, 23);
+    assert.equal(data.version, 24);
     assert.equal(data.time.paused, true);
     assert.deepEqual(errors, []);
   } finally {
@@ -725,6 +725,31 @@ test('phone portrait displays a national route and enacts its historical decisio
     await page.waitForFunction(() => document.querySelector('#strategy-feedback')?.textContent.includes('革命の制度'));
     await button('方針ツリー').tap();
     assert.match(await page.locator('#national-programme-summary').textContent(), /採択済み.*法典と商業による安定/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test('phone portrait finds the Cape and operates its colonial market on the expanded atlas', async () => {
+  const { page, errors } = await open({ width: 390, height: 844 }, true);
+  const button = name => page.getByRole('button', { name, exact: true });
+  try {
+    await page.goto(url + '?scenario=grand&nation=nl');
+    await button('作戦を立てる').tap();
+    await page.locator('#region-picker').selectOption('survey-1');
+    assert.equal(await page.locator('#region-picker option:checked').textContent(), 'ナイル・喜望峰');
+    await button('検索').tap();
+    await page.locator('#map-search-query').fill('ケープタウン');
+    await page.locator('#map-search-results').getByRole('button', { name: /ケープタウン/ }).tap();
+    assert.ok(await page.locator('canvas').first().isVisible());
+    await page.locator('[data-module-group="military"]').tap();
+    await page.getByRole('tab', { name: '海軍・通商', exact: true }).tap();
+    await button('海外領・船団').tap();
+    await page.locator('#colony-region').selectOption('cape-administration');
+    assert.match(await page.locator('#colony-local').textContent(), /通商独占.*現地国庫.*穀物備蓄.*独立要求/);
+    await button('現地市場を開放').tap();
+    await page.waitForFunction(() => document.querySelector('#colony-local')?.textContent.includes('現地市場を開放中'));
     assert.deepEqual(errors, []);
   } finally {
     await page.close();

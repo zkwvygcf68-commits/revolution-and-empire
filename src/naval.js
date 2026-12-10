@@ -227,5 +227,20 @@ export function verifyNavalSave(world, ocean) {
   if (ocean.projects.some(row => !fleetIds.has(row.fleetId) || !world.military.provinces.get(row.portId)?.port || !integer(row.remaining))) {
     throw Error('造船計画が無効です。');
   }
+  if (world.atlasEdition === 'expanded') {
+    const afloat = {};
+    for (const row of ocean.convoys) {
+      if (!world.colonyRules[row.colonyId] || !world.nations.states[row.country] || !integer(row.specie) ||
+          !integer(row.colonialFreight) || row.colonialFreight > row.fee || !integer(row.elapsed) || row.elapsed >= row.days ||
+          !Array.isArray(row.zones) || !row.zones.length || row.zones.some(id => !world.maritime.zones.has(id))) {
+        throw Error('輸送中の船団セーブが無効です。');
+      }
+      afloat[row.country] = (afloat[row.country] ?? 0) + row.specie;
+    }
+    const ledger = ocean.remittances;
+    if (Object.keys(afloat).some(id => !ledger?.[id]) || Object.entries(ledger ?? {}).some(([id, row]) =>
+      !world.nations.states[id] || !['dispatched', 'delivered', 'returned', 'lost'].every(key => integer(row?.[key])) ||
+      row.dispatched !== row.delivered + row.returned + row.lost + (afloat[id] ?? 0))) throw Error('船団の送金記録が一致しません。');
+  }
   world.ocean = ocean;
 }
