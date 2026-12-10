@@ -1,3 +1,4 @@
+import { personalOfficeModifier } from './people.js';
 import { HOUR_MS } from './world.js';
 import { apportion, nationalAccount } from './nations.js';
 import { worldCountryName, worldDecision } from './relations.js';
@@ -135,7 +136,7 @@ export function cabinetModifier(world, country, office) {
   if (!world.institutions) return 0;
   const civic = world.institutions?.[country];
   const role = world.institutionRules?.offices.find(row => row.id === office);
-  return role && role.affinity === civic.cabinet[office] ? 1 : 0;
+  return (role && role.affinity === civic?.cabinet[office] ? 1 : 0) + personalOfficeModifier(world, country, office) * .65;
 }
 
 export function restoreInstitutions(world, saved) {

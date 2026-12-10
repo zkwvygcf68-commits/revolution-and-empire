@@ -1,4 +1,5 @@
 import { nationalPlan } from './national-ai.js';
+import { markPersonalBattle, peopleCanServe, recordPersonalBattle } from './people.js';
 import { markBonaparteBattle, recordBonaparteBattle, recordBonaparteObjective } from './political-career.js';
 import { bilateral } from './relations.js';
 import { recordTreatyBattle } from './war-aims.js';
@@ -434,7 +435,11 @@ function snapshot(world, battle, team) {
   return Object.fromEntries(BATTLE_SIDES.map(side => [
     side,
     battleStrength(team[side], battle.terrain, side === battle.defender,
-      army => supplyAt(world, army), id => world.military.generals.get(id), world.land ? {
+      army => supplyAt(world, army), id => {
+        const general = world.military.generals.get(id);
+        const rank = world.people?.persons[id]?.rank ?? 0;
+        return rank && general ? { ...general, command: general.command + rank * .25 } : general;
+      }, world.land ? {
         readiness: army => fieldReadiness(world, army), stats: army => landArmyStats(world, army),
         crossing: battle.crossing, surrounded: army => !retreatEdge(world, army),
       } : null),
@@ -488,6 +493,7 @@ function finishBattle(world, battle, winner, reason) {
   }
   recordTreatyBattle(world, battle);
   recordBonaparteBattle(world, battle);
+  recordPersonalBattle(world, battle);
   if ((!battle.countries || battle.countries.includes(world.military.playerCountryId)) && localPresentation(world) && world.governance?.mode !== 'delegated') world.time.paused = true;
 }
 
@@ -583,6 +589,7 @@ function meetArmies(world) {
       if (!battle.armyIds.includes(army.id)) {
         battle.armyIds.push(army.id);
         markBonaparteBattle(world, battle, army);
+        markPersonalBattle(world, battle, army, battleSide(military, battle, army.countryId));
       }
       joined = true;
     }
@@ -863,7 +870,7 @@ export function assignGeneral(world, id, generalId) {
   if (world.time.ended || !army?.soldiers || army.order || army.battleId || army.embarked) {
     return { error: '駐留中の軍で将軍を交代できます。' };
   }
-  if (generalId !== null && (!general || general.countryId !== army.countryId || [...world.military.troops.values()].some(other =>
+  if (generalId !== null && (!general || !peopleCanServe(world, generalId, army.countryId) || general.countryId !== army.countryId || [...world.military.troops.values()].some(other =>
     army.id !== other.id && other.soldiers > 0 && other.generalId === generalId))) {
     return { error: 'この将軍は任命できません。' };
   }

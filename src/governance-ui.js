@@ -14,10 +14,12 @@ const orderLabels = {
   build: '公共建設', invest: '民間施設への投資', trade: '輸入契約', 'strategy-development': '研究',
   'constitutional-reform': '政体変更', institution: '法律の制定', 'social-policy': '社会政策', 'history-choice': '歴史イベントの選択',
   raise: '新軍の訓練', reinforce: '増援', move: '行軍', 'field-retreat': '撤退', yard: '造船・修理',
+  'personal-order': '人事・継承', 'dynastic-order': '王朝婚・外国の王位請求の承認',
+  'promotion-order': '将軍の任命・昇進', 'admiral-order': '提督の任命',
   'fleet-mission': '艦隊任務', war: '宣戦', 'join-war': '参戦', peace: '講和', congress: '講和会議',
   alliance: '同盟', guarantee: '独立保障', access: '通行権', dynasty: '王朝協定', improve: '関係改善',
 };
-const reviewLabels = { war: '宣戦', 'join-war': '参戦', cession: '領土割譲', regime: '政体変更', borrowing: '30,000以上の公債枠' };
+const reviewLabels = { war: '宣戦', 'join-war': '参戦', cession: '領土割譲', regime: '政体変更・王位継承', borrowing: '30,000以上の公債枠' };
 const statusLabels = {
   stable: '平常', relocated: '政府移転', annexed: '併合・未成立', collapsed: '政府崩壊',
   exile: '亡命政府', occupied: '軍事占領', revolution: '革命政府', independent: '独立',
@@ -128,7 +130,12 @@ export function mountWorldPanel(initial, send, navigate) {
     const rows = [
       ['政体', regimeLabels[nation.regime] ?? nation.regime], ['政府', statusLabels[nation.government.status] ?? nation.government.status],
       ['政府所在地', provinceName(nation.government.seat)], ['政権勢力', factions?.join('・') || '—'],
-      ...(nation.government.dynasty ? [['王朝', nation.government.dynasty]] : []),
+      ...(nation.people?.head ? [['国家元首', nation.people.head]] : []),
+      ...(nation.people?.house || nation.government.dynasty ? [['王朝', nation.people?.house ?? nation.government.dynasty]] : []),
+      ...(nation.people?.regent ? [['摂政', nation.people.regent]] : []),
+      ...(nation.people?.heirs.length ? [['継承順位', nation.people.heirs.map(row => row.name).join(' → ')]] : []),
+      ...(nation.people?.dispute ? [['継承争い', nation.people.dispute.options.map(row => row.name).join('・')]] : []),
+      ...(nation.people?.offices.length ? [['政府役職', nation.people.offices.map(row => row.office + ' ' + row.name).join('・')]] : []),
       ['民間人口', showWorldNumber(nation.population)], ['国庫', showWorldNumber(nation.account.treasury)],
       ['日次収支', showWorldNumber(nation.budget?.net)], ['信用', showWorldNumber(nation.credit)],
       ['国家債務', showWorldNumber(nation.fiscal?.debt)], ['累積未払い', showWorldNumber(nation.fiscal?.arrears)],

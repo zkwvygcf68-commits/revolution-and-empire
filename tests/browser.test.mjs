@@ -79,7 +79,7 @@ test('phone landscape keeps the country and suspended date after save, reload, a
     await button('書き出す').click();
     const data = JSON.parse(await readFile(await (await download).path(), 'utf8'));
     assert.equal(data.scenarioId, 'grand-gb');
-    assert.equal(data.version, 20);
+    assert.equal(data.version, 21);
     assert.equal(data.time.paused, true);
     assert.deepEqual(errors, []);
   } finally {
@@ -630,6 +630,31 @@ test('phone portrait explains why Bonaparte cannot take power and shows the curr
     await page.locator('[data-module-group="country"]').click();
     await page.getByRole('dialog').getByRole('tab', { name: '内政・革命' }).click();
     assert.match(await page.locator('#regional-movement').textContent(), /改革要求.*食料救済/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test('phone portrait opens the court roster, reads the line of succession, and dismisses a minister', async () => {
+  const { page, errors } = await open({ width: 390, height: 844 }, true);
+  try {
+    await page.goto(url + '?scenario=grand&nation=fr');
+    await page.getByRole('button', { name: '作戦を立てる', exact: true }).tap();
+    await page.locator('[data-module-group="country"]').tap();
+    await page.getByRole('tab', { name: '国家方針', exact: true }).tap();
+    await page.getByRole('button', { name: '人物・イベント', exact: true }).tap();
+    await page.getByRole('heading', { name: '政府人事と王朝', exact: true }).waitFor();
+    assert.match(await page.locator('#strategy-court').textContent(), /ルイ16世.*ブルボン家.*継承順位/);
+    await page.getByText('人物名簿・経歴', { exact: true }).tap();
+    assert.ok(await page.locator('#strategy-person-dossiers').getByText('ジャック・ネッケル', { exact: true }).isVisible());
+    await page.getByText('人物名簿・経歴', { exact: true }).tap();
+    await page.locator('#strategy-people-order').selectOption({ label: 'ジャック・ネッケルを財務大臣から解任' });
+    await page.locator('#strategy-people-execute').tap();
+    await page.waitForFunction(() => document.querySelector('#strategy-people-result')?.textContent.includes('解任しました'));
+    assert.doesNotMatch(await page.locator('#strategy-court').textContent(), /財務大臣/);
+    const width = await page.locator('#strategy-people-order').evaluate(node => node.getBoundingClientRect().right);
+    assert.ok(width <= 390);
     assert.deepEqual(errors, []);
   } finally {
     await page.close();

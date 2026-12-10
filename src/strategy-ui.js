@@ -27,6 +27,49 @@ export function createStrategyPanel(initial, send) {
   let lastTree;
   let lastPeople;
   let lastDevelopment;
+  let personalPending = null;
+  let personalOrders = [];
+  const peopleOrder = strategyNode('strategy-people-order');
+  const peopleExecute = strategyNode('strategy-people-execute');
+  const peopleResult = strategyNode('strategy-people-result');
+
+  function renderCourt(model) {
+    strategyNode('strategy-dynasty').hidden = !model;
+    if (!model) return;
+    const details = [model.head && '元首　' + model.head, model.house && '王朝　' + model.house,
+      model.regent && '摂政　' + model.regent, model.claimant && '旧体制の請求者　' + model.claimant,
+      model.heirs.length && '継承順位　' + model.heirs.map(heir => heir.name + '（' + heir.age + '歳）').join(' → '),
+      model.dispute && '継承会議　' + strategyDate(model.dispute.expires) + 'まで。' + model.dispute.options.map(option =>
+        option.name + ' ' + option.score + '点' + (option.supporters.length ? '・支持 ' + option.supporters.join('、') : '')).join('／'),
+      ...model.offices.map(row => row.office + '　' + row.name)];
+    strategyNode('strategy-court').replaceChildren(...details.filter(Boolean).map(line => strategyText('p', line)));
+    const jobs = { head: '元首', heir: '王位継承者', consort: '王族', premier: '首相', finance: '財務', diplomacy: '外務',
+      interior: '内務', army: '陸軍行政', navy: '海軍行政', general: '将軍', admiral: '提督', revolutionary: '革命家',
+      legislator: '議会代表', diplomat: '外交官', governor: '総督', bureaucrat: '官僚', 'party-leader': '政党指導者' };
+    const states = { living: '健在', dead: '死去', exiled: '亡命', retired: '引退', disgraced: '失脚' };
+    const groups = { nobility: '貴族', bourgeoisie: '市民階級', lawyers: '法曹', clergy: '聖職者', military: '軍人', bureaucracy: '官僚' };
+    const ideas = { royalist: '王党派', liberal: '自由主義', moderate: '穏健派', radical: '急進派', bonapartist: 'ボナパルト派' };
+    strategyNode('strategy-person-dossiers').replaceChildren(...model.persons.map(person => {
+      const card = document.createElement('article');
+      const status = person.status === 'living' && !person.available ? '登用前・療養中' : states[person.status];
+      card.append(strategyText('strong', person.name), strategyText('p', [
+        person.age + '歳', status, groups[person.class], ideas[person.ideology], person.roles.map(role => jobs[role]).join('・')].join('／')),
+        strategyText('p', '健康 ' + person.health + '・忠誠 ' + person.loyalty + '・影響力 ' + person.influence + '・名声 ' + person.fame));
+      const skill = person.abilities;
+      card.append(strategyText('p', '軍事 ' + skill.military + '・行政 ' + skill.administration + '・外交 ' + skill.diplomacy +
+        '・経済 ' + skill.economy + '・カリスマ ' + skill.charisma + '・野心 ' + skill.ambition));
+      if (person.peak) card.append(strategyText('p', '最大指揮兵力 ' + strategyNumber(person.peak) + '人・' +
+        person.victories + '勝 ' + person.defeats + '敗・昇進 ' + person.rank));
+      if (person.spouse || person.ties.length) card.append(strategyText('p', [
+        person.spouse && '配偶者 ' + person.spouse, ...person.ties.map(tie => tie.name + ' ' + tie.strength)].filter(Boolean).join('／')));
+      for (const entry of person.record) card.append(strategyText('p', yearLabel(entry.at) + '　' + entry.detail));
+      return card;
+    }));
+    personalOrders = model.orders;
+    peopleOrder.replaceChildren(new Option('命令を選択', ''), ...personalOrders.map((order, index) => new Option(order.label, index)));
+    peopleOrder.disabled = !personalOrders.length;
+    peopleExecute.disabled = true;
+  }
   const yearLabel = time => new Date(time).getUTCFullYear() + '年';
   for (const nation of state.ai) country.add(new Option(nation.name, nation.id));
 
@@ -224,6 +267,7 @@ export function createStrategyPanel(initial, send) {
     if (!target) return;
     if (target.dataset.strategyView) {
       view = target.dataset.strategyView;
+      if (view === 'people') send({ type: 'people-state' });
       feed.textContent = '';
       renderStrategy();
     } else if (target.dataset.focus) {
@@ -241,13 +285,33 @@ export function createStrategyPanel(initial, send) {
     }
   });
 
+  peopleOrder.addEventListener('change', () => {
+    peopleExecute.disabled = peopleOrder.value === '' || personalPending !== null;
+  });
+  strategyNode('strategy-people-form').addEventListener('submit', event => {
+    event.preventDefault();
+    if (peopleOrder.value === '' || personalPending !== null) return;
+    personalPending = ++serial;
+    peopleExecute.disabled = true;
+    peopleResult.textContent = '';
+    send({ type: 'people-order', requestId: personalPending, order: personalOrders[Number(peopleOrder.value)] });
+  });
+
   return {
     activate() {
       send({ type: 'pause' });
       delete tab.dataset.news;
+      if (view === 'people') send({ type: 'people-state' });
       renderStrategy();
     },
     update(message) {
+      if (message.type === 'people-state' || message.type === 'people-result') renderCourt(message.view);
+      if (personalPending !== null && message.requestId === personalPending &&
+          ['people-result', 'governance-denied'].includes(message.type)) {
+        personalPending = null;
+        peopleResult.textContent = message.result.error ?? message.result.title;
+        peopleExecute.disabled = peopleOrder.value === '';
+      }
       if (!message.strategy) return;
       if (panel.hidden && message.strategy.alert !== state.alert) tab.dataset.news = 'true';
       state = message.strategy;

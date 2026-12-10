@@ -104,6 +104,23 @@ function census(snapshot) {
       assert.equal(countries[id].soldiers, 0);
     }
   }
+  for (const [country, court] of Object.entries(snapshot.people?.courts ?? {})) {
+    assert.ok(snapshot.nationals[country], country + ' court must have a country');
+    for (const id of [court.head, ...Object.values(court.offices), court.regent === 'council' ? null : court.regent].filter(Boolean)) {
+      assert.equal(snapshot.people.persons[id].status, 'living', id + ' office requires a living person');
+    }
+    if (snapshot.nationals[country].government.status === 'annexed') {
+      assert.equal(court.head, null, country + ' annexed monarchy');
+      assert.deepEqual(court.offices, {}, country + ' annexed cabinet');
+    }
+  }
+  for (const [id, person] of Object.entries(snapshot.people?.persons ?? {})) {
+    if (person.spouse) assert.equal(snapshot.people.persons[person.spouse].spouse, id, id + ' marriage reciprocity');
+    if (person.status !== 'living') {
+      assert.ok(!snapshot.military.troops.some(([, troop]) => troop.soldiers > 0 && troop.generalId === id), id + ' active field command');
+      assert.ok(!snapshot.maritime.fleets.some(fleet => fleet.ships > 0 && fleet.admiralId === id), id + ' active naval command');
+    }
+  }
   const strategies = strategic ? Object.fromEntries(Object.entries(strategic.plans).map(([id, plan]) => {
     assert.ok(Number.isSafeInteger(plan.until) && plan.since < plan.until && plan.policy.armyTarget >= 0);
     assert.ok(Object.values(plan.crises).every(level => Number.isFinite(level) && level >= 0 && level <= 100));
@@ -111,6 +128,10 @@ function census(snapshot) {
       diplomacy: strategic.decisions[id] ?? null }];
   })) : undefined;
   return { date: new Date(snapshot.time.timestamp).toISOString(), countries, openWars: pairs.filter(row => row.war).map(row => row.war),
+    people: snapshot.people ? {
+      courts: Object.fromEntries(Object.entries(snapshot.people.courts).filter(([, row]) => row.head || row.claim || Object.keys(row.offices).length)),
+      activeBonds: snapshot.people.bonds.filter(row => row.ended === null), deaths: Object.values(snapshot.people.persons).filter(row => row.status === 'dead').length,
+    } : undefined,
     counts: snapshot.relations.counts, history: snapshot.history.events, career: snapshot.history.people.napoleon,
     strategies, field, losses, statehood: statehood ? { foundations: statehood.foundations,
       transformations: statehood.transformations, integrationCount: Object.keys(statehood.territories).length } : undefined,
@@ -153,12 +174,13 @@ const save = worker.snapshot();
 assert.equal((worker.time.timestamp - opening) / HOUR_MS, 236639);
 batches.sort((a, b) => a - b);
 const pick = rows => rows?.filter(row => ['war', 'peace', 'congress', 'historical-choice', 'revolution', 'colonial-independence', 'civil-war-start', 'bankruptcy', 'national-strategy', 'grain-aid', 'colonial-policy', 'debt-accord', 'fiscal-recovery', 'field-operation',
-  'state-founded', 'state-dissolved', 'state-restored', 'capital-changed', 'autonomy-granted', 'state-reorganized', 'dynasty-changed'].includes(row.kind));
+  'state-founded', 'state-dissolved', 'state-restored', 'capital-changed', 'autonomy-granted', 'state-reorganized', 'dynasty-changed',
+  'ruler-changed', 'regency', 'succession-dispute', 'succession-endorsement', 'dynastic-marriage', 'person-appointed', 'person-departure', 'military-promotion'].includes(row.kind));
 await writeFile(out, JSON.stringify({ ai, seed, control, observed: values.nation, fixedObserver: values['fixed-observer'], runtime: process.version,
   platform: platform() + '/' + arch(), threads: availableParallelism(), workerSha256: artifact.workerSha256,
   hours: (worker.time.timestamp - opening) / HOUR_MS, seconds: (performance.now() - started) / 1000,
   batchP95ms: batches[Math.floor(batches.length * .95)], maxSaveBytes,
-  snapshotSha256: sha256(JSON.stringify(save)), years, outcome: save.campaign.outcome, statehood: save.statehood, foundProvince: values['found-province'],
+  snapshotSha256: sha256(JSON.stringify(save)), years, outcome: save.campaign.outcome, statehood: save.statehood, people: save.people, foundProvince: values['found-province'],
   timeline: pick(save.governance?.timeline), settlements: save.relations.settlements, aiTotals: save.governance?.totals,
 }, null, 2) + '\n');
 console.log(ai, seed, control, years.length, 'yearly samples');

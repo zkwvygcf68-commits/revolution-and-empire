@@ -5,10 +5,10 @@ import { enableNationalContexts, switchWorldActor } from './national-contexts.js
 export const governanceDomains = {
   budget: ['budget-policy', 'budget-plan', 'aid', 'grain-aid'], tax: ['fiscal-reform', 'fiscal-equity'], debt: ['debt-policy', 'fiscal-debt'], construction: ['build'],
   investment: ['invest'], trade: ['trade'], technology: ['strategy-development'],
-  politics: ['constitutional-reform', 'institution', 'social-policy', 'history-choice', 'revolution-accord', 'colonial-policy'],
-  army: ['raise', 'reinforce', 'fiscal-demobilize'], operations: ['move', 'field-retreat', 'land-operation'],
-  navy: ['yard'], navalOperations: ['fleet-mission'],
-  diplomacy: ['war', 'join-war', 'peace', 'congress', 'alliance', 'guarantee', 'access', 'dynasty', 'improve', 'statehood'],
+  politics: ['constitutional-reform', 'institution', 'social-policy', 'history-choice', 'revolution-accord', 'colonial-policy', 'personal-order'],
+  army: ['raise', 'reinforce', 'fiscal-demobilize', 'promotion-order'], operations: ['move', 'field-retreat', 'land-operation'],
+  navy: ['yard', 'admiral-order'], navalOperations: ['fleet-mission'],
+  diplomacy: ['war', 'join-war', 'peace', 'congress', 'alliance', 'guarantee', 'access', 'dynasty', 'improve', 'statehood', 'dynastic-order'],
 };
 const governanceModes = ['direct', 'partial', 'delegated', 'spectator'];
 const highImpact = ['war', 'join-war', 'cession', 'regime', 'borrowing'];
@@ -16,7 +16,8 @@ const dayHours = 24 * HOUR_MS;
 const orderDomains = Object.fromEntries(Object.entries(governanceDomains).flatMap(([domain, types]) => types.map(type => [type, domain])));
 const worldTimelineKinds = new Set(['war', 'peace', 'congress', 'civil-war-start', 'battle', 'naval-battle', 'colonial-independence',
   'historical-choice', 'revolution', 'bankruptcy', 'constitutional-reform', 'development', 'law', 'election', 'fiscal-recovery', 'debt-accord', 'national-strategy', 'grain-aid', 'colonial-policy', 'field-operation',
-  'state-founded', 'state-dissolved', 'state-restored', 'capital-changed', 'autonomy-granted', 'state-reorganized', 'dynasty-changed']);
+  'state-founded', 'state-dissolved', 'state-restored', 'capital-changed', 'autonomy-granted', 'state-reorganized', 'dynasty-changed', 'ruler-changed', 'regency', 'succession-dispute', 'succession-endorsement',
+  'dynastic-marriage', 'person-appointed', 'person-departure', 'military-promotion']);
 
 export function initializeGovernance(world, actor) {
   if (!world.nations) return;
@@ -42,7 +43,7 @@ export function noteWorldTimeline(world, event) {
   const governance = world.governance;
   if (!governance?.shared || !worldTimelineKinds.has(event.kind)) return;
   governance.timeline.push(event);
-  if (['war', 'peace', 'congress', 'historical-choice', 'revolution', 'colonial-independence', 'state-founded', 'state-dissolved', 'state-restored'].includes(event.kind)) {
+  if (['war', 'peace', 'congress', 'historical-choice', 'revolution', 'colonial-independence', 'state-founded', 'state-dissolved', 'state-restored', 'ruler-changed', 'regency', 'succession-dispute', 'dynastic-marriage'].includes(event.kind)) {
     governance.highlights.push(event);
   }
 }
@@ -65,11 +66,12 @@ export function recordAiDecision(world, country, domain, proposal, adopted, resu
 }
 
 function governanceOrderKey(actor, order) {
-  return [actor, order.type, order.event, order.choice, order.target, order.warId, order.summit, order.opponent, order.limit, order.action, order.amount].join(':');
+  return [actor, order.type, order.event, order.choice, order.target, order.warId, order.summit, order.opponent, order.limit, order.action, order.amount, order.person, order.office, order.targetPerson, order.fleetId].join(':');
 }
 
 function approvalKind(order) {
   if (order.type === 'revolution-accord' && order.action === 'independence') return 'cession';
+  if (order.type === 'personal-order' && ['abdicate', 'settle'].includes(order.action)) return 'regime';
   if (order.type === 'revolution-accord' && order.regime) return 'regime';
   if (order.type === 'war' || order.type === 'join-war') return order.type;
   if (order.type === 'constitutional-reform' || order.type === 'history-choice' && order.regime) return 'regime';
@@ -125,7 +127,7 @@ export function issueAiOrder(world, actor, order, evidence = {}) {
   }
   const failures = world.relations?.nationalAi?.rejected;
   const attempt = [actor, order.type, order.action, order.target, order.armyId ?? order.armyIds?.join(','), order.provinceId,
-    order.destinationId, order.good, order.law, order.event, order.choice, order.id, order.category].join(':');
+    order.destinationId, order.good, order.law, order.event, order.choice, order.id, order.category, order.person, order.office, order.targetPerson, order.fleetId].join(':');
   const rejected = failures?.[attempt];
   if (rejected && rejected.until > world.time.timestamp) return { error: rejected.error };
   const result = executeWorldOrder(world, actor, order);
@@ -216,7 +218,15 @@ const playerCommandDomains = {
   'issue-march': 'operations', 'retreat-army': 'operations', 'assign-general': 'army',
 };
 
+export function personalOrderType(action) {
+  if (['marry', 'endorse'].includes(action)) return 'dynastic-order';
+  if (['general', 'promote'].includes(action)) return 'promotion-order';
+  if (action === 'admiral') return 'admiral-order';
+  return 'personal-order';
+}
+
 export function governanceCommandDomain(command) {
+  if (command.type === 'people-order') return orderDomains[personalOrderType(command.order?.action)];
   if (command.preview === true && ['trade-order', 'yard-order', 'colony-order'].includes(command.type)) return null;
   if (command.type === 'finance-order') {
     return command.preview === true ? null : (orderDomains[command.order?.type] ?? 'budget');

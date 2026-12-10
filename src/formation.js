@@ -3,6 +3,7 @@ import { developmentEffect } from './development.js';
 import { addCorps, applyLandRefit, demobilizeLandArmy, initializeLandArmy, landArmyMerge, landArmyMix, landArmySplit, landOrganizationView, landRefitQuote } from './landforces.js';
 import { reconcilePopulation, updatePopulationPolitics } from './population.js';
 import { HOUR_MS } from './world.js';
+import { peopleCanServe } from './people.js';
 import { assignGeneral, isPlayerArmy } from './military.js';
 import { commitRecruitment, recruitmentFunding } from './economy.js';
 import { hasBarracks } from './construction.js';
@@ -47,7 +48,7 @@ export function previewFormation(world, command) {
   }
   if (action === 'assign') {
     const general = world.military.generals.get(command.generalId);
-    if (command.generalId !== null && (!general || general.countryId !== playerCountryId ||
+    if (command.generalId !== null && (!general || !peopleCanServe(world, command.generalId, playerCountryId) || general.countryId !== playerCountryId ||
         [...troops.values()].some(other => other.id !== armyId && other.soldiers > 0 && other.generalId === command.generalId))) {
       return { error: 'この将軍は任命できません。' };
     }

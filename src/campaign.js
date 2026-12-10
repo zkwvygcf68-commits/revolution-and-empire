@@ -1,3 +1,4 @@
+import { setupPeople } from './people.js';
 import { setupStatehood } from './statehood.js';
 import { setupPublicFinance } from './finance.js';
 import { initializeGovernance } from './governance.js';
@@ -110,6 +111,7 @@ export function createCampaign(definitions, mode, seed) {
     setupColonies(world, definitions.colonies);
     setupDevelopment(world, definitions.development);
     setupStatehood(world, definitions.relations.reorganizations ?? []);
+    setupPeople(world, definitions.people);
   }
   setupQuality(world);
   if (grand) {

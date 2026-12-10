@@ -1,3 +1,4 @@
+import { registerPeopleCourt } from './people.js';
 import { noteWorldTimeline } from './governance.js';
 import { grandDefinitions } from './campaign.js';
 import { setupEconomy } from './economy.js';
@@ -41,6 +42,7 @@ export function enableNationalContexts(world) {
     military.rebelOwners.set(rebelId, id);
     military.generals.set(rebelId, { ...general, id: rebelId, countryId: rebelId });
     setupRebelState(world, rebelId);
+    registerPeopleCourt(world, rebelId);
   }
   const sharedIndustry = world.economy.industries;
   for (const id of nationIds) {

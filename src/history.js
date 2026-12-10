@@ -1,3 +1,4 @@
+import { peopleCanServe, syncPersonalGovernment } from './people.js';
 import { advanceBonaparteCareer, commissionBonaparteCommand, napoleonPoliticalBasis, newNapoleonCareer } from './political-career.js';
 import { aiControls, issueAiOrder } from './governance.js';
 import { withNationalContext } from './national-contexts.js';
@@ -33,7 +34,7 @@ function historyFacts(world, id) {
   const government = nation.government;
   const effective = Boolean(government.seat && government.capital && historyControls(world, id, government.seat) &&
     historyControls(world, id, government.capital) && government.administration >= .68);
-  const career = id === 'fr' ? napoleonPoliticalBasis(world, politics, society) : null;
+  const career = id === 'fr' && peopleCanServe(world, 'napoleon', id) ? napoleonPoliticalBasis(world, politics, society) : null;
   const instability = Math.max(0, unrest - 35) + Math.max(0, 74 - legitimacy) * .8 + (war ? 12 : 0) +
     (nation.government.lostAt === null ? 0 : 25);
   return { regime: nation.regime, legitimacy, war, instability, credit: nation.credit, id, capitalLost: nation.government.lostAt !== null,
@@ -104,6 +105,7 @@ function eligibleHistoryRivals(world, country, rivals) {
 function historyChoiceBlock(world, country, choice, facts) {
   if (choice.cost && nationalAccount(world, country).treasury < choice.cost) return '決定に必要な国庫資金が不足しています。';
   if (choice.capital && !historyControls(world, country, choice.capital)) return '移転先を自国が支配している必要があります。';
+  if (choice.commission && !peopleCanServe(world, 'napoleon', country)) return 'ナポレオンは現在の条件では登用できません。';
   if (choice.commission && ![...world.military.troops.values()].some(army => army.countryId === country && army.soldiers >= 700)) {
     return '野戦の指揮権を与える現役軍が必要です。';
   }
@@ -189,6 +191,7 @@ function applyHistoryChoice(world, definition, choice) {
       if (!result.error) conflictId ??= bilateral(world, country, opponent).war.conflictId;
     }
   }
+  if (choice.regime) syncPersonalGovernment(world, country);
   if (definition.text || world.governance?.shared) worldDecision(world, 'historical-choice', [country], title + '。' + choice.name + '。' + choice.text);
   return logNationalHistory(world, title, choice.name + '。' + choice.text);
 }

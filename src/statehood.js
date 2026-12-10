@@ -1,3 +1,4 @@
+import { registerPeopleCourt, syncPersonalGovernment } from './people.js';
 import { HOUR_MS } from './world.js';
 import { grandDefinitions } from './campaign.js';
 import { setupEconomy } from './economy.js';
@@ -92,6 +93,8 @@ function registerStatehoodIdentity(world, id, entry) {
     context.diplomacy.nations.set(id, statehoodDiplomat(world, id, entry.name));
   }
   world.nationalContexts[id] = dynamicContext(world, id, entry, rebelId);
+  registerPeopleCourt(world, id);
+  registerPeopleCourt(world, rebelId);
 }
 
 export function restoreStatehoodIdentities(world, payload) {
@@ -248,7 +251,7 @@ export function retireStatehoodCountry(world, from, to, mode = 'union') {
       const army = world.military.troops.get(fleet.order.armyId);
       if (army) army.embarked = null;
     }
-    Object.assign(fleet, { countryId: to, order: null, mission: null, blockadePort: null });
+    Object.assign(fleet, { countryId: to, order: null, mission: null, blockadePort: null, admiralId: null });
   }
   for (const project of world.ocean?.projects ?? []) {
     if (project.actor !== from || project.completedAt !== null) continue;
@@ -270,6 +273,7 @@ export function retireStatehoodCountry(world, from, to, mode = 'union') {
   if (context) context.society.civilWar = false;
   Object.assign(loser.government, { status: world.nations.profiles[from] ? 'annexed' : 'inactive',
     capital: null, seat: null, administration: 0, protector: null, successor: to });
+  syncPersonalGovernment(world, from);
   reconcilePopulation(world, to);
   if (world.statehood && world.nations.profiles[from]) statehoodEvent(world, 'state-dissolved', [from, to],
     worldCountryName(world, from) + 'の政府が解体され、' + worldCountryName(world, to) + 'へ継承。');

@@ -625,6 +625,17 @@
       <div class="construction-body" id="strategy-people" hidden>
         <section class="construction-column construction-plan" aria-labelledby="strategy-people-heading">
           <h3 id="strategy-people-heading">人物と政治的影響力</h3>
+          <section id="strategy-dynasty" class="strategy-records" hidden aria-labelledby="strategy-dynasty-heading">
+            <h4 id="strategy-dynasty-heading">政府人事と王朝</h4>
+            <div id="strategy-court"></div>
+            <details><summary>人物名簿・経歴</summary><div id="strategy-person-dossiers"></div></details>
+            <form id="strategy-people-form">
+              <label for="strategy-people-order">人事・王朝命令</label>
+              <select id="strategy-people-order"></select>
+              <button type="submit" id="strategy-people-execute">確定</button>
+            </form>
+            <p id="strategy-people-result" role="status" aria-live="polite"></p>
+          </section>
           <div id="strategy-roster" class="strategy-records"></div>
         </section>
         <section class="construction-column construction-progress" aria-labelledby="strategy-events-heading">

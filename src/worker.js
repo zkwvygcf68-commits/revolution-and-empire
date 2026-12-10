@@ -1,6 +1,7 @@
+import { advancePeople, peopleView } from './people.js';
 import { fiscalOrderQuote, publicFinanceView } from './finance.js';
 import { describeTerritory, quoteStatehood, restoreStatehoodIdentities } from './statehood.js';
-import { configureGovernance, governanceCommandDomain, aiControls, resolveAiApproval, takeWorldCountry } from './governance.js';
+import { personalOrderType, configureGovernance, governanceCommandDomain, aiControls, resolveAiApproval, takeWorldCountry } from './governance.js';
 import { enableNationalContexts, switchWorldActor, forNationalContexts } from './national-contexts.js';
 import { worldObservation } from './observation.js';
 import { updatePopulationPolitics } from './population.js';
@@ -100,7 +101,10 @@ function scheduleTick() {
     let depotsChanged = false;
     for (let index = 0; index < batch && advanceHour(world); index++) {
       const daily = world.time.timestamp % (24 * HOUR_MS) === 0;
-      if (daily) updateGovernments(world);
+      if (daily) {
+        updateGovernments(world);
+        advancePeople(world);
+      }
       if (daily && world.governance?.shared) forNationalContexts(world, id => {
         if (!world.nations.states[id].government.capital) return;
         for (const event of advancePolitics(world)) {
@@ -205,6 +209,16 @@ self.onmessage = ({ data: command }) => {
     return;
   }
   switch (command.type) {
+    case 'people-state':
+      self.postMessage({ type: 'people-state', view: peopleView(world, world.military.playerCountryId, true) });
+      return;
+    case 'people-order': {
+      const order = command.order;
+      const result = !order ? { error: '人事の命令が無効です。' } : executeWorldOrder(world, world.military.playerCountryId, { ...order, type: personalOrderType(order.action) });
+      self.postMessage({ type: 'people-result', requestId: command.requestId, result, ...militaryState(),
+        view: peopleView(world, world.military.playerCountryId, true), politics: politicsView(world), maritime: maritimeView(world) });
+      return;
+    }
     case 'statehood-preview':
     case 'statehood-order': {
       const preview = command.type === 'statehood-preview';
@@ -559,7 +573,7 @@ async function loadData(path) {
 
 async function boot({ mode, save, seed, control, observe }) {
   try {
-    const [map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies, development, nationalStories, finance] = await Promise.all([
+    const [map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies, development, nationalStories, finance, people] = await Promise.all([
       loadData('./data/europe-1789.json'),
       loadData('./data/military-1789.json'),
       loadData('./data/economy-1789.json'),
@@ -583,8 +597,9 @@ async function boot({ mode, save, seed, control, observe }) {
       loadData('./data/development-1789.json'),
       loadData('./data/national-stories-1789.json'),
       loadData('./data/finance-1789.json'),
+      loadData('./data/people-1789.json'),
     ]);
-    const definitionsByModule = { map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies, development, nationalStories, finance };
+    const definitionsByModule = { map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies, development, nationalStories, finance, people };
     openingDefinitions = definitionsByModule;
     const spectator = control === 'spectator' && mode?.startsWith('grand-');
     openingMode = spectator && !save ? 'grand-fr' : mode;

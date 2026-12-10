@@ -5,6 +5,7 @@ import { campaignUpkeepFactor } from './quality.js';
 import { allocateMilitaryGood, collectMilitaryShipments, dispatchMilitaryShipments, receiveMilitaryShipments } from './landforces.js';
 import { supplyAt } from './military.js';
 import { overseasPopulationDistribution } from './overseas.js';
+import { personalExecutiveFactor } from './people.js';
 import { cabinetModifier, institutionalEffects } from './institutions.js';
 import { industryByController, industryFinancialFlows, nationalIndustryContext, processIndustries } from './industry.js';
 import { reconcilePopulation, removeRegionalPopulation } from './population.js';
@@ -196,7 +197,7 @@ function prepareNationalDay(world, id, timestamp, indexed = industryByController
     integrationShare: integrating / Math.max(1, owned), totals, logistics: logistics?.[id] ?? (logistics ? [] : null), industry: nationalIndustryContext(world, id, indexed[id] ?? [], atWar, rates.foodSeasonMultipliers[month]),
     taxPolicy, upkeepFactor: campaignUpkeepFactor(world, id), technicalTax: 1 + developmentEffect(world, id, 'tax'),
     harvestPolicy: reforms.harvest * (1 + developmentEffect(world, id, 'harvest')),
-    interestDiscount: developmentEffect(world, id, 'interest'), creditBonus: developmentEffect(world, id, 'credit'), fiscalCabinet: cabinetModifier(world, id, 'finance'), navalUpkeep: maritimeUpkeep(world, id), infrastructure,
+    executiveFactor: personalExecutiveFactor(world, id), interestDiscount: developmentEffect(world, id, 'interest'), creditBonus: developmentEffect(world, id, 'credit'), fiscalCabinet: cabinetModifier(world, id, 'finance'), navalUpkeep: maritimeUpkeep(world, id), infrastructure,
     landTax: politics ? treatyTax : 0, civilWar: Boolean(social?.civilWar),
     borrowingCeiling: governedBorrowingCeiling(world, id),
     fiscalDate: Math.floor(timestamp / nationDay), financeProfile: publicFinanceProfile(world, id), colonialPeople };
@@ -215,7 +216,7 @@ export function calculateNationalDay(context, account) {
   const output = (industry ? Math.max(0, industry.employed - sectorWorkers) / .967 : labor) * productivity * capitalFactor;
   const income = Math.round(output * .9 + (industry?.wages ?? 0) + (industry?.constructionWorkers ?? 0) * .53);
   const administration = fiscalPercent(nation, 'administration');
-  const collection = nation.government.administration * (.45 + .55 * administration) *
+  const collection = nation.government.administration * context.executiveFactor * (.45 + .55 * administration) *
     (1 - .18 * (context.autonomyShare ?? 0) - .22 * (context.integrationShare ?? 0));
   const privilege = nation.fiscal.taxReformed ? 0 : context.financeProfile.privilege ?? 0;
   const taxBase = income * collection * nation.taxReform * (context.technicalTax ?? 1);

@@ -1,3 +1,4 @@
+import { personalAdmiral } from './people.js';
 import { recordTreatyNavalLoss } from './war-aims.js';
 import { fiscalReadiness } from './finance.js';
 import { developmentEffect } from './development.js';
@@ -63,7 +64,8 @@ export function flotillaPower(world, fleet) {
   const escort = fleet.mission === 'escort' ? 1.25 : 1;
   if (!world.ocean || !fleet.hulls) return fleet.ships * escort;
   const { fire, hull } = fleetManifest(world, fleet);
-  const admiral = world.navalRules.admirals[fleet.id]?.command ?? 3;
+  const appointed = personalAdmiral(world, fleet);
+  const admiral = appointed ? appointed.abilities.military / 2 : world.navalRules.admirals[fleet.id]?.command ?? 3;
   return (fire * .85 + hull * .15) * escort * (.65 + fleet.integrity * .0035) *
     (.70 + fleet.navalMorale * .003) * (.88 + fleet.training * .0016) *
     (.55 + fleet.navalSupply * .0045) * (.88 + admiral * .04);
@@ -81,7 +83,7 @@ export function flotillaView(world, fleet) {
   if (!world.ocean) return fleet;
   const manifest = fleetManifest(world, fleet);
   return { ...fleet, capacity: manifest.capacity, crew: manifest.crew, power: Math.round(flotillaPower(world, fleet) * 10) / 10,
-    admiral: world.navalRules.admirals[fleet.id]?.name };
+    admiral: personalAdmiral(world, fleet)?.name ?? world.navalRules.admirals[fleet.id]?.name };
 }
 
 function navalProjectQuote(world, fleet, command, portIsOpen) {

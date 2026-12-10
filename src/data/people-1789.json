@@ -1,0 +1,1941 @@
+{
+  "people": [
+    {
+      "id": "louis-xvi",
+      "name": "ルイ16世",
+      "country": "fr",
+      "born": "1754-08-23",
+      "available": "1774-05-10",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "head"
+      ],
+      "abilities": {
+        "military": 2,
+        "administration": 4,
+        "diplomacy": 4,
+        "economy": 3,
+        "charisma": 4,
+        "ambition": 4,
+        "loyalty": 70
+      },
+      "referenceDeath": 1793,
+      "house": "bourbon-fr",
+      "female": false
+    },
+    {
+      "id": "marie-antoinette",
+      "name": "マリー・アントワネット",
+      "country": "fr",
+      "born": "1755-11-02",
+      "available": "1770-05-16",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "consort"
+      ],
+      "abilities": {
+        "military": 1,
+        "administration": 3,
+        "diplomacy": 5,
+        "economy": 3,
+        "charisma": 6,
+        "ambition": 5,
+        "loyalty": 65
+      },
+      "referenceDeath": 1793,
+      "house": "habsburg",
+      "origin": "at",
+      "female": true
+    },
+    {
+      "id": "louis-joseph",
+      "name": "ルイ・ジョゼフ",
+      "country": "fr",
+      "born": "1781-10-22",
+      "available": "1781-10-22",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "heir"
+      ],
+      "abilities": {
+        "military": 2,
+        "administration": 3,
+        "diplomacy": 2,
+        "economy": 2,
+        "charisma": 3,
+        "ambition": 2,
+        "loyalty": 68
+      },
+      "referenceDeath": 1789,
+      "house": "bourbon-fr",
+      "healthCrisis": {
+        "year": 1789,
+        "health": 44
+      },
+      "female": false
+    },
+    {
+      "id": "louis-charles",
+      "name": "ルイ・シャルル",
+      "country": "fr",
+      "born": "1785-03-27",
+      "available": "1785-03-27",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "heir"
+      ],
+      "abilities": {
+        "military": 2,
+        "administration": 3,
+        "diplomacy": 2,
+        "economy": 2,
+        "charisma": 3,
+        "ambition": 2,
+        "loyalty": 65
+      },
+      "referenceDeath": 1795,
+      "house": "bourbon-fr",
+      "female": false
+    },
+    {
+      "id": "louis-xviii",
+      "name": "ルイ・スタニスラス",
+      "country": "fr",
+      "born": "1755-11-17",
+      "available": "1774-05-10",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "heir",
+        "head",
+        "diplomacy"
+      ],
+      "abilities": {
+        "military": 2,
+        "administration": 6,
+        "diplomacy": 6,
+        "economy": 5,
+        "charisma": 5,
+        "ambition": 7,
+        "loyalty": 54
+      },
+      "referenceDeath": 1824,
+      "house": "bourbon-fr",
+      "female": false
+    },
+    {
+      "id": "necker",
+      "name": "ジャック・ネッケル",
+      "country": "fr",
+      "born": "1732-09-30",
+      "available": "1788-08-25",
+      "class": "bourgeoisie",
+      "ideology": "liberal",
+      "roles": [
+        "finance",
+        "premier"
+      ],
+      "abilities": {
+        "military": 2,
+        "administration": 7,
+        "diplomacy": 5,
+        "economy": 9,
+        "charisma": 6,
+        "ambition": 5,
+        "loyalty": 70
+      },
+      "referenceDeath": 1804,
+      "female": false
+    },
+    {
+      "id": "mirabeau",
+      "name": "ミラボー",
+      "country": "fr",
+      "born": "1749-03-09",
+      "available": "1789-05-05",
+      "class": "nobility",
+      "ideology": "liberal",
+      "roles": [
+        "legislator",
+        "interior",
+        "party-leader"
+      ],
+      "abilities": {
+        "military": 3,
+        "administration": 6,
+        "diplomacy": 6,
+        "economy": 6,
+        "charisma": 9,
+        "ambition": 8,
+        "loyalty": 52
+      },
+      "referenceDeath": 1791,
+      "healthCrisis": {
+        "year": 1791,
+        "health": 53
+      },
+      "female": false
+    },
+    {
+      "id": "lafayette",
+      "name": "ラファイエット",
+      "country": "fr",
+      "born": "1757-09-06",
+      "available": "1789-01-01",
+      "class": "nobility",
+      "ideology": "liberal",
+      "roles": [
+        "general",
+        "legislator",
+        "interior"
+      ],
+      "abilities": {
+        "military": 6,
+        "administration": 6,
+        "diplomacy": 7,
+        "economy": 5,
+        "charisma": 8,
+        "ambition": 7,
+        "loyalty": 67
+      },
+      "referenceDeath": 1834,
+      "female": false
+    },
+    {
+      "id": "danton",
+      "name": "ジョルジュ・ダントン",
+      "country": "fr",
+      "born": "1759-10-26",
+      "available": "1789-07-14",
+      "class": "lawyers",
+      "ideology": "radical",
+      "roles": [
+        "revolutionary",
+        "legislator",
+        "interior",
+        "premier"
+      ],
+      "abilities": {
+        "military": 2,
+        "administration": 6,
+        "diplomacy": 5,
+        "economy": 4,
+        "charisma": 9,
+        "ambition": 8,
+        "loyalty": 62
+      },
+      "referenceDeath": 1794,
+      "female": false
+    },
+    {
+      "id": "robespierre",
+      "name": "マクシミリアン・ロベスピエール",
+      "country": "fr",
+      "born": "1758-05-06",
+      "available": "1789-05-05",
+      "class": "lawyers",
+      "ideology": "radical",
+      "roles": [
+        "revolutionary",
+        "legislator",
+        "party-leader",
+        "interior",
+        "premier"
+      ],
+      "abilities": {
+        "military": 2,
+        "administration": 6,
+        "diplomacy": 4,
+        "economy": 4,
+        "charisma": 9,
+        "ambition": 8,
+        "loyalty": 55
+      },
+      "referenceDeath": 1794,
+      "female": false
+    },
+    {
+      "id": "sieyes",
+      "name": "エマニュエル＝ジョゼフ・シエイエス",
+      "country": "fr",
+      "born": "1748-05-03",
+      "available": "1789-05-05",
+      "class": "clergy",
+      "ideology": "liberal",
+      "roles": [
+        "legislator",
+        "premier",
+        "interior",
+        "diplomacy"
+      ],
+      "abilities": {
+        "military": 2,
+        "administration": 8,
+        "diplomacy": 7,
+        "economy": 5,
+        "charisma": 6,
+        "ambition": 8,
+        "loyalty": 64
+      },
+      "referenceDeath": 1836,
+      "female": false
+    },
+    {
+      "id": "barras",
+      "name": "ポール・バラス",
+      "country": "fr",
+      "born": "1755-06-30",
+      "available": "1792-09-21",
+      "class": "nobility",
+      "ideology": "moderate",
+      "roles": [
+        "legislator",
+        "premier",
+        "interior"
+      ],
+      "abilities": {
+        "military": 5,
+        "administration": 6,
+        "diplomacy": 6,
+        "economy": 5,
+        "charisma": 6,
+        "ambition": 8,
+        "loyalty": 52
+      },
+      "referenceDeath": 1829,
+      "female": false
+    },
+    {
+      "id": "napoleon",
+      "name": "ナポレオン・ボナパルト",
+      "country": "fr",
+      "born": "1769-08-15",
+      "available": "1793-12-22",
+      "class": "nobility",
+      "ideology": "bonapartist",
+      "roles": [
+        "general",
+        "head"
+      ],
+      "abilities": {
+        "military": 10,
+        "administration": 9,
+        "diplomacy": 7,
+        "economy": 6,
+        "charisma": 9,
+        "ambition": 10,
+        "loyalty": 60
+      },
+      "referenceDeath": 1821,
+      "house": "bonaparte",
+      "female": false
+    },
+    {
+      "id": "talleyrand",
+      "name": "シャルル＝モーリス・ド・タレーラン",
+      "country": "fr",
+      "born": "1754-02-02",
+      "available": "1789-05-05",
+      "class": "clergy",
+      "ideology": "moderate",
+      "roles": [
+        "legislator",
+        "diplomacy",
+        "premier",
+        "diplomat"
+      ],
+      "abilities": {
+        "military": 2,
+        "administration": 7,
+        "diplomacy": 10,
+        "economy": 7,
+        "charisma": 7,
+        "ambition": 9,
+        "loyalty": 49
+      },
+      "referenceDeath": 1838,
+      "female": false
+    },
+    {
+      "id": "fouche",
+      "name": "ジョゼフ・フーシェ",
+      "country": "fr",
+      "born": "1759-05-21",
+      "available": "1792-09-21",
+      "class": "bourgeoisie",
+      "ideology": "moderate",
+      "roles": [
+        "legislator",
+        "interior",
+        "bureaucrat"
+      ],
+      "abilities": {
+        "military": 2,
+        "administration": 8,
+        "diplomacy": 7,
+        "economy": 6,
+        "charisma": 6,
+        "ambition": 8,
+        "loyalty": 49
+      },
+      "referenceDeath": 1820,
+      "female": false
+    },
+    {
+      "id": "bernadotte",
+      "name": "ジャン＝バティスト・ベルナドット",
+      "country": "fr",
+      "born": "1763-01-26",
+      "available": "1794-06-29",
+      "class": "military",
+      "ideology": "moderate",
+      "roles": [
+        "general",
+        "army"
+      ],
+      "abilities": {
+        "military": 8,
+        "administration": 7,
+        "diplomacy": 6,
+        "economy": 5,
+        "charisma": 8,
+        "ambition": 8,
+        "loyalty": 58
+      },
+      "referenceDeath": 1844,
+      "female": false
+    },
+    {
+      "id": "davout",
+      "name": "ルイ＝ニコラ・ダヴー",
+      "country": "fr",
+      "born": "1770-05-10",
+      "available": "1793-07-01",
+      "class": "nobility",
+      "ideology": "bonapartist",
+      "roles": [
+        "general",
+        "army"
+      ],
+      "abilities": {
+        "military": 9,
+        "administration": 8,
+        "diplomacy": 4,
+        "economy": 5,
+        "charisma": 5,
+        "ambition": 6,
+        "loyalty": 81
+      },
+      "referenceDeath": 1823,
+      "female": false
+    },
+    {
+      "id": "massena",
+      "name": "アンドレ・マッセナ",
+      "country": "fr",
+      "born": "1758-05-06",
+      "available": "1793-08-22",
+      "class": "military",
+      "ideology": "bonapartist",
+      "roles": [
+        "general",
+        "army"
+      ],
+      "abilities": {
+        "military": 9,
+        "administration": 6,
+        "diplomacy": 4,
+        "economy": 5,
+        "charisma": 7,
+        "ambition": 7,
+        "loyalty": 59
+      },
+      "referenceDeath": 1817,
+      "female": false
+    },
+    {
+      "id": "moreau",
+      "name": "ジャン＝ヴィクトル・モロー",
+      "country": "fr",
+      "born": "1763-02-14",
+      "available": "1791-01-01",
+      "class": "lawyers",
+      "ideology": "moderate",
+      "roles": [
+        "general",
+        "army"
+      ],
+      "abilities": {
+        "military": 8,
+        "administration": 6,
+        "diplomacy": 5,
+        "economy": 5,
+        "charisma": 6,
+        "ambition": 6,
+        "loyalty": 59
+      },
+      "referenceDeath": 1813,
+      "female": false
+    },
+    {
+      "id": "george-iii",
+      "name": "ジョージ3世",
+      "country": "gb",
+      "born": "1738-06-04",
+      "available": "1760-10-25",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "head"
+      ],
+      "abilities": {
+        "military": 2,
+        "administration": 6,
+        "diplomacy": 5,
+        "economy": 5,
+        "charisma": 6,
+        "ambition": 5,
+        "loyalty": 77
+      },
+      "referenceDeath": 1820,
+      "house": "hanover",
+      "healthCrisis": {
+        "year": 1810,
+        "health": 34
+      },
+      "female": false
+    },
+    {
+      "id": "george-iv",
+      "name": "ジョージ・オーガスタス・フレデリック",
+      "country": "gb",
+      "born": "1762-08-12",
+      "available": "1789-01-01",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "heir",
+        "head"
+      ],
+      "abilities": {
+        "military": 3,
+        "administration": 4,
+        "diplomacy": 4,
+        "economy": 4,
+        "charisma": 6,
+        "ambition": 7,
+        "loyalty": 57
+      },
+      "referenceDeath": 1830,
+      "house": "hanover",
+      "female": false
+    },
+    {
+      "id": "pitt",
+      "name": "ウィリアム・ピット（小ピット）",
+      "country": "gb",
+      "born": "1759-05-28",
+      "available": "1783-12-19",
+      "class": "nobility",
+      "ideology": "moderate",
+      "roles": [
+        "premier",
+        "finance",
+        "legislator",
+        "party-leader"
+      ],
+      "abilities": {
+        "military": 3,
+        "administration": 8,
+        "diplomacy": 8,
+        "economy": 9,
+        "charisma": 8,
+        "ambition": 8,
+        "loyalty": 73
+      },
+      "referenceDeath": 1806,
+      "healthCrisis": {
+        "year": 1806,
+        "health": 48
+      },
+      "female": false
+    },
+    {
+      "id": "fox",
+      "name": "チャールズ・ジェームズ・フォックス",
+      "country": "gb",
+      "born": "1749-01-24",
+      "available": "1782-03-27",
+      "class": "nobility",
+      "ideology": "liberal",
+      "roles": [
+        "legislator",
+        "diplomacy",
+        "premier",
+        "party-leader"
+      ],
+      "abilities": {
+        "military": 2,
+        "administration": 6,
+        "diplomacy": 8,
+        "economy": 6,
+        "charisma": 9,
+        "ambition": 7,
+        "loyalty": 60
+      },
+      "referenceDeath": 1806,
+      "healthCrisis": {
+        "year": 1806,
+        "health": 46
+      },
+      "female": false
+    },
+    {
+      "id": "nelson",
+      "name": "ホレーショ・ネルソン",
+      "country": "gb",
+      "born": "1758-09-29",
+      "available": "1797-02-20",
+      "class": "military",
+      "ideology": "moderate",
+      "roles": [
+        "admiral",
+        "navy"
+      ],
+      "abilities": {
+        "military": 10,
+        "administration": 6,
+        "diplomacy": 4,
+        "economy": 4,
+        "charisma": 8,
+        "ambition": 8,
+        "loyalty": 81
+      },
+      "referenceDeath": 1805,
+      "female": false
+    },
+    {
+      "id": "wellington",
+      "name": "アーサー・ウェルズリー",
+      "country": "gb",
+      "born": "1769-05-01",
+      "available": "1796-01-01",
+      "class": "nobility",
+      "ideology": "moderate",
+      "roles": [
+        "general",
+        "army",
+        "diplomacy"
+      ],
+      "abilities": {
+        "military": 9,
+        "administration": 8,
+        "diplomacy": 7,
+        "economy": 6,
+        "charisma": 6,
+        "ambition": 7,
+        "loyalty": 76
+      },
+      "referenceDeath": 1852,
+      "female": false
+    },
+    {
+      "id": "joseph-ii",
+      "name": "ヨーゼフ2世",
+      "country": "at",
+      "born": "1741-03-13",
+      "available": "1765-08-18",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "head"
+      ],
+      "abilities": {
+        "military": 4,
+        "administration": 8,
+        "diplomacy": 6,
+        "economy": 6,
+        "charisma": 6,
+        "ambition": 8,
+        "loyalty": 68
+      },
+      "referenceDeath": 1790,
+      "house": "habsburg",
+      "healthCrisis": {
+        "year": 1790,
+        "health": 35
+      },
+      "female": false
+    },
+    {
+      "id": "leopold-ii",
+      "name": "レオポルト2世",
+      "country": "at",
+      "born": "1747-05-05",
+      "available": "1765-08-18",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "heir",
+        "head",
+        "governor"
+      ],
+      "abilities": {
+        "military": 5,
+        "administration": 8,
+        "diplomacy": 8,
+        "economy": 7,
+        "charisma": 6,
+        "ambition": 6,
+        "loyalty": 73
+      },
+      "referenceDeath": 1792,
+      "house": "habsburg",
+      "healthCrisis": {
+        "year": 1792,
+        "health": 59
+      },
+      "female": false
+    },
+    {
+      "id": "francis-ii",
+      "name": "フランツ2世",
+      "country": "at",
+      "born": "1768-02-12",
+      "available": "1789-01-01",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "heir",
+        "head"
+      ],
+      "abilities": {
+        "military": 4,
+        "administration": 6,
+        "diplomacy": 6,
+        "economy": 6,
+        "charisma": 5,
+        "ambition": 5,
+        "loyalty": 74
+      },
+      "referenceDeath": 1835,
+      "house": "habsburg",
+      "female": false
+    },
+    {
+      "id": "archduke-charles",
+      "name": "カール大公",
+      "country": "at",
+      "born": "1771-09-05",
+      "available": "1789-01-01",
+      "class": "nobility",
+      "ideology": "moderate",
+      "roles": [
+        "heir",
+        "general",
+        "army"
+      ],
+      "abilities": {
+        "military": 9,
+        "administration": 8,
+        "diplomacy": 5,
+        "economy": 5,
+        "charisma": 6,
+        "ambition": 6,
+        "loyalty": 77
+      },
+      "referenceDeath": 1847,
+      "house": "habsburg",
+      "female": false
+    },
+    {
+      "id": "ferdinand-i",
+      "name": "フェルディナント・カール",
+      "country": "at",
+      "born": "1793-04-19",
+      "available": "1793-04-19",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "heir",
+        "head"
+      ],
+      "abilities": {
+        "military": 2,
+        "administration": 3,
+        "diplomacy": 3,
+        "economy": 3,
+        "charisma": 4,
+        "ambition": 3,
+        "loyalty": 70
+      },
+      "referenceDeath": 1875,
+      "house": "habsburg",
+      "female": false
+    },
+    {
+      "id": "metternich",
+      "name": "クレメンス・フォン・メッテルニヒ",
+      "country": "at",
+      "born": "1773-05-15",
+      "available": "1801-01-01",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "diplomat",
+        "diplomacy",
+        "premier"
+      ],
+      "abilities": {
+        "military": 3,
+        "administration": 8,
+        "diplomacy": 10,
+        "economy": 7,
+        "charisma": 7,
+        "ambition": 9,
+        "loyalty": 67
+      },
+      "referenceDeath": 1859,
+      "female": false
+    },
+    {
+      "id": "frederick-william-ii",
+      "name": "フリードリヒ・ヴィルヘルム2世",
+      "country": "pr",
+      "born": "1744-09-25",
+      "available": "1786-08-17",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "head"
+      ],
+      "abilities": {
+        "military": 5,
+        "administration": 5,
+        "diplomacy": 5,
+        "economy": 5,
+        "charisma": 6,
+        "ambition": 6,
+        "loyalty": 71
+      },
+      "referenceDeath": 1797,
+      "house": "hohenzollern",
+      "healthCrisis": {
+        "year": 1797,
+        "health": 46
+      },
+      "female": false
+    },
+    {
+      "id": "frederick-william-iii",
+      "name": "フリードリヒ・ヴィルヘルム3世",
+      "country": "pr",
+      "born": "1770-08-03",
+      "available": "1789-01-01",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "heir",
+        "head"
+      ],
+      "abilities": {
+        "military": 5,
+        "administration": 7,
+        "diplomacy": 7,
+        "economy": 6,
+        "charisma": 6,
+        "ambition": 5,
+        "loyalty": 71
+      },
+      "referenceDeath": 1840,
+      "house": "hohenzollern",
+      "female": false
+    },
+    {
+      "id": "louise-prussia",
+      "name": "ルイーゼ・フォン・メクレンブルク",
+      "country": "pr",
+      "born": "1776-03-10",
+      "available": "1793-03-14",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "consort",
+        "diplomat"
+      ],
+      "abilities": {
+        "military": 2,
+        "administration": 5,
+        "diplomacy": 7,
+        "economy": 4,
+        "charisma": 9,
+        "ambition": 6,
+        "loyalty": 67
+      },
+      "referenceDeath": 1810,
+      "house": "mecklenburg",
+      "healthCrisis": {
+        "year": 1810,
+        "health": 46
+      },
+      "female": true
+    },
+    {
+      "id": "frederick-william-iv",
+      "name": "フリードリヒ・ヴィルヘルム",
+      "country": "pr",
+      "born": "1795-10-15",
+      "available": "1795-10-15",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "heir",
+        "head"
+      ],
+      "abilities": {
+        "military": 4,
+        "administration": 5,
+        "diplomacy": 5,
+        "economy": 4,
+        "charisma": 5,
+        "ambition": 5,
+        "loyalty": 66
+      },
+      "referenceDeath": 1861,
+      "house": "hohenzollern",
+      "female": false
+    },
+    {
+      "id": "stein",
+      "name": "ハインリヒ・フリードリヒ・フォン・シュタイン",
+      "country": "pr",
+      "born": "1757-10-26",
+      "available": "1789-01-01",
+      "class": "nobility",
+      "ideology": "liberal",
+      "roles": [
+        "bureaucrat",
+        "finance",
+        "interior",
+        "premier"
+      ],
+      "abilities": {
+        "military": 3,
+        "administration": 9,
+        "diplomacy": 7,
+        "economy": 8,
+        "charisma": 6,
+        "ambition": 7,
+        "loyalty": 70
+      },
+      "referenceDeath": 1831,
+      "female": false
+    },
+    {
+      "id": "hardenberg",
+      "name": "カール・アウグスト・フォン・ハルデンベルク",
+      "country": "pr",
+      "born": "1750-05-31",
+      "available": "1792-01-01",
+      "class": "nobility",
+      "ideology": "liberal",
+      "roles": [
+        "diplomat",
+        "diplomacy",
+        "finance",
+        "premier"
+      ],
+      "abilities": {
+        "military": 3,
+        "administration": 8,
+        "diplomacy": 8,
+        "economy": 8,
+        "charisma": 7,
+        "ambition": 7,
+        "loyalty": 69
+      },
+      "referenceDeath": 1822,
+      "female": false
+    },
+    {
+      "id": "scharnhorst",
+      "name": "ゲルハルト・フォン・シャルンホルスト",
+      "country": "pr",
+      "born": "1755-11-12",
+      "available": "1801-01-01",
+      "class": "military",
+      "ideology": "liberal",
+      "roles": [
+        "general",
+        "army"
+      ],
+      "abilities": {
+        "military": 8,
+        "administration": 9,
+        "diplomacy": 4,
+        "economy": 6,
+        "charisma": 5,
+        "ambition": 5,
+        "loyalty": 81
+      },
+      "referenceDeath": 1813,
+      "female": false
+    },
+    {
+      "id": "gneisenau",
+      "name": "アウグスト・フォン・グナイゼナウ",
+      "country": "pr",
+      "born": "1760-10-27",
+      "available": "1792-01-01",
+      "class": "military",
+      "ideology": "liberal",
+      "roles": [
+        "general",
+        "army"
+      ],
+      "abilities": {
+        "military": 8,
+        "administration": 8,
+        "diplomacy": 5,
+        "economy": 5,
+        "charisma": 6,
+        "ambition": 6,
+        "loyalty": 76
+      },
+      "referenceDeath": 1831,
+      "female": false
+    },
+    {
+      "id": "blucher",
+      "name": "ゲプハルト・レベレヒト・フォン・ブリュッヘル",
+      "country": "pr",
+      "born": "1742-12-16",
+      "available": "1789-01-01",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "general",
+        "army"
+      ],
+      "abilities": {
+        "military": 9,
+        "administration": 5,
+        "diplomacy": 4,
+        "economy": 4,
+        "charisma": 8,
+        "ambition": 6,
+        "loyalty": 81
+      },
+      "referenceDeath": 1819,
+      "female": false
+    },
+    {
+      "id": "catherine-ii",
+      "name": "エカチェリーナ2世",
+      "country": "ru",
+      "born": "1729-05-02",
+      "available": "1762-07-09",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "head"
+      ],
+      "abilities": {
+        "military": 6,
+        "administration": 8,
+        "diplomacy": 9,
+        "economy": 7,
+        "charisma": 9,
+        "ambition": 9,
+        "loyalty": 66
+      },
+      "referenceDeath": 1796,
+      "house": "romanov-hg",
+      "healthCrisis": {
+        "year": 1796,
+        "health": 42
+      },
+      "female": true
+    },
+    {
+      "id": "paul-i",
+      "name": "パーヴェル1世",
+      "country": "ru",
+      "born": "1754-10-01",
+      "available": "1789-01-01",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "heir",
+        "head"
+      ],
+      "abilities": {
+        "military": 5,
+        "administration": 5,
+        "diplomacy": 4,
+        "economy": 4,
+        "charisma": 4,
+        "ambition": 8,
+        "loyalty": 59
+      },
+      "referenceDeath": 1801,
+      "house": "romanov-hg",
+      "female": false
+    },
+    {
+      "id": "alexander-i",
+      "name": "アレクサンドル1世",
+      "country": "ru",
+      "born": "1777-12-23",
+      "available": "1789-01-01",
+      "class": "nobility",
+      "ideology": "moderate",
+      "roles": [
+        "heir",
+        "head"
+      ],
+      "abilities": {
+        "military": 5,
+        "administration": 7,
+        "diplomacy": 9,
+        "economy": 6,
+        "charisma": 8,
+        "ambition": 8,
+        "loyalty": 66
+      },
+      "referenceDeath": 1825,
+      "house": "romanov-hg",
+      "female": false
+    },
+    {
+      "id": "constantine-pavlovich",
+      "name": "コンスタンチン大公",
+      "country": "ru",
+      "born": "1779-05-08",
+      "available": "1789-01-01",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "heir",
+        "general",
+        "army"
+      ],
+      "abilities": {
+        "military": 7,
+        "administration": 5,
+        "diplomacy": 5,
+        "economy": 5,
+        "charisma": 6,
+        "ambition": 6,
+        "loyalty": 64
+      },
+      "referenceDeath": 1831,
+      "house": "romanov-hg",
+      "female": false
+    },
+    {
+      "id": "suvorov",
+      "name": "アレクサンドル・スヴォーロフ",
+      "country": "ru",
+      "born": "1730-11-24",
+      "available": "1789-01-01",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "general",
+        "army"
+      ],
+      "abilities": {
+        "military": 10,
+        "administration": 7,
+        "diplomacy": 5,
+        "economy": 4,
+        "charisma": 8,
+        "ambition": 7,
+        "loyalty": 76
+      },
+      "referenceDeath": 1800,
+      "healthCrisis": {
+        "year": 1800,
+        "health": 52
+      },
+      "female": false
+    },
+    {
+      "id": "kutuzov",
+      "name": "ミハイル・クトゥーゾフ",
+      "country": "ru",
+      "born": "1745-09-16",
+      "available": "1789-01-01",
+      "class": "nobility",
+      "ideology": "moderate",
+      "roles": [
+        "general",
+        "army",
+        "diplomacy"
+      ],
+      "abilities": {
+        "military": 9,
+        "administration": 7,
+        "diplomacy": 8,
+        "economy": 5,
+        "charisma": 7,
+        "ambition": 6,
+        "loyalty": 76
+      },
+      "referenceDeath": 1813,
+      "female": false
+    },
+    {
+      "id": "speransky",
+      "name": "ミハイル・スペランスキー",
+      "country": "ru",
+      "born": "1772-01-12",
+      "available": "1797-01-01",
+      "class": "bureaucracy",
+      "ideology": "liberal",
+      "roles": [
+        "bureaucrat",
+        "interior",
+        "finance"
+      ],
+      "abilities": {
+        "military": 2,
+        "administration": 10,
+        "diplomacy": 7,
+        "economy": 8,
+        "charisma": 6,
+        "ambition": 6,
+        "loyalty": 58
+      },
+      "referenceDeath": 1839,
+      "female": false
+    },
+    {
+      "id": "charles-iv",
+      "name": "カルロス4世",
+      "country": "es",
+      "born": "1748-11-11",
+      "available": "1788-12-14",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "head"
+      ],
+      "abilities": {
+        "military": 3,
+        "administration": 4,
+        "diplomacy": 4,
+        "economy": 4,
+        "charisma": 5,
+        "ambition": 4,
+        "loyalty": 69
+      },
+      "referenceDeath": 1819,
+      "house": "bourbon-es",
+      "female": false
+    },
+    {
+      "id": "ferdinand-vii",
+      "name": "フェルナンド7世",
+      "country": "es",
+      "born": "1784-10-14",
+      "available": "1789-01-01",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "heir",
+        "head"
+      ],
+      "abilities": {
+        "military": 4,
+        "administration": 4,
+        "diplomacy": 5,
+        "economy": 5,
+        "charisma": 6,
+        "ambition": 9,
+        "loyalty": 55
+      },
+      "referenceDeath": 1833,
+      "house": "bourbon-es",
+      "female": false
+    },
+    {
+      "id": "carlos-maria",
+      "name": "カルロス・マリア・イシドロ",
+      "country": "es",
+      "born": "1788-03-29",
+      "available": "1789-01-01",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "heir",
+        "head"
+      ],
+      "abilities": {
+        "military": 4,
+        "administration": 5,
+        "diplomacy": 4,
+        "economy": 4,
+        "charisma": 5,
+        "ambition": 7,
+        "loyalty": 65
+      },
+      "referenceDeath": 1855,
+      "house": "bourbon-es",
+      "female": false
+    },
+    {
+      "id": "godoy",
+      "name": "マヌエル・ゴドイ",
+      "country": "es",
+      "born": "1767-05-12",
+      "available": "1792-11-15",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "premier",
+        "army",
+        "diplomacy"
+      ],
+      "abilities": {
+        "military": 6,
+        "administration": 6,
+        "diplomacy": 7,
+        "economy": 6,
+        "charisma": 7,
+        "ambition": 9,
+        "loyalty": 60
+      },
+      "referenceDeath": 1851,
+      "female": false
+    },
+    {
+      "id": "maria-i",
+      "name": "マリア1世",
+      "country": "pt",
+      "born": "1734-12-17",
+      "available": "1777-02-24",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "head"
+      ],
+      "abilities": {
+        "military": 3,
+        "administration": 5,
+        "diplomacy": 6,
+        "economy": 6,
+        "charisma": 7,
+        "ambition": 4,
+        "loyalty": 69
+      },
+      "referenceDeath": 1816,
+      "house": "braganza",
+      "healthCrisis": {
+        "year": 1792,
+        "health": 33
+      },
+      "female": true
+    },
+    {
+      "id": "joao-vi",
+      "name": "ジョアン王子",
+      "country": "pt",
+      "born": "1767-05-13",
+      "available": "1789-01-01",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "heir",
+        "head"
+      ],
+      "abilities": {
+        "military": 4,
+        "administration": 7,
+        "diplomacy": 7,
+        "economy": 5,
+        "charisma": 5,
+        "ambition": 5,
+        "loyalty": 73
+      },
+      "referenceDeath": 1826,
+      "house": "braganza",
+      "female": false
+    },
+    {
+      "id": "carlota-joaquina",
+      "name": "カルロッタ・ジョアキナ",
+      "country": "pt",
+      "born": "1775-04-25",
+      "available": "1785-05-08",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "consort",
+        "diplomat"
+      ],
+      "abilities": {
+        "military": 3,
+        "administration": 6,
+        "diplomacy": 7,
+        "economy": 4,
+        "charisma": 7,
+        "ambition": 9,
+        "loyalty": 57
+      },
+      "referenceDeath": 1830,
+      "house": "bourbon-es",
+      "origin": "es",
+      "female": true
+    },
+    {
+      "id": "stadtholder-william-v",
+      "name": "ヴィレム5世",
+      "country": "nl",
+      "born": "1748-03-08",
+      "available": "1766-03-08",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "head"
+      ],
+      "abilities": {
+        "military": 4,
+        "administration": 4,
+        "diplomacy": 5,
+        "economy": 5,
+        "charisma": 5,
+        "ambition": 5,
+        "loyalty": 73
+      },
+      "referenceDeath": 1806,
+      "house": "orange-nassau",
+      "female": false
+    },
+    {
+      "id": "stanislaw-august",
+      "name": "スタニスワフ・アウグスト",
+      "country": "pl",
+      "born": "1732-01-17",
+      "available": "1764-09-07",
+      "class": "nobility",
+      "ideology": "liberal",
+      "roles": [
+        "head"
+      ],
+      "abilities": {
+        "military": 3,
+        "administration": 7,
+        "diplomacy": 7,
+        "economy": 6,
+        "charisma": 7,
+        "ambition": 5,
+        "loyalty": 70
+      },
+      "referenceDeath": 1798,
+      "house": "poniatowski",
+      "healthCrisis": {
+        "year": 1798,
+        "health": 52
+      },
+      "female": false
+    },
+    {
+      "id": "charlotte-britain",
+      "name": "シャーロット王女",
+      "country": "gb",
+      "born": "1766-09-29",
+      "available": "1766-09-29",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "consort",
+        "diplomat"
+      ],
+      "abilities": {
+        "military": 2,
+        "administration": 5,
+        "diplomacy": 6,
+        "economy": 4,
+        "charisma": 5,
+        "ambition": 5,
+        "loyalty": 65
+      },
+      "referenceDeath": 1828,
+      "female": true,
+      "house": "hanover"
+    },
+    {
+      "id": "elisabeth-austria",
+      "name": "エリーザベト・フォン・ヴュルテンベルク",
+      "country": "at",
+      "born": "1767-04-21",
+      "available": "1767-04-21",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "consort",
+        "diplomat"
+      ],
+      "abilities": {
+        "military": 2,
+        "administration": 5,
+        "diplomacy": 6,
+        "economy": 4,
+        "charisma": 5,
+        "ambition": 5,
+        "loyalty": 65
+      },
+      "referenceDeath": 1790,
+      "female": true,
+      "house": "wurttemberg"
+    },
+    {
+      "id": "maria-ludovika",
+      "name": "マリア・ルドヴィカ",
+      "country": "at",
+      "born": "1787-12-14",
+      "available": "1787-12-14",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "consort",
+        "diplomat"
+      ],
+      "abilities": {
+        "military": 2,
+        "administration": 5,
+        "diplomacy": 6,
+        "economy": 4,
+        "charisma": 5,
+        "ambition": 5,
+        "loyalty": 65
+      },
+      "referenceDeath": 1816,
+      "female": true,
+      "house": "habsburg"
+    },
+    {
+      "id": "maria-parma",
+      "name": "マリア・ルイサ・デ・パルマ",
+      "country": "es",
+      "born": "1751-12-09",
+      "available": "1751-12-09",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "consort",
+        "diplomat"
+      ],
+      "abilities": {
+        "military": 2,
+        "administration": 5,
+        "diplomacy": 6,
+        "economy": 4,
+        "charisma": 5,
+        "ambition": 5,
+        "loyalty": 65
+      },
+      "referenceDeath": 1819,
+      "female": true,
+      "house": "bourbon-parma"
+    },
+    {
+      "id": "maria-teresa-france",
+      "name": "マリー・テレーズ・ド・フランス",
+      "country": "fr",
+      "born": "1778-12-19",
+      "available": "1778-12-19",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "consort",
+        "diplomat"
+      ],
+      "abilities": {
+        "military": 2,
+        "administration": 5,
+        "diplomacy": 6,
+        "economy": 4,
+        "charisma": 5,
+        "ambition": 5,
+        "loyalty": 65
+      },
+      "referenceDeath": 1851,
+      "female": true,
+      "house": "bourbon-fr"
+    },
+    {
+      "id": "alexandra-russia",
+      "name": "アレクサンドラ・パヴロヴナ",
+      "country": "ru",
+      "born": "1783-08-09",
+      "available": "1783-08-09",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "consort",
+        "diplomat"
+      ],
+      "abilities": {
+        "military": 2,
+        "administration": 5,
+        "diplomacy": 6,
+        "economy": 4,
+        "charisma": 5,
+        "ambition": 5,
+        "loyalty": 65
+      },
+      "referenceDeath": 1801,
+      "female": true,
+      "house": "romanov-hg"
+    },
+    {
+      "id": "ekaterina-russia",
+      "name": "エカチェリーナ・パヴロヴナ",
+      "country": "ru",
+      "born": "1788-05-21",
+      "available": "1788-05-21",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "consort",
+        "diplomat"
+      ],
+      "abilities": {
+        "military": 2,
+        "administration": 5,
+        "diplomacy": 6,
+        "economy": 4,
+        "charisma": 5,
+        "ambition": 5,
+        "loyalty": 65
+      },
+      "referenceDeath": 1819,
+      "female": true,
+      "house": "romanov-hg"
+    },
+    {
+      "id": "augusta-prussia",
+      "name": "アウグステ・フォン・プロイセン",
+      "country": "pr",
+      "born": "1780-05-01",
+      "available": "1780-05-01",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "consort",
+        "diplomat"
+      ],
+      "abilities": {
+        "military": 2,
+        "administration": 5,
+        "diplomacy": 6,
+        "economy": 4,
+        "charisma": 5,
+        "ambition": 5,
+        "loyalty": 65
+      },
+      "referenceDeath": 1841,
+      "female": true,
+      "house": "hohenzollern"
+    },
+    {
+      "id": "marie-louise-austria",
+      "name": "マリー・ルイーズ",
+      "country": "at",
+      "born": "1791-12-12",
+      "available": "1791-12-12",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "consort",
+        "diplomat"
+      ],
+      "abilities": {
+        "military": 2,
+        "administration": 5,
+        "diplomacy": 6,
+        "economy": 4,
+        "charisma": 5,
+        "ambition": 5,
+        "loyalty": 65
+      },
+      "referenceDeath": 1847,
+      "female": true,
+      "house": "habsburg"
+    },
+    {
+      "id": "charlotte-mecklenburg",
+      "name": "シャーロット・オブ・メクレンバーグ＝ストレリッツ",
+      "country": "gb",
+      "born": "1744-05-19",
+      "available": "1761-09-08",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "consort"
+      ],
+      "abilities": {
+        "military": 2,
+        "administration": 5,
+        "diplomacy": 6,
+        "economy": 4,
+        "charisma": 5,
+        "ambition": 5,
+        "loyalty": 73
+      },
+      "referenceDeath": 1818,
+      "female": true,
+      "house": "mecklenburg"
+    },
+    {
+      "id": "maria-luisa-austria",
+      "name": "マリア・ルイサ・デ・エスパーニャ",
+      "country": "at",
+      "born": "1745-11-24",
+      "available": "1765-08-05",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "consort"
+      ],
+      "abilities": {
+        "military": 2,
+        "administration": 5,
+        "diplomacy": 6,
+        "economy": 4,
+        "charisma": 5,
+        "ambition": 5,
+        "loyalty": 73
+      },
+      "referenceDeath": 1792,
+      "female": true,
+      "house": "bourbon-es",
+      "origin": "es",
+      "healthCrisis": {
+        "year": 1792,
+        "health": 55
+      }
+    },
+    {
+      "id": "frederika-louisa",
+      "name": "フリーデリケ・ルイーゼ・フォン・ヘッセン＝ダルムシュタット",
+      "country": "pr",
+      "born": "1751-10-16",
+      "available": "1769-07-14",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "consort"
+      ],
+      "abilities": {
+        "military": 2,
+        "administration": 5,
+        "diplomacy": 6,
+        "economy": 4,
+        "charisma": 5,
+        "ambition": 5,
+        "loyalty": 73
+      },
+      "referenceDeath": 1805,
+      "female": true,
+      "house": "hesse-darmstadt"
+    },
+    {
+      "id": "maria-feodorovna",
+      "name": "マリア・フョードロヴナ",
+      "country": "ru",
+      "born": "1759-10-25",
+      "available": "1776-10-07",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "consort"
+      ],
+      "abilities": {
+        "military": 2,
+        "administration": 5,
+        "diplomacy": 6,
+        "economy": 4,
+        "charisma": 5,
+        "ambition": 5,
+        "loyalty": 73
+      },
+      "referenceDeath": 1828,
+      "female": true,
+      "house": "wurttemberg"
+    },
+    {
+      "id": "wilhelmina-prussia",
+      "name": "ヴィルヘルミーネ・フォン・プロイセン",
+      "country": "nl",
+      "born": "1751-08-07",
+      "available": "1767-10-04",
+      "class": "nobility",
+      "ideology": "royalist",
+      "roles": [
+        "consort"
+      ],
+      "abilities": {
+        "military": 2,
+        "administration": 5,
+        "diplomacy": 6,
+        "economy": 4,
+        "charisma": 5,
+        "ambition": 5,
+        "loyalty": 73
+      },
+      "referenceDeath": 1820,
+      "female": true,
+      "house": "hohenzollern",
+      "origin": "pr"
+    }
+  ],
+  "houses": {
+    "fr": {
+      "id": "bourbon-fr",
+      "name": "ブルボン家（フランス）",
+      "head": "louis-xvi",
+      "line": [
+        "louis-joseph",
+        "louis-charles",
+        "louis-xviii"
+      ]
+    },
+    "gb": {
+      "id": "hanover",
+      "name": "ハノーヴァー家",
+      "head": "george-iii",
+      "line": [
+        "george-iv"
+      ]
+    },
+    "at": {
+      "id": "habsburg",
+      "name": "ハプスブルク＝ロートリンゲン家",
+      "head": "joseph-ii",
+      "line": [
+        "leopold-ii",
+        "francis-ii",
+        "ferdinand-i",
+        "archduke-charles"
+      ]
+    },
+    "pr": {
+      "id": "hohenzollern",
+      "name": "ホーエンツォレルン家",
+      "head": "frederick-william-ii",
+      "line": [
+        "frederick-william-iii",
+        "frederick-william-iv"
+      ]
+    },
+    "ru": {
+      "id": "romanov-hg",
+      "name": "ロマノフ＝ホルシュタイン＝ゴットルプ家",
+      "head": "catherine-ii",
+      "line": [
+        "paul-i",
+        "alexander-i",
+        "constantine-pavlovich"
+      ]
+    },
+    "es": {
+      "id": "bourbon-es",
+      "name": "ブルボン家（スペイン）",
+      "head": "charles-iv",
+      "line": [
+        "ferdinand-vii",
+        "carlos-maria"
+      ]
+    },
+    "pt": {
+      "id": "braganza",
+      "name": "ブラガンサ家",
+      "head": "maria-i",
+      "line": [
+        "joao-vi"
+      ]
+    },
+    "nl": {
+      "id": "orange-nassau",
+      "name": "オラニエ＝ナッサウ家",
+      "head": "stadtholder-william-v",
+      "line": [],
+      "openingRegimes": [
+        "westminster",
+        "constitutional",
+        "republic"
+      ],
+      "elective": true
+    },
+    "pl": {
+      "id": "poniatowski",
+      "name": "ポニャトフスキ家",
+      "head": "stanislaw-august",
+      "line": [],
+      "elective": true
+    }
+  },
+  "offices": {
+    "gb": {
+      "premier": "pitt"
+    },
+    "fr": {
+      "finance": "necker"
+    }
+  },
+  "marriages": [
+    [
+      "louis-xvi",
+      "marie-antoinette",
+      "1770-05-16"
+    ],
+    [
+      "joao-vi",
+      "carlota-joaquina",
+      "1785-05-08"
+    ],
+    [
+      "francis-ii",
+      "elisabeth-austria",
+      "1788-01-06"
+    ],
+    [
+      "charles-iv",
+      "maria-parma",
+      "1765-09-04"
+    ],
+    [
+      "george-iii",
+      "charlotte-mecklenburg",
+      "1761-09-08"
+    ],
+    [
+      "leopold-ii",
+      "maria-luisa-austria",
+      "1765-08-05"
+    ],
+    [
+      "frederick-william-ii",
+      "frederika-louisa",
+      "1769-07-14"
+    ],
+    [
+      "paul-i",
+      "maria-feodorovna",
+      "1776-10-07"
+    ],
+    [
+      "stadtholder-william-v",
+      "wilhelmina-prussia",
+      "1767-10-04"
+    ]
+  ]
+}

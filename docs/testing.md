@@ -43,3 +43,12 @@
 - `git show 9b418ae:index.html > /tmp/phase14-public.html` と `PHASE14_ARTIFACT=/tmp/phase14-public.html npm run test:phase15` で、新国家の人口・備蓄・公債、統合時の軍・艦隊の移管、占領と所有、革命の独立、国家の引き継ぎとv19セーブを検証します。
 - `npm run audit:phase15 -- --ai historical --seed 1790 --out /tmp/phase15-historical-1790.json` を両モード・両シードで実行します。`--control delegated --found-province lyon` を加えると、リヨンで国家を設立してから全期間を委任できます。再編履歴と、国家が消滅した際に軍や政府を継続しないことを確認します。
 - `CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser` では「外交」の国家再編から新国家の成立、観戦画面の切り替えを縦画面で検証します。
+
+
+## Phase 16 人物と継承
+
+`npm run test:phase16` は公開用Workerの命令経路で、任免、王位係争、外国の承認、婚姻、会戦と昇進、提督、観察・再開の決定性、v20移行、無効な保存の拒否を検証します。実際の旧公開HTMLを使うときは `PHASE15_ARTIFACT=/path/to/phase15/index.html` を指定します。ブラウザ試験では縦画面で「国家方針 → 人物・イベント」を開き、王位継承と名簿を読み、人事命令を確定します。
+
+`npm run audit:phase16 -- --ai historical --seed 1790 --nation fr --out /tmp/re-phase16.json` は同じWorkerで1789〜1815年を進め、毎年の国別財政・人口・技術と人物・国家の状態を記録します。各年に死亡・失脚した人物の指揮権、解体国の人事、双方向の婚姻の一致を検証します。観戦の対照試験は同じseedで観察先を固定する試行と変更する試行の終了セーブを比較します。
+
+`node tests/phase16/opening.mjs --seed 1790 --out /tmp/phase16-opening.json` は9か国×両AIモードの通常プレイを開始90日間進め、人物状態のセーブ再開と観察先変更を検証します。[Phase 16監査](audit/phase16.md)
