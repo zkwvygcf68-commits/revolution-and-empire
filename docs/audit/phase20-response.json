@@ -1,0 +1,22 @@
+{
+  "workerSha256": "64c41d54eb4fae5d66668b611f8dc16f4fc9e04291bf2d8d762410a092f161d9",
+  "node": "v24.22.3",
+  "lengths": [
+    {
+      "name": "Phase 19",
+      "hours": 240,
+      "saveBytes": 987991,
+      "archiveBytes": 0
+    },
+    {
+      "name": "Phase 20",
+      "hours": 240,
+      "saveBytes": 1008469,
+      "archiveBytes": 20022
+    }
+  ],
+  "measured": 35,
+  "p50ms": 0.9869429999998829,
+  "p95ms": 45.09895200000028,
+  "responseBytes": 3822
+}

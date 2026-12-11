@@ -1,0 +1,201 @@
+Phase 19 baseline
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs tests/phase15.test.mjs tests/phase16.test.mjs tests/phase17.test.mjs tests/phase18.test.mjs tests/phase19.test.mjs
+
+✔ tests/phase1.test.mjs (15110.483589ms)
+✔ tests/phase10.test.mjs (9661.401896ms)
+✔ tests/phase11.test.mjs (2392.559613ms)
+✔ tests/phase12.test.mjs (5383.580606ms)
+✔ tests/phase13.test.mjs (2231.708262ms)
+✔ tests/phase14.test.mjs (2256.254563ms)
+✔ tests/phase15.test.mjs (1718.708971ms)
+✔ tests/phase16.test.mjs (6216.932064ms)
+✔ tests/phase17.test.mjs (9477.391218ms)
+✔ tests/phase18.test.mjs (7208.801422ms)
+✔ tests/phase19.test.mjs (2711.794448ms)
+✔ tests/phase2.test.mjs (8727.897959ms)
+✔ tests/phase3.test.mjs (17922.509247ms)
+✔ tests/phase4.test.mjs (5949.141801ms)
+✔ tests/phase5.test.mjs (3976.737295ms)
+✔ tests/phase6.test.mjs (7507.023487ms)
+✔ tests/phase7.test.mjs (7662.459898ms)
+✔ tests/phase8.test.mjs (3039.807298ms)
+✔ tests/phase9.test.mjs (8186.864492ms)
+✔ tests/regression.test.mjs (5552.834901ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 132914.189241
+
+Phase 20 regression
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs tests/phase15.test.mjs tests/phase16.test.mjs tests/phase17.test.mjs tests/phase18.test.mjs tests/phase19.test.mjs tests/phase20.test.mjs
+
+✔ tests/phase1.test.mjs (129644.684943ms)
+✔ tests/phase10.test.mjs (85682.1056ms)
+✔ tests/phase11.test.mjs (13710.819599ms)
+✔ tests/phase12.test.mjs (54845.573728ms)
+✔ tests/phase13.test.mjs (17242.309218ms)
+✔ tests/phase14.test.mjs (26395.97609ms)
+✔ tests/phase15.test.mjs (16649.313265ms)
+✔ tests/phase16.test.mjs (34551.792882ms)
+✔ tests/phase17.test.mjs (90994.24336ms)
+✔ tests/phase18.test.mjs (65095.102744ms)
+✔ tests/phase19.test.mjs (23187.173659ms)
+✔ tests/phase2.test.mjs (77700.158541ms)
+✔ tests/phase20.test.mjs (33065.410718ms)
+✔ tests/phase3.test.mjs (142596.642769ms)
+✔ tests/phase4.test.mjs (27104.5394ms)
+✔ tests/phase5.test.mjs (28332.317259ms)
+✔ tests/phase6.test.mjs (55319.34872ms)
+✔ tests/phase7.test.mjs (61446.104893ms)
+✔ tests/phase8.test.mjs (23247.874411ms)
+✔ tests/phase9.test.mjs (60571.286187ms)
+✔ tests/regression.test.mjs (26917.202005ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1094504.395134
+
+Phase 20 focused checks
+
+> revolution-and-empire@0.0.0 test:phase20
+> node --test --test-isolation=none tests/phase20.test.mjs
+
+✔ 通常プレイの世界統計は未確認の国庫債務を送らず、同盟国を推定範囲で表示し、観戦は確定値を返す (5029.868366ms)
+✔ 年表の年代と当事国の絞り込みは観察対象を変えず、他国の軍事詳細と財政記録を伏せる (3874.262682ms)
+✔ 外交調査は資金を使い、到着後にだけ推定範囲を出し、期限と開戦で情報が失効する (3191.611706ms)
+✔ 政策の選択は実際の予算・徴税・階級別不満を変え、同一分野の再施行と委任の越権を拒否する (3790.763269ms)
+✔ 輸入保護政策は現実の決済数量を減らし、穀物と国際会計は維持する (2031.062236ms)
+✔ 拡張政策は領土の実際の統合を早め、外交上の摩擦を伴う (1475.961547ms)
+✔ 植民地の国内投資政策は本国への現金の割当を下げ、現地と航海中の資金を保存する (2821.920001ms)
+✔ 国家比較の年次資料は観察国の変更で改変されず、終局評価は拡張以外も数え、負債を反映する (4112.234362ms)
+✔ v24の実際の公開セーブを現在時点から観測し、途中までの年次資料を捏造しない (4585.112119ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32049.110311
+
+Phase 20 Chromium
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (9097.176162ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (7305.922103ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (7205.725262ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (7303.741578ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (19257.628688ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (21149.769748ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (9591.647887ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (10996.878509ms)
+✔ phone portrait previews logistics before ordering a frontline defence (9293.319753ms)
+✔ phone portrait can charter a province and observe the new sovereign country (8477.352027ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (12179.485661ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (9106.93721ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (21637.481759ms)
+✔ a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate (9006.925962ms)
+✔ portrait tutorial, difficulty, statistics and automatic saves use the live worker (10959.787508ms)
+✔ portrait saves independent slots and validates exports before importing (8618.360424ms)
+✔ portrait can find an army, inspect a route and issue a movement order (10087.896919ms)
+✔ portrait spectator can browse a nation and take control without resetting the campaign (13283.901875ms)
+✔ portrait spectator shows distinct national strategies and annual plans (8359.640175ms)
+✔ portrait partial delegation submits only the configured fields and returns to direct control (8372.883391ms)
+✔ portrait fiscal panel previews and applies a funding change and displays fiscal statistics (8807.804309ms)
+✔ phone portrait selects a war aim and displays the conference voting factors (8477.330392ms)
+✔ phone portrait confirms territorial peace and shows its signed treaty (18095.021819ms)
+✔ phone portrait explains why Bonaparte cannot take power and shows the current movement (16901.711968ms)
+✔ phone portrait opens the court roster, reads the line of succession, and dismisses a minister (8113.498611ms)
+✔ phone portrait separates learned technology from local deployment and shows material costs (16812.64313ms)
+✔ phone portrait displays a national route and enacts its historical decision (21003.115726ms)
+✔ phone portrait finds the Cape and operates its colonial market on the expanded atlas (7052.126864ms)
+✔ portrait campaign compares world records, filters the chronicle and enacts a cabinet policy (8203.676837ms)
+✔ portrait displays a multidimensional review in an ended grand campaign (19520.087483ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 354739.260202
+
+Phase 20 campaign matrix
+
+adaptive-1790-direct.log
+adaptive 1790 1794-01-10T00:00:00.000Z
+adaptive 1790 1799-01-04T00:00:00.000Z
+adaptive 1790 1804-01-09T00:00:00.000Z
+adaptive 1790 1809-01-09T00:00:00.000Z
+adaptive 1790 1814-01-03T00:00:00.000Z
+adaptive 1790 direct 27 yearly samples
+
+adaptive-1790-policy.log
+adaptive 1790 1794-01-10T00:00:00.000Z
+adaptive 1790 1799-01-04T00:00:00.000Z
+adaptive 1790 1804-01-09T00:00:00.000Z
+adaptive 1790 1809-01-03T12:00:00.000Z
+adaptive 1790 1814-01-07T12:00:00.000Z
+adaptive 1790 direct 27 yearly samples
+
+adaptive-1790-rotating.log
+adaptive 1790 1794-01-05T00:00:00.000Z
+adaptive 1790 1799-01-09T00:00:00.000Z
+adaptive 1790 1804-01-04T00:00:00.000Z
+adaptive 1790 1809-01-07T00:00:00.000Z
+adaptive 1790 1814-01-01T00:00:00.000Z
+adaptive 1790 spectator 27 yearly samples
+
+adaptive-1791-rotating.log
+adaptive 1791 1794-01-05T00:00:00.000Z
+adaptive 1791 1799-01-09T00:00:00.000Z
+adaptive 1791 1804-01-04T00:00:00.000Z
+adaptive 1791 1809-01-07T00:00:00.000Z
+adaptive 1791 1814-01-01T00:00:00.000Z
+adaptive 1791 spectator 27 yearly samples
+
+historical-1790-direct.log
+historical 1790 1794-01-10T00:00:00.000Z
+historical 1790 1799-01-04T00:00:00.000Z
+historical 1790 1804-01-09T00:00:00.000Z
+historical 1790 1809-01-02T00:00:00.000Z
+historical 1790 1814-01-06T00:00:00.000Z
+historical 1790 direct 27 yearly samples
+
+historical-1790-fixed.log
+historical 1790 1794-01-05T00:00:00.000Z
+historical 1790 1799-01-09T00:00:00.000Z
+historical 1790 1804-01-04T00:00:00.000Z
+historical 1790 1809-01-07T00:00:00.000Z
+historical 1790 1814-01-01T00:00:00.000Z
+historical 1790 spectator 27 yearly samples
+
+historical-1790-rotating.log
+historical 1790 1794-01-05T00:00:00.000Z
+historical 1790 1799-01-09T00:00:00.000Z
+historical 1790 1804-01-04T00:00:00.000Z
+historical 1790 1809-01-07T00:00:00.000Z
+historical 1790 1814-01-01T00:00:00.000Z
+historical 1790 spectator 27 yearly samples
+
+historical-1791-rotating.log
+historical 1791 1794-01-05T00:00:00.000Z
+historical 1791 1799-01-09T00:00:00.000Z
+historical 1791 1804-01-04T00:00:00.000Z
+historical 1791 1809-01-07T00:00:00.000Z
+historical 1791 1814-01-01T00:00:00.000Z
+historical 1791 spectator 27 yearly samples
