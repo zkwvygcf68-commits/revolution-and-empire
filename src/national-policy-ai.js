@@ -1,3 +1,4 @@
+import { quoteCabinetPolicy } from './cabinet-policy.js';
 import { nationalPlan, strategicReserve } from './national-ai.js';
 import { nationalProgramme } from './national-programmes.js';
 import { aiControls, issueAiOrder } from './governance.js';
@@ -119,6 +120,38 @@ function planContingencies(world, id, plan, map) {
   }
 }
 
+function planCabinet(world, id, plan) {
+  if (!world.programmeRules[id] || !aiControls(world, id, 'politics')) return;
+  const nation = world.nations.states[id];
+  const crises = plan.crises;
+  const limited = plan.goal === 'survival' || crises.bankruptcy >= 35;
+  const coastal = ['gb', 'es', 'pt', 'nl'].includes(id);
+  const decisions = [
+    { axis: 'investment', choice: 'relief', score: crises.food + crises.revolution * .35, reason: '穀物不足と生活水準の低下を抑える' },
+    { axis: 'readiness', choice: 'reserve', score: limited ? crises.bankruptcy + 16 : 0, reason: '軍備と備蓄の経常費を圧縮して資金繰りを確保する' },
+    { axis: 'readiness', choice: 'prepare', score: limited ? 0 : crises.capital + crises.supply * .45, reason: '首都防衛に必要な装備と備蓄を確保する' },
+    { axis: 'services', choice: 'sea', score: coastal && !limited ? crises.blockade + 12 : 0, reason: '輸入港と船団を維持する' },
+    { axis: 'administration', choice: 'local', score: crises.revolution - crises.bankruptcy * .6, reason: '地方の不満を抑え、政府への協力を取りつける' },
+    { axis: 'investment', choice: 'works', score: !limited && nation.budget.net > 0 && crises.food < 16 &&
+      crises.revolution < 25 && plan.goal === 'industry' ? 39 : 0, reason: '歳入の余裕を教育と公共工事へ配分する' },
+  ].filter(row => row.score >= (nation.cabinetPolicies?.[row.axis]?.choice ? 55 : 35))
+    .sort((a, b) => b.score - a.score);
+  for (const { axis, choice, score, reason } of decisions) {
+    let emergency = false;
+    let estimate = quoteCabinetPolicy(world, id, axis, choice, true);
+    if (estimate.error && score >= 65 && ['reserve','relief','local'].includes(choice)) {
+      emergency = true;
+      estimate = quoteCabinetPolicy(world, id, axis, choice, true, true);
+    }
+    const operatingReserve = Math.max(1, nation.budget.spending) * (emergency ? 4 : 18);
+    if (estimate.error || nation.account.treasury < estimate.requiredCash + operatingReserve) continue;
+    const result = issueAiOrder(world, id, { type: 'cabinet-policy', axis, choice, emergency },
+      { goal: plan.goal, score: Math.round(score), cost: estimate.requiredCash, reason,
+        choices: decisions.map(row => ({ action: row.choice, score: Math.round(row.score) })) });
+    if (!result.error) return;
+  }
+}
+
 export function runNationalPolicies(world, map, elapsed) {
   for (const id of Object.keys(map.strength)) {
     const plan = nationalPlan(world, id);
@@ -126,6 +159,7 @@ export function runNationalPolicies(world, map, elapsed) {
     if (!plan || !nation.government.seat || !nation.budget || !world.nationalContexts[id]) continue;
     planContingencies(world, id, plan, map);
     if (elapsed % 28 !== 0) continue;
+    planCabinet(world, id, plan);
     const agenda = nationalProgramme(world, id);
     const sites = world.territory.filter(area => area.ownerId === id && area.controllerId === id);
     if (aiControls(world, id, 'tax') && (nation.budget.net <= 0 || plan.goal === 'survival') &&

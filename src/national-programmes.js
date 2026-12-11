@@ -240,7 +240,7 @@ export function quoteProgrammeAction(world, id, plan) {
 }
 
 export function programmeAuthority(world, actor, order) {
-  const plan = world.programmeEvents?.get(order.event)?.choices.find(row => row.id === order.choice)?.action;
+  const plan = world.historyRules?.find(row => row.id === order.event && row.country === actor)?.choices.find(row => row.id === order.choice)?.action;
   if (!plan) return null;
   const [domain, type] = programmeActions[plan.kind];
   const permission = world.governance?.permissions[domain];

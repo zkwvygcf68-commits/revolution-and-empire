@@ -1,62 +1,126 @@
 [
-  {"id":"estates","country":"fr","from":"1789-05-05","until":"1790-06-01","title":"三部会と財政危機","when":{"regimes":["royal"],"debtPerWorker":17},
+  {"id": "estates", "country": "fr", "from": "1789-05-05", "until": "1790-06-01", "title": "三部会と財政危機", "when": {"regimes": ["royal"], "debtPerWorker": 17},
     "choices":[
-      {"id":"assembly","name":"国民議会と立憲改革","text":"身分別投票を改め、憲法を起草します。","regime":"constitutional","legitimacy":12,"unrest":-5,"historical":10,"adaptive":6,"taxReform":1.13},
-      {"id":"royal-reform","name":"王権を維持し財政を再建","text":"王室費削減と徴税改革を約束します。","legitimacy":8,"unrest":-3,"historical":0,"adaptive":4,"taxReform":1.16}
+      {"id": "assembly", "name": "国民議会と立憲改革", "text": "身分別投票を改め、憲法を起草します。", "regime": "constitutional", "legitimacy": 12, "unrest": -5, "historical": 10, "adaptive": 6, "taxReform": 1.13},
+      {"id": "royal-reform", "name": "王権を維持し財政を再建", "text": "王室費削減と徴税改革を約束します。", "legitimacy": 8, "unrest": -3, "historical": 0, "adaptive": 4, "taxReform": 1.16}
     ]},
-  {"id":"war1792","country":"fr","from":"1792-04-20","until":"1795-01-01","title":"革命と対外戦争","when":{"regimes":["constitutional","republic"],"after":["estates"],"minCredit":12},
+  {"id": "war1792", "country": "fr", "from": "1792-04-20", "until": "1795-01-01", "title": "革命と対外戦争", "when": {"regimes": ["constitutional", "republic"], "after": ["estates"], "minCredit": 12},
     "choices":[
-      {"id":"declare","name":"オーストリアとの開戦","text":"国境をめぐる対立を武力で解決します。","rivals":["at","pr"],"warYears":5,"legitimacy":-6,"historical":10,"adaptive":1},
-      {"id":"negotiate","name":"国境問題を外交で扱う","text":"交渉を続け、国庫と国内の安定を優先します。","legitimacy":-4,"historical":0,"adaptive":4}
+      {"id": "declare", "name": "オーストリアとの開戦", "text": "国境をめぐる対立を武力で解決します。", "rivals": ["at", "pr"], "warYears": 5, "legitimacy": -6, "historical": 10, "adaptive": 1, "when": {"evidence": {"type": "rivalry", "opponents": ["at", "pr"], "opinion": 0}}, "requirement": "開戦には王朝間の対立、国境をめぐる警戒、または既存の交戦が必要です。", "strainedRivals": true},
+      {"id": "negotiate", "name": "国境問題を外交で扱う", "text": "交渉を続け、国庫と国内の安定を優先します。", "legitimacy": -4, "historical": 0, "adaptive": 4}
     ]},
-  {"id":"convention","country":"fr","from":"1792-09-21","until":"1796-01-01","title":"国民公会と王政の行方","when":{"regimes":["constitutional"],"instability":12},
+  {"id": "convention", "country": "fr", "from": "1792-09-21", "until": "1796-01-01", "title": "国民公会と王政の行方", "when": {"regimes": ["constitutional"], "instability": 12},
     "choices":[
-      {"id":"republic","name":"共和政を宣言","text":"国民公会に統治を委ね、王政を廃止します。","regime":"republic","legitimacy":9,"unrest":4,"historical":10,"adaptive":5},
-      {"id":"constitution","name":"立憲君主制を維持","text":"議会が大臣の任命と歳出を監督します。","legitimacy":10,"unrest":-6,"historical":0,"adaptive":3}
+      {"id": "republic", "name": "共和政を宣言", "text": "国民公会に統治を委ね、王政を廃止します。", "regime": "republic", "legitimacy": 9, "unrest": 4, "historical": 10, "adaptive": 5},
+      {"id": "constitution", "name": "立憲君主制を維持", "text": "議会が大臣の任命と歳出を監督します。", "legitimacy": 10, "unrest": -6, "historical": 0, "adaptive": 3}
     ]},
-  {"id":"terror","country":"fr","from":"1793-06-02","until":"1795-01-01","title":"共和国の非常体制","when":{"regimes":["republic"],"war":true,"instability":15},
+  {"id": "terror", "country": "fr", "from": "1793-06-02", "until": "1795-01-01", "title": "共和国の非常体制", "when": {"regimes": ["republic"], "war": true, "instability": 15},
     "choices":[
-      {"id":"terror","name":"公安委員会に非常権限を委任","text":"戦時の権限を集中し、反対勢力との対立が深まります。","regime":"terror","legitimacy":-6,"unrest":9,"historical":10,"adaptive":1},
-      {"id":"civil","name":"議会の監督を維持","text":"戒厳を広げず、議会の統制下で戦時予算を組みます。","legitimacy":5,"historical":0,"adaptive":5}
+      {"id": "terror", "name": "公安委員会に非常権限を委任", "text": "戦時の権限を集中し、反対勢力との対立が深まります。", "regime": "terror", "legitimacy": -6, "unrest": 9, "historical": 10, "adaptive": 1},
+      {"id": "civil", "name": "議会の監督を維持", "text": "戒厳を広げず、議会の統制下で戦時予算を組みます。", "legitimacy": 5, "historical": 0, "adaptive": 5}
     ]},
-  {"id":"maritime-war","country":"fr","from":"1793-02-01","until":"1797-01-01","title":"革命戦争の拡大","when":{"regimes":["republic","terror"],"war":true},
+  {"id": "maritime-war", "country": "fr", "from": "1793-02-01", "until": "1797-01-01", "title": "革命戦争の拡大", "when": {"regimes": ["republic", "terror"], "war": true},
     "choices":[
-      {"id":"coalition","name":"イギリス・スペインと開戦","text":"革命戦争が沿岸諸国に広がり、通商ルートにも影響します。","rivals":["gb","es"],"warYears":4,"legitimacy":-4,"historical":10,"adaptive":1},
-      {"id":"neutrality","name":"海峡とピレネーの中立を交渉","text":"戦線の拡大を抑えます。","legitimacy":2,"historical":0,"adaptive":5}
+      {"id": "coalition", "name": "イギリス・スペインと開戦", "text": "革命戦争が沿岸諸国に広がり、通商ルートにも影響します。", "rivals": ["gb", "es"], "warYears": 4, "legitimacy": -4, "historical": 10, "adaptive": 1},
+      {"id": "neutrality", "name": "海峡とピレネーの中立を交渉", "text": "戦線の拡大を抑えます。", "legitimacy": 2, "historical": 0, "adaptive": 5}
     ]},
-  {"id":"directory","country":"fr","from":"1795-11-02","until":"1799-01-01","title":"総裁政府と憲法の再編","when":{"regimes":["republic","terror"],"instability":12},
+  {"id": "directory", "country": "fr", "from": "1795-11-02", "until": "1799-01-01", "title": "総裁政府と憲法の再編", "when": {"regimes": ["republic", "terror"], "instability": 12},
     "choices":[
-      {"id":"directory","name":"総裁政府を設立","text":"複数の総裁に執行権を分けます。","regime":"directory","legitimacy":-10,"unrest":-5,"historical":10,"adaptive":4},
-      {"id":"representative","name":"議会共和政を維持","text":"議会の選挙を通じて権力を立て直します。","regime":"republic","legitimacy":6,"historical":0,"adaptive":5}
+      {"id": "directory", "name": "総裁政府を設立", "text": "複数の総裁に執行権を分けます。", "regime": "directory", "legitimacy": -10, "unrest": -5, "historical": 10, "adaptive": 4},
+      {"id": "representative", "name": "議会共和政を維持", "text": "議会の選挙を通じて権力を立て直します。", "regime": "republic", "legitimacy": 6, "historical": 0, "adaptive": 5}
     ]},
-  {"id":"napoleon","country":"fr","from":"1796-03-02","until":"1801-01-01","title":"ボナパルトと軍の指揮権","when":{"regimes":["constitutional","republic","terror","directory"],"after":["estates"],"effectiveGovernment":true},
+  {"id": "napoleon", "country": "fr", "from": "1796-03-02", "until": "1801-01-01", "title": "ボナパルトと軍の指揮権", "when": {"regimes": ["constitutional", "republic", "terror", "directory"], "after": ["estates"], "effectiveGovernment": true},
     "choices":[
-      {"id":"commission","name":"ボナパルトを野戦軍に登用","text":"軍の指揮権を与えます。与えられた権限と会戦の軍功は政治にも影響します。","commission":true,"historical":10,"adaptive":5},
-      {"id":"staff","name":"軍事顧問として迎える","text":"ボナパルトを顧問とし、士官教育研究を進めながら野戦の指揮権を他の将軍に残します。","study":{"staff-college":24},"historical":0,"adaptive":3}
+      {"id": "commission", "name": "ボナパルトを野戦軍に登用", "text": "軍の指揮権を与えます。与えられた権限と会戦の軍功は政治にも影響します。", "commission": true, "historical": 10, "adaptive": 5},
+      {"id": "staff", "name": "軍事顧問として迎える", "text": "ボナパルトを顧問とし、士官教育研究を進めながら野戦の指揮権を他の将軍に残します。", "study": {"staff-college": 24}, "historical": 0, "adaptive": 3}
     ]},
-  {"id":"brumaire","country":"fr","from":"1799-11-09","until":"1804-01-01","title":"ブリュメールと総裁政府の危機","preferMandate":"1801-11-09","when":{"regimes":["directory"],"instability":18,"effectiveGovernment":true},
+  {"id": "brumaire", "country": "fr", "from": "1799-11-09", "until": "1804-01-01", "title": "ブリュメールと総裁政府の危機", "preferMandate": "1801-11-09", "when": {"regimes": ["directory"], "instability": 18, "effectiveGovernment": true},
     "choices":[
-      {"id":"consulate","name":"統領政府を成立させる","text":"ボナパルトの支持を背景に執行権を統領に集中します。","regime":"consulate","mandate":"consulate","legitimacy":14,"historical":10,"adaptive":4},
-      {"id":"directory","name":"総裁政府を維持する","text":"内閣の再編と議会との妥協で対処します。","legitimacy":7,"unrest":-4,"historical":0,"adaptive":5}
+      {"id": "consulate", "name": "統領政府を成立させる", "text": "ボナパルトの支持を背景に執行権を統領に集中します。", "regime": "consulate", "mandate": "consulate", "legitimacy": 14, "historical": 10, "adaptive": 4},
+      {"id": "directory", "name": "総裁政府を維持する", "text": "内閣の再編と議会との妥協で対処します。", "legitimacy": 7, "unrest": -4, "historical": 0, "adaptive": 5},
+      {"id": "civilian", "name": "シエイエスを首班に議会政府を再建", "text": "軍事政変を見送り、議員と閣僚の支持を得た文民内閣を発足させます。", "historical": 3, "adaptive": 7, "executive": "sieyes", "legitimacy": 6, "unrest": -3}
     ]},
-  {"id":"empire","country":"fr","from":"1804-05-18","until":"1809-01-01","title":"統領政府と帝位","preferMandate":"1806-05-18","when":{"regimes":["consulate"],"minLegitimacy":42,"effectiveGovernment":true},
+  {"id": "empire", "country": "fr", "from": "1804-05-18", "until": "1809-01-01", "title": "統領政府と帝位", "preferMandate": "1806-05-18", "when": {"regimes": ["consulate"], "minLegitimacy": 42, "effectiveGovernment": true},
     "choices":[
-      {"id":"empire","name":"フランス帝政を樹立","text":"統領の執行権を世襲の帝位に改めます。","regime":"empire","mandate":"empire","legitimacy":4,"unrest":5,"historical":10,"adaptive":3},
-      {"id":"consular","name":"統領共和政を維持","text":"統領を終身の皇帝とする提案を退けます。","legitimacy":4,"historical":0,"adaptive":6}
+      {"id": "empire", "name": "フランス帝政を樹立", "text": "統領の執行権を世襲の帝位に改めます。", "regime": "empire", "mandate": "empire", "legitimacy": 4, "unrest": 5, "historical": 10, "adaptive": 3},
+      {"id": "consular", "name": "統領共和政を維持", "text": "統領を終身の皇帝とする提案を退けます。", "legitimacy": 4, "historical": 0, "adaptive": 6}
     ]},
-  {"id":"renewed-war","country":"fr","from":"1805-04-11","until":"1809-01-01","title":"帝政と列強の対立","when":{"regimes":["empire","consulate"],"minCredit":10},
+  {"id": "renewed-war", "country": "fr", "from": "1805-04-11", "until": "1809-01-01", "title": "帝政と列強の対立", "when": {"regimes": ["empire", "consulate"], "minCredit": 10},
     "choices":[
-      {"id":"war","name":"大陸の対立は開戦へ","text":"新たな対仏連合との戦争が始まります。","rivals":["at","gb","ru"],"warYears":5,"historical":10,"adaptive":1},
-      {"id":"balance","name":"勢力均衡を交渉","text":"新たな戦争を避け、周辺国と交渉します。","legitimacy":4,"historical":0,"adaptive":5}
+      {"id": "war", "name": "大陸の対立は開戦へ", "text": "新たな対仏連合との戦争が始まります。", "rivals": ["at", "gb", "ru"], "warYears": 5, "historical": 10, "adaptive": 1, "when": {"evidence": {"type": "rivalry", "opponents": ["at", "gb", "ru"], "opinion": 0}}, "requirement": "開戦には王朝間の対立、国境をめぐる警戒、または既存の交戦が必要です。", "strainedRivals": true},
+      {"id": "balance", "name": "勢力均衡を交渉", "text": "新たな戦争を避け、周辺国と交渉します。", "legitimacy": 4, "historical": 0, "adaptive": 5}
     ]},
-  {"id":"radical","country":"fr","from":"1793-09-01","until":"1815-07-01","title":"労働者・農民の急進派（架空）","when":{"regimes":["republic","terror","directory"],"civilWar":true,"instability":50},
+  {"id": "radical", "country": "fr", "from": "1793-09-01", "until": "1815-07-01", "title": "労働者・農民の急進派（架空）", "when": {"regimes": ["republic", "terror", "directory"], "civilWar": true, "instability": 50},
     "choices":[
-      {"id":"socialist","name":"急進的な社会共和政へ進む","text":"土地・食料をめぐる大衆運動と結び付いて執行権を再編します。","regime":"socialist","unrest":-12,"legitimacy":8,"historical":-8,"adaptive":-2},
-      {"id":"coalition","name":"現行政体で社会政策を譲歩","text":"内戦の収束を優先し、地域の要求を一部受け入れます。","unrest":-9,"legitimacy":4,"historical":5,"adaptive":5}
+      {"id": "socialist", "name": "急進的な社会共和政へ進む", "text": "土地・食料をめぐる大衆運動と結び付いて執行権を再編します。", "regime": "socialist", "unrest": -12, "legitimacy": 8, "historical": -8, "adaptive": -2},
+      {"id": "coalition", "name": "現行政体で社会政策を譲歩", "text": "内戦の収束を優先し、地域の要求を一部受け入れます。", "unrest": -9, "legitimacy": 4, "historical": 5, "adaptive": 5}
     ]},
-  {"id":"restoration","country":"fr","from":"1813-01-01","until":"1815-12-31","title":"帝政の退陣と王政復古","when":{"regimes":["empire","consulate"],"restorationCrisis":true},
+  {"id": "restoration", "country": "fr", "from": "1813-01-01", "until": "1815-12-31", "title": "帝政の退陣と王政復古", "when": {"regimes": ["empire", "consulate"], "restorationCrisis": true},
     "choices":[
-      {"id":"restored","name":"立憲王政を復古","text":"執行権を王に戻し、憲章で議会の権限を保証します。","regime":"constitutional","legitimacy":14,"historical":10,"adaptive":4},
-      {"id":"republic","name":"共和国として再建","text":"新たな選挙で政府の正統性を立て直します。","regime":"republic","legitimacy":8,"historical":0,"adaptive":5}
+      {"id": "restored", "name": "立憲王政を復古", "text": "執行権を王に戻し、憲章で議会の権限を保証します。", "regime": "constitutional", "legitimacy": 14, "historical": 10, "adaptive": 4},
+      {"id": "republic", "name": "共和国として再建", "text": "新たな選挙で政府の正統性を立て直します。", "regime": "republic", "legitimacy": 8, "historical": 0, "adaptive": 5}
+    ]},
+  {"id": "varennes", "country": "fr", "from": "1791-06-01", "until": "1792-09-21", "title": "ヴァレンヌの王室危機", "text": "立憲政権と王室の対立が深まり、国外逃亡の危険が高まっています。", "when": {"regimes": ["constitutional"], "afterChoice": {"estates": ["assembly"]}, "effectiveGovernment": true, "instability": 12, "evidence": {"type": "court", "person": "louis-xvi"}}, "window": 45,
+    "choices":[
+      {"id": "supervise", "name": "王室の行動を議会が監督", "text": "議会は王室を監督します。王党派との対立が深まります。", "historical": 8, "adaptive": 3, "legitimacy": -3, "unrest": 5, "influenceChange": {"louis-xvi": -12}, "opinion": {"at": -7}},
+      {"id": "reconcile", "name": "王室と憲法の合意を結ぶ", "text": "歳出と任命権の取り決めに費用を割き、王の協力を得ます。", "historical": 2, "adaptive": 8, "legitimacy": 6, "unrest": -4, "cost": 2400, "influenceChange": {"louis-xvi": 4}}
+    ]},
+  {"id": "thermidor", "country": "fr", "from": "1794-07-01", "until": "1795-11-02", "title": "テルミドールの反動", "text": "公安委員会の非常体制に対し、議会と政府内で権力の見直しが求められています。", "when": {"regimes": ["terror"], "afterChoice": {"terror": ["terror"]}, "effectiveGovernment": true, "any": [{"instability": 20}, {"maxLegitimacy": 54}]}, "window": 45,
+    "choices":[
+      {"id": "withdraw", "name": "非常権限を解除して議会へ戻す", "text": "非常体制を解除し、共和政の執行部を再編します。", "historical": 8, "adaptive": 7, "regime": "republic", "legitimacy": 4, "unrest": -6, "influenceChange": {"robespierre": -18}},
+      {"id": "retain", "name": "公安委員会を存続させる", "text": "非常体制を維持し、蓄積した対立を引き受けます。", "historical": 2, "adaptive": 3, "legitimacy": -4, "unrest": 4}
+    ]},
+  {"id": "italian-campaign", "country": "fr", "from": "1796-01-01", "until": "1814-01-01", "title": "北イタリアの遠征軍", "text": "対オーストリア戦でフランス軍が北イタリアに陣地を確保しました。", "when": {"evidence": {"type": "occupation", "opponent": "at", "provinces": ["milan", "mantua"], "troops": 1800}}, "chronicle": true,
+    "choices":[
+      {"id": "recorded", "name": "年表に記録", "text": "対オーストリア戦でフランス軍が北イタリアに陣地を確保しました。", "historical": 0, "adaptive": 0}
+    ]},
+  {"id": "egyptian-campaign", "country": "fr", "from": "1798-01-01", "until": "1810-01-01", "title": "ナイル遠征", "text": "フランスの遠征軍がナイル流域に橋頭堡を確保しました。", "when": {"evidence": {"type": "occupation", "opponent": "ot", "provinces": ["alexandria", "cairo"], "troops": 1500}}, "chronicle": true,
+    "choices":[
+      {"id": "recorded", "name": "年表に記録", "text": "フランスの遠征軍がナイル流域に橋頭堡を確保しました。", "historical": 0, "adaptive": 0}
+    ]},
+  {"id": "amiens", "country": "fr", "from": "1800-01-01", "until": "1810-01-01", "title": "英仏講和と海峡通商", "text": "長期の英仏戦争が終わりました。政府は通商の再開を検討できます。", "when": {"effectiveGovernment": true, "evidence": {"type": "treaty", "opponent": "gb", "days": 180}}, "window": 45,
+    "choices":[
+      {"id": "trade", "name": "英国に通商協定を提案", "text": "友好度と利用できる航路があれば、正式な通商協定を結びます。", "historical": 7, "adaptive": 8, "action": {"kind": "market", "partners": ["gb"]}},
+      {"id": "armistice", "name": "停戦を守り通商交渉を保留", "text": "講和は効力を保ちます。通商協定は後日、外交で交渉できます。", "historical": 3, "adaptive": 4}
+    ]},
+  {"id": "polish-partition", "country": "pl", "from": "1791-01-01", "until": "1816-01-01", "title": "ポーランド領の分割", "text": "複数の近隣国が旧ポーランド領の主権を実際に取得しました。", "when": {"evidence": {"type": "partition", "recipients": ["ru", "pr", "at"], "count": 2}}, "chronicle": true,
+    "choices":[
+      {"id": "recorded", "name": "年表に記録", "text": "複数の近隣国が旧ポーランド領の主権を実際に取得しました。", "historical": 0, "adaptive": 0}
+    ]},
+  {"id": "imperial-dissolution", "country": "hre", "from": "1803-01-01", "until": "1816-01-01", "title": "帝国の統治消滅", "text": "神聖ローマ帝国の政府と主権領が失われ、帝国の統治が終わりました。", "when": {"evidence": {"type": "reorganization", "origin": "hre", "dissolved": true}}, "chronicle": true,
+    "choices":[
+      {"id": "recorded", "name": "年表に記録", "text": "神聖ローマ帝国の政府と主権領が失われ、帝国の統治が終わりました。", "historical": 0, "adaptive": 0}
+    ]},
+  {"id": "rhine-confederation", "country": "fr", "from": "1803-01-01", "until": "1816-01-01", "title": "ライン諸邦の再編", "text": "旧帝国領でフランスの保護を受ける新政府が成立しました。", "when": {"evidence": {"type": "reorganization", "origin": "hre"}}, "chronicle": true,
+    "choices":[
+      {"id": "recorded", "name": "年表に記録", "text": "旧帝国領でフランスの保護を受ける新政府が成立しました。", "historical": 0, "adaptive": 0}
+    ]},
+  {"id": "coalition-campaign", "country": "fr", "from": "1792-01-01", "until": "1816-01-01", "title": "対仏連合の共同参戦", "text": "三か国以上が一つの戦争でフランスと対峙しました。", "when": {"evidence": {"type": "war-coalition", "count": 3}}, "chronicle": true,
+    "choices":[
+      {"id": "recorded", "name": "年表に記録", "text": "三か国以上が一つの戦争でフランスと対峙しました。", "historical": 0, "adaptive": 0}
+    ]},
+  {"id": "peninsular-campaign", "country": "es", "from": "1807-01-01", "until": "1816-01-01", "title": "半島戦争と国内統治", "text": "フランス軍がスペイン本土に陣地を確保しました。", "when": {"evidence": {"type": "occupation", "country": "fr", "opponent": "es", "provinces": ["madrid", "burgos", "zaragoza", "barcelona"], "troops": 2000}}, "chronicle": true,
+    "choices":[
+      {"id": "recorded", "name": "年表に記録", "text": "フランス軍がスペイン本土に陣地を確保しました。", "historical": 0, "adaptive": 0}
+    ]},
+  {"id": "russian-campaign", "country": "ru", "from": "1808-01-01", "until": "1816-01-01", "title": "ロシア遠征", "text": "対ロシア戦でフランス軍がロシアの都市を占領しました。", "when": {"evidence": {"type": "occupation", "country": "fr", "opponent": "ru", "provinces": ["vilnius", "smolensk", "moscow"], "troops": 3000}}, "chronicle": true,
+    "choices":[
+      {"id": "recorded", "name": "年表に記録", "text": "対ロシア戦でフランス軍がロシアの都市を占領しました。", "historical": 0, "adaptive": 0}
+    ]},
+  {"id": "leipzig-campaign", "country": "fr", "from": "1806-01-01", "until": "1816-01-01", "title": "ライプツィヒの戦役", "text": "ライプツィヒでフランス軍が参加した会戦が終結しました。", "when": {"evidence": {"type": "battle", "province": "leipzig"}}, "chronicle": true,
+    "choices":[
+      {"id": "recorded", "name": "年表に記録", "text": "ライプツィヒでフランス軍が参加した会戦が終結しました。", "historical": 0, "adaptive": 0}
+    ]},
+  {"id": "vienna-congress", "country": "at", "from": "1812-01-01", "until": "1816-01-01", "title": "ウィーン型の戦後会議", "text": "オーストリアを含む四か国以上が、戦後秩序を定める条項に署名しました。", "when": {"evidence": {"type": "congress", "count": 4}}, "chronicle": true,
+    "choices":[
+      {"id": "recorded", "name": "年表に記録", "text": "オーストリアを含む四か国以上が、戦後秩序を定める条項に署名しました。", "historical": 0, "adaptive": 0}
+    ]},
+  {"id": "haitian-revolution", "country": "fr", "from": "1791-01-01", "until": "1816-01-01", "title": "サン＝ドマングの独立", "text": "サン＝ドマングの支配が終わり、現地政府が独立しました。", "when": {"evidence": {"type": "secession", "colonies": ["saint-domingue"]}}, "chronicle": true,
+    "choices":[
+      {"id": "recorded", "name": "年表に記録", "text": "サン＝ドマングの支配が終わり、現地政府が独立しました。", "historical": 0, "adaptive": 0}
+    ]},
+  {"id": "spanish-american-independence", "country": "es", "from": "1795-01-01", "until": "1816-01-01", "title": "スペイン領アメリカの独立", "text": "スペイン領アメリカの一部で独立政府が成立しました。", "when": {"evidence": {"type": "secession", "colonies": ["new-spain", "rio-plata", "peru"]}}, "chronicle": true,
+    "choices":[
+      {"id": "recorded", "name": "年表に記録", "text": "スペイン領アメリカの一部で独立政府が成立しました。", "historical": 0, "adaptive": 0}
     ]}
 ]

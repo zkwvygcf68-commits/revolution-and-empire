@@ -46,8 +46,10 @@ export function seedPublicFinance(world, country, nation) {
   if (nation.budgetPolicy === 'retrenchment') Object.assign(nation.fiscal.budgets, { court: 75, works: 50 });
 }
 
+import { cabinetBudgetRate } from './cabinet-policy.js';
+
 export function fiscalPercent(nation, category) {
-  return (nation?.fiscal?.budgets[category] ?? 100) / 100;
+  return cabinetBudgetRate(nation, category) / 100;
 }
 
 export function fiscalReadiness(nation, category) {
@@ -282,7 +284,7 @@ export function fiscalOrderQuote(world, actor, order) {
       { ...fiscal.budgets, ...(packageRates ? order.rates : { [order.category]: order.rate }) };
     const lastDay = budget?.appropriations ?? {};
     const spendingChange = Object.keys(lastDay).filter(key => key !== 'interest').reduce((delta, key) =>
-      delta + lastDay[key] * ((rates[key] ?? 100) / (fiscal.budgets[key] ?? 100) - 1), 0);
+      delta + lastDay[key] * (cabinetBudgetRate(nation, key, rates) / cabinetBudgetRate(nation, key) - 1), 0);
     return { cashCost: 0, rates, spendingChange: Math.round(spendingChange) };
   }
   if (order.type === 'fiscal-equity') {
@@ -492,7 +494,7 @@ export function publicFinanceView(world, country, budget = world.nations.states[
   const output = budget?.output ?? 0;
   const annual = Math.max(0, (budget?.tax ?? 0) + (budget?.buildingRevenue ?? 0)) * 365;
   const result = { stage: fiscal.stage, since: fiscal.since, debt: nation.debt, arrears: fiscalSum(fiscal.arrears), currency: nation.currency,
-    arrearsByCategory: fiscal.arrears, budgets: fiscal.budgets, notes: fiscal.notes, defaults: nation.defaults,
+    arrearsByCategory: fiscal.arrears, budgets: fiscal.budgets, effectiveBudgets: Object.fromEntries(fiscalHeadings.map(key => [key, Math.round(cabinetBudgetRate(nation, key))])), notes: fiscal.notes, defaults: nation.defaults,
     restructurings: fiscal.restructurings, trade: (budget?.exports ?? 0) - (budget?.imports ?? 0),
     credit: nation.credit, gdp: output, outputPerPerson: residents ? output * 365 / residents : 0,
     revenue: income, annualCoreRevenue: annual, spending: budget?.spending ?? 0,

@@ -408,6 +408,30 @@ function personalCandidates(world, country, office) {
     }).sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
 }
 
+export function quoteHistoricalExecutive(world, country, id) {
+  const court = world.people.courts[country];
+  const person = world.people.persons[id];
+  const nation = world.nations.states[country];
+  if (!person || hasCrown(world, country) || !world.politics.regime.legislature ||
+      !personalCandidates(world, country, 'premier').some(row => row.id === id)) return { error: '首班の資格がありません。' };
+  const allies = [...new Set(Object.values(court.offices))].filter(other => other !== id &&
+    peopleCanServe(world, other, country) && (person.ties[other] ?? 50) >= 57);
+  const seats = Object.entries(world.politics.seats).reduce((sum, [faction, count]) =>
+    sum + count * ({ constitutional: .85, rural: .65, popular: .45, aristocrats: .30 }[faction] ?? .5), 0);
+  const support = Math.round(seats + (person.influence - 40) * .32 + Math.min(3, allies.length) * 4 + (nation.government.legitimacy - 50) * .15);
+  return person.influence >= 40 && support >= 60 ? { person: id, allies, support, influence: person.influence } :
+    { error: '政治的影響力と議会の支持が不足しています。', support };
+}
+
+export function appointHistoricalExecutive(world, country, id) {
+  const evidence = quoteHistoricalExecutive(world, country, id);
+  if (evidence.error) return evidence;
+  const court = world.people.courts[country];
+  if (court.offices.premier !== id) commandPersonalOrder(world, country, { action: 'appoint', office: 'premier', person: id });
+  installHead(world, country, id, true, '議会の支持を受けて国家元首に選出されました。');
+  return evidence;
+}
+
 function personalMarriageCandidates(world, country) {
   return Object.values(world.peopleRules.people).filter(definition => definition.country === country &&
     definition.house && !world.people.persons[definition.id].spouse && peopleCanServe(world, definition.id, country) &&

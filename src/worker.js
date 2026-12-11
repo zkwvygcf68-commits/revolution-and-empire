@@ -6,7 +6,7 @@ import { personalOrderType, configureGovernance, governanceCommandDomain, aiCont
 import { enableNationalContexts, switchWorldActor, forNationalContexts } from './national-contexts.js';
 import { worldObservation } from './observation.js';
 import { orderIntelligence, recordWorldCensus, worldStatistics, worldChronicle } from './world-review.js';
-import { cabinetPolicyView, enactCabinetPolicy } from './cabinet-policy.js';
+import { advanceCabinetPolicies, cabinetPolicyView, enactCabinetPolicy } from './cabinet-policy.js';
 import { updatePopulationPolitics } from './population.js';
 import { configureQuality, notifyCampaign, qualityView, recordQualityStatistics } from './quality.js';
 import { advanceDevelopment } from './development.js';
@@ -107,6 +107,7 @@ function scheduleTick() {
       if (daily) {
         updateGovernments(world);
         advancePeople(world);
+        advanceCabinetPolicies(world);
       }
       if (daily && world.governance?.shared) forNationalContexts(world, id => {
         if (!world.nations.states[id].government.capital) return;
@@ -262,7 +263,7 @@ self.onmessage = ({ data: command }) => {
     case 'cabinet-policy': {
       if (!world.governance || world.governance.mode === 'spectator') return;
       const actor = world.governance.actor;
-      const result = command.type === 'cabinet-policy' ? enactCabinetPolicy(world, actor, command.axis, command.choice) : null;
+      const result = command.type === 'cabinet-policy' ? enactCabinetPolicy(world, actor, command.axis, command.choice, false, command.emergency === true) : null;
       if (result?.title) recordTurningPoint(world, result.title);
       self.postMessage({ type: 'cabinet-policies', requestId: command.requestId, result, policies: cabinetPolicyView(world, actor),
         ...(result?.title ? { economy: economyView(world), politics: politicsView(world), campaign: campaignView(world) } : {}) });

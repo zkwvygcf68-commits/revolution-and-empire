@@ -249,6 +249,7 @@ export function mountWorldPanel(initial, send, navigate) {
     }));
   }
 
+  let cabinetRefreshDay;
   function showPane(next) {
     pane = next;
     for (const button of dialog.querySelectorAll('[data-world-pane]')) button.setAttribute('aria-pressed', String(button.dataset.worldPane === pane));
@@ -314,6 +315,13 @@ export function mountWorldPanel(initial, send, navigate) {
   render();
   return { update(data) {
     dashboard.update(data);
+    if (data.type === 'tick' && pane === 'policies' && dialog.open) {
+      const day = Math.floor(data.time.timestamp / 86400000);
+      if (day !== cabinetRefreshDay) {
+        cabinetRefreshDay = day;
+        dashboard.requestPolicies();
+      }
+    }
     if (data.type === 'governance-takeover') void handoff(data);
     if (data.type === 'governance-denied') {
       feedback.textContent = data.result.error;

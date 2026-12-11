@@ -203,7 +203,7 @@ test('national figures have availability windows and save v11 upgrades without c
   const migrated = await open('gb', old);
   assert.ok(migrated.ready.restored, migrated.ready.restoreError);
   const saved = migrated.snapshot();
-  assert.equal(saved.version, 27);
+  assert.equal(saved.version, 28);
   assert.deepEqual(saved.economy.account, old.economy.account);
   assert.deepEqual(saved.territory, old.territory);
   assert.deepEqual(saved.population, old.population);

@@ -79,7 +79,7 @@ test('phone landscape keeps the country and suspended date after save, reload, a
     await button('書き出す').click();
     const data = JSON.parse(await readFile(await (await download).path(), 'utf8'));
     assert.equal(data.scenarioId, 'grand-gb');
-    assert.equal(data.version, 27);
+    assert.equal(data.version, 28);
     assert.equal(data.time.paused, true);
     assert.deepEqual(errors, []);
   } finally {
@@ -904,8 +904,8 @@ test('portrait campaign compares world records, filters the chronicle and enacts
     await button('政策を選ぶ').tap();
     await page.locator('#cabinet-axis').selectOption('investment');
     await button('救済を優先').tap();
-    await page.waitForFunction(() => document.querySelector('#cabinet-feedback').textContent.includes('施行しました'));
-    assert.match(await page.locator('#cabinet-choices').textContent(), /救済を優先（採択済み）/);
+    await page.waitForFunction(() => document.querySelector('#cabinet-feedback').textContent.includes('移行を開始しました'));
+    assert.match(await page.locator('#cabinet-choices').textContent(), /救済を優先（採択済み）.*導入中 0 \/ 30日/s);
     assert.ok(await page.locator('#world-dialog').evaluate(node => node.getBoundingClientRect().right <= 390));
     assert.deepEqual(errors, []);
   } finally {

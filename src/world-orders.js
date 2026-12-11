@@ -1,3 +1,4 @@
+import { enactCabinetPolicy, quoteCabinetPolicy } from './cabinet-policy.js';
 import { commandPersonalOrder, quotePersonalOrder } from './people.js';
 import { commandOperation, quoteOperation } from './operations.js';
 import { commandStatehood, quoteStatehood } from './statehood.js';
@@ -38,6 +39,7 @@ export function executeWorldOrder(world, actor, order) {
   const state = world.nations?.states[actor];
   if (!state || (world.governance?.shared ? world.military.rebelOwners?.has(actor) : actor === world.military.internalEnemyId) || world.time.ended) return { error: '国家はこの命令を実行できません。' };
   switch (order.type) {
+    case 'cabinet-policy': return enactCabinetPolicy(world, actor, order.axis, order.choice, true, order.emergency);
     case 'personal-order':
     case 'dynastic-order':
     case 'promotion-order':
@@ -181,6 +183,10 @@ export function executeWorldOrder(world, actor, order) {
 export function quoteWorldOrder(world, actor, order) {
   return withNationalContext(world, actor, () => {
     switch (order.type) {
+      case 'cabinet-policy': {
+        const quote = quoteCabinetPolicy(world, actor, order.axis, order.choice, true, order.emergency);
+        return quote.error ? Infinity : quote.requiredCash;
+      }
       case 'personal-order':
       case 'dynastic-order':
       case 'promotion-order':

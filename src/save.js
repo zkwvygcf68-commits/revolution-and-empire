@@ -9,7 +9,7 @@ import { restorePublicFinance } from './finance.js';
 import { restoreGovernance } from './governance.js';
 import { restoreQuality } from './quality.js';
 import { restoreWorldCensus, validateIntelligence } from './world-review.js';
-import { cabinetPoliciesValid } from './cabinet-policy.js';
+import { cabinetPoliciesValid, migrateCabinetPolicies } from './cabinet-policy.js';
 import { migrateDevelopment, restoreDevelopment } from './development.js';
 import { initializeLandArmy, landDay } from './landforces.js';
 import { initializeIndustryAssets, restoreOpeningIndustry } from './industry.js';
@@ -23,7 +23,7 @@ import { migrateFleets, verifyNavalSave } from './naval.js';
 import { restoreColonies } from './colonies.js';
 import { operationKinds } from './operations.js';
 
-const SAVE_VERSION = 27;
+const SAVE_VERSION = 28;
 const militaryFields = ['depots', 'militaryHours', 'nextBattleId'];
 const economyFields = ['account', 'rates', 'treatyTax', 'lastSettledDay', 'distribution', 'revision'];
 const societyFields = ['day', 'laws', 'events', 'revision', 'civilWar', 'nextRebel'];
@@ -356,6 +356,7 @@ function restoreNationalState(world, save) {
       !world.military.provinces.has(province) || !Number.isSafeInteger(until))) throw invalidSave();
     restorePublicFinance(world, id, saved, save.version);
     if (!cabinetPoliciesValid(saved.cabinetPolicies, world.time.timestamp) || !economicAccountsValid(saved, world.time.timestamp)) throw invalidSave();
+    if (save.version < 28) migrateCabinetPolicies(saved);
     states[id] = saved;
   }
   states[player].account = world.economy.account;
@@ -422,7 +423,10 @@ function restoreRelations(world, save) {
     if (!Array.isArray(restored.settlements) || restored.settlements.some(row => !row || !Array.isArray(row.clauses) ||
       !Number.isSafeInteger(row.endedAt) || row.endedAt > stamp ||
       !Number.isSafeInteger(row.since) || row.since > row.endedAt ||
-      !world.nations.profiles[row.attacker] || !world.nations.profiles[row.defender])) throw invalidSave();
+      !world.nations.profiles[row.attacker] || !world.nations.profiles[row.defender] ||
+      row.signatories !== undefined && (!Array.isArray(row.signatories) || new Set(row.signatories).size !== row.signatories.length ||
+        !row.signatories.includes(row.attacker) || !row.signatories.includes(row.defender) ||
+        row.signatories.some(id => !world.nations.profiles[id])))) throw invalidSave();
     const ai = restored.nationalAi;
     if (ai && (['plans', 'borders', 'tension', 'decisions', 'rejected'].some(field =>
       !ai[field] || Array.isArray(ai[field]) || typeof ai[field] !== 'object') ||

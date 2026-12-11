@@ -162,7 +162,7 @@ test('v26から復帰し、新しい中期戦略と既存の年次台帳を保�
     assert.equal(old.version, 26);
     const next = await open('fr', { save: old });
     assert.equal(next.ready.restored, true);
-    assert.equal(next.snapshot().version, 27);
+    assert.equal(next.snapshot().version, 28);
     assert.deepEqual(next.snapshot().nationals.fr.annualEconomy, old.nationals.fr.annualEconomy);
     advance(next);
     const save = next.snapshot();

@@ -87,7 +87,7 @@ export function mountFiscalPanel(initial, send) {
     ]);
     fiscalEntries(fiscalNode('fiscal-spending'), Object.entries(fiscalLabels).map(([key, label]) => {
       const entry = fiscal.settled[key];
-      const target = fiscal.budgets[key] ?? 100;
+      const target = fiscal.effectiveBudgets?.[key] ?? fiscal.budgets[key] ?? 100;
       const amount = entry ? format(entry.paid) + ' / ' + format(entry.due) : '—';
       const late = fiscal.arrearsByCategory[key];
       return [label, amount + (key !== 'interest' ? ' ・ ' + target + '%' : '') + (late ? '　未払い ' + format(late) : '')];

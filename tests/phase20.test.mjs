@@ -6,7 +6,11 @@ const artifact = await loadArtifact();
 const day = 24 * HOUR_MS;
 const open = (control = 'direct', save, mode = 'grand-fr') => openWorker(artifact, { mode, control, save, seed: 1790, atlas: 'expanded' });
 const stats = (worker, args = {}) => worker.command({ type: 'world-statistics', ...args }, 'world-statistics').view;
-const policy = (worker, axis, choice) => worker.command({ type: 'cabinet-policy', axis, choice }, 'cabinet-policies').result;
+const policy = (worker, axis, choice) => {
+  const result = worker.command({ type: 'cabinet-policy', axis, choice }, 'cabinet-policies').result;
+  if (result.title) worker.inspect(`for(let day=0;day<${result.duration};day++) advanceCabinetPolicies(world)`);
+  return result;
+};
 const timeline = (worker, args = {}) => worker.command({ type: 'world-chronicle', ...args }, 'world-chronicle').view;
 const tick = worker => {
   worker.command({ type: 'set-speed', speed: 240 });
@@ -83,7 +87,7 @@ test('政策の選択は実際の予算・徴税・階級別不満を変え、�
   const before = worker.snapshot();
   const relief = policy(worker, 'investment', 'relief');
   assert.equal(relief.rates.relief, 125);
-  assert.equal(worker.snapshot().nationals.fr.fiscal.budgets.works, 75);
+  assert.equal(worker.inspect("cabinetBudgetRate(world.nations.states.fr,'works')"), 75);
   assert.ok(policy(worker, 'investment', 'works').error);
   assert.ok(policy(worker, 'administration', 'local').cost > 0);
   assert.ok(worker.snapshot().nationals.fr.account.treasury < before.nationals.fr.account.treasury);
@@ -101,6 +105,7 @@ test('政策の選択は実際の予算・徴税・階級別不満を変え、�
 
 test('輸入保護政策は現実の決済数量を減らし、穀物と国際会計は維持する', async () => {
   const worker = await open('direct', undefined, 'grand-gb');
+  worker.inspect("for (const region of world.society.regions.values()) for (const pop of region.pops) pop.anger = 0");
   assert.ok(policy(worker, 'commerce', 'protect').title);
   const result = worker.inspect(`(() => {
     const from = nationalAccount(world,'ie'), to = nationalAccount(world,'gb');
@@ -121,6 +126,7 @@ test('輸入保護政策は現実の決済数量を減らし、穀物と国際�
 
 test('拡張政策は領土の実際の統合を早め、外交上の摩擦を伴う', async () => {
   const worker = await open('direct');
+  worker.inspect("for (const region of world.society.regions.values()) for (const pop of region.pops) pop.anger = 0");
   assert.ok(policy(worker, 'diplomacy', 'expand').title);
   const result = worker.inspect(`(() => {
     const province = world.military.territory.get('brussels');
@@ -183,7 +189,7 @@ test('v24の実際の公開セーブを現在時点から観測し、途中ま�
   const migrated = await open('direct', old);
   assert.ok(migrated.ready.restored);
   const record = migrated.snapshot();
-  assert.equal(record.version, 27);
+  assert.equal(record.version, 28);
   assert.equal(record.atlasEdition, 'expanded');
   assert.deepEqual(record.territory, old.territory);
   assert.deepEqual(record.economy.account, old.economy.account);

@@ -40,6 +40,11 @@ function census(snapshot) {
     .filter(([, row]) => row.government.status !== 'inactive').map(([id, row]) => {
       const holdings = snapshot.territory.filter(area => area.ownerId === id);
       const soldiers = snapshot.military.troops.filter(([, army]) => army.countryId === id).reduce((sum, [, army]) => sum + army.soldiers, 0);
+      for (const policy of Object.values(row.cabinetPolicies ?? {})) {
+        if (policy.duration === undefined) continue;
+        assert.ok(Number.isSafeInteger(policy.progress) && policy.progress >= 0 && policy.progress <= policy.duration);
+        assert.ok(policy.at <= snapshot.time.timestamp, id + ' cabinet dates');
+      }
       if (row.annualEconomy) assert.ok(economicAccountsValid(row, snapshot.time.timestamp), id + ' annual accounts');
       for (const value of Object.values(row.account)) assert.ok(Number.isFinite(value) && value >= 0, id + ' stocks');
       assert.ok(row.account.civilianWorkers <= row.account.civilianPopulation, id + ' workforce');
@@ -71,6 +76,7 @@ function census(snapshot) {
         fiscal: row.fiscal ? { stage: row.fiscal.stage, arrears: Object.values(row.fiscal.arrears).reduce((sum, balance) => sum + balance, 0), restructurings: row.fiscal.restructurings,
           paper: row.fiscal.notes, rate: row.budget?.interestRate, life: row.budget?.life, currency: row.currency, revenues: row.budget?.revenues,
           efficiency: row.budget?.collection } : undefined,
+        ...(row.cabinetPolicies ? { cabinetPolicies: row.cabinetPolicies } : {}),
         civilOutcome: row.civilOutcome, annualEconomy: row.annualEconomy?.[accountingYear],
         research: institute.completed, technology: adoption ? {
           spent: institute.spent, rolloutSpent: institute.rolloutSpent, sources: institute.sources, active: institute.active,
@@ -250,7 +256,7 @@ if (assessment) {
 }
 batches.sort((a, b) => a - b);
 const pick = rows => rows?.filter(row => ['war', 'peace', 'congress', 'historical-choice', 'revolution', 'colonial-independence', 'civil-war-start', 'bankruptcy', 'national-strategy', 'grain-aid', 'colonial-policy', 'debt-accord', 'fiscal-recovery', 'field-operation',
-  'state-founded', 'state-dissolved', 'state-restored', 'capital-changed', 'autonomy-granted', 'state-reorganized', 'dynasty-changed',
+  'cabinet-policy', 'state-founded', 'state-dissolved', 'state-restored', 'capital-changed', 'autonomy-granted', 'state-reorganized', 'dynasty-changed',
   'ruler-changed', 'regency', 'succession-dispute', 'succession-endorsement', 'dynastic-marriage', 'person-appointed', 'person-departure', 'military-promotion', 'development', 'technology-rollout', 'commercial-agreement', 'convoy-interrupted'].includes(row.kind));
 await writeFile(out, JSON.stringify({ ai, seed, control, observed: values.nation, fixedObserver: values['fixed-observer'], runtime: process.version,
   platform: platform() + '/' + arch(), threads: availableParallelism(), workerSha256: artifact.workerSha256,

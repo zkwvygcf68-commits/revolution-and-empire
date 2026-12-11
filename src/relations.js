@@ -176,13 +176,13 @@ export function bilateralBattle(world, actor, target) {
   });
 }
 
-export function settleWarPair(world, row, clauses = [], conference) {
+export function settleWarPair(world, row, clauses = [], conference, signatories) {
   const war = row.war;
   const [a, b] = row.countries;
   const relevant = clauses.filter(term => row.countries.includes(term.from) && (row.countries.includes(term.to) || term.kind === 'release'));
   const outcome = { id: war.id, conflictId: war.conflictId ?? war.id, attacker: war.attacker, defender: war.defender,
     since: war.since, endedAt: world.time.timestamp, field: war.field ?? {}, expenditure: war.expenditure ?? {}, navalLosses: war.navalLosses ?? {}, clauses: relevant,
-    ...(conference ? { conference } : {}),
+    ...(conference ? { conference } : {}), ...(signatories ? { signatories } : {}),
     goals: Object.fromEntries(row.countries.map(id => {
       const aim = war.aims?.[id];
       return [id, { aim, fulfilled: aimFulfilled(aim, id, id === a ? b : a, relevant) }];

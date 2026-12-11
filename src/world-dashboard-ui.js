@@ -119,27 +119,44 @@ export function mountWorldDashboard(send, currentNation) {
     if (!axis.options.length) axis.replaceChildren(...policies.map(row => new Option(row.name, row.axis)));
     const group = policies.find(row => row.axis === axis.value);
     if (!group) return;
-    dashNode('cabinet-choices').replaceChildren(...group.options.map(option => {
+    const applyPolicy = (choice, label, quote, emergency = false) => {
+      const button = dashboardText('button', label);
+      button.type = 'button';
+      button.disabled = pending || Boolean(quote.error);
+      button.addEventListener('click', () => {
+        pending = true;
+        showPolicies();
+        send({ type: 'cabinet-policy', axis: group.axis, choice, emergency });
+      });
+      return button;
+    };
+    const cards = group.options.map(option => {
       const card = document.createElement('article');
       const active = group.active === option.choice;
       card.append(dashboardText('h4', option.name + (active ? '（採択済み）' : '')), dashboardText('p', option.effect));
+      if (active && group.current) {
+        card.append(dashboardText('p', group.current.progress < group.current.duration ?
+          `導入中 ${group.current.progress} / ${group.current.duration}日` : '施行済み'));
+      }
+      if (option.support != null) card.append(dashboardText('p', `支持 ${option.support} / 必要 ${option.required}議席相当`));
       if (option.error) card.append(dashboardText('p', option.error));
       else {
         const summary = Object.entries(option.rates).map(([key, amount]) => `${dashBudgetNames[key]} ${amount}%`).join('・');
-        card.append(dashboardText('p', [option.cost ? '国庫支出 ' + dashValue(option.cost) : '', summary,
+        card.append(dashboardText('p', [`導入 ${option.duration}日`, option.cost ? '国庫支出 ' + dashValue(option.cost) : '', summary,
           option.spendingChange ? `日次歳出の見積り ${option.spendingChange > 0 ? '+' : ''}${dashValue(option.spendingChange)}` : ''].filter(Boolean).join(' ／ ')));
       }
-      const apply = dashboardText('button', option.name);
-      apply.type = 'button';
-      apply.disabled = pending || Boolean(option.error);
-      apply.addEventListener('click', () => {
-        pending = true;
-        showPolicies();
-        send({ type: 'cabinet-policy', axis: group.axis, choice: option.choice });
-      });
-      card.append(apply);
+      card.append(applyPolicy(option.choice, option.name, option));
+      if (option.emergency && !option.emergency.error) {
+        card.append(dashboardText('p', `非常措置 ${option.emergency.duration}日 ／ 正統性 −5 ／ 国庫支出 ${dashValue(option.emergency.cost)}`),
+          applyPolicy(option.choice, '非常措置で採択', option.emergency, true));
+      }
       return card;
-    }));
+    });
+    if (group.withdrawal) cards.push(applyPolicy(null, '政策を撤回', group.withdrawal));
+    if (group.current?.choice === null && group.current.progress < group.current.duration) {
+      cards.unshift(dashboardText('p', `撤回中 ${group.current.progress} / ${group.current.duration}日`));
+    }
+    dashNode('cabinet-choices').replaceChildren(...cards);
   }
 
   for (const node of [metric, year]) node.addEventListener('change', requestStats);
@@ -165,7 +182,7 @@ export function mountWorldDashboard(send, currentNation) {
       if (data.type === 'cabinet-policies') {
         pending = false;
         policies = data.policies;
-        if (data.result) dashNode('cabinet-feedback').textContent = data.result.error ?? data.result.title + 'を施行しました。';
+        if (data.result) dashNode('cabinet-feedback').textContent = data.result.error || data.result.title + '。移行を開始しました。';
         showPolicies();
       }
     },

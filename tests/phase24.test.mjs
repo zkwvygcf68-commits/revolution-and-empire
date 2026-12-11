@@ -17,8 +17,8 @@ function tick(worker, speed = 240) {
   return worker.tick();
 }
 
-async function prepare(country) {
-  const worker = await open(country);
+async function prepare(country, source = artifact) {
+  const worker = await open(country, undefined, source);
   const save = worker.snapshot();
   save.time.timestamp = date;
   save.quality.preferences.pause = [];
@@ -42,7 +42,7 @@ async function prepare(country) {
   for (const [a, b] of [['gb','nl'], ['gb','pt'], ['at','ru'], ['at','es'], ['pt','es'], ['at','pl']]) {
     save.relations.pairs[[a,b].sort().join(':')].opinion = 62;
   }
-  const sandbox = await open(country, save);
+  const sandbox = await open(country, save, source);
   assert.ok(sandbox.ready.restored, country);
   tick(sandbox);
   return sandbox;
@@ -179,9 +179,7 @@ test('混合委任は議会方針からの公債発行にも債務分野の金�
 });
 
 test('公開v27で採択済みの進路を保持して、新版でも別進路の再採択を防ぐ', { skip: !prior }, async () => {
-  const configured = await prepare('fr');
-  const old = await open('fr', configured.snapshot(), prior);
-  assert.ok(old.ready.restored);
+  const old = await prepare('fr', prior);
   assert.ok(order(old, 'fr-settlement', 'civil').result.title);
   const original = old.snapshot();
   const current = await open('fr', original);

@@ -59,6 +59,7 @@ const workerCode = [
   await inlineModule('people.js'),
   await inlineModule('political-career.js'),
   await inlineModule('national-programmes.js'),
+  await inlineModule('history-evidence.js'),
   await inlineModule('history.js'),
   await inlineModule('technology-rollout.js'),
   await inlineModule('development.js'),

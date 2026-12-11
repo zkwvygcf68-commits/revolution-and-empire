@@ -340,7 +340,7 @@ export function concludeCongress(world, actor, order) {
   for (const pair of group.pairs) {
     settleWarPair(world, pair, (order.clauses ?? []).filter(term =>
       term.kind !== 'release' || pair.countries.includes(releaseSignatories.get(term.provinceId))),
-      quote.approvals.filter(row => pair.countries.includes(row.id)));
+      quote.approvals.filter(row => pair.countries.includes(row.id)), participants);
   }
   for (const { from, to, ids, capital, template } of terms.charters) {
     const origin = template?.origin ?? world.statehood.foundations[from]?.origin ?? from;

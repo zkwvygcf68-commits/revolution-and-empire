@@ -6,7 +6,7 @@ import { enableNationalContexts, switchWorldActor } from './national-contexts.js
 export const governanceDomains = {
   budget: ['budget-policy', 'budget-plan', 'aid', 'grain-aid'], tax: ['fiscal-reform', 'fiscal-equity'], debt: ['debt-policy', 'fiscal-debt'], construction: ['build'],
   investment: ['invest'], trade: ['trade'], technology: ['strategy-development'],
-  politics: ['constitutional-reform', 'institution', 'social-policy', 'history-choice', 'revolution-accord', 'colonial-policy', 'personal-order'],
+  politics: ['cabinet-policy', 'constitutional-reform', 'institution', 'social-policy', 'history-choice', 'revolution-accord', 'colonial-policy', 'personal-order'],
   army: ['raise', 'reinforce', 'fiscal-demobilize', 'promotion-order'], operations: ['move', 'field-retreat', 'land-operation'],
   navy: ['yard', 'admiral-order'], navalOperations: ['fleet-mission'],
   diplomacy: ['war', 'join-war', 'peace', 'congress', 'alliance', 'guarantee', 'access', 'dynasty', 'improve', 'statehood', 'dynastic-order', 'non-aggression', 'commercial-agreement', 'containment'],
@@ -133,7 +133,8 @@ export function issueAiOrder(world, actor, order, evidence = {}) {
   }
   const failures = world.relations?.nationalAi?.rejected;
   const attempt = [actor, order.type, order.action, order.target, order.armyId ?? order.armyIds?.join(','), order.provinceId,
-    order.destinationId, order.good, order.law, order.event, order.choice, order.id, order.category, order.person, order.office, order.targetPerson, order.fleetId, order.partner].join(':');
+    order.destinationId, order.good, order.law, order.event, order.choice, order.id, order.category, order.person, order.office, order.targetPerson, order.fleetId, order.partner,
+    ...(order.type === 'cabinet-policy' ? [order.axis] : [])].join(':');
   const rejected = failures?.[attempt];
   if (rejected && rejected.until > world.time.timestamp) return { error: rejected.error };
   const result = executeWorldOrder(world, actor, order);
