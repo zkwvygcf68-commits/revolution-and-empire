@@ -1,0 +1,129 @@
+対照の再現と公開用Worker
+Release Worker SHA-256 40c85099cdce687de5b2471cfb0c9af29530802f2b6896e6103d80554ec48725
+Atlantic grain with raid, then escort {"route":{"from":"porto","to":"cardiff","mode":"sea","zone":"atlantic"},"raided":{"paid":true,"reason":"通商破壊のため契約量の75％が出港できます。","units":3767,"cost":1513,"heldAtPort":1233},"escorted":{"paid":true,"reason":"護衛船団のある海路。","units":5000,"cost":1675,"heldAtPort":0}}
+Forage in Lille {"winter":475,"summer":1128,"donorDebited":1603}
+
+Phase 23固有試験（公開v27を指定）
+> revolution-and-empire@0.0.0 test:phase23
+> node --test --test-isolation=none tests/phase23.test.mjs
+
+✔ 同じ道路を使う軍には、予備の積み増しより当日分を配分する (1505.636885ms)
+✔ 占領地で徴発した穀物は所有国の在庫から減り、冬は量が減る (916.762116ms)
+✔ 騎兵、散兵、工兵、弾薬は地形と相手の態勢に応じて戦力を変える (490.059308ms)
+✔ 同じ経路から出発する共同作戦は機動編制と攻城編制の到着をそろえる (468.000599ms)
+✔ 通商破壊で出港を見送る穀物は売り手に残り、護衛で入荷が戻る (1126.055772ms)
+✔ 出港時に積んだ艦内食料は航行中に消費され、途中保存から同じ結果になる (3962.841903ms)
+✔ 沿岸砲台のある港は弱い艦隊では封鎖できない (1018.695783ms)
+✔ 公開済みv27で進行中の遠征を食料の追加請求なしに引き継ぐ (907.738829ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11225.583256
+
+回帰試験（公開v26・v27を指定）
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs tests/phase15.test.mjs tests/phase16.test.mjs tests/phase17.test.mjs tests/phase18.test.mjs tests/phase19.test.mjs tests/phase20.test.mjs tests/phase21.test.mjs tests/phase22.test.mjs tests/phase23.test.mjs
+
+✔ tests/phase1.test.mjs (77616.585636ms)
+✔ tests/phase10.test.mjs (50982.464339ms)
+✔ tests/phase11.test.mjs (11017.196594ms)
+✔ tests/phase12.test.mjs (29498.823745ms)
+✔ tests/phase13.test.mjs (13508.816265ms)
+✔ tests/phase14.test.mjs (13756.321528ms)
+✔ tests/phase15.test.mjs (7980.747305ms)
+✔ tests/phase16.test.mjs (20929.295351ms)
+✔ tests/phase17.test.mjs (46817.85225ms)
+✔ tests/phase18.test.mjs (17164.189561ms)
+✔ tests/phase19.test.mjs (6118.917681ms)
+✔ tests/phase2.test.mjs (30493.41483ms)
+✔ tests/phase20.test.mjs (13418.31575ms)
+✔ tests/phase21.test.mjs (5296.45715ms)
+✔ tests/phase22.test.mjs (9963.671195ms)
+✔ tests/phase23.test.mjs (2623.294222ms)
+✔ tests/phase3.test.mjs (55326.059989ms)
+✔ tests/phase4.test.mjs (18198.093075ms)
+✔ tests/phase5.test.mjs (9988.460571ms)
+✔ tests/phase6.test.mjs (16773.002397ms)
+✔ tests/phase7.test.mjs (18911.144483ms)
+✔ tests/phase8.test.mjs (6503.397008ms)
+✔ tests/phase9.test.mjs (17262.397458ms)
+✔ tests/regression.test.mjs (10348.60947ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 510605.529807
+
+Chromiumブラウザー試験（/usr/bin/chromium）
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (9951.726513ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (5942.563146ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (4288.012107ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (5587.384785ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (15019.524945ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (13371.812343ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (6744.305513ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (7403.37517ms)
+✔ phone portrait previews logistics before ordering a frontline defence (6494.099459ms)
+✔ phone portrait can charter a province and observe the new sovereign country (5269.468385ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (5509.905014ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (6364.960848ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (14610.998514ms)
+✔ a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate (6647.124044ms)
+✔ portrait tutorial, difficulty, statistics and automatic saves use the live worker (9084.608243ms)
+✔ portrait saves independent slots and validates exports before importing (7984.882483ms)
+✔ portrait can find an army, inspect a route and issue a movement order (5431.408733ms)
+✔ portrait spectator can browse a nation and take control without resetting the campaign (11358.149652ms)
+✔ portrait spectator shows distinct national strategies and annual plans (6133.119157ms)
+✔ portrait partial delegation submits only the configured fields and returns to direct control (6193.769831ms)
+✔ portrait fiscal panel previews and applies a funding change and displays fiscal statistics (6770.539469ms)
+✔ phone portrait selects a war aim and displays the conference voting factors (4611.824382ms)
+✔ phone portrait signs reciprocal trade and non-aggression agreements (5113.142058ms)
+✔ phone portrait loads an AI offer in a separate peace conference and signs its territorial treaty (12097.835144ms)
+✔ a short scenario keeps its own treaty controls (2710.424083ms)
+✔ phone portrait shows イギリス軍の勝利 from the current country and dismisses the battle notice (10875.796468ms)
+✔ phone portrait shows 敵軍の勝利 from the current country and dismisses the battle notice (13710.125173ms)
+✔ phone portrait explains why Bonaparte cannot take power and shows the current movement (10076.144726ms)
+✔ phone portrait opens the court roster, reads the line of succession, and dismisses a minister (5520.09732ms)
+✔ phone portrait separates learned technology from local deployment and shows material costs (10212.101394ms)
+✔ phone portrait displays a national route and enacts its historical decision (7455.61561ms)
+✔ phone portrait finds the Cape and operates its colonial market on the expanded atlas (5432.567523ms)
+✔ portrait campaign compares world records, filters the chronicle and enacts a cabinet policy (5224.132425ms)
+✔ portrait displays a multidimensional review in an ended grand campaign (14701.368744ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 274294.057417
+
+> revolution-and-empire@0.0.0 audit:phase23
+> node tests/phase9/simulate.mjs --artifact /tmp/re-phase23-final.html --ai historical --seed 1790 --nation fr --out /tmp/re-phase23-final-historical-1790.json
+
+historical 1790 1794-01-05T00:00:00.000Z
+historical 1790 1799-01-09T00:00:00.000Z
+historical 1790 1804-01-04T00:00:00.000Z
+historical 1790 1809-01-07T00:00:00.000Z
+historical 1790 1814-01-01T00:00:00.000Z
+historical 1790 spectator 27 yearly samples
+
+> revolution-and-empire@0.0.0 audit:phase23
+> node tests/phase9/simulate.mjs --artifact /tmp/re-phase23-final.html --ai adaptive --seed 1791 --nation fr --out /tmp/re-phase23-final-adaptive-1791.json
+
+adaptive 1791 1794-01-05T00:00:00.000Z
+adaptive 1791 1799-01-09T00:00:00.000Z
+adaptive 1791 1804-01-04T00:00:00.000Z
+adaptive 1791 1809-01-07T00:00:00.000Z
+adaptive 1791 1814-01-01T00:00:00.000Z
+adaptive 1791 spectator 27 yearly samples
