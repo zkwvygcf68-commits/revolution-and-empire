@@ -1,0 +1,142 @@
+Phase 24
+Linux x86_64 · Node.js 24.22.3 · Chromium 156.0.8078.79 · 2 vCPU · 8 GiB
+Base a66d71a633cfc54bbbf51b2c1201aa3944564d71
+Code 0da6fcf367afb0654600502c69627b233166e167
+
+$ npm run build
+> revolution-and-empire@0.0.0 build
+> node src/scripts/build-standalone.mjs index.html
+
+$ PHASE23_ARTIFACT=/tmp/re-phase23-final.html npm run test:phase24
+> revolution-and-empire@0.0.0 test:phase24
+> node --test --test-isolation=none tests/phase24.test.mjs
+
+✔ frは第3の進路を共通命令で実施し、実際の資産・条約・法の状態が変わる (896.375675ms)
+✔ gbは第3の進路を共通命令で実施し、実際の資産・条約・法の状態が変わる (885.659802ms)
+✔ atは第3の進路を共通命令で実施し、実際の資産・条約・法の状態が変わる (938.31934ms)
+✔ prは第3の進路を共通命令で実施し、実際の資産・条約・法の状態が変わる (771.143249ms)
+✔ ruは第3の進路を共通命令で実施し、実際の資産・条約・法の状態が変わる (693.539163ms)
+✔ esは第3の進路を共通命令で実施し、実際の資産・条約・法の状態が変わる (790.652645ms)
+✔ ptは第3の進路を共通命令で実施し、実際の資産・条約・法の状態が変わる (785.244079ms)
+✔ nlは第3の進路を共通命令で実施し、実際の資産・条約・法の状態が変わる (668.721596ms)
+✔ plは第3の進路を共通命令で実施し、実際の資産・条約・法の状態が変わる (664.82103ms)
+✔ ポルトガル以外の第3進路でも、採択から固有の決定まで進める (13181.260213ms)
+✔ ポルトガルの新ルートは農場が開くまで代替調達を出さず、契約した穀物を実際に受け取る (2057.77673ms)
+✔ ポルトガル情勢AIは穀物価格を考慮して平時の進路を決める (1025.488345ms)
+✔ 混合委任は議会方針からの公債発行にも債務分野の金額上限を適用する (536.624931ms)
+✔ 公開v27で採択済みの進路を保持して、新版でも別進路の再採択を防ぐ (1124.838567ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25314.52357
+
+$ PHASE21_ARTIFACT=/tmp/re-phase22-v26.html PHASE22_ARTIFACT=/tmp/re-phase23-v27.html PHASE23_ARTIFACT=/tmp/re-phase23-final.html npm test
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs tests/phase15.test.mjs tests/phase16.test.mjs tests/phase17.test.mjs tests/phase18.test.mjs tests/phase19.test.mjs tests/phase20.test.mjs tests/phase21.test.mjs tests/phase22.test.mjs tests/phase23.test.mjs tests/phase24.test.mjs
+
+✔ tests/phase1.test.mjs (25369.156118ms)
+✔ tests/phase10.test.mjs (12617.528185ms)
+✔ tests/phase11.test.mjs (2324.856708ms)
+✔ tests/phase12.test.mjs (5663.646055ms)
+✔ tests/phase13.test.mjs (2394.291004ms)
+✔ tests/phase14.test.mjs (2291.951229ms)
+✔ tests/phase15.test.mjs (1558.812487ms)
+✔ tests/phase16.test.mjs (6271.413865ms)
+✔ tests/phase17.test.mjs (10883.405855ms)
+✔ tests/phase18.test.mjs (7358.208561ms)
+✔ tests/phase19.test.mjs (2664.845123ms)
+✔ tests/phase2.test.mjs (9468.782248ms)
+✔ tests/phase20.test.mjs (4113.444776ms)
+✔ tests/phase21.test.mjs (1480.109876ms)
+✔ tests/phase22.test.mjs (4344.424009ms)
+✔ tests/phase23.test.mjs (1418.062019ms)
+✔ tests/phase24.test.mjs (13532.757742ms)
+✔ tests/phase3.test.mjs (17979.194589ms)
+✔ tests/phase4.test.mjs (6072.013704ms)
+✔ tests/phase5.test.mjs (3928.567437ms)
+✔ tests/phase6.test.mjs (7601.740111ms)
+✔ tests/phase7.test.mjs (8550.390676ms)
+✔ tests/phase8.test.mjs (3060.257427ms)
+✔ tests/phase9.test.mjs (8611.920216ms)
+✔ tests/regression.test.mjs (5633.71193ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 175210.509487
+
+$ CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (5144.048798ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (4096.073498ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (3999.956777ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (4757.634923ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (10953.033592ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (10854.789141ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (6002.389195ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (6026.887414ms)
+✔ phone portrait previews logistics before ordering a frontline defence (4807.237416ms)
+✔ phone portrait can charter a province and observe the new sovereign country (6885.448262ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (6507.800944ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (6608.221759ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (18767.067406ms)
+✔ a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate (10519.509166ms)
+✔ portrait tutorial, difficulty, statistics and automatic saves use the live worker (10085.395504ms)
+✔ portrait saves independent slots and validates exports before importing (10423.211487ms)
+✔ portrait can find an army, inspect a route and issue a movement order (5747.771207ms)
+✔ portrait spectator can browse a nation and take control without resetting the campaign (7740.743917ms)
+✔ portrait spectator shows distinct national strategies and annual plans (5419.142127ms)
+✔ portrait partial delegation submits only the configured fields and returns to direct control (5150.622442ms)
+✔ portrait fiscal panel previews and applies a funding change and displays fiscal statistics (5143.147313ms)
+✔ phone portrait selects a war aim and displays the conference voting factors (4997.199239ms)
+✔ phone portrait signs reciprocal trade and non-aggression agreements (5110.403153ms)
+✔ phone portrait loads an AI offer in a separate peace conference and signs its territorial treaty (11704.185279ms)
+✔ a short scenario keeps its own treaty controls (4350.130124ms)
+✔ phone portrait shows イギリス軍の勝利 from the current country and dismisses the battle notice (15989.732701ms)
+✔ phone portrait shows 敵軍の勝利 from the current country and dismisses the battle notice (14003.33661ms)
+✔ phone portrait explains why Bonaparte cannot take power and shows the current movement (11094.8091ms)
+✔ phone portrait opens the court roster, reads the line of succession, and dismisses a minister (5028.227261ms)
+✔ phone portrait separates learned technology from local deployment and shows material costs (11291.843952ms)
+✔ phone portrait displays a national route and enacts its historical decision (11082.195575ms)
+✔ phone portrait finds the Cape and operates its colonial market on the expanded atlas (4143.015322ms)
+✔ portrait campaign compares world records, filters the chronicle and enacts a cabinet policy (5386.119144ms)
+✔ portrait displays a multidimensional review in an ended grand campaign (11412.507015ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 271651.75199
+
+$ npm run audit:phase24 -- --artifact /tmp/re-phase24-candidate.html --ai historical --seed 1790 --nation fr --out /tmp/re-phase24-historical-1790.json
+> revolution-and-empire@0.0.0 audit:phase24
+> node tests/phase9/simulate.mjs --artifact /tmp/re-phase24-candidate.html --ai historical --seed 1790 --nation fr --out /tmp/re-phase24-historical-1790.json
+
+historical 1790 1794-01-05T00:00:00.000Z
+historical 1790 1799-01-09T00:00:00.000Z
+historical 1790 1804-01-04T00:00:00.000Z
+historical 1790 1809-01-07T00:00:00.000Z
+historical 1790 1814-01-01T00:00:00.000Z
+historical 1790 spectator 27 yearly samples
+
+$ npm run audit:phase24 -- --artifact /tmp/re-phase24-candidate.html --ai adaptive --seed 1791 --nation fr --out /tmp/re-phase24-adaptive-1791.json
+> revolution-and-empire@0.0.0 audit:phase24
+> node tests/phase9/simulate.mjs --artifact /tmp/re-phase24-candidate.html --ai adaptive --seed 1791 --nation fr --out /tmp/re-phase24-adaptive-1791.json
+
+adaptive 1791 1794-01-05T00:00:00.000Z
+adaptive 1791 1799-01-09T00:00:00.000Z
+adaptive 1791 1804-01-04T00:00:00.000Z
+adaptive 1791 1809-01-07T00:00:00.000Z
+adaptive 1791 1814-01-01T00:00:00.000Z
+adaptive 1791 spectator 27 yearly samples
