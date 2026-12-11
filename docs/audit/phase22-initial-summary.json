@@ -1,0 +1,212 @@
+[
+  {
+    "key": "historical-1790-rotating",
+    "label": "史実AI・観戦先を変更",
+    "seed": 1790,
+    "snapshot": "935cccfe3478bc76790b49cf8fd658a91b9b63c7f0f50ea2e07873ca6b67fd87",
+    "worker": "5006f087de7ee5efb0063ea721f2ac31cd2d6de3d30d65427a5b4c0db18246e0",
+    "current": {
+      "wars": 18,
+      "peace": 18,
+      "white": 14,
+      "whiteRate": "77.8",
+      "attackFulfilled": 6,
+      "changed": 7,
+      "clauses": {
+        "cession": 1,
+        "guarantee": 2,
+        "sphere": 1,
+        "indemnity": 1
+      },
+      "atOtWhite": 5,
+      "allies": 4,
+      "coalitions": 0,
+      "nonAggression": 12,
+      "trade": 32,
+      "civil": 11,
+      "seconds": 719.5223470029999,
+      "p95": 1487.4531040000147,
+      "mib": 4.291033744812012
+    },
+    "baseline": {
+      "wars": 22,
+      "peace": 22,
+      "white": 15,
+      "whiteRate": "68.2",
+      "attackFulfilled": 8,
+      "changed": 5,
+      "clauses": {
+        "cession": 1,
+        "sphere": 1,
+        "guarantee": 5,
+        "indemnity": 5
+      },
+      "atOtWhite": 6,
+      "allies": 4,
+      "coalitions": 0,
+      "nonAggression": 0,
+      "trade": 0,
+      "civil": 10,
+      "seconds": 769.700587956,
+      "p95": 1500.8494580000115,
+      "mib": 3.878119468688965
+    },
+    "coalitions": []
+  },
+  {
+    "key": "historical-1790-fixed",
+    "label": "史実AI・観戦先を固定",
+    "seed": 1790,
+    "snapshot": "935cccfe3478bc76790b49cf8fd658a91b9b63c7f0f50ea2e07873ca6b67fd87",
+    "worker": "5006f087de7ee5efb0063ea721f2ac31cd2d6de3d30d65427a5b4c0db18246e0",
+    "current": {
+      "wars": 18,
+      "peace": 18,
+      "white": 14,
+      "whiteRate": "77.8",
+      "attackFulfilled": 6,
+      "changed": 7,
+      "clauses": {
+        "cession": 1,
+        "guarantee": 2,
+        "sphere": 1,
+        "indemnity": 1
+      },
+      "atOtWhite": 5,
+      "allies": 4,
+      "coalitions": 0,
+      "nonAggression": 12,
+      "trade": 32,
+      "civil": 11,
+      "seconds": 694.429145012,
+      "p95": 1446.343939000013,
+      "mib": 4.291033744812012
+    },
+    "baseline": {
+      "wars": 22,
+      "peace": 22,
+      "white": 15,
+      "whiteRate": "68.2",
+      "attackFulfilled": 8,
+      "changed": 5,
+      "clauses": {
+        "cession": 1,
+        "sphere": 1,
+        "guarantee": 5,
+        "indemnity": 5
+      },
+      "atOtWhite": 6,
+      "allies": 4,
+      "coalitions": 0,
+      "nonAggression": 0,
+      "trade": 0,
+      "civil": 10,
+      "seconds": 769.700587956,
+      "p95": 1500.8494580000115,
+      "mib": 3.878119468688965
+    },
+    "coalitions": []
+  },
+  {
+    "key": "adaptive-1791-rotating",
+    "label": "情勢AI・観戦",
+    "seed": 1791,
+    "snapshot": "40fc371e250a9ab8e8344060e5d23d0daa5c0ed19e9d61091bbaeeb978d3cb63",
+    "worker": "5006f087de7ee5efb0063ea721f2ac31cd2d6de3d30d65427a5b4c0db18246e0",
+    "current": {
+      "wars": 8,
+      "peace": 8,
+      "white": 3,
+      "whiteRate": "37.5",
+      "attackFulfilled": 5,
+      "changed": 4,
+      "clauses": {
+        "cession": 1,
+        "guarantee": 4,
+        "arms-limit": 1,
+        "indemnity": 1
+      },
+      "atOtWhite": 0,
+      "allies": 4,
+      "coalitions": 0,
+      "nonAggression": 13,
+      "trade": 36,
+      "civil": 12,
+      "seconds": 730.527463335,
+      "p95": 1387.3730030000152,
+      "mib": 3.232985496520996
+    },
+    "baseline": {
+      "wars": 7,
+      "peace": 6,
+      "white": 2,
+      "whiteRate": "33.3",
+      "attackFulfilled": 4,
+      "changed": 4,
+      "clauses": {
+        "cession": 1,
+        "guarantee": 3,
+        "indemnity": 1
+      },
+      "atOtWhite": 0,
+      "allies": 5,
+      "coalitions": 0,
+      "nonAggression": 0,
+      "trade": 1,
+      "civil": 10,
+      "seconds": 709.3134509109999,
+      "p95": 1301.2829439999987,
+      "mib": 3.310061454772949
+    },
+    "coalitions": []
+  },
+  {
+    "key": "adaptive-1790-direct",
+    "label": "情勢AI・ポルトガル無操作",
+    "seed": 1790,
+    "snapshot": "40a5d0ac071935a7e5901749874de625477ac42513ea72de5587357554fa469d",
+    "worker": "5006f087de7ee5efb0063ea721f2ac31cd2d6de3d30d65427a5b4c0db18246e0",
+    "current": {
+      "wars": 5,
+      "peace": 5,
+      "white": 2,
+      "whiteRate": "40.0",
+      "attackFulfilled": 3,
+      "changed": 3,
+      "clauses": {
+        "cession": 1,
+        "guarantee": 2
+      },
+      "atOtWhite": 0,
+      "allies": 3,
+      "coalitions": 0,
+      "nonAggression": 13,
+      "trade": 27,
+      "civil": 8,
+      "seconds": 660.442450214,
+      "p95": 1105.4109839999583,
+      "mib": 3.155252456665039
+    },
+    "baseline": {
+      "wars": 5,
+      "peace": 5,
+      "white": 4,
+      "whiteRate": "80.0",
+      "attackFulfilled": 1,
+      "changed": 5,
+      "clauses": {
+        "cession": 1
+      },
+      "atOtWhite": 0,
+      "allies": 3,
+      "coalitions": 0,
+      "nonAggression": 0,
+      "trade": 1,
+      "civil": 16,
+      "seconds": 721.775511947,
+      "p95": 1356.9422340000165,
+      "mib": 3.697934150695801
+    },
+    "coalitions": []
+  }
+]

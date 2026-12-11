@@ -1,0 +1,136 @@
+Phase 22 regression
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs tests/phase15.test.mjs tests/phase16.test.mjs tests/phase17.test.mjs tests/phase18.test.mjs tests/phase19.test.mjs tests/phase20.test.mjs tests/phase21.test.mjs tests/phase22.test.mjs
+
+✔ tests/phase1.test.mjs (94675.838681ms)
+✔ tests/phase10.test.mjs (58989.879024ms)
+✔ tests/phase11.test.mjs (9340.326674ms)
+✔ tests/phase12.test.mjs (41379.507919ms)
+✔ tests/phase13.test.mjs (20298.062863ms)
+✔ tests/phase14.test.mjs (16860.458532ms)
+✔ tests/phase15.test.mjs (11607.437616ms)
+✔ tests/phase16.test.mjs (20258.167864ms)
+✔ tests/phase17.test.mjs (34044.459337ms)
+✔ tests/phase18.test.mjs (17035.036487ms)
+✔ tests/phase19.test.mjs (6288.272427ms)
+✔ tests/phase2.test.mjs (32971.713481ms)
+✔ tests/phase20.test.mjs (22119.482635ms)
+✔ tests/phase21.test.mjs (5696.997565ms)
+✔ tests/phase22.test.mjs (16282.736211ms)
+✔ tests/phase3.test.mjs (36453.167145ms)
+✔ tests/phase4.test.mjs (29356.505824ms)
+✔ tests/phase5.test.mjs (17728.832375ms)
+✔ tests/phase6.test.mjs (17548.103997ms)
+✔ tests/phase7.test.mjs (36135.957946ms)
+✔ tests/phase8.test.mjs (15795.990019ms)
+✔ tests/phase9.test.mjs (38388.620169ms)
+✔ tests/regression.test.mjs (27995.930078ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 627310.35188
+
+Phase 22 focused tests
+
+> revolution-and-empire@0.0.0 test:phase22
+> node --test --test-isolation=none tests/phase22.test.mjs
+
+✔ 不可侵協定は当事国を拘束し、通商協定は双方の実際の見積額を下げる (5103.888926ms)
+✔ 共同防衛には共通の脅威が要り、通常の軍事同盟を結ばずに対象国の攻撃を防衛できる (3890.791965ms)
+✔ 目標州が一手先になくても、戦域計画は到達する地上の前線を記録する (1408.502096ms)
+✔ 領土戦争の評価は空の国境を除外し、部隊と補給がそろう経路を認める (2479.560224ms)
+✔ 目標の占領と戦果が条項に残り、署名で領土と居住者が移る (2170.949079ms)
+✔ 同一目的での白紙講和を重ねると停戦期間と再戦の負担が増える (1408.232386ms)
+✔ v26から復帰し、新しい中期戦略と既存の年次台帳を保存できる (7602.363372ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24821.899139
+
+Phase 22 Chromium
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (8137.706488ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (5607.311919ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (3494.64339ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (4087.462402ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (16368.473683ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (15307.461921ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (5877.467847ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (7756.5041ms)
+✔ phone portrait previews logistics before ordering a frontline defence (5844.592401ms)
+✔ phone portrait can charter a province and observe the new sovereign country (7336.104654ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (6680.963491ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (7189.970094ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (16994.943362ms)
+✔ a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate (6939.66724ms)
+✔ portrait tutorial, difficulty, statistics and automatic saves use the live worker (9902.074608ms)
+✔ portrait saves independent slots and validates exports before importing (8607.071427ms)
+✔ portrait can find an army, inspect a route and issue a movement order (5178.780326ms)
+✔ portrait spectator can browse a nation and take control without resetting the campaign (10776.329166ms)
+✔ portrait spectator shows distinct national strategies and annual plans (6032.11332ms)
+✔ portrait partial delegation submits only the configured fields and returns to direct control (5477.091768ms)
+✔ portrait fiscal panel previews and applies a funding change and displays fiscal statistics (7539.880219ms)
+✔ phone portrait selects a war aim and displays the conference voting factors (6390.915461ms)
+✔ phone portrait signs reciprocal trade and non-aggression agreements (5948.040313ms)
+✔ phone portrait confirms territorial peace and shows its signed treaty (15216.91773ms)
+✔ phone portrait explains why Bonaparte cannot take power and shows the current movement (13707.503113ms)
+✔ phone portrait opens the court roster, reads the line of succession, and dismisses a minister (6480.383342ms)
+✔ phone portrait separates learned technology from local deployment and shows material costs (13243.034254ms)
+✔ phone portrait displays a national route and enacts its historical decision (12898.156454ms)
+✔ phone portrait finds the Cape and operates its colonial market on the expanded atlas (6081.463999ms)
+✔ portrait campaign compares world records, filters the chronicle and enacts a cabinet policy (5473.141709ms)
+✔ portrait displays a multidimensional review in an ended grand campaign (17545.635792ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 274606.21511
+
+Phase 22 campaigns
+
+adaptive-1790-direct.log
+adaptive 1790 1794-01-10T00:00:00.000Z
+adaptive 1790 1799-01-04T00:00:00.000Z
+adaptive 1790 1804-01-09T00:00:00.000Z
+adaptive 1790 1809-01-02T00:00:00.000Z
+adaptive 1790 1814-01-06T00:00:00.000Z
+adaptive 1790 direct 27 yearly samples
+
+adaptive-1791-rotating.log
+adaptive 1791 1794-01-05T00:00:00.000Z
+adaptive 1791 1799-01-09T00:00:00.000Z
+adaptive 1791 1804-01-04T00:00:00.000Z
+adaptive 1791 1809-01-07T00:00:00.000Z
+adaptive 1791 1814-01-01T00:00:00.000Z
+adaptive 1791 spectator 27 yearly samples
+
+historical-1790-fixed.log
+historical 1790 1794-01-05T00:00:00.000Z
+historical 1790 1799-01-09T00:00:00.000Z
+historical 1790 1804-01-04T00:00:00.000Z
+historical 1790 1809-01-07T00:00:00.000Z
+historical 1790 1814-01-01T00:00:00.000Z
+historical 1790 spectator 27 yearly samples
+
+historical-1790-rotating.log
+historical 1790 1794-01-05T00:00:00.000Z
+historical 1790 1799-01-09T00:00:00.000Z
+historical 1790 1804-01-04T00:00:00.000Z
+historical 1790 1809-01-07T00:00:00.000Z
+historical 1790 1814-01-01T00:00:00.000Z
+historical 1790 spectator 27 yearly samples
