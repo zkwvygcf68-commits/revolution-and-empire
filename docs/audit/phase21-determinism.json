@@ -1,0 +1,30 @@
+{
+  "artifact": "befa321d1cc74b89bd17675df12510f0b039048f3df0e2115c43da2b916cd0b3",
+  "seed": 1790,
+  "ai": "adaptive",
+  "result": [
+    {
+      "observed": [],
+      "period": 120,
+      "digest": "7a1b947fed9694dc664f2f65447aeaa2b55ec08d119de6480690ff6403745453"
+    },
+    {
+      "observed": [
+        "gb",
+        "pt",
+        "pl",
+        "at",
+        "gb",
+        "pt",
+        "pl",
+        "at",
+        "gb",
+        "pt",
+        "pl",
+        "at"
+      ],
+      "period": 120,
+      "digest": "7a1b947fed9694dc664f2f65447aeaa2b55ec08d119de6480690ff6403745453"
+    }
+  ]
+}

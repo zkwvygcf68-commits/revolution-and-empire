@@ -1,0 +1,134 @@
+Phase 21 regression
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs tests/phase15.test.mjs tests/phase16.test.mjs tests/phase17.test.mjs tests/phase18.test.mjs tests/phase19.test.mjs tests/phase20.test.mjs tests/phase21.test.mjs
+
+✔ tests/phase1.test.mjs (96315.581586ms)
+✔ tests/phase10.test.mjs (73098.910614ms)
+✔ tests/phase11.test.mjs (15479.928304ms)
+✔ tests/phase12.test.mjs (28141.978093ms)
+✔ tests/phase13.test.mjs (22376.757019ms)
+✔ tests/phase14.test.mjs (17471.100461ms)
+✔ tests/phase15.test.mjs (12694.290042ms)
+✔ tests/phase16.test.mjs (39613.225332ms)
+✔ tests/phase17.test.mjs (57999.501048ms)
+✔ tests/phase18.test.mjs (23187.683141ms)
+✔ tests/phase19.test.mjs (8814.610588ms)
+✔ tests/phase2.test.mjs (40235.347975ms)
+✔ tests/phase20.test.mjs (8374.393282ms)
+✔ tests/phase21.test.mjs (5990.50819ms)
+✔ tests/phase3.test.mjs (80310.504223ms)
+✔ tests/phase4.test.mjs (29280.861612ms)
+✔ tests/phase5.test.mjs (16586.474895ms)
+✔ tests/phase6.test.mjs (36136.616714ms)
+✔ tests/phase7.test.mjs (28866.710542ms)
+✔ tests/phase8.test.mjs (8812.726952ms)
+✔ tests/phase9.test.mjs (19900.405533ms)
+✔ tests/regression.test.mjs (12191.033648ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 681958.919241
+
+Phase 21 focused checks
+
+> revolution-and-empire@0.0.0 test:phase21
+> node --test --test-isolation=none tests/phase21.test.mjs
+
+✔ 同じ不満は終戦後も表明できるが、武装再発には持続する新たな悪化が必要 (56.672036ms)
+✔ 戦後条件は地域に記録され、自治を選んだ内戦から保存して再開できる (3237.399677ms)
+✔ ポルトガル向けの小口輸入は支払われた穀物と国庫を両国で同額・同量ずつ移す (578.806392ms)
+✔ 年間台帳は決済した日だけを積み上げ、再開前後で同じ生産と収支になる (2034.793544ms)
+✔ 先行償還は英国の運転資金を使い切らず、元本と各日の支払いが閉じる (740.571871ms)
+✔ 基礎収支に余裕のある戦時政府は資金不足を民間貯蓄からの公債で補う (1105.778646ms)
+✔ v25の公開セーブは架空の暦年資料を追加せず、次の決済から積算する (1298.408503ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9664.706702
+
+Phase 21 Chromium
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (9997.138727ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (6816.370536ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (6004.043662ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (8086.025488ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (20758.628812ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (15028.797427ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (8698.838666ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (7391.861646ms)
+✔ phone portrait previews logistics before ordering a frontline defence (7583.422022ms)
+✔ phone portrait can charter a province and observe the new sovereign country (7515.713098ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (7333.536717ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (6360.886815ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (12905.921763ms)
+✔ a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate (7979.205807ms)
+✔ portrait tutorial, difficulty, statistics and automatic saves use the live worker (10643.477383ms)
+✔ portrait saves independent slots and validates exports before importing (11299.03322ms)
+✔ portrait can find an army, inspect a route and issue a movement order (6590.902164ms)
+✔ portrait spectator can browse a nation and take control without resetting the campaign (12000.293038ms)
+✔ portrait spectator shows distinct national strategies and annual plans (6773.58357ms)
+✔ portrait partial delegation submits only the configured fields and returns to direct control (6211.390789ms)
+✔ portrait fiscal panel previews and applies a funding change and displays fiscal statistics (6518.92059ms)
+✔ phone portrait selects a war aim and displays the conference voting factors (6183.860445ms)
+✔ phone portrait confirms territorial peace and shows its signed treaty (13580.585371ms)
+✔ phone portrait explains why Bonaparte cannot take power and shows the current movement (13856.35621ms)
+✔ phone portrait opens the court roster, reads the line of succession, and dismisses a minister (7460.145509ms)
+✔ phone portrait separates learned technology from local deployment and shows material costs (14388.271251ms)
+✔ phone portrait displays a national route and enacts its historical decision (13626.298389ms)
+✔ phone portrait finds the Cape and operates its colonial market on the expanded atlas (8120.856939ms)
+✔ portrait campaign compares world records, filters the chronicle and enacts a cabinet policy (7492.064732ms)
+✔ portrait displays a multidimensional review in an ended grand campaign (19754.748555ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 297455.951768
+
+Phase 21 campaigns
+
+adaptive-1790-direct.log
+adaptive 1790 1794-01-10T00:00:00.000Z
+adaptive 1790 1799-01-04T00:00:00.000Z
+adaptive 1790 1804-01-09T00:00:00.000Z
+adaptive 1790 1809-01-06T15:00:00.000Z
+adaptive 1790 1814-01-10T15:00:00.000Z
+adaptive 1790 direct 27 yearly samples
+
+adaptive-1790-policy.log
+adaptive 1790 1794-01-10T00:00:00.000Z
+adaptive 1790 1799-01-04T00:00:00.000Z
+adaptive 1790 1804-01-09T00:00:00.000Z
+adaptive 1790 1809-01-02T00:00:00.000Z
+adaptive 1790 1814-01-06T00:00:00.000Z
+adaptive 1790 direct 27 yearly samples
+
+adaptive-1791-rotating.log
+adaptive 1791 1794-01-05T00:00:00.000Z
+adaptive 1791 1799-01-09T00:00:00.000Z
+adaptive 1791 1804-01-04T00:00:00.000Z
+adaptive 1791 1809-01-07T00:00:00.000Z
+adaptive 1791 1814-01-01T00:00:00.000Z
+adaptive 1791 spectator 27 yearly samples
+
+historical-1790-rotating.log
+historical 1790 1794-01-05T00:00:00.000Z
+historical 1790 1799-01-09T00:00:00.000Z
+historical 1790 1804-01-04T00:00:00.000Z
+historical 1790 1809-01-07T00:00:00.000Z
+historical 1790 1814-01-01T00:00:00.000Z
+historical 1790 spectator 27 yearly samples
