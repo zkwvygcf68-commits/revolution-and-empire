@@ -582,10 +582,18 @@ test('phone portrait signs reciprocal trade and non-aggression agreements', asyn
 });
 
 
-test('phone portrait confirms territorial peace and shows its signed treaty', async () => {
+test('phone portrait loads an AI offer in a separate peace conference and signs its territorial treaty', async () => {
   const worker = await openWorker(await loadArtifact(), { mode: 'grand-gb' });
   const declared = worker.command({ type: 'world-diplomatic-order', action: 'war', countryId: 'fr' }, 'world-diplomatic-result');
   assert.ok(declared.result.title);
+  const joined = worker.inspect(`(() => {
+    const war = bilateral(world, 'gb', 'fr').war;
+    war.offer = { proposer: 'fr', countryId: 'gb', warId: war.id,
+      clauses: [{ kind: 'cession', from: 'fr', to: 'gb', provinceId: 'rouen' }] };
+    bilateral(world, 'es', 'fr').alliance = true;
+    return executeWorldOrder(world, 'es', { type: 'join-war', warId: war.id });
+  })()`);
+  assert.ok(joined.title, joined.error);
   const save = worker.snapshot();
   save.territory.find(row => row.id === 'rouen').controllerId = 'gb';
   save.nationals.fr.fatigue = 100;
@@ -597,7 +605,17 @@ test('phone portrait confirms territorial peace and shows its signed treaty', as
     await page.getByRole('button', { name: '保存から再開', exact: true }).click();
     await page.locator('[data-dock-tab="diplomacy-tab"]').click();
     await page.locator('#diplomacy-country').selectOption('fr');
-    await page.locator('#treaty-province').selectOption('rouen');
+    assert.ok(await page.locator('#treaty-fields').isHidden());
+    assert.ok(await page.locator('#treaty-submit').isHidden());
+    await page.locator('#congress-panel > summary').tap();
+    assert.match(await page.locator('#congress-war option:checked').textContent(), /多国間講和/);
+    assert.match(await page.locator('#congress-offers').textContent(), /フランスからの講和提案.*割譲.*ルーアン/);
+    await page.getByRole('button', { name: '提示条件を読み込む' }).tap();
+    assert.match(await page.locator('#congress-war option:checked').textContent(), /個別講和/);
+    assert.match(await page.locator('#congress-selected').textContent(), /割譲.*ルーアン/);
+    assert.ok(await page.locator('#congress-sign').isDisabled());
+    await page.locator('#congress-preview').tap();
+    await page.waitForFunction(() => !document.getElementById('congress-sign').disabled);
     const confirmation = new Promise(resolve => {
       page.once('dialog', async dialog => {
         const text = dialog.message();
@@ -605,9 +623,10 @@ test('phone portrait confirms territorial peace and shows its signed treaty', as
         resolve(text);
       });
     });
-    await page.getByRole('button', { name: '講和を提案', exact: true }).click();
+    await page.locator('#congress-sign').tap();
     assert.match(await confirmation, /割譲.*ルーアン/);
-    await page.waitForFunction(() => document.querySelector('#treaty-feedback').textContent.includes('個別講和'));
+    await page.waitForFunction(() => document.querySelector('#congress-status').textContent.includes('個別講和'));
+    assert.match(await page.locator('#congress-war').textContent(), /個別講和.*スペイン/);
     await page.locator('#world-diplomacy > summary').click();
     await page.locator('#world-treaties > summary').click();
     assert.match(await page.locator('#world-treaty-list').textContent(), /割譲.*ルーアン/);
@@ -616,6 +635,82 @@ test('phone portrait confirms territorial peace and shows its signed treaty', as
     await page.close();
   }
 });
+
+test('a short scenario keeps its own treaty controls', async () => {
+  const { page, errors } = await open({ width: 390, height: 844 }, true);
+  try {
+    await page.goto(url);
+    await page.getByRole('button', { name: '作戦を立てる', exact: true }).click();
+    await page.locator('[data-dock-tab="diplomacy-tab"]').tap();
+    assert.ok(await page.locator('#congress-panel').isHidden());
+    assert.ok(await page.locator('#treaty-fields').isVisible());
+    assert.ok(await page.locator('#treaty-submit').isVisible());
+    await page.waitForFunction(() => document.getElementById('treaty-acceptance').textContent.includes('条件では拒否'));
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+for (const [losingArmy, result] of [
+  ['north', 'イギリス軍の勝利'],
+  ['british-home', '敵軍の勝利'],
+]) {
+  test('phone portrait shows ' + result + ' from the current country and dismisses the battle notice', async () => {
+    const artifact = await loadArtifact();
+    const start = await openWorker(artifact, { mode: 'grand-gb', control: 'direct' });
+    const war = start.command({ type: 'world-diplomatic-order', action: 'war', countryId: 'fr' }, 'world-diplomatic-result');
+    assert.ok(war.result.title, war.result.error);
+    const opening = start.snapshot();
+    const troops = new Map(opening.military.troops);
+    troops.get('british-home').provinceId = troops.get('north').provinceId;
+    troops.get(losingArmy).morale = 15;
+    const worker = await openWorker(artifact, { mode: 'grand-gb', save: opening });
+    assert.ok(worker.ready.restored);
+    worker.command({ type: 'set-speed', speed: 1 });
+    for (let hour = 0; hour < 4; hour++) {
+      if (worker.time.paused) worker.command({ type: 'toggle-pause' });
+      worker.tick();
+    }
+    const save = worker.snapshot();
+    const [, battle] = save.military.battles[0];
+    assert.deepEqual(battle.countries, ['fr', 'gb']);
+    assert.equal(battle.winner, losingArmy === 'north' ? 'enemy' : 'player');
+    if (losingArmy === 'british-home') {
+      // A second encounter begins on the next hour without reusing the first notice.
+      const savedTroops = new Map(save.military.troops);
+      savedTroops.get('british-expedition').provinceId = savedTroops.get('reserve').provinceId;
+    }
+    const { page, errors } = await open({ width: 390, height: 844 }, true);
+    try {
+      await page.goto(url + '?scenario=grand&nation=gb');
+      await page.evaluate(record => localStorage.setItem('revolution-and-empire:save:grand-gb', JSON.stringify(record)), save);
+      await page.reload();
+      await page.getByRole('button', { name: '保存から再開', exact: true }).click();
+      const notice = page.locator('#battle-notice');
+      await notice.waitFor();
+      assert.match(await notice.textContent(), new RegExp(result));
+      await page.locator('#battle-notice-details').tap();
+      assert.equal(await page.locator('#battle-result').textContent(), result);
+      assert.match(await page.locator('#battle-factors tr').first().textContent(), /7,200人.*9,200人/);
+      await page.getByRole('button', { name: '会戦通知を閉じる' }).tap();
+      assert.ok(await notice.isHidden());
+      assert.equal(await page.locator('#battle-result').textContent(), result);
+      const clock = await page.locator('#hour').textContent();
+      await page.getByRole('button', { name: '時間を進める', exact: true }).tap();
+      await page.waitForFunction(previous => document.getElementById('hour').textContent !== previous, clock);
+      if (losingArmy === 'north') {
+        assert.ok(await notice.isHidden());
+      } else {
+        await notice.waitFor();
+        assert.match(await notice.textContent(), /パリ.*会戦中/);
+      }
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  });
+}
 
 test('phone portrait explains why Bonaparte cannot take power and shows the current movement', async () => {
   const worker = await openWorker(await loadArtifact(), { mode: 'grand-fr' });

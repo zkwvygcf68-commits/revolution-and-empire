@@ -48,6 +48,7 @@ export function createDiplomacyPanel(initial, send) {
   let conferencesKey;
   let proposals = [];
   const conferenceInput = byId('congress-war');
+  const congressOffers = byId('congress-offers');
   const aimInput = byId('war-aim');
   const clauseInput = byId('congress-clause');
   const congressStatus = byId('congress-status');
@@ -102,20 +103,13 @@ export function createDiplomacyPanel(initial, send) {
     countryInput.disabled = Boolean(pending);
     indemnityInput.disabled = Boolean(pending);
     provinceInput.disabled = Boolean(pending) || !selected.terms.length;
-    const offer = selected.structuredOffer;
-    useOffer.hidden = !selected.treatyOffer && !offer;
-    useOffer.textContent = offer ? '提示条件で講和' : '相手国の打診を確認する';
-    byId('treaty-offer-terms').hidden = !offer;
-    byId('treaty-offer-terms').textContent = offer ?
-      offer.clauses.map(describeClause).join(' ／ ') || '相互に占領地を返還し、停戦' : '';
+    useOffer.hidden = !selected.treatyOffer;
     useOffer.disabled = Boolean(pending);
     const label = byId('treaty-acceptance');
     label.dataset.accepted = Boolean(quote?.accepted);
     label.textContent = quote?.error || (quote ? quote.accepted ? 'この条件に応じます' : 'この条件では拒否されます' : '条件を確認中…');
     const detail = byId('treaty-detail');
-    detail.textContent = quote?.assessment ?
-      `講和圧力 ${quote.willingness} ／ 条件 ${quote.demand}（疲弊 ${quote.assessment.fatigue}・占領 ${quote.assessment.occupied}・支持 ${quote.assessment.support}・財政負担 ${Math.round(quote.assessment.fiscal)}）` :
-      quote && quote.willingness !== undefined
+    detail.textContent = quote && quote.willingness !== undefined
       ? `講和の余地 ${signed(quote.willingness)} ／ 条件の重さ ${signed(quote.demand)}（占領 ${signed(quote.territory)}・疲弊 ${signed(quote.exhaustion)}・財政 ${signed(quote.fiscal)}・外交顧問 ${signed(quote.influence)}）` : '';
     const effects = byId('treaty-effect');
     effects.hidden = !active || !quote?.domestic;
@@ -202,7 +196,7 @@ export function createDiplomacyPanel(initial, send) {
   }
 
   function conferenceValue(row) {
-    return (row.summit ? 'summit:' : '') + row.id;
+    return (row.summit ? 'summit:' : row.opponent ? 'separate:' : '') + row.id;
   }
 
   function currentConference() {
@@ -225,6 +219,42 @@ export function createDiplomacyPanel(initial, send) {
     return label + condition + '（' + names + '）';
   }
 
+  function describeTerms(clauses) {
+    return clauses.map(describeClause).join(' ／ ') || '相互に占領地を返還して停戦';
+  }
+
+  function renderOffers(groups) {
+    const offers = state.countries.flatMap(country => {
+      const offer = country.structuredOffer;
+      const group = offer && groups.find(row => row.id === offer.warId && row.opponent === offer.proposer);
+      return group ? [{ offer, group }] : [];
+    });
+    congressOffers.hidden = !offers.length;
+    const key = JSON.stringify([offers.map(({ offer }) => offer), Boolean(congressCommit || time.ended)]);
+    if (congressOffers.dataset.key === key) return;
+    congressOffers.dataset.key = key;
+    congressOffers.replaceChildren(...offers.map(({ offer, group }) => {
+      const row = document.createElement('li');
+      const title = document.createElement('strong');
+      title.textContent = countryName(offer.proposer) + 'からの講和提案';
+      const terms = document.createElement('p');
+      terms.textContent = describeTerms(offer.clauses);
+      const load = document.createElement('button');
+      load.type = 'button';
+      load.className = 'path-button';
+      load.textContent = '提示条件を読み込む';
+      load.disabled = Boolean(congressCommit || time.ended);
+      load.addEventListener('click', () => {
+        conferenceInput.value = conferenceValue(group);
+        draft = [...offer.clauses];
+        invalidateCongress();
+        byId('congress-preview').focus();
+      });
+      row.append(title, terms, load);
+      return row;
+    }));
+  }
+
   function renderConference() {
     const groups = worldState?.conferences ?? [];
     const section = byId('congress-panel');
@@ -233,13 +263,19 @@ export function createDiplomacyPanel(initial, send) {
     if (version !== conferencesKey) {
       const previous = conferenceInput.value;
       const selected = groups.some(row => conferenceValue(row) === previous) ? previous : groups.length ? conferenceValue(groups[0]) : '';
-      conferenceInput.replaceChildren(...(groups.length ? groups.map(row =>
-        new Option((row.summit ? '合同会議　' : '') + row.camps.map(side => side.map(countryName).join('・')).join(' 対 '), conferenceValue(row))) : [new Option('参加できる戦争がありません', '')]));
+      conferenceInput.replaceChildren(...(groups.length ? groups.map(row => {
+        const kind = row.invitation ? '防衛参戦' : row.summit ? '合同会議' : row.opponent ? '個別講和' : '多国間講和';
+        return new Option(kind + '　' + row.camps.map(side => side.map(countryName).join('・')).join(' 対 '), conferenceValue(row));
+      }) : [new Option('参加できる戦争がありません', '')]));
       conferenceInput.value = selected;
-      if (previous !== conferenceInput.value) draft = [];
+      if (previous !== conferenceInput.value) {
+        draft = [];
+        congressPending = 0;
+      }
       congressQuote = null;
       conferencesKey = version;
     }
+    renderOffers(groups);
     const group = currentConference();
     conferenceInput.disabled = !groups.length || Boolean(congressCommit);
     byId('congress-members').textContent = group ? group.camps.map(side => side.map(countryName).join('・')).join(' 対 ') : '';
@@ -266,8 +302,10 @@ export function createDiplomacyPanel(initial, send) {
       }
     }
     for (const opponent of group.opponents) {
-      candidates.push({ kind: 'indemnity', from: opponent, to: state.player, amount: 9000 });
-      candidates.push({ kind: 'indemnity', from: state.player, to: opponent, amount: 9000 });
+      for (const amount of new Set([9000, ...state.indemnities.filter(value => value > 0)])) {
+        candidates.push({ kind: 'indemnity', from: opponent, to: state.player, amount });
+        candidates.push({ kind: 'indemnity', from: state.player, to: opponent, amount });
+      }
       for (const kind of ['guarantee', 'commerce']) candidates.push({ kind, from: opponent, to: state.player });
       if (group.territory.some(area => area.id === group.capitals[opponent] && area.controllerId === state.player)) {
         candidates.push({ kind: 'arms-limit', from: opponent, to: state.player, ceiling: 5000 });
@@ -276,7 +314,8 @@ export function createDiplomacyPanel(initial, send) {
         for (const kind of ['subject', 'annex', ...(opponent === 'fr' ? ['restore'] : [])]) candidates.push({ kind, from: opponent, to: state.player });
       }
     }
-    proposals = candidates.filter(clause => !draft.some(row => JSON.stringify(row) === JSON.stringify(clause)));
+    proposals = candidates.filter(clause => !draft.some(row => row.kind === 'indemnity' && clause.kind === 'indemnity'
+      ? row.from === clause.from && row.to === clause.to : JSON.stringify(row) === JSON.stringify(clause)));
     const savedSelection = clauseInput.selectedOptions[0]?.textContent;
     clauseInput.replaceChildren(...proposals.map((clause, index) => new Option(describeClause(clause), index)));
     const match = [...clauseInput.options].find(option => option.textContent === savedSelection);
@@ -321,17 +360,19 @@ export function createDiplomacyPanel(initial, send) {
     invalidateCongress();
   });
   byId('congress-preview').addEventListener('click', () => {
+    const conference = currentConference();
+    if (!conference || congressPending || congressCommit) return;
     congressPending = ++sequence;
-    send({ type: 'congress-preview', requestId: congressPending, warId: currentConference().id, summit: currentConference().summit, clauses: draft });
+    send({ type: 'congress-preview', requestId: congressPending, warId: conference.id, summit: conference.summit, opponent: conference.opponent, clauses: draft });
     renderConference();
   });
-  for (const [id, action, confirm] of [['congress-sign', 'congress', 'この条項で講和条約に署名しますか？'],
+  for (const [id, action, confirm] of [['congress-sign', 'congress', null],
     ['congress-join', 'join-war', '防衛側に参戦しますか？']]) {
     byId(id).addEventListener('click', () => {
       const conference = currentConference();
-      if (!conference || congressCommit || !window.confirm(confirm)) return;
+      if (!conference || congressCommit || !window.confirm(confirm ?? describeTerms(draft) + 'の条件で署名しますか？')) return;
       congressCommit = ++sequence;
-      send({ type: 'world-diplomatic-order', action, requestId: congressCommit, warId: conference.id, summit: conference.summit, clauses: draft });
+      send({ type: 'world-diplomatic-order', action, requestId: congressCommit, warId: conference.id, summit: conference.summit, opponent: conference.opponent, clauses: draft });
       renderConference();
     });
   }
@@ -416,7 +457,7 @@ export function createDiplomacyPanel(initial, send) {
   });
 
   function refreshQuote() {
-    if (pending) return;
+    if (worldState || pending) return;
     refreshTerritoryTerms();
     signature = quoteKey();
     quote = null;
@@ -440,15 +481,7 @@ export function createDiplomacyPanel(initial, send) {
   indemnityInput.addEventListener('change', changeTreaty);
   provinceInput.addEventListener('change', changeTreaty);
   useOffer.addEventListener('click', () => {
-    if (pending) return;
-    const structured = country().structuredOffer;
-    if (structured) {
-      if (!window.confirm('提示された条件で停戦に合意しますか？')) return;
-      pending = ++sequence;
-      send({ type: 'world-diplomatic-order', action: 'congress', requestId: pending, opponent: structured.proposer,
-        warId: structured.warId, clauses: structured.clauses });
-      return;
-    }
+    if (worldState || pending) return;
     const offer = country().treatyOffer;
     if (!offer) return;
     indemnityInput.value = String(offer.indemnity);
@@ -456,9 +489,7 @@ export function createDiplomacyPanel(initial, send) {
     changeTreaty();
   });
   submit.addEventListener('click', () => {
-    if (!quote || pending || submit.disabled) return;
-    if (quote.settlement && !window.confirm((quote.settlement.clauses.map(describeClause).join(' ／ ') ||
-      '占領地を相互返還') + 'の条件で停戦しますか？')) return;
+    if (worldState || !quote || pending || submit.disabled) return;
     feedback.textContent = '';
     pending = ++sequence;
     send({ type: 'conclude-treaty', requestId: pending, ...readTreaty() });
@@ -537,7 +568,7 @@ export function createDiplomacyPanel(initial, send) {
         quote = message.result;
         showQuote();
       }
-      if (message.type !== 'treaty-preview' && signature !== quoteKey() && !pending) refreshQuote();
+      if (!worldState && message.type !== 'treaty-preview' && signature !== quoteKey() && !pending) refreshQuote();
     },
   };
 }

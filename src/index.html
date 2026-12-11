@@ -88,7 +88,10 @@
           <button type="button" id="open-map-search" aria-haspopup="dialog">検索</button>
           <div class="select-wrap"><select id="army-picker" aria-label="軍を選択" disabled><option value="">軍を選択</option></select></div>
         </div>
-        <button id="battle-notice" class="battle-notice" type="button" hidden></button>
+        <div id="battle-notice" class="battle-notice" hidden>
+          <button id="battle-notice-details" type="button"></button>
+          <button id="battle-notice-dismiss" type="button" aria-label="会戦通知を閉じる">×</button>
+        </div>
         <div class="map-tools" aria-label="地図の操作">
           <button id="zoom-in" type="button" aria-label="拡大" title="拡大" disabled>+</button>
           <button id="zoom-out" type="button" aria-label="縮小" title="縮小" disabled>−</button>
@@ -477,7 +480,7 @@
           </details>
         </section>
         <section class="construction-column construction-progress" aria-labelledby="treaty-heading">
-          <div class="progress-heading"><h3 id="treaty-heading">宣戦・個別講和</h3><span id="diplomacy-french-fatigue"></span></div>
+          <div class="progress-heading"><h3 id="treaty-heading">宣戦・講和</h3><span id="diplomacy-french-fatigue"></span></div>
           <p class="society-meta" id="treaty-neutral" hidden>交戦中の相手国を選ぶと、講和条件を交渉できます。</p>
           <label id="war-aim-field" hidden>宣戦目的<select id="war-aim"></select></label>
           <p class="society-meta" id="war-aim-summary" hidden></p>
@@ -515,8 +518,9 @@
             <ul class="society-events" id="statehood-chronicle"></ul>
           </details>
           <details class="strategy-journal" id="congress-panel" hidden>
-            <summary>多国間講和・防衛参戦</summary>
-            <label>戦争<select id="congress-war"></select></label>
+            <summary>講和会議・防衛参戦</summary>
+            <ul class="society-events" id="congress-offers" aria-label="相手国からの講和提案" hidden></ul>
+            <label>会議の対象<select id="congress-war"></select></label>
             <p id="congress-members" class="society-meta"></p>
             <p id="congress-aims" class="society-meta"></p>
             <button type="button" class="path-button" id="congress-join" hidden>防衛側に参戦</button>
@@ -530,8 +534,7 @@
             </div>
             <p id="congress-status" class="society-meta" role="status"></p>
           </details>
-          <div id="treaty-fields">
-            <p class="society-meta" id="treaty-offer-terms" hidden></p>
+          <div id="treaty-fields" hidden>
             <button class="path-button" type="button" id="treaty-use-offer" hidden>相手国の打診を確認する</button>
             <div class="build-controls treaty-controls">
               <label>賠償<select id="treaty-indemnity"></select></label>
@@ -547,7 +550,7 @@
           <p id="treaty-effect" hidden></p>
           <p id="treaty-feedback" role="status"></p>
         </div>
-        <button type="button" class="levy-confirm" id="treaty-submit" disabled>講和を提案</button>
+        <button type="button" class="levy-confirm" id="treaty-submit" hidden disabled>講和を提案</button>
       </footer>
     </section>
     <section class="construction-panel politics-panel" id="politics-panel" role="tabpanel" aria-labelledby="politics-tab" tabindex="0" hidden>

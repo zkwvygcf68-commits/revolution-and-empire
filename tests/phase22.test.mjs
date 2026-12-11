@@ -16,6 +16,31 @@ function advance(worker, ticks = 2) {
   worker.command({ type: 'pause' });
 }
 
+test('全期間の講和打診は現行会議から届き、旧セーブの白紙講和打診も読み込める', async () => {
+  const worker = await open('gb', { control: 'direct' });
+  const declaration = diplomacy(worker, 'war', 'fr');
+  assert.ok(declaration.title, declaration.error);
+  const { legacy, incoming, outgoing, stance, current } = worker.inspect(`(() => {
+    const pair = bilateral(world, 'gb', 'fr');
+    const nation = world.diplomacy.nations.get('fr');
+    nation.fatigue = world.nations.states.fr.fatigue = 100;
+    world.military.territory.get('rouen').controllerId = 'gb';
+    updateWarPlans(world);
+    pair.war.offer = true;
+    const incoming = diplomacyView(world).countries.find(row => row.id === 'fr').structuredOffer;
+    const current = congressQuote(world, 'gb', { ...incoming, opponent: 'fr' });
+    pair.war.offer = { proposer: 'gb', countryId: 'fr', warId: pair.war.id, clauses: [] };
+    return { legacy: nation.budget.offer, stance: nation.budget.stance,
+      incoming, outgoing: diplomacyView(world).countries.find(row => row.id === 'fr').structuredOffer, current };
+  })()`);
+  assert.equal(stance, 'peace');
+  assert.equal(legacy, null);
+  assert.equal(incoming.proposer, 'fr');
+  assert.deepEqual(incoming.clauses, []);
+  assert.equal(outgoing, null);
+  assert.equal(current.accepted, true);
+});
+
 test('不可侵協定は当事国を拘束し、通商協定は双方の実際の見積額を下げる', async () => {
   const worker = await open('gb', { control: 'direct' });
   const prices = `['gb','pt'].map((id,i) => tradeUnitPrice(world,id,'food',1,['pt','gb'][i]))`;

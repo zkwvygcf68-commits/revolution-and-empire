@@ -2,6 +2,7 @@ import { nationalProgrammeView } from './national-programmes.js';
 import { napoleonPoliticalBasis } from './political-career.js';
 import { developmentExpense, developmentView, supportDevelopment } from './development.js';
 import { nationalAccount } from './nations.js';
+import { incomingPeaceOffer } from './relations.js';
 import { executeWorldOrder } from './world-orders.js';
 import { commandNationalHistory, nationalHistoryView } from './history.js';
 import { HOUR_MS } from './world.js';
@@ -225,7 +226,8 @@ export function strategyView(world) {
     }),
     ai: [...world.diplomacy.nations.values()].filter(nation => nation.budget).map(nation => ({
       id: nation.id, name: nation.name, treasury: nation.treasury, budget: nation.budget, atWar: nation.atWar,
-      fatigue: Math.round(nation.fatigue), treatyOffer: nation.atWar ? nation.budget.offer : null,
+      fatigue: Math.round(nation.fatigue), treatyOffer: nation.atWar ?
+        (world.relations ? incomingPeaceOffer(world, nation.id) : nation.budget.offer) : null,
     })),
     ended: time.ended,
   };

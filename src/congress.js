@@ -105,8 +105,24 @@ export function congressView(world) {
   if (!world.relations) return undefined;
   const player = world.military.playerCountryId;
   const conflicts = congressWars(world);
-  return [...conflicts.values(), ...settlementSummits(world, conflicts).values()].map(group =>
-    group.summit && !group.camps.some(camp => camp.has(player)) ? null : congressWarView(world, group, player)).filter(Boolean);
+  const conferences = [];
+  for (const group of conflicts.values()) {
+    const member = group.camps.some(camp => camp.has(player));
+    if (!member || group.pairs.length > 1) {
+      const view = congressWarView(world, group, player);
+      if (view) conferences.push(view);
+    }
+    if (!member) continue;
+    for (const pair of group.pairs) {
+      if (!pair.countries.includes(player)) continue;
+      conferences.push({ ...congressWarView(world, conferenceForPair(pair), player),
+        opponent: pair.countries.find(id => id !== player) });
+    }
+  }
+  for (const group of settlementSummits(world, conflicts).values()) {
+    if (group.camps.some(camp => camp.has(player))) conferences.push(congressWarView(world, group, player));
+  }
+  return conferences;
 }
 
 export function evaluateConference(world, group) {

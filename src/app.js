@@ -75,7 +75,7 @@ function setExpanded(expanded) {
   byId('detail-body').hidden = !expanded;
 }
 
-function mountMap({ definitions, territory: territoryRows, armies, depots, generals }, send) {
+function mountMap({ definitions, territory: territoryRows, armies, battles, depots, generals }, send) {
   byId('map-title').textContent = definitions.scenario.name;
   byId('atlas-year').textContent = definitions.scenario.start.slice(0, 4);
   const countries = new Map(definitions.countries.map(country => [country.id, country]));
@@ -93,7 +93,7 @@ function mountMap({ definitions, territory: territoryRows, armies, depots, gener
   const map = createMap(byId('map'), definitions, countries, territory,
     id => selectMapDestination(id), (...view) => military.placeMarkers(...view));
   const military = createArmyPanel({
-    rows: armies, depots, generals, provinces, countries, map, send, playerName: actor.short,
+    rows: armies, initialBattles: battles, depots, generals, provinces, countries, map, send, playerName: actor.short,
     open(id) {
       if (id) for (const picker of pickers) picker.value = id;
       showMode('army');

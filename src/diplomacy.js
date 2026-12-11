@@ -1,7 +1,6 @@
-import { availableWarAims } from './relations.js';
+import { availableWarAims, bilateral, incomingPeaceOffer } from './relations.js';
 import { previewCongress } from './congress.js';
 import { notifyCampaign } from './quality.js';
-import { bilateral } from './relations.js';
 import { executeWorldOrder } from './world-orders.js';
 import { applyWarFatigue, nationalAccount, nationalWar } from './nations.js';
 import { HOUR_MS } from './world.js';
@@ -173,6 +172,7 @@ function updateWarPlans(world) {
     if (poor || tired) {
       budget.stance = 'peace';
       budget.reason = poor ? '維持費で国庫が減り、講和を模索しています。' : '戦争疲弊が進み、講和を模索しています。';
+      if (world.relations) continue;
       const amounts = poor ? [-18000, -36000, 0] : [0, -18000, 18000, -36000];
       for (const indemnity of amounts) {
         const terms = { countryId: nation.id, indemnity, provinceId: null };
@@ -381,12 +381,11 @@ export function diplomacyView(world) {
   const countries = [...diplomacy.nations.values()].map(nation => {
     const readiness = attitude(world, nation, facts);
     const relation = bilateral(world, world.military.playerCountryId, nation.id);
-    const storedOffer = relation?.war?.offer;
-    const peaceOffer = storedOffer === true ? { countryId: nation.id, indemnity: 0, provinceId: null } : nation.budget?.offer;
+    const peaceOffer = !world.relations && nation.budget?.offer;
     return {
       id: nation.id, name: nation.name, atWar: nation.atWar, relation,
       warAims: world.relations && !nation.atWar ? availableWarAims(world, world.military.playerCountryId, nation.id) : [],
-      structuredOffer: typeof storedOffer === 'object' ? storedOffer : null,
+      structuredOffer: incomingPeaceOffer(world, nation.id),
       truceDays: Math.max(0, nation.truceUntil - diplomacy.day),
       fatigue: nation.fatigue, losses: nation.lastLosses, lastAid: nation.lastAid,
       motive: nation.profile.motive, ...participation(world, nation, facts, members.length),

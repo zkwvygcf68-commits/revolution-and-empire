@@ -36,6 +36,15 @@ export function bilateral(world, a, b) {
   return world.relations?.pairs[pairKey(a, b)];
 }
 
+export function incomingPeaceOffer(world, proposer) {
+  const countryId = world.military.playerCountryId;
+  const war = bilateral(world, countryId, proposer)?.war;
+  const offer = war?.offer;
+  // Older saves can contain an outstanding white-peace offer as a flag.
+  if (offer === true) return { proposer, countryId, warId: war.id, clauses: [] };
+  return offer?.proposer === proposer && offer.countryId === countryId ? offer : null;
+}
+
 export function areHostile(military, a, b) {
   if (a === b) return false;
   if (military.rebelOwners?.has(a)) return military.rebelOwners.get(a) === b && !military.independentRebels.has(a);

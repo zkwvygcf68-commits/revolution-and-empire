@@ -894,8 +894,18 @@ export function armyViews(world) {
 }
 
 export function battleViews(world) {
+  const actor = world.military.playerCountryId;
+  const opposite = side => side === 'player' ? 'enemy' : side === 'enemy' ? 'player' : side;
+  const swap = ({ player, enemy }) => ({ player: enemy, enemy: player });
   return [...world.military.battles.values()].filter(battle =>
-    !battle.countries || battle.countries.includes(world.military.playerCountryId));
+    !battle.countries || battle.countries.includes(actor)).map(battle => {
+    // Battle slots are fixed at formation. Only the presentation follows the current actor.
+    if (!battle.countries || battle.countries[0] === actor) return battle;
+    return { ...battle, countries: [actor, battle.countries[0]], winner: opposite(battle.winner),
+      defender: opposite(battle.defender), factors: swap(battle.factors), losses: swap(battle.losses),
+      surrendered: swap(battle.surrendered),
+      retreats: battle.retreats.map(entry => ({ ...entry, side: opposite(entry.side) })) };
+  });
 }
 
 function addNationalCasualties(military, countryId, count) {

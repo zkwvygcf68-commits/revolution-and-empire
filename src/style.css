@@ -236,7 +236,9 @@ select { min-height: 44px; color: var(--bright); background: #2a3833; border: 1p
 .battle-table th:first-child { text-align: left; }
 .battle-table th { color: #eee5cf; font-weight: 600; }
 .battle-table td { color: var(--muted); }
-.battle-notice { position: absolute; top: 22px; left: 50%; transform: translateX(-50%); min-height: 44px; padding: 6px 12px; border: 1px solid #d6b37f; border-radius: 5px; background: #523f31; color: #fff0d0; box-shadow: 0 2px 9px #263b3b40; font-size: 14px; }
+.battle-notice { position: absolute; top: 22px; left: 50%; transform: translateX(-50%); display: flex; border: 1px solid #d6b37f; border-radius: 5px; background: #523f31; color: #fff0d0; box-shadow: 0 2px 9px #263b3b40; font-size: 14px; }
+.battle-notice button { min-height: 44px; padding: 6px 12px; border: 0; background: transparent; color: inherit; font: inherit; }
+#battle-notice-dismiss { min-width: 44px; border-left: 1px solid #d6b37f80; font-size: 20px; }
 .battle-notice[data-result="player"] { background: #35483d; }
 @media (max-width: 950px) {
   .battle-notice { top: auto; bottom: 13px; }

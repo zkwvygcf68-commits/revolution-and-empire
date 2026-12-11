@@ -16,19 +16,23 @@ function movement(order) {
   return { legs, progress: 1 - order.remainingKm / (legs[0].travelKm ?? legs[0].distanceKm) };
 }
 
-export function createArmyPanel({ rows, depots, generals, provinces, countries, map, send, open, close, playerName = 'フランス' }) {
+export function createArmyPanel({ rows, initialBattles, depots, generals, provinces, countries, map, send, open, close, playerName = 'フランス' }) {
   const armies = new Map(rows.map(row => [row.id, row]));
   const generalById = new Map(generals.map(general => [general.id, general]));
   const markers = new Map();
   const picker = byId('army-picker');
   const button = byId('issue-march');
   const notice = byId('battle-notice');
+  const noticeDetails = byId('battle-notice-details');
+  const noticeDismiss = byId('battle-notice-dismiss');
   const secondary = byId('show-supply');
   const generalPicker = byId('general-picker');
   const together = byId('march-together');
-  let battles = [];
+  let battles = initialBattles;
+  const dismissedBattles = new Set();
   let depotRows = depots;
   let activeId = null;
+  let reportId = null;
   let destinationId = null;
   let sequence = 0;
   let previewId = 0;
@@ -69,11 +73,19 @@ export function createArmyPanel({ rows, depots, generals, provinces, countries, 
     if (picker.value) select(picker.value, true);
     else if (activeId) close(armies.get(activeId).provinceId);
   });
-  notice.addEventListener('click', () => {
+  noticeDetails.addEventListener('click', () => {
     const battle = mostRecentBattle();
-    const armyId = battle.armyIds.find(id => armies.get(id).player);
-    select(armyId, true);
+    const armyId = battle?.armyIds.find(id => armies.get(id)?.player);
+    if (!armyId) return;
+    select(armyId, true, battle.id);
     scrollToHeading('battle-heading');
+  });
+  noticeDismiss.addEventListener('click', () => {
+    const battle = mostRecentBattle();
+    if (!battle) return;
+    dismissedBattles.add(battle.id);
+    notice.hidden = true;
+    picker.focus({ preventScroll: true });
   });
   secondary.addEventListener('click', () => {
     open();
@@ -106,10 +118,11 @@ export function createArmyPanel({ rows, depots, generals, provinces, countries, 
     heading.focus({ preventScroll: true });
   }
 
-  function select(id, center = false) {
+  function select(id, center = false, battleId = null) {
     const army = armies.get(id);
     if (!army) return;
     activeId = id;
+    reportId = battleId;
     clearTarget();
     together.checked = false;
     picker.value = id;
@@ -149,11 +162,15 @@ export function createArmyPanel({ rows, depots, generals, provinces, countries, 
   }
 
   function mostRecentBattle() {
-    return battles.findLast(battle => !battle.endedAt) ?? battles.at(-1);
+    let recent;
+    for (const battle of battles) {
+      if (!recent || (battle.endedAt ?? battle.startedAt) >= (recent.endedAt ?? recent.startedAt)) recent = battle;
+    }
+    return recent;
   }
 
   function battleFor(army) {
-    return army && battles.find(battle => battle.id === army.lastBattleId);
+    return army && battles.find(battle => battle.id === (reportId ?? army.lastBattleId));
   }
 
   function outcome(battle) {
@@ -281,10 +298,10 @@ export function createArmyPanel({ rows, depots, generals, provinces, countries, 
     const first = visibleLegs[0];
     const routeProgress = revising && first ? 1 - (first.travelKm ?? first.distanceKm) / first.distanceKm : march.progress;
     const recent = mostRecentBattle();
-    notice.hidden = !recent;
-    if (recent) {
+    notice.hidden = !recent || dismissedBattles.has(recent.id);
+    if (!notice.hidden) {
       notice.dataset.result = recent.winner ?? '';
-      notice.textContent = `${name(recent.provinceId)} · ${outcome(recent)}`;
+      noticeDetails.textContent = `${name(recent.provinceId)} · ${outcome(recent)}`;
     }
     map.showMilitary({
       depots: depotRows.map(depot => depot.provinceId),
@@ -405,7 +422,10 @@ export function createArmyPanel({ rows, depots, generals, provinces, countries, 
       requestPreview();
     }
     const enteredBattle = army?.battleId && !previousBattle;
-    if (enteredBattle) clearTarget();
+    if (enteredBattle) {
+      reportId = null;
+      clearTarget();
+    }
     if (army && !destinationId && !army.order) map.select(army.provinceId);
     render();
     if (enteredBattle) {
@@ -419,6 +439,7 @@ export function createArmyPanel({ rows, depots, generals, provinces, countries, 
     update, target, select,
     dismiss() {
       activeId = null;
+      reportId = null;
       picker.value = '';
       clearTarget();
       render();
