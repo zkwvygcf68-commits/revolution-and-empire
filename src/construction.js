@@ -125,16 +125,27 @@ export function startConstruction(world, { provinceId, projectType: type, destin
   if (privately) {
     world.nations.states[actor].businessFunds -= plan.cost;
     world.nations.states[actor].privateInvestments = (world.nations.states[actor].privateInvestments ?? 0) + plan.cost;
+    const transfers = world.nations.states[actor].transfers;
+    transfers.privateConstruction = (transfers.privateConstruction ?? 0) + plan.cost;
   }
   if (actor !== world.construction.countryId) {
     const queue = world.foreignConstruction.get(actor) ?? new Map();
     if (!privately && [...queue.values()].some(row => row.remaining > 0 && !row.private)) return { error: '国内の公営工事が進行中です。' };
-    if (!privately) nationalAccount(world, actor).treasury -= plan.cost;
+    if (!privately) {
+      nationalAccount(world, actor).treasury -= plan.cost;
+      const transfers = world.nations.states[actor].transfers;
+      transfers.publicConstruction = (transfers.publicConstruction ?? 0) + plan.cost;
+      transfers.reformExpense = (transfers.reformExpense ?? 0) + plan.cost;
+    }
     queue.set(plan.key, { ...plan, ...details, remaining: plan.hours, completedAt: null });
     world.foreignConstruction.set(actor, queue);
     return { name: plan.name };
   }
   if (!privately && !fundPublicPolicy(world, { cost: plan.cost })) return { error: '国庫資金が不足しています。' };
+  if (!privately && world.nations) {
+    const transfers = world.nations.states[actor].transfers;
+    transfers.publicConstruction = (transfers.publicConstruction ?? 0) + plan.cost;
+  }
   const { construction } = world;
   const project = { ...plan, ...details, id: construction.nextId++, remaining: plan.hours, completedAt: null };
   construction.projects.set(project.id, project);

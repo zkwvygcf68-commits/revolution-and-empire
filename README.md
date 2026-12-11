@@ -82,3 +82,7 @@ npm run test:browser
 ## Phase 10
 
 全期間キャンペーンの「財政・徴兵 → 国家予算・財政再建」で、予算配分、徴税、資金調達、債権者交渉、復員や財産売却を扱えます。[財政再建の監査](docs/audit/phase10.md) · [ポルトガルでプレイ](https://zkwvygcf68-commits.github.io/revolution-and-empire/?scenario=grand&nation=pt)
+
+## Phase 21
+
+全期間キャンペーンの「世界・委任 → 世界統計」で、実質生産、消費、投資、貿易、財政、食料不足の暦年累計を確認できます。[経済・財政・人口・内戦の監査](docs/audit/phase21.md)

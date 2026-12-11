@@ -174,7 +174,9 @@ export function advancePopulation(world) {
     const account = nationalAccount(world, id);
     const state = world.nations.states[id];
     const prior = account.civilianPopulation;
-    const shortage = Math.min(1, (state.distribution?.civilianFoodShortage ?? 0) / Math.max(1, prior * .61));
+    const shortage = state.foodDeprivation ?? Math.min(1, (state.distribution?.civilianFoodShortage ?? 0) / Math.max(1, prior * .61));
+    const employment = Math.min(1, (state.industry?.employed ?? account.civilianWorkers) / Math.max(1, account.civilianWorkers));
+    const priceIndex = (state.market.food ?? 100) / 100;
     let births = 0, deaths = 0;
     for (const region of rows) {
       const occupied = world.military.territory.get(region.id).controllerId !== id;
@@ -190,11 +192,10 @@ export function advancePopulation(world) {
       const wage = (state.budget?.income ?? 0) / Math.max(1, state.industry?.employed ?? account.civilianWorkers);
       for (const [index, cohort] of region.cohorts.entries()) {
         const job = jobs[index];
-        cohort.income = Math.round(cohort.workers * wage * (job.id === 'jobseekers' ? .18 : .86 + job.wealth * .06));
-        const spending = cohort.size * (.34 + shortage * .19) * ((state.market.food ?? 100) / 100);
-        cohort.wealth = Math.max(0, Math.round(cohort.wealth * .98 + (cohort.income - spending) * .28));
+        cohort.income = Math.round(cohort.workers * wage * (job.id === 'jobseekers' ? .18 : (.86 + job.wealth * .06) * employment));
+        const purchasingIncome = cohort.income / priceIndex;
         cohort.living = Math.min(100, Math.max(0, Math.round((state.budget?.life ?? 75) -
-          (occupied ? 12 : 0) + (cohort.income / Math.max(1, cohort.size) - .5) * 14)));
+          (occupied ? 12 : 0) + (purchasingIncome / Math.max(1, cohort.size) - .5) * 14)));
       }
       const conversions = Math.min(jobseekers.size, Math.floor(Math.max(0, demand - crafts.workers) * .045));
       if (conversions) transferCohort(jobseekers, crafts, conversions);
@@ -220,6 +221,10 @@ export function advancePopulation(world) {
       account.civilianWorkers + Math.round(births * Math.max(.45, laborShare) - deaths * laborShare)));
     delete world.population.revisions[id];
     reconcilePopulation(world, id, rows);
+    const cohorts = rows.flatMap(region => region.cohorts);
+    const savings = apportion(state.householdFunds ?? 0, cohorts.map(cohort =>
+      Math.max(0, Math.round(cohort.wealth * .98 + (cohort.income / priceIndex - cohort.size * .34) * .28)) + (cohort.size || 1e-5)));
+    for (const [index, cohort] of cohorts.entries()) cohort.wealth = savings[index];
     world.population.changes[id] = { births, deaths, migrants, crossBorder: 0 };
   }
   if (month % 3 === 0) migrateAcrossBorders(world);

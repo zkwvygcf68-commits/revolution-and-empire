@@ -39,3 +39,7 @@
 進路は国ごとの選択を記録し、選んだ側で次の節目を開きます。例えば連合のためには平時、同盟、アイルランド政府の支持、カーディフとダブリンの航路、統合費を照合します。フランスの大陸封鎖はイギリスとの戦争とブレストの支配が前提です。復古後の帰還は、本人が存命で亡命中であることに加え、実際の戦果と軍務、政府の状態、現役軍を再検証します。[国別の進路と制約](audit/phase18.md)
 
 史実に由来する主題には、英仏の大陸封鎖、ナポレオンの百日天下、イギリスとアイルランドの連合法、半島戦争、バタヴィア共和国、ポルトガル宮廷のブラジル移転、ハプスブルク領の統治とポーランド分割を使いました。年代は選択できる時期を決める設計値で、統合の友好度や市場の協定価格などもゲーム用の条件です。[大陸封鎖](https://www.britannica.com/event/Continental-System) · [百日天下](https://www.britannica.com/event/Hundred-Days-French-history) · [英国連合法](https://www.legislation.gov.uk/apgb/Geo3/39-40/67/contents) · [半島戦争](https://www.britannica.com/event/Peninsular-War) · [バタヴィア共和国](https://www.britannica.com/place/Batavian-Republic) · [ジョアン6世](https://www.britannica.com/biography/John-VI-king-of-Portugal) · [レオポルト2世](https://www.britannica.com/biography/Leopold-II-Holy-Roman-emperor) · [ポーランド分割](https://www.britannica.com/place/Poland/The-First-Partition)
+
+## Phase 21の戦後の政治運動
+
+戦後処理は地域ごとに蜂起の動機を保存します。不満は運動や改革要求を引き起こします。終戦後に武装勢力を再編するには、当初に比べて食料・税・徴兵・権利・統治のいずれかが悪化し、それが一定期間続く必要があります。実際に動員される規模は各階層の支持者と労働人口に依存します。革命側が旧政府を継いだ場合、武装解除した生存兵と部隊在庫は国内に戻します。自治、勢力参加、仲介、独立は既存の別個の終結処理を用います。[根拠と検証](audit/phase21.md)

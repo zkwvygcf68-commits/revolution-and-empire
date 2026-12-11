@@ -123,7 +123,10 @@ export function createSocietyPanel(initial, send) {
     const movement = area.movement;
     node('regional-movement').hidden = !movement;
     node('regional-movement').textContent = movement ? `政治運動 ${movement.label} ／ 組織力 ${format(movement.organization)}・急進度 ${format(movement.radicalism)}` +
-      (movement.demand ? ' ／ 要求 ' + movementDemands[movement.demand] : '') : '';
+      (movement.demand ? ' ／ 要求 ' + movementDemands[movement.demand] : '') +
+      (Number.isFinite(movement.support) ? ' ／ 支持基盤 ' + format(movement.support) + '人' : '') : '';
+    if (movement?.settlement) warning.push(movement.settlement.breachDays ?
+      `戦後に不満の原因が悪化して ${format(movement.settlement.breachDays)} 日` : '戦後の不満は交渉・改革の段階にあります。');
     if (area.highDays && area.stage !== 'rebellion' && !movement) {
       warning.push(`反乱水準が ${area.highDays} 日継続（${state.thresholds.sustainedDays} 日で蜂起）`);
     }

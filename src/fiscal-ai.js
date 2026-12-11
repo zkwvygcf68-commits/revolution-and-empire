@@ -1,7 +1,9 @@
 import { nationalPlan } from './national-ai.js';
-import { fiscalOrderQuote, fiscalPercent } from './finance.js';
+import { fiscalMarketRoom, fiscalOrderQuote, fiscalPercent, publicFinanceProfile } from './finance.js';
+import { developmentEffect } from './development.js';
 import { aiControls, issueAiOrder } from './governance.js';
 import { nationalWar } from './nations.js';
+import { bilateral } from './relations.js';
 
 export function planNationalFinance(world, actor) {
   const nation = world.nations.states[actor];
@@ -11,7 +13,8 @@ export function planNationalFinance(world, actor) {
   const policy = nationalPlan(world, actor);
   const normalBudget = fiscalPercent(nation, 'works') > .5 || fiscalPercent(nation, 'court') > .5;
   const deficit = net < 0 && account.treasury < Math.max(reserve * .72, spending * 10);
-  const cashMargin = net + interest - aidIn - financeIncome;
+  const cashMargin = fiscal.primaryBalance ?? net + interest - aidIn - financeIncome;
+  const atWar = nationalWar(world, actor);
   const quote = order => fiscalOrderQuote(world, actor, order);
   const execute = (order, goal, candidates) => issueAiOrder(world, actor, order, {
     goal, choices: candidates, reason: `基礎収支 ${Math.round(cashMargin)}、国庫 ${account.treasury}、未払い ${arrearsEnd}、信用 ${Math.round(nation.credit)}。`,
@@ -27,6 +30,9 @@ export function planNationalFinance(world, actor) {
       const goals = { ...policy.policy.expenditure };
       if (policy.crises.food >= 53 && policy.crises.revolution >= 40) goals.relief = 125;
       if (policy.crises.blockade >= 40 && policy.goal === 'overseas') goals.navy = 125;
+      if (account.treasury >= reserve * 4 && cashMargin > tax * .12 && !arrearsEnd) {
+        Object.assign(goals, { works: 125, education: 125, ...(life < 75 ? { relief: 125 } : {}) });
+      }
       for (const [category, rate] of Object.entries(goals)) {
         if (Math.round(fiscalPercent(nation, category) * 100) === rate) continue;
         const order = { type: 'budget-plan', action: 'set', category, rate };
@@ -73,17 +79,24 @@ export function planNationalFinance(world, actor) {
       const order = { action, amount: proceeds };
       if (plan(order)) candidates.push({ ...order, score });
     }
-    if (plan({ action: 'domestic', amount })) candidates.push({ action: 'domestic', amount, score: cashMargin >= 0 ? 39 : 22 });
-    for (const target of world.military.alliances.get(actor) ?? []) {
+    if (cashMargin >= 0 && plan({ action: 'domestic', amount })) candidates.push({ action: 'domestic', amount, score: 39 });
+    for (const target of Object.keys(world.nations.profiles).filter(id => id !== actor &&
+      ((world.military.alliances.get(actor)?.has(id)) || (bilateral(world, actor, id)?.opinion ?? 0) >= 24))) {
       const assistance = { action: 'support', target, amount: Math.floor(Math.min(amount, tax * 10) / 500) * 500 };
       if (plan(assistance)) candidates.push({ ...assistance, score: 43 });
       const foreign = { action: 'foreign', target, amount };
-      if (plan(foreign)) candidates.push({ ...foreign, score: cashMargin >= 0 ? 37 : 17 });
+      if (cashMargin >= 0 && plan(foreign)) candidates.push({ ...foreign, score: 37 });
     }
     if (arrearsEnd && plan({ action: 'negotiate' })) candidates.push({ action: 'negotiate', score: cashMargin > 0 ? 48 : 18 });
     const notes = { action: 'notes', amount: Math.min(amount, Math.floor(tax * 8 / 500) * 500) };
-    if (nation.currency > .78 && (policy?.crises.food ?? 0) < 66 && plan(notes)) candidates.push({ ...notes, score: life < 65 ? 26 : 16 });
+    if (cashMargin >= -Math.max(50, tax * .05) && nation.currency > .78 && (policy?.crises.food ?? 0) < 66 && plan(notes)) {
+      candidates.push({ ...notes, score: life < 65 ? 26 : 16 });
+    }
     if (plan({ action: 'delay' })) candidates.push({ action: 'delay', score: 10 });
+  } else if (atWar && nation.credit >= 62 && cashMargin > interest * 1.25 && account.treasury < reserve && !arrearsEnd) {
+    const room = fiscalMarketRoom(nation, publicFinanceProfile(world, actor), tax, developmentEffect(world, actor, 'credit'));
+    const warLoan = { action: 'domestic', amount: Math.floor(Math.min(reserve - account.treasury, tax * 8, room, 500000) / 500) * 500 };
+    if (plan(warLoan)) candidates.push({ ...warLoan, score: 34 });
   } else if (fiscal.notes && net > 0 && account.treasury > reserve * 1.8) {
     const redeem = { action: 'redeem', amount: Math.floor(Math.min(account.treasury - reserve * 1.5, fiscal.notes, tax * 14, 500000) / 500) * 500 };
     if (plan(redeem)) candidates.push({ ...redeem, score: 30 });

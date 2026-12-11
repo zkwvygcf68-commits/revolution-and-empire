@@ -3,11 +3,13 @@ import { nationalProgrammeView } from './national-programmes.js';
 import { nationalWar } from './nations.js';
 import { aiControls } from './governance.js';
 import { HOUR_MS } from './world.js';
+import { annualEconomicIndicators, annualIndicatorValues } from './economic-accounts.js';
 
 export const worldMetrics = {
   population: '人口', output: '経済規模（推計）', perPerson: '一人当たり経済規模', debt: '国家債務',
   revenue: '日次歳入', army: '陸軍兵力', navy: '艦艇数', industry: '日次工業付加価値', trade: '日次貿易額',
   technology: '研究完了数', prestige: '外交的影響力', territory: '所有州', colonies: '海外領', living: '生活水準',
+  ...annualEconomicIndicators,
 };
 const reviewPublic = new Set(['territory', 'colonies', 'prestige']);
 export const chronicleCategories = {
@@ -65,7 +67,7 @@ export function captureWorldIndicators(world) {
     const budget = nation.budget;
     const population = nation.account.civilianPopulation + counts.army;
     const output = Number.isFinite(budget?.output) ? budget.output * 365 : null;
-    return [id, { ...reviewValues({ ...counts, population, output, perPerson: population && output !== null ? output / population : null,
+    return [id, { ...reviewValues({ ...counts, ...annualIndicatorValues(nation), population, output, perPerson: population && output !== null ? output / population : null,
       treasury: nation.account.treasury, net: budget?.net, debt: nation.debt, arrears: Object.values(nation.fiscal?.arrears ?? {}).reduce((a, b) => a + b, 0),
       revenue: budget?.revenue, industry: nation.industry?.valueAdded, trade: budget ? budget.imports + budget.exports : null,
       technology: Object.keys(world.development.nations[id]?.completed ?? {}).length, living: budget?.life,
@@ -92,7 +94,8 @@ export function restoreWorldCensus(world, archive) {
   const valid = Array.isArray(samples) && samples.length <= 30 && samples.every((sample, index) =>
     Number.isSafeInteger(sample.at) && sample.at <= world.time.timestamp && sample.at >= Date.parse(world.definitions.scenario.start) &&
     (!index || sample.at > samples[index - 1].at) && sample.countries && Object.entries(sample.countries).every(([id, row]) =>
-      Object.hasOwn(world.nations.states, id) && row && reviewFields.every(key => row[key] === null || Number.isSafeInteger(row[key])) &&
+      Object.hasOwn(world.nations.states, id) && row && reviewFields.every(key => row[key] === null || Number.isSafeInteger(row[key]) ||
+        Object.hasOwn(annualEconomicIndicators, key) && row[key] === undefined) &&
       typeof row.independent === 'boolean' && typeof row.civilWar === 'boolean' && typeof row.status === 'string' && typeof row.regime === 'string'));
   if (!valid) throw Error('世界統計の保存内容が無効です。');
   world.reviewArchive = archive;
@@ -155,7 +158,7 @@ function disclosedValue(value, key, tier) {
   const step = Math.max(1, 10 ** Math.max(0, Math.floor(Math.log10(Math.abs(value) || 1)) - 1));
   const rounded = Math.round(value / step) * step;
   const uncertainty = Math.max(step, Math.ceil(Math.abs(rounded) * .12 / step) * step);
-  return { from: ['industry'].includes(key) ? rounded - uncertainty : Math.max(0, rounded - uncertainty), to: rounded + uncertainty };
+  return { from: ['industry', 'annualBalance', 'annualOutput'].includes(key) ? rounded - uncertainty : Math.max(0, rounded - uncertainty), to: rounded + uncertainty };
 }
 
 export function worldChronicle(world, options = {}) {

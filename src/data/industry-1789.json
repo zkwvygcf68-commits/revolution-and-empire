@@ -3,7 +3,7 @@
     "sugar":{"name":"砂糖","price":2.2,"reserve":20,"decay":0.002,"step":25,"max":6000},
     "coffee":{"name":"コーヒー","price":2.6,"reserve":20,"decay":0.002,"step":25,"max":6000},
     "cotton":{"name":"綿花","price":1.65,"reserve":20,"decay":0.002,"step":25,"max":6000},
-    "food": {"name":"穀物","price":0.42,"step":5000,"max":80000,"reserve":5,"decay":0.006},
+    "food": {"name":"穀物","price":0.42,"step":250,"max":80000,"reserve":5,"decay":0.006},
     "equipment": {"name":"軍需品","price":10,"step":100,"max":3000,"reserve":22,"decay":0.0007},
     "ore": {"name":"鉄鉱石","price":2.1,"step":100,"max":4000,"reserve":24,"decay":0.0007},
     "timber": {"name":"木材","price":1.4,"step":100,"max":4000,"reserve":29,"decay":0.001},

@@ -3,6 +3,7 @@ import { writeFile } from 'node:fs/promises';
 import { arch, platform, availableParallelism } from 'node:os';
 import { parseArgs } from 'node:util';
 import { HOUR_MS, loadArtifact, openWorker, sha256 } from '../support/worker-harness.mjs';
+import { economicAccountsValid } from '../../src/economic-accounts.js';
 
 const { values } = parseArgs({ options: {
   ai: { type: 'string', default: 'historical' }, seed: { type: 'string', default: '1790' },
@@ -33,10 +34,13 @@ const years = [];
 let maxSaveBytes = 0;
 function census(snapshot) {
   const localAdoption = snapshot.development.installations;
+  const date = new Date(snapshot.time.timestamp);
+  const accountingYear = date.getUTCFullYear() - Number(date.getUTCMonth() === 0);
   const countries = Object.fromEntries(Object.entries(snapshot.nationals)
     .filter(([, row]) => row.government.status !== 'inactive').map(([id, row]) => {
       const holdings = snapshot.territory.filter(area => area.ownerId === id);
       const soldiers = snapshot.military.troops.filter(([, army]) => army.countryId === id).reduce((sum, [, army]) => sum + army.soldiers, 0);
+      if (row.annualEconomy) assert.ok(economicAccountsValid(row, snapshot.time.timestamp), id + ' annual accounts');
       for (const value of Object.values(row.account)) assert.ok(Number.isFinite(value) && value >= 0, id + ' stocks');
       assert.ok(row.account.civilianWorkers <= row.account.civilianPopulation, id + ' workforce');
       if (row.budget) {
@@ -67,7 +71,7 @@ function census(snapshot) {
         fiscal: row.fiscal ? { stage: row.fiscal.stage, arrears: Object.values(row.fiscal.arrears).reduce((sum, balance) => sum + balance, 0), restructurings: row.fiscal.restructurings,
           paper: row.fiscal.notes, rate: row.budget?.interestRate, life: row.budget?.life, currency: row.currency, revenues: row.budget?.revenues,
           efficiency: row.budget?.collection } : undefined,
-        civilOutcome: row.civilOutcome,
+        civilOutcome: row.civilOutcome, annualEconomy: row.annualEconomy?.[accountingYear],
         research: institute.completed, technology: adoption ? {
           spent: institute.spent, rolloutSpent: institute.rolloutSpent, sources: institute.sources, active: institute.active,
           operating: new Set(adoption.map(record => record.province)).size, adoption,

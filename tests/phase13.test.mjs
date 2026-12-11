@@ -140,7 +140,7 @@ test('実際のPhase 12セーブは世界の財政と日時を維持してv18へ
     const restored = await open(previous, 'gb');
     assert.ok(restored.ready.restored);
     const updated = restored.snapshot();
-    assert.equal(updated.version, 25);
+    assert.equal(updated.version, 26);
     assert.equal(updated.time.timestamp, previous.time.timestamp);
     assert.deepEqual(updated.nationals, previous.nationals);
     advance(restored);

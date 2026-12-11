@@ -174,7 +174,7 @@ test('公開済みv20のセーブ移行で政治・軍・資産を保持し、�
   const restored = await open('fr', legacy);
   assert.ok(restored.ready.restored);
   const latest = restored.snapshot();
-  assert.equal(latest.version, 25);
+  assert.equal(latest.version, 26);
   assert.deepEqual(latest.territory, legacy.territory);
   assert.deepEqual(latest.nationals, legacy.nationals);
   assert.deepEqual(latest.military.troops, legacy.military.troops);

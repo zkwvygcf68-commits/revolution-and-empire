@@ -16,7 +16,7 @@ const fresh = await openWorker(newArtifact, { ...options, save: JSON.parse(JSON.
 assert.equal(fresh.ready.restored, true, fresh.ready.restoreError);
 const after = fresh.snapshot();
 assert.equal(before.version, 14);
-assert.equal(after.version, 25);
+assert.equal(after.version, 26);
 const preserved = ['time', 'economy', 'territory', 'military', 'population', 'history'];
 for (const key of preserved) assert.equal(sha256(JSON.stringify(before[key])), sha256(JSON.stringify(after[key])), key);
 for (const [id, prior] of Object.entries(before.nationals)) {

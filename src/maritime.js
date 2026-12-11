@@ -445,9 +445,10 @@ export function quoteGrainAid(world, donor, target) {
     return maritimeFailure('海を越える救済協定には友好度24、同盟または独立保障が必要です。');
   }
   const keep = Math.max(1, sender.budget?.civilianFood ?? Math.round(sender.account.civilianPopulation * .61)) * 8;
-  const units = Math.floor(Math.min(32000, need * 1.7, sender.account.food - keep) / 1000) * 1000;
+  const lot = tradeGoods(world).food.step;
+  const units = Math.floor(Math.min(32000, need * 1.7, sender.account.food - keep) / lot) * lot;
   const freight = Math.ceil(units * ((route.freight ?? 1) - .85) * .014);
-  if (units < 1000 || sender.account.treasury < freight + Math.max(2000, (sender.budget?.spending ?? 0) * 6)) {
+  if (units < lot || sender.account.treasury < freight + Math.max(2000, (sender.budget?.spending ?? 0) * 6)) {
     return maritimeFailure('援助側に国内備蓄または輸送費が不足しています。');
   }
   return { units, freight, cost: Math.ceil(units * tradeUnitPrice(world, donor, 'food', route.freight, target)) + freight };
@@ -484,7 +485,7 @@ export function planNationalImports(world) {
         ledger.end < nation.budget.civilianFood * (policy?.crises.food >= 45 ? Math.min(5, reserveDays) : 2) &&
         (ledger.produced < nation.budget.civilianFood || nation.distribution.civilianFoodShortage > 0);
       if (!ledger || ledger.end > ledger.demand * (good === 'food' ? reserveDays : 12) ||
-          nation.account.treasury < (emergencyGrain ? (policy?.goal === 'survival' ? Math.max(1200, nation.budget.spending * 2) : 4500) : 24000) || !emergencyGrain && nation.credit < 24) {
+          nation.account.treasury < (emergencyGrain ? spec.step * spec.price : 24000) || !emergencyGrain && nation.credit < 24) {
         if (previous) issueAiOrder(world, id, { type: 'trade', target: previous.countryId, good, units: 0 }, { goal: '不要な輸入費を削減' });
         continue;
       }
@@ -504,8 +505,8 @@ export function planNationalImports(world) {
         return [{ country, price, risk, stock: sellerAccount[good] - reserve * 2 }];
       }).filter(candidate => candidate.stock >= spec.step).sort((a, b) => a.price * a.risk - b.price * b.risk)[0];
       if (!seller) continue;
-      const funding = emergencyGrain ? Math.min(nation.account.treasury / (policy?.goal === 'survival' ? 9 : 16),
-        nation.budget.revenue * (policy?.crises.food >= 64 ? .58 : .47)) : Math.min(budget, nation.budget.revenue * .2);
+      const funding = emergencyGrain ? Math.min(nation.account.treasury, Math.max(seller.price * spec.step,
+        nation.budget.revenue * (policy?.crises.food >= 64 ? .50 : .36))) : Math.min(budget, nation.budget.revenue * .2);
       const limit = Math.min(spec.max, Math.max(spec.step, ledger.demand - ledger.produced), seller.stock, funding / seller.price);
       const units = Math.floor(limit / spec.step) * spec.step;
       if (!units) {

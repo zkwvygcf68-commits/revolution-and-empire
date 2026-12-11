@@ -79,7 +79,7 @@ test('phone landscape keeps the country and suspended date after save, reload, a
     await button('書き出す').click();
     const data = JSON.parse(await readFile(await (await download).path(), 'utf8'));
     assert.equal(data.scenarioId, 'grand-gb');
-    assert.equal(data.version, 25);
+    assert.equal(data.version, 26);
     assert.equal(data.time.paused, true);
     assert.deepEqual(errors, []);
   } finally {
@@ -769,6 +769,9 @@ test('portrait campaign compares world records, filters the chronicle and enacts
     await page.waitForFunction(() => document.getElementById('world-metric-title').textContent === '国家債務');
     const britain = page.locator('#world-ranks tr').filter({ hasText: 'イギリス' });
     assert.match(await britain.textContent(), /未確認/);
+    await page.locator('#world-metric').selectOption('annualBalance');
+    await page.waitForFunction(() => document.querySelector('#world-ranking-method').textContent.includes('暦年の決済累計'));
+    await page.locator('#world-metric').selectOption('debt');
     await page.locator('#world-country').selectOption('gb');
     await page.waitForFunction(() => document.querySelector('#world-series-label').textContent.includes('イギリス'));
     assert.match(await page.locator('#world-series-note').textContent(), /観測値がまだありません/);

@@ -183,7 +183,7 @@ test('v24の実際の公開セーブを現在時点から観測し、途中ま�
   const migrated = await open('direct', old);
   assert.ok(migrated.ready.restored);
   const record = migrated.snapshot();
-  assert.equal(record.version, 25);
+  assert.equal(record.version, 26);
   assert.equal(record.atlasEdition, 'expanded');
   assert.deepEqual(record.territory, old.territory);
   assert.deepEqual(record.economy.account, old.economy.account);

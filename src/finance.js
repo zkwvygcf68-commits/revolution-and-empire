@@ -100,6 +100,11 @@ export function settlePublicFinance(context, account, revenues, operating, alrea
   const reserve = Math.max(operating.administration, context.governmentReserve ?? 0, Math.round((operating.administration +
     operating.army + operating.navy + interest.total + 1) * financeProfile.reserveDays));
   const surplus = revenue - spending;
+  const primary = revenues.tax + revenues.facilities + revenues.exports -
+    (spending - interest.total - (nation.transfers.aidOut ?? 0) - (nation.transfers.indemnityOut ?? 0) -
+      (nation.transfers.reformExpense ?? 0) - (nation.transfers.financeSpent ?? 0));
+  const previousPrimary = prior.primaryBalance ?? primary;
+  fiscal.primaryBalance = Math.round((previousPrimary * 27 + primary) * 100 / 28) / 100;
   const grace = fiscal.grace !== null && day < fiscal.grace;
   const arrearsStart = fiscalSum(fiscal.arrears);
   const arrearsPaid = Math.min(arrearsStart, Math.max(0, surplus), Math.max(0, startingTreasury + surplus - Math.floor(reserve * .35)));
@@ -121,7 +126,9 @@ export function settlePublicFinance(context, account, revenues, operating, alrea
     Number(fiscalPercent(nation, 'works') >= .75);
   const net = surplus - investment - arrearsPaid;
   const available = startingTreasury + net + preFinancing - lending;
-  const borrowing = stressed || !nation.government.seat ? 0 :
+  // An issue against a temporarily empty till is distinct from rolling a structural deficit.
+  const overextended = fiscal.primaryBalance < -Math.max(25, revenues.tax * .05) && interest.total > revenues.tax * .12;
+  const borrowing = stressed || overextended || !nation.government.seat ? 0 :
     Math.min(fiscalMarketRoom(nation, financeProfile, revenues.tax, context.creditBonus), Math.max(0, -available), context.borrowingCeiling ?? Infinity);
   let unpaid = Math.max(0, -available - borrowing);
   const couponsDeferred = grace ? Math.min(interest.domestic, unpaid) : 0;
@@ -139,7 +146,8 @@ export function settlePublicFinance(context, account, revenues, operating, alrea
     repayRoom -= paid;
     repaymentParts.push(paid);
   }
-  const domesticRepayment = Math.min(repayRoom, domesticPrincipal, day >= fiscal.maturity ? Math.max(150, Math.ceil(domesticPrincipal / 90)) : repayRoom);
+  const earlyRedemption = Math.floor(Math.max(0, treasuryRoom - reserve * 3) * .003 * fiscalPercent(nation, 'redemption'));
+  const domesticRepayment = Math.min(repayRoom, domesticPrincipal, day >= fiscal.maturity ? Math.max(150, Math.ceil(domesticPrincipal / 90)) : earlyRedemption);
   repayment += domesticRepayment;
   domesticReceipts += domesticRepayment;
 
@@ -197,7 +205,7 @@ export function settlePublicFinance(context, account, revenues, operating, alrea
     debt: principalBefore + borrowing - repayment, budget: { startingTreasury, endingTreasury: treasury, revenue,
       spending: spending + arrearsPaid, net, investment, borrowing: borrowing + preFinancing, repayment: repayment + lending,
       domesticBorrowing: borrowing, bondProceeds: nation.transfers.bondProceeds ?? 0, paperIssued: nation.transfers.noteProceeds ?? 0,
-      principalPaid: repayment, foreignLending: lending, unpaid: totalUnpaid, debtReduction: 0,
+      principalPaid: repayment, foreignLending: lending, unpaid: totalUnpaid, debtReduction: 0, primary,
       revenues, appropriations: operating, settled, arrearsPaid, arrearsStart, arrearsEnd: fiscalSum(fiscal.arrears), reserve } };
 }
 

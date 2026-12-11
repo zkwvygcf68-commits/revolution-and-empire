@@ -14,6 +14,7 @@ import { developmentEffect, newDevelopmentRecord } from './development.js';
 import { HOUR_MS } from './world.js';
 import { forecastNavalRations, maritimeUpkeep } from './maritime.js';
 import { recordTurningPoint } from './campaign.js';
+import { recordEconomicDay } from './economic-accounts.js';
 
 const nationDay = 24 * HOUR_MS;
 const nationalGoods = ['food', 'equipment', 'ore'];
@@ -335,10 +336,12 @@ export function calculateNationalDay(context, account) {
   const financeShare = (nation.householdFunds ?? 0) / Math.max(1, (nation.householdFunds ?? 0) + (nation.businessFunds ?? 0));
   const householdFlow = finance.domesticFlows < 0 ? Math.ceil(finance.domesticFlows * financeShare) :
     Math.round(finance.domesticFlows * .72);
-  const householdFunds = clothes ? Math.max(0, (nation.householdFunds ?? 0) + householdFlow + Math.round(
+  const contractWages = Math.round(((transfers.privateConstruction ?? 0) + (transfers.publicConstruction ?? 0)) * .65);
+  const contractSuppliers = (transfers.privateConstruction ?? 0) + (transfers.publicConstruction ?? 0) - contractWages;
+  const householdFunds = clothes ? Math.max(0, (nation.householdFunds ?? 0) + householdFlow + contractWages + Math.round(
     Math.max(0, income - tax) * .023 - inventories.textiles.household * clothes.price * .15 -
     (nation.householdFunds ?? 0) * (life < 56 ? .004 : .0018))) : 0;
-  const businessFunds = industry ? Math.max(0, (nation.businessFunds ?? 0) + finance.domesticFlows - householdFlow + Math.round(
+  const businessFunds = industry ? Math.max(0, (nation.businessFunds ?? 0) + finance.domesticFlows - householdFlow + contractSuppliers + Math.round(
     Math.max(0, income - tax) * .005 + industry.profit * .24 - (nation.businessFunds ?? 0) * .0015)) : 0;
   return { account: next, debt, credit, currency, fiscal: finance.fiscal, suspended: finance.suspended, foreignRemittances: finance.foreignRemittances,
     inventories, market, distribution, budget, industry, householdFunds, businessFunds, deliveries };
@@ -398,8 +401,12 @@ export function settleNations(world, timestamp) {
     const { account, debt, credit, currency, fiscal, suspended, foreignRemittances, inventories, market, budget, distribution, industry, householdFunds, businessFunds, deliveries } = result;
     if (context.logistics) dispatchMilitaryShipments(world, id, context.logistics, deliveries);
     const previousStage = nation.fiscal.stage;
+    const transfers = nation.transfers;
     Object.assign(nation, { account, debt, credit, currency, fiscal, inventories, market, budget, soldiers: context.soldiers,
       distribution, industry, householdFunds, businessFunds, transfers: emptyTransfers(), warDays: context.atWar ? nation.warDays + 1 : 0 });
+    const foodGap = distribution.civilianFoodShortage / Math.max(1, budget.civilianFood);
+    nation.foodDeprivation = ((nation.foodDeprivation ?? 0) * 29 + foodGap) / 30;
+    recordEconomicDay(nation, timestamp, transfers, world.industryRules?.goods);
     nation.privateCapital = Math.max(0, nation.privateCapital + Math.round(budget.income * .012) + budget.investment -
       Math.round(nation.privateCapital * (context.civilWar ? .0017 : .00075)));
     nation.investment += budget.investment;
@@ -465,15 +472,16 @@ export function mobilizeNationalArmy(world, id, amount) {
   return troops;
 }
 
-export function establishRevolution(world, region) {
+export function establishRevolution(world, region, supporters = null) {
   const nation = world.nations.states[world.military.playerCountryId];
   const rebels = world.nations.states[world.military.internalEnemyId];
   const account = nationalAccount(world, world.military.playerCountryId);
   const people = region.pops.reduce((sum, pop) => sum + pop.size, 0);
-  const faction = Math.min(Math.floor(people * .32), account.civilianWorkers);
+  const organized = supporters ? supporters.reduce((sum, count) => sum + count, 0) : people;
+  const faction = Math.min(Math.floor(people * .32), Math.floor(organized * .66), Math.floor(account.civilianWorkers / .8));
   const soldiers = Math.min(region.definition.rebelSoldiers, Math.floor(faction * .4));
   if (!soldiers) return null;
-  const sizes = apportion(faction, region.pops.map(pop => pop.size));
+  const sizes = apportion(faction, supporters ?? region.pops.map(pop => pop.size));
   const civilian = faction - soldiers;
   const workers = Math.max(0, Math.min(account.civilianWorkers - soldiers, Math.round(civilian * .64)));
   const share = faction / Math.max(1, account.civilianPopulation);

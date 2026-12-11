@@ -101,7 +101,9 @@ export function mountWorldDashboard(send, currentNation) {
     year.replaceChildren(new Option('現在', ''), ...stats.years.slice().reverse().map(stamp => new Option(dashDate.format(stamp), String(stamp))));
     year.value = stats.selected === null ? '' : String(stats.selected);
     dashNode('world-metric-title').textContent = stats.metrics[stats.key];
-    dashNode('world-ranking-method').textContent = dashMethods[stats.key] ?? '自国と観戦では確定値、他国には入手できる資料を表示します。';
+    dashNode('world-ranking-method').textContent = stats.key.startsWith('annual') ?
+      '暦年の決済累計です。年の途中と旧セーブの復帰初年度は記録できた日までを集計します。' :
+      dashMethods[stats.key] ?? '自国と観戦では確定値、他国には入手できる資料を表示します。';
     dashNode('world-ranks').replaceChildren(...stats.rows.map(row => dashboardRow(row.name, disclosedText(row.value), row.value ? dashTiers[row.tier] : '資料なし')));
     dashNode('world-series-label').textContent = '年次推移　' + (stats.candidates.find(row => row.id === stats.country)?.name ?? '');
     intelligence.hidden = !stats.intelligence;

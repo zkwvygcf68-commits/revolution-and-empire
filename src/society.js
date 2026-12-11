@@ -1,5 +1,5 @@
 import { nationalPlan } from './national-ai.js';
-import { advanceCivicMovement, civicMovement, coolCivicMovement, movementNames } from './civic-movements.js';
+import { advanceCivicMovement, civicMovement, coolCivicMovement, movementNames, postwarMandate } from './civic-movements.js';
 import { aiControls, issueAiOrder, noteWorldTimeline } from './governance.js';
 import { notifyCampaign } from './quality.js';
 import { populationView, reconcilePopulation, removeRegionalPopulation, shiftProvincePopulation, updatePopulationPolitics } from './population.js';
@@ -85,11 +85,14 @@ function regionalUnrest(society, region) {
 
 function causes(world, region, pop, price) {
   const { society, economy } = world;
+  const nation = world.nations?.states[world.military.playerCountryId];
+  const foodStress = nation ? Math.max(0, price - 100 - (1 - nation.currency) * 52) * .86 + (nation.foodDeprivation ?? 0) * 90 :
+    Math.max(0, price - 100) * .86;
   const type = society.types.get(pop.id);
   const tax = society.definition.laws.tax[society.laws.tax];
   const rights = society.definition.laws.rights[society.laws.rights];
   return {
-    food: Math.max(0, price - 100) * .86 * region.definition.food * type.food,
+    food: foodStress * region.definition.food * type.food,
     tax: 16 * region.definition.tax * type.tax * (economy.rates.taxPerWorker / economy.baseTaxPerWorker) * warTaxFactor(world),
     levy: 180 * (pop.drafted / Math.max(1, pop.initial)) * type.levy,
     law: tax.pressure[pop.id] + rights.pressure[pop.id] + institutionalUnrest(world, world.military.playerCountryId, pop.id) +
@@ -125,14 +128,17 @@ function startRebellion(world, region) {
   const { society, military } = world;
   const { rebelBase, rebelSoldiers, name, id } = region.definition;
   if (military.independentRevolution || military.territory.get(rebelBase)?.controllerId !== society.definition.countryId) return;
-  const split = world.nations ? establishRevolution(world, region) : null;
+  const supporters = world.nations && region.movement.grievances ? region.pops.map(pop =>
+    Math.floor(pop.size * boundedUnrest((pop.anger - society.definition.thresholds.petition) * 2.5) / 100)) : null;
+  const split = world.nations ? establishRevolution(world, region, supporters) : null;
   if (world.nations && !split) return;
   const armyId = `rebel-${world.governance?.shared ? society.definition.countryId + '-' : ''}${id}-${++society.nextRebel}`;
   raiseRebelArmy(world, {
     id: armyId, name: `${name}革命軍`, countryId: society.definition.rebelCountryId,
     provinceId: rebelBase, soldiers: split?.soldiers ?? rebelSoldiers, generalId: society.definition.rebelGeneralId,
   });
-  region.rebellion = { armyId, started: society.day, ...(split ? { split } : {}) };
+  region.rebellion = { armyId, started: society.day, ...(split ? { split, mandate: region.movement.grievances,
+    support: supporters?.reduce((sum, value) => sum + value, 0), demand: region.movement.demand } : {}) };
   region.movement.stage = 'armed';
   region.movement.since = society.day;
   region.stage = 'rebellion';
@@ -236,7 +242,10 @@ function finishCivilWar(world, outcome, title, detail) {
   const { society, military, time } = world;
   const nation = world.nations.states[military.playerCountryId];
   for (const region of society.regions.values()) {
-    if (region.rebellion) for (const pop of region.pops) pop.anger = boundedUnrest(pop.anger - 16);
+    if (region.rebellion) {
+      postwarMandate(region, outcome, society.day);
+      for (const pop of region.pops) pop.anger = boundedUnrest(pop.anger - (outcome === 'government-victory' ? 10 : 20));
+    }
     if (!region.rebellion && !region.movement.organization) continue;
     region.rebellion = null;
     region.highDays = 0;
@@ -368,7 +377,9 @@ function advanceCrisis(world) {
   if (!society.civilWar && escalated) {
     society.civilWar = true;
     noteWorldTimeline(world, { kind: 'civil-war-start', countries: [military.playerCountryId, military.internalEnemyId],
-      detail: '武装蜂起が長期化または他地域に波及。', timestamp: world.time.timestamp });
+      detail: armed.map(region => region.definition.name).join('・') + 'の武装蜂起が長期化または他地域に波及。', timestamp: world.time.timestamp,
+      movements: armed.map(region => ({ region: region.definition.id, demand: region.rebellion.demand ?? null,
+        mandate: region.rebellion.mandate ?? null, successor: region.settlement?.outcome ?? null })) });
     notifyCampaign(world, 'crisis', '内戦が始まりました', '蜂起が長期化または他地域へ波及しました。');
     logSocialEvent(world, '内戦が始まりました', '蜂起が長期化または他地域へ波及し、革命軍が地域の中心へ進軍します。', armed[0].definition.id);
   }
@@ -452,7 +463,7 @@ function resolveRevolution(world) {
   const detail = host ? '旧政府が' + worldCountryName(world, host) + 'へ亡命。' :
     collapse ? '旧政府が実効的な行政と軍事力を失いました。' :
       politicalDefeat ? '首都と指揮系統を失った政府が退陣しました。' : '革命派が首都と過半の人口を継続して支配しました。';
-  reuniteCivilWar(world, position.areas);
+  reuniteCivilWar(world, position.areas, true);
   world.revolutionControl = [...(world.revolutionControl ?? []), ...position.areas];
   nation.revolution = { at: time.timestamp, previousRegime, ...(host ? { exiledGovernment: host } : {}) };
   nation.regime = 'republic';
@@ -479,6 +490,7 @@ export function reconcileSociety(world) {
     }
     if (world.nations) {
       reuniteRevolution(world, region);
+      postwarMandate(region, 'government-victory', society.day);
       reunited = true;
     }
     region.rebellion = null;
@@ -632,7 +644,8 @@ export function societyView(world) {
     return {
       id, name, unrest, change: unrest - region.previousUnrest, stage: region.stage,
       stageLabel: stageNames[region.stage], highDays: region.highDays,
-      movement: world.nations ? { ...region.movement, label: movementNames[region.movement.stage] } : undefined,
+      movement: world.nations ? { ...region.movement, label: movementNames[region.movement.stage],
+        settlement: region.settlement, support: region.rebellion?.support } : undefined,
       suppressionDays: Math.max(0, region.suppressionUntil - society.day), rebelLand,
       demographics: populationView(world, provinces),
       populations: region.pops.map(pop => ({

@@ -163,7 +163,7 @@ test('Phase 13公開版のv18セーブは進行中の作戦と兵力を維持し
     const worker = await open({ save });
     assert.ok(worker.ready.restored);
     const updated = worker.snapshot();
-    assert.equal(updated.version, 25);
+    assert.equal(updated.version, 26);
     assert.equal(updated.time.timestamp, save.time.timestamp);
     assert.deepEqual(updated.military, save.military);
     assert.deepEqual(updated.land.orders, save.land.orders);

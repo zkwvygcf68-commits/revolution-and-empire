@@ -1,7 +1,8 @@
 import { restorePeople, setupPeople } from './people.js';
 import { nationalStrategyNames } from './national-ai.js';
 import { newNapoleonCareer } from './political-career.js';
-import { civicMovement, movementNames } from './civic-movements.js';
+import { civicMovement, civicSettlementValid, movementNames } from './civic-movements.js';
+import { economicAccountsValid } from './economic-accounts.js';
 import { openingWarAims, warAimNames } from './war-aims.js';
 import { restorePublicFinance } from './finance.js';
 import { restoreGovernance } from './governance.js';
@@ -21,7 +22,7 @@ import { migrateFleets, verifyNavalSave } from './naval.js';
 import { restoreColonies } from './colonies.js';
 import { operationKinds } from './operations.js';
 
-const SAVE_VERSION = 25;
+const SAVE_VERSION = 26;
 const militaryFields = ['depots', 'militaryHours', 'nextBattleId'];
 const economyFields = ['account', 'rates', 'treatyTax', 'lastSettledDay', 'distribution', 'revision'];
 const societyFields = ['day', 'laws', 'events', 'revision', 'civilWar', 'nextRebel'];
@@ -272,7 +273,8 @@ function restoreSocialContext(society, saved) {
     const movement = state.movement ?? civicMovement(saved.day);
     if (!state.movement && state.rebellion) movement.stage = 'armed';
     if (!Object.hasOwn(movementNames, movement.stage) || !Number.isSafeInteger(movement.since) || !Number.isSafeInteger(movement.cooldown) ||
-      !['organization', 'radicalism'].every(key => Number.isFinite(movement[key]) && movement[key] >= 0 && movement[key] <= 100)) throw invalidSave();
+      !['organization', 'radicalism'].every(key => Number.isFinite(movement[key]) && movement[key] >= 0 && movement[key] <= 100) ||
+      !civicSettlementValid(state.settlement, saved.day)) throw invalidSave();
     Object.assign(region, state, { definition, movement });
   }
 }
@@ -352,7 +354,7 @@ function restoreNationalState(world, save) {
     if (saved.autonomousProvinces && Object.entries(saved.autonomousProvinces).some(([province, until]) =>
       !world.military.provinces.has(province) || !Number.isSafeInteger(until))) throw invalidSave();
     restorePublicFinance(world, id, saved, save.version);
-    if (!cabinetPoliciesValid(saved.cabinetPolicies, world.time.timestamp)) throw invalidSave();
+    if (!cabinetPoliciesValid(saved.cabinetPolicies, world.time.timestamp) || !economicAccountsValid(saved, world.time.timestamp)) throw invalidSave();
     states[id] = saved;
   }
   states[player].account = world.economy.account;

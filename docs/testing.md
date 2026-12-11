@@ -78,3 +78,7 @@
 `PHASE19_ARTIFACT=/path/to/phase19/index.html npm run test:phase20` は公開Workerの情報範囲、外交調査、年表の抽出、政策の支出と輸入決済、年次資料、終局評価、v24の実セーブ復帰を検証します。Chromiumでは世界統計と年表、政策の適用、終局の振り返りを縦画面で操作します。
 
 `npm run audit:phase20 -- --ai adaptive --seed 1790 --nation pt --out /tmp/end.json` は従来の長期監査に終局評価を追加します。`--control direct --cabinet-agent markets` は30日ごとに食料と財政を確認し、輸入、救済・工事、徴税制度を実際の政策命令で切り替える対照です。`--cabinet-agent military` では軍と外交の配分を評価します。[結果と生データ](audit/phase20.md)
+
+## Phase 21 財政・人口・内戦の対照
+
+`PHASE20_ARTIFACT=/path/to/phase20/index.html npm run test:phase21` は長引く不満と新たな悪化、少量穀物の実決済、暦年の加算と再開、満期前償還、v25の公開セーブを検証します。`npm run audit:phase21` は既存の監査に各年の経済決済結果を加えます。[改修前後の記録](audit/phase21.md)
