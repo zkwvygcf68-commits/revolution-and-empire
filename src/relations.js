@@ -116,8 +116,12 @@ export function worldRelationsView(world) {
   } : undefined;
   return { statehood, wars: Object.values(pairs).filter(pair => pair.war).map(pair => ({ countries: pair.countries, ...pair.war })),
     alliances: Object.values(pairs).filter(pair => pair.alliance).map(pair => pair.countries),
-    agreements: Object.values(pairs).filter(pair => pair.access?.length || pair.guarantees?.length || pair.dynasty || pair.protector || pair.privilegedTrade?.until > world.time.timestamp)
-      .map(({ countries, access, guarantees, dynasty, protector, privilegedTrade }) => ({ countries, access, guarantees, dynasty, protector, privilegedTrade })),
+    agreements: Object.values(pairs).filter(pair => pair.access?.length || pair.guarantees?.length || pair.dynasty || pair.protector || pair.privilegedTrade?.until > world.time.timestamp ||
+      pair.nonAggressionUntil > world.relations.day || pair.tradeAccordUntil > world.relations.day)
+      .map(({ countries, access, guarantees, dynasty, protector, privilegedTrade, nonAggressionUntil, tradeAccordUntil }) => ({ countries, access, guarantees, dynasty, protector, privilegedTrade,
+        nonAggression: nonAggressionUntil > world.relations.day, commercial: tradeAccordUntil > world.relations.day })),
+    containment: Object.entries(world.relations.containment ?? {}).filter(([, record]) => record.until > world.relations.day)
+      .map(([target, record]) => ({ target, ...record })),
     conferences: congressView(world), settlements: world.relations.settlements?.slice(-12), events, counts, seed };
 }
 
@@ -163,30 +167,35 @@ export function bilateralBattle(world, actor, target) {
   });
 }
 
-export function settleWarPair(world, row, clauses = []) {
+export function settleWarPair(world, row, clauses = [], conference) {
   const war = row.war;
   const [a, b] = row.countries;
   const relevant = clauses.filter(term => row.countries.includes(term.from) && (row.countries.includes(term.to) || term.kind === 'release'));
   const outcome = { id: war.id, conflictId: war.conflictId ?? war.id, attacker: war.attacker, defender: war.defender,
     since: war.since, endedAt: world.time.timestamp, field: war.field ?? {}, expenditure: war.expenditure ?? {}, navalLosses: war.navalLosses ?? {}, clauses: relevant,
+    ...(conference ? { conference } : {}),
     goals: Object.fromEntries(row.countries.map(id => {
       const aim = war.aims?.[id];
       return [id, { aim, fulfilled: aimFulfilled(aim, id, id === a ? b : a, relevant) }];
     })) };
-  const settlementDays = world.relationRules.truceDays + (relevant.length ? 365 : 0);
+  const repeatedStalemate = !relevant.length && (row.memory ?? []).some(record => record.aggressor === war.attacker &&
+    record.aim?.kind === war.aims?.[war.attacker]?.kind && record.aim?.provinceId === war.aims?.[war.attacker]?.provinceId &&
+    world.time.timestamp - record.endedAt < 8 * 365 * 86400000 && (record.white ?? !record.fulfilled));
+  const settlementDays = world.relationRules.truceDays + (relevant.length || repeatedStalemate ? 365 : 0);
   row.war = null;
   row.truce = worldDay(world.time.timestamp) + settlementDays;
   row.opinion = Math.max(relevant.length ? -48 : -36, row.opinion + (relevant.length ? 5 : 10));
   row.lastPeace = outcome;
   row.memory = [...(row.memory ?? []).slice(-5), { aggressor: war.attacker, aim: war.aims?.[war.attacker],
-    endedAt: outcome.endedAt, fulfilled: outcome.goals[war.attacker].fulfilled }];
+    endedAt: outcome.endedAt, fulfilled: outcome.goals[war.attacker].fulfilled, white: !relevant.length }];
   (world.relations.settlements ??= []).push(outcome);
   return settlementDays;
 }
 
 export function availableWarAims(world, actor, target) {
   const row = bilateral(world, actor, target);
-  if (!row || row.war || row.alliance || (row.truce !== null && row.truce > worldDay(world.time.timestamp))) return [];
+  if (!row || row.war || row.alliance || row.nonAggressionUntil > worldDay(world.time.timestamp) ||
+      (row.truce !== null && row.truce > worldDay(world.time.timestamp))) return [];
   return warAimOptions(world, actor, target);
 }
 
@@ -198,6 +207,7 @@ export function applyRelationCommand(world, actor, order) {
   const a = worldCountryName(world, actor);
   const b = worldCountryName(world, target);
   if (type === 'war') {
+    if (row.nonAggressionUntil > day) return { error: '不可侵協定の有効期間中は宣戦できません。' };
     const protector = world.nations.states[actor].government.protector;
     if (protector && !(protector === target && order.aim?.kind === 'independence') && !order.conflictId && !bilateral(world, protector, target)?.war) return { error: '保護国の承認なしに宣戦できません。' };
     if (row.war || row.alliance || (row.protector && !(order.aim?.kind === 'independence' && row.protector === target)) || (row.truce !== null && row.truce > day) ||
@@ -213,6 +223,7 @@ export function applyRelationCommand(world, actor, order) {
     row.guarantees = [];
     row.dynasty = false;
     delete row.privilegedTrade;
+    delete row.tradeAccordUntil;
     row.opinion = Math.min(-45, row.opinion);
     for (const id of row.countries) {
       if (!(!world.governance?.shared && id !== world.military.playerCountryId) ||

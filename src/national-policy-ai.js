@@ -16,14 +16,18 @@ function planDevelopmentWorks(world, id, plan, sites) {
   const reserve = strategicReserve(world, id, budget.spending, 28);
   const distressed = plan.crises.food >= 45 || plan.rebuilt;
   const defensive = plan.crises.supply >= 36 || plan.crises.capital >= 44;
-  const programme = [...new Set([...(distressed ? ['farm'] : []), ...(defensive ? ['warehouse', 'road'] : []),
+  const preparation = world.relations.nationalAi?.decisions[id]?.preparation;
+  const programme = [...new Set([...(distressed ? ['farm'] : []), ...(defensive || preparation ? ['warehouse', 'road'] : []),
     ...plan.policy.construction])];
   if (building.some(row => row.remaining && row.status === '待機中') && building.length >= 2) return;
-  const rank = (projectType, provinceId) => {
+  const rank = (projectType, provinceId, crossing) => {
     const entry = world.nations.provinces[provinceId];
     const atBorder = world.military.neighbors.get(provinceId).some(edge =>
       edge.kind === 'land' && world.military.territory.get(edge.to).ownerId !== id);
-    return (programme.length - programme.indexOf(projectType)) * 11 + (atBorder && ['warehouse', 'road', 'barracks'].includes(projectType) ? 8 : 0) +
+    const staging = preparation && (projectType === 'warehouse' && provinceId === preparation ||
+      projectType === 'road' && [provinceId, crossing].includes(preparation));
+    return (programme.length - programme.indexOf(projectType)) * 11 + (staging && !distressed ? 47 : 0) +
+      (atBorder && ['warehouse', 'road', 'barracks'].includes(projectType) ? 8 : 0) +
       (entry?.agriculture && projectType === 'farm' ? entry.agriculture * 4 : 0);
   };
   const candidates = withNationalContext(world, id, () => programme.flatMap(projectType => sites.flatMap(area => {
@@ -32,7 +36,7 @@ function planDevelopmentWorks(world, id, plan, sites) {
     return edges.map(edge => {
       const order = { type: 'build', provinceId: area.id, projectType, ...(edge ? { destinationId: edge.to, currentQuality: edge.road } : {}) };
       const quote = quoteNationalConstruction(world, id, order);
-      return { order, quote, score: rank(projectType, area.id) - (quote.cost ?? 0) / Math.max(3500, budget.tax * 8) };
+      return { order, quote, score: rank(projectType, area.id, edge?.to) - (quote.cost ?? 0) / Math.max(3500, budget.tax * 8) };
     });
   })));
   candidates.sort((a, b) => b.score - a.score);
@@ -44,7 +48,7 @@ function planDevelopmentWorks(world, id, plan, sites) {
       if (price.error || (!distressed && !defensive && (price.goods?.materials ?? 0) > account.materials * 2) ||
           (!investor && account.treasury < price.cost + reserve)) continue;
       const result = issueAiOrder(world, id, { ...order, type: investor ? 'invest' : 'build' }, {
-        goal: distressed ? '食料生産と地域経済の再建' : defensive ? '補給拠点と輸送路の整備' : '年間の産業投資計画',
+        goal: distressed ? '食料生産と地域経済の再建' : defensive || preparation ? '補給拠点と輸送路の整備' : '年間の産業投資計画',
         choices: candidates.filter(row => !row.quote.error).slice(0, 4).map(row => ({ action: row.quote.name, score: Math.round(row.score) })),
         score: Math.round(score), reason: '施設の用途、着工費、備蓄資材と運転資金を比較した。',
       });

@@ -488,7 +488,15 @@
             <button type="button" class="path-button" data-world-order="guarantee">独立保障</button>
             <button type="button" class="path-button" data-world-order="access">軍事通行権</button>
             <button type="button" class="path-button" data-world-order="dynasty">王朝協定</button>
+            <button type="button" class="path-button" data-world-order="non-aggression">不可侵協定</button>
+            <button type="button" class="path-button" data-world-order="commercial-agreement">通商協定</button>
           </div>
+          <details class="strategy-journal" id="containment-accord" hidden>
+            <summary>対抗連合の共同防衛</summary>
+            <p class="society-meta">相手国から共に脅威を受けている国を選びます。協定の対象国が加盟国を攻撃した場合に防衛参戦できます。</p>
+            <label>共同防衛の相手<select id="containment-partner"></select></label>
+            <button type="button" class="path-button" id="containment-order">共同防衛を提案</button>
+          </details>
           <p class="society-meta" id="treaty-agreements" hidden></p>
           <details class="strategy-journal" id="statehood-panel" hidden>
             <summary>国家再編・領土統治</summary>

@@ -167,6 +167,7 @@ export function mountWorldPanel(initial, send, navigate) {
       ['内戦', nation.civilWar ? '継続中' : nation.civilOutcome?.title ?? 'なし'],
       ...(nation.strategy ? [
         ['AIの国家戦略', nation.strategy.label],
+        ['中期の重点', nation.strategy.horizonLabel ?? '策定待ち'],
         ['主な危機', nation.strategy.priority.map(row => row.reason + ' ' + row.level).join('・') || 'なし'],
         ['年間計画', '備蓄目標 ' + nation.strategy.policy.grainReserve + '日・陸軍 ' + showWorldNumber(nation.strategy.policy.armyTarget) + '人・艦艇 ' + nation.strategy.policy.navalTarget + '隻'],
         ['外交判断', nation.strategy.diplomacy?.reason ?? '定期評価中'],

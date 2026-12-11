@@ -3,6 +3,7 @@ import { nationalStrategyNames } from './national-ai.js';
 import { newNapoleonCareer } from './political-career.js';
 import { civicMovement, civicSettlementValid, movementNames } from './civic-movements.js';
 import { economicAccountsValid } from './economic-accounts.js';
+import { diplomacyPactsValid } from './diplomatic-accords.js';
 import { openingWarAims, warAimNames } from './war-aims.js';
 import { restorePublicFinance } from './finance.js';
 import { restoreGovernance } from './governance.js';
@@ -22,7 +23,7 @@ import { migrateFleets, verifyNavalSave } from './naval.js';
 import { restoreColonies } from './colonies.js';
 import { operationKinds } from './operations.js';
 
-const SAVE_VERSION = 26;
+const SAVE_VERSION = 27;
 const militaryFields = ['depots', 'militaryHours', 'nextBattleId'];
 const economyFields = ['account', 'rates', 'treatyTax', 'lastSettledDay', 'distribution', 'revision'];
 const societyFields = ['day', 'laws', 'events', 'revision', 'civilWar', 'nextRebel'];
@@ -407,6 +408,7 @@ function restoreRelations(world, save) {
           ['access', 'guarantees'].some(key => row[key] !== undefined &&
             (!Array.isArray(row[key]) || row[key].some(id => !row.countries.includes(id)))) ||
           (row.protector != null && !row.countries.includes(row.protector)) ||
+          ['nonAggressionUntil', 'tradeAccordUntil'].some(field => row[field] !== undefined && !Number.isSafeInteger(row[field])) ||
           (row.truce !== null && !Number.isSafeInteger(row.truce)) ||
           (row.war !== null && (!row.war || !Number.isSafeInteger(row.war.since) || row.war.since > stamp ||
             (row.war.conflictId !== undefined && (!Number.isSafeInteger(row.war.conflictId) || row.war.conflictId < 1)) ||
@@ -415,6 +417,7 @@ function restoreRelations(world, save) {
         throw invalidSave();
       }
     }
+    if (!diplomacyPactsValid(world, restored)) throw invalidSave();
     if (restored.settlements === undefined) restored.settlements = [];
     if (!Array.isArray(restored.settlements) || restored.settlements.some(row => !row || !Array.isArray(row.clauses) ||
       !Number.isSafeInteger(row.endedAt) || row.endedAt > stamp ||
@@ -426,6 +429,7 @@ function restoreRelations(world, save) {
       Object.entries(ai.plans).some(([id, row]) => !world.nations.states[id] || !row || !Object.hasOwn(nationalStrategyNames, row.goal) ||
         !['since', 'until', 'review'].every(field => Number.isSafeInteger(row[field])) ||
         !row.policy || !Number.isSafeInteger(row.policy.until) || !Array.isArray(row.policy.construction) ||
+        row.horizon && (!Object.hasOwn(nationalStrategyNames, row.horizon.goal) || !Number.isSafeInteger(row.horizon.since) || row.horizon.until !== row.horizon.since + 5 * 365) ||
         !Array.isArray(row.policy.research) || !row.policy.expenditure || !row.crises || !row.traits ||
         !Array.isArray(row.priority) || !Array.isArray(row.ranked) || !Array.isArray(row.allies) || !row.nearby ||
         row.allies.some(other => !world.nations.states[other]) ||

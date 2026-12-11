@@ -9,7 +9,7 @@ export const governanceDomains = {
   politics: ['constitutional-reform', 'institution', 'social-policy', 'history-choice', 'revolution-accord', 'colonial-policy', 'personal-order'],
   army: ['raise', 'reinforce', 'fiscal-demobilize', 'promotion-order'], operations: ['move', 'field-retreat', 'land-operation'],
   navy: ['yard', 'admiral-order'], navalOperations: ['fleet-mission'],
-  diplomacy: ['war', 'join-war', 'peace', 'congress', 'alliance', 'guarantee', 'access', 'dynasty', 'improve', 'statehood', 'dynastic-order'],
+  diplomacy: ['war', 'join-war', 'peace', 'congress', 'alliance', 'guarantee', 'access', 'dynasty', 'improve', 'statehood', 'dynastic-order', 'non-aggression', 'commercial-agreement', 'containment'],
 };
 const governanceModes = ['direct', 'partial', 'delegated', 'spectator'];
 const highImpact = ['war', 'join-war', 'cession', 'regime', 'borrowing'];
@@ -18,7 +18,7 @@ const orderDomains = Object.fromEntries(Object.entries(governanceDomains).flatMa
 const worldTimelineKinds = new Set(['war', 'peace', 'congress', 'civil-war-start', 'battle', 'naval-battle', 'colonial-independence',
   'historical-choice', 'commercial-agreement', 'revolution', 'bankruptcy', 'constitutional-reform', 'development', 'law', 'election', 'fiscal-recovery', 'debt-accord', 'technology-rollout', 'national-strategy', 'grain-aid', 'colonial-policy', 'field-operation',
   'state-founded', 'state-dissolved', 'state-restored', 'capital-changed', 'autonomy-granted', 'state-reorganized', 'dynasty-changed', 'ruler-changed', 'regency', 'succession-dispute', 'succession-endorsement',
-  'dynastic-marriage', 'person-appointed', 'person-departure', 'military-promotion', 'alliance', 'guarantee', 'border-change', 'cabinet-policy']);
+  'dynastic-marriage', 'person-appointed', 'person-departure', 'military-promotion', 'alliance', 'guarantee', 'border-change', 'cabinet-policy', 'non-aggression', 'containment']);
 
 export function initializeGovernance(world, actor) {
   if (!world.nations) return;
@@ -133,7 +133,7 @@ export function issueAiOrder(world, actor, order, evidence = {}) {
   }
   const failures = world.relations?.nationalAi?.rejected;
   const attempt = [actor, order.type, order.action, order.target, order.armyId ?? order.armyIds?.join(','), order.provinceId,
-    order.destinationId, order.good, order.law, order.event, order.choice, order.id, order.category, order.person, order.office, order.targetPerson, order.fleetId].join(':');
+    order.destinationId, order.good, order.law, order.event, order.choice, order.id, order.category, order.person, order.office, order.targetPerson, order.fleetId, order.partner].join(':');
   const rejected = failures?.[attempt];
   if (rejected && rejected.until > world.time.timestamp) return { error: rejected.error };
   const result = executeWorldOrder(world, actor, order);

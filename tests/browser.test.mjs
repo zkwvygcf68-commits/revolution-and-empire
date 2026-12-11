@@ -79,7 +79,7 @@ test('phone landscape keeps the country and suspended date after save, reload, a
     await button('書き出す').click();
     const data = JSON.parse(await readFile(await (await download).path(), 'utf8'));
     assert.equal(data.scenarioId, 'grand-gb');
-    assert.equal(data.version, 26);
+    assert.equal(data.version, 27);
     assert.equal(data.time.paused, true);
     assert.deepEqual(errors, []);
   } finally {
@@ -555,6 +555,26 @@ test('phone portrait selects a war aim and displays the conference voting factor
     await page.getByRole('button', { name: '署名を確認', exact: true }).click();
     await page.waitForFunction(() => document.querySelector('#congress-votes').textContent.includes('貢献'));
     assert.equal(await page.locator('#congress-sign').isDisabled(), true);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test('phone portrait signs reciprocal trade and non-aggression agreements', async () => {
+  const { page, errors } = await open({ width: 390, height: 844 }, true);
+  try {
+    await page.goto(url + '?scenario=grand&nation=gb');
+    await page.getByRole('button', { name: '作戦を立てる', exact: true }).tap();
+    await page.locator('[data-dock-tab="diplomacy-tab"]').tap();
+    await page.locator('#diplomacy-country').selectOption('pt');
+    await page.getByRole('button', { name: '通商協定', exact: true }).tap();
+    await page.waitForFunction(() => document.querySelector('#treaty-agreements').textContent.includes('通商協定が有効'));
+    page.once('dialog', dialog => dialog.accept());
+    await page.getByRole('button', { name: '不可侵協定', exact: true }).tap();
+    await page.waitForFunction(() => document.querySelector('#treaty-agreements').textContent.includes('不可侵協定が有効'));
+    assert.ok(await page.getByRole('button', { name: '宣戦布告', exact: true }).isDisabled());
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
     assert.deepEqual(errors, []);
   } finally {
     await page.close();

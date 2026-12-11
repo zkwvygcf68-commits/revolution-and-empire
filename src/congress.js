@@ -8,6 +8,7 @@ import { nationalAccount } from './nations.js';
 import { shiftProvincePopulation } from './population.js';
 import { applyTreatyUnrest } from './society.js';
 import { transitionNationalPolitics } from './politics.js';
+import { containmentCommitment } from './diplomatic-accords.js';
 
 const congressDay = 24 * HOUR_MS;
 const conflictOf = war => war.conflictId ?? war.id;
@@ -68,13 +69,14 @@ export function joinWarConference(world, actor, { warId, defender }) {
   if (!war || !world.nations.states[actor]?.government.seat || (defender && defender !== war.defender) ||
       group.camps.some(camp => camp.has(actor))) return { error: '参加できる防衛戦争を選んでください。' };
   const tie = bilateral(world, actor, war.defender);
-  if (!tie?.alliance && !tie?.guarantees?.includes(actor) && tie?.protector !== actor) {
-    return { error: '防衛同盟、独立保障または保護条約が必要です。' };
+  if (!tie?.alliance && !tie?.guarantees?.includes(actor) && tie?.protector !== actor &&
+      !containmentCommitment(world, actor, war.defender, war.attacker)) {
+    return { error: '共同防衛、防衛同盟、独立保障または保護条約が必要です。' };
   }
   if (world.time.timestamp - war.since > 90 * congressDay) return { error: '参戦要請の期限を過ぎています。' };
   for (const enemy of group.camps[war.attackCamp ?? 0]) {
     const row = bilateral(world, actor, enemy);
-    if (!row || row.alliance || row.protector || row.war || (row.truce ?? -Infinity) > world.relations.day ||
+    if (!row || row.alliance || row.protector || row.war || (row.truce ?? -Infinity) > world.relations.day || row.nonAggressionUntil > world.relations.day ||
         world.nations.states[enemy].government.status === 'annexed') {
       return { error: '対立する同盟、交戦または停戦があるため参戦できません。' };
     }
@@ -238,14 +240,14 @@ function aggregateTerms(world, group, clauses) {
   return { score, holdings, money, annexed, subjects, regimes, security, charters };
 }
 
-export function previewCongress(world, actor, { warId, opponent, summit, clauses = [] }, evaluation) {
+export function previewCongress(world, actor, { warId, opponent, summit, clauses = [] }, evaluation, selectedGroup) {
   if (!world.relations || world.time.ended || !Number.isSafeInteger(warId) || !Array.isArray(clauses) || clauses.length > 12) {
     return { error: '会議または条項が無効です。' };
   }
   const bilateralWar = opponent && bilateral(world, actor, opponent);
   if (opponent && summit) return { error: '個別講和と合同会議を同時に指定できません。' };
-  const group = opponent ? bilateralWar?.war?.id === warId && conferenceForPair(bilateralWar) :
-    (summit ? settlementSummits(world) : congressWars(world)).get(warId);
+  const group = selectedGroup ?? (opponent ? bilateralWar?.war?.id === warId && conferenceForPair(bilateralWar) :
+    (summit ? settlementSummits(world) : congressWars(world)).get(warId));
   if (!group?.camps.some(camp => camp.has(actor))) return { error: '参加している戦争を選んでください。' };
   if (group.pairs.some(pair => bilateralBattle(world, ...pair.countries))) return { error: '会議参加国同士の会戦が継続中です。' };
   const terms = aggregateTerms(world, group, clauses);
@@ -321,7 +323,8 @@ export function concludeCongress(world, actor, order) {
   }
   for (const pair of group.pairs) {
     settleWarPair(world, pair, (order.clauses ?? []).filter(term =>
-      term.kind !== 'release' || pair.countries.includes(releaseSignatories.get(term.provinceId))));
+      term.kind !== 'release' || pair.countries.includes(releaseSignatories.get(term.provinceId))),
+      quote.approvals.filter(row => pair.countries.includes(row.id)));
   }
   for (const { from, to, ids, capital, template } of terms.charters) {
     const origin = template?.origin ?? world.statehood.foundations[from]?.origin ?? from;

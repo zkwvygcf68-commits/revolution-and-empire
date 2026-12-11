@@ -304,7 +304,7 @@ function advanceFleets(world) {
   return notes;
 }
 
-function tradeConnections(world, player = world.military.playerCountryId) {
+export function tradeConnections(world, player = world.military.playerCountryId) {
   const cache = world.maritime.tradeCache;
   if (cache.has(player)) return cache.get(player);
   const byCountry = new Map();
@@ -372,8 +372,10 @@ function tradeRoute(world, countryId, routes, player = world.military.playerCoun
 function tradeUnitPrice(world, country, good, freight, buyer = world.military.playerCountryId) {
   const price = world.maritime.rules.markets[country]?.[good] ?? world.maritime.rules.defaults[good] ?? tradeGoods(world)[good].price;
   const seller = world.nations?.states[country];
-  const treaty = bilateral(world, country, buyer)?.privilegedTrade;
-  const concession = treaty?.buyer === buyer && treaty.until > world.time.timestamp ? .85 : 1;
+  const relationship = bilateral(world, country, buyer);
+  const treaty = relationship?.privilegedTrade;
+  const concession = treaty?.buyer === buyer && treaty.until > world.time.timestamp ? .85 :
+    relationship?.tradeAccordUntil > world.relations?.day ? .92 : 1;
   return price * freight * concession * (seller ? seller.market[good] / 100 / world.nations.states[buyer].currency : 1);
 }
 

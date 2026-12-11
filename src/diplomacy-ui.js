@@ -29,6 +29,9 @@ export function createDiplomacyPanel(initial, send) {
   const countryName = id => names.get(id) ?? id;
   const worldPanel = byId('world-diplomacy');
   const worldActions = byId('world-actions');
+  const defenseAccord = byId('containment-accord');
+  const defensePartner = byId('containment-partner');
+  const defenseOrder = byId('containment-order');
   const actions = [...worldActions.querySelectorAll('button')];
   let time = initial.time;
   let economy = initial.economy;
@@ -132,6 +135,12 @@ export function createDiplomacyPanel(initial, send) {
     byId('diplomacy-factors').hidden = Boolean(worldState);
     byId('diplomacy-threat').textContent = worldState ? String(selected.relation?.opinion ?? 0) : String(selected.threat);
     worldActions.hidden = !worldState || selected.atWar;
+    defenseAccord.hidden = !worldState;
+    const defenseCandidates = state.countries.filter(row => row.id !== selected.id && row.relation?.opinion >= 16 && !row.atWar);
+    const previousPartner = defensePartner.value;
+    defensePartner.replaceChildren(...defenseCandidates.map(row => new Option(row.name, row.id)));
+    if (defenseCandidates.some(row => row.id === previousPartner)) defensePartner.value = previousPartner;
+    defenseOrder.disabled = Boolean(pending || time.ended || !defenseCandidates.length);
     const aims = selected.warAims ?? [];
     byId('war-aim-field').hidden = worldActions.hidden || !aims.length;
     const previousAim = aimInput.value;
@@ -149,7 +158,12 @@ export function createDiplomacyPanel(initial, send) {
     if (pair?.guarantees?.includes(selected.id)) notes.push('相手が自国の独立を保障');
     if (pair?.dynasty) notes.push('王朝協定');
     if (pair?.privilegedTrade) notes.push(countryName(pair.privilegedTrade.buyer) + 'の通商特権');
+    if (pair?.nonAggression) notes.push('不可侵協定が有効');
+    if (pair?.commercial) notes.push('通商協定が有効');
     if (pair?.protector) notes.push(countryName(pair.protector) + 'の保護下');
+    for (const pact of worldState?.containment ?? []) if (pact.members.includes(state.player) && (pact.target === selected.id || pact.members.includes(selected.id))) {
+      notes.push(countryName(pact.target) + 'への共同防衛　' + pact.members.map(countryName).join('・'));
+    }
     byId('treaty-agreements').hidden = !notes.length;
     byId('treaty-agreements').textContent = notes.join(' ・ ');
     for (const button of actions) {
@@ -159,6 +173,8 @@ export function createDiplomacyPanel(initial, send) {
           (pair?.protector && pair.protector !== selected.id))) ||
         (type === 'guarantee' && pair?.guarantees?.includes(state.player)) ||
         (type === 'access' && pair?.access?.includes(state.player)) || (type === 'dynasty' && pair?.dynasty) ||
+        (type === 'non-aggression' && (pair?.nonAggression || (selected.relation?.opinion ?? 0) < 8)) ||
+        (type === 'commercial-agreement' && (pair?.commercial || (selected.relation?.opinion ?? 0) < 24)) ||
         (type === 'improve' && (economy.account.treasury < 12000 || selected.relation?.opinion >= 36)));
     }
     byId('diplomacy-score').textContent = `${selected.score} / ${selected.threshold}`;
@@ -456,9 +472,16 @@ export function createDiplomacyPanel(initial, send) {
     if (action === 'war' && country().relation?.protector && aim?.kind !== 'independence') return;
     if (action === 'war' && (!aim || !window.confirm(country().name + 'に「' + aim.label + '」を目的として宣戦しますか？'))) return;
     if (action === 'guarantee' && !window.confirm(country().name + 'の独立を保障しますか？')) return;
+    if (action === 'non-aggression' && !window.confirm(country().name + 'と3年間の不可侵協定を結びますか？')) return;
     if (action === 'improve' && !window.confirm('国庫から12,000リーヴルを使って使節を派遣しますか？')) return;
     pending = ++sequence;
     send({ type: 'world-diplomatic-order', requestId: pending, action, countryId: countryInput.value, aim });
+    showDiplomacy();
+  });
+  defenseOrder.addEventListener('click', () => {
+    if (defenseOrder.disabled || !defensePartner.value || !window.confirm(country().name + 'への共同防衛を提案しますか？')) return;
+    pending = ++sequence;
+    send({ type: 'world-diplomatic-order', requestId: pending, action: 'containment', countryId: countryInput.value, partner: defensePartner.value });
     showDiplomacy();
   });
 

@@ -6,6 +6,7 @@ import { nationalWar } from './nations.js';
 import { quoteOperation } from './operations.js';
 import { quoteWorldOrder } from './world-orders.js';
 import { navalCapacity } from './naval.js';
+import { previewMarch } from './military.js';
 
 const fieldDay = 24 * HOUR_MS;
 const activeStatus = new Set(['staging', 'marching', 'blocked', 'holding']);
@@ -20,16 +21,51 @@ function localForces(world) {
   return list;
 }
 
+function approachesToWarAims(world, country, enemies) {
+  const { military } = world;
+  const approaches = new Map();
+  for (const enemy of enemies) {
+    const aim = bilateral(world, country, enemy)?.war?.aims?.[country];
+    if (!aim) continue;
+    const capital = world.nations.states[enemy].government.capital;
+    const political = ['sphere', 'subject', 'regime', 'revolution', 'counterrevolution', 'restore', 'succession', 'independence'];
+    const objectives = aim.provinceId ? [aim.provinceId] : political.includes(aim.kind) && capital ? [capital] :
+      aim.kind === 'commerce' ? world.territory.filter(area => area.ownerId === enemy && military.provinces.get(area.id).port).map(area => area.id) : [];
+    const distances = new Map();
+    const queue = [];
+    for (const id of objectives) {
+      if (military.territory.get(id)?.ownerId !== enemy || military.territory.get(id).controllerId === country) continue;
+      distances.set(id, { distance: 0, objectiveId: id });
+      queue.push(id);
+    }
+    for (let i = 0; i < queue.length; i++) {
+      const id = queue[i];
+      const { distance, objectiveId } = distances.get(id);
+      if (distance >= 8) continue;
+      for (const edge of military.neighbors.get(id)) {
+        const area = military.territory.get(edge.to);
+        if (edge.kind === 'sea' || distances.has(area.id) || area.ownerId !== enemy) continue;
+        distances.set(area.id, { distance: distance + 1, objectiveId });
+        queue.push(area.id);
+      }
+    }
+    approaches.set(enemy, distances);
+  }
+  return approaches;
+}
+
 function rankFronts(world, country, seat, forces, enemies) {
   const { military, land } = world;
+  const approaches = approachesToWarAims(world, country, enemies);
   const fronts = new Map();
   for (const home of world.territory) {
     if (!areAllied(military, country, home.controllerId)) continue;
     for (const edge of military.neighbors.get(home.id)) {
+      if (edge.kind === 'sea') continue;
       const target = military.territory.get(edge.to);
       if (!enemies.has(target.controllerId)) continue;
-      const pair = bilateral(world, country, target.controllerId);
-      const aim = pair?.war?.aims?.[country]?.provinceId === target.id;
+      const approach = approaches.get(target.controllerId)?.get(target.id);
+      const aim = approach?.distance === 0;
       const defended = home.id === seat || military.neighbors.get(seat)?.some(row => row.to === home.id);
       const fort = land.forts[home.id] ?? 0;
       const enemyLand = (forces.get(target.id) ?? []).filter(army => areHostile(military, country, army.countryId))
@@ -39,11 +75,12 @@ function rankFronts(world, country, seat, forces, enemies) {
       const depot = military.depots.some(row => row.countryId === country && row.provinceId === home.id);
       const port = military.provinces.get(home.id).port;
       const ownLand = home.ownerId === country;
-      const score = (aim ? 40 : 0) + (defended ? 31 : 0) + (ownLand ? 12 : 0) +
+      const score = (approach ? 52 - approach.distance * 5 : 0) + (defended ? 31 : 0) + (ownLand ? 12 : 0) +
         (depot ? 14 : 0) + (port ? 5 : 0) + Math.min(26, enemyLand / 800) +
         (target.ownerId === country ? 30 : 0) + (fort ? 6 : 0) - edge.distanceKm * .035;
       const front = { home: home.id, target: target.id, enemy: target.controllerId, enemyLand, alliedLand, depot,
-        defended: Boolean(defended), fort: land.forts[target.id] ?? 0, aim, score: Math.round(score) };
+        defended: Boolean(defended), fort: land.forts[target.id] ?? 0, aim, objectiveId: approach?.objectiveId,
+        score: Math.round(score) };
       const old = fronts.get(front.enemy);
       if (!old || old.score < front.score) fronts.set(front.enemy, front);
     }
@@ -91,7 +128,8 @@ function staffFieldCommands(world, plan, armies, seat, active) {
 
 function launchFieldPlan(world, country, plan, command, front) {
   const quote = quoteOperation(world, country, command);
-  if (quote.error || quote.hours > (command.kind === 'landing' ? 216 : 330)) return false;
+  if (quote.error || quote.hours > (command.kind === 'landing' ? 216 : command.kind === 'march' ? 720 : 330)) return false;
+  if (command.kind === 'march' && quote.capacity < quote.demand * .45 && quote.reserveDays < 4) return false;
   if (['offensive', 'siege'].includes(command.kind) &&
       (quote.soldiers + front.alliedLand * .6 < (quote.hostile ?? front.enemyLand) * 1.25 ||
         quote.capacity < quote.demand * .55 && quote.reserveDays < Math.min(4, quote.hours / 24 + 1))) return false;
@@ -100,7 +138,7 @@ function launchFieldPlan(world, country, plan, command, front) {
   if (command.kind !== 'withdrawal' && nation.account.treasury < quote.projectedExpense +
       Math.max(0, -(nation.budget?.net ?? 0)) * 7) return false;
   const result = issueAiOrder(world, country, { type: 'land-operation', action: 'launch-operation', ...command }, {
-    cost: quote.projectedExpense, goal: front?.aim ? '戦争目的と補給路の確保' : '戦域の戦力と補給を維持',
+    cost: quote.projectedExpense, goal: front?.objectiveId ? '戦争目的と補給路の確保' : '戦域の戦力と補給を維持',
     reason: '方面軍司令部が集結時間・補給容量・敵兵力・費用を比較。',
     military: { ourSoldiers: quote.soldiers, enemySoldiers: quote.hostile, capacity: quote.capacity, demand: quote.demand,
       sailing: command.kind === 'landing' },
@@ -128,11 +166,19 @@ function directFieldArmy(world, country, plan, armies, active, enemies) {
   const ready = available.filter(army => !vulnerable.includes(army)).sort((a, b) => b.soldiers - a.soldiers);
   for (const front of plan.stance === 'advance' ? plan.fronts.slice(0, 2) : []) {
     const assigned = ready.filter(army => front.armyIds.includes(army.id)).slice(0, 3);
-    if (assigned.length && (front.aim || front.enemyLand || world.military.territory.get(front.target).ownerId === country)) {
+    if (assigned.length && (front.objectiveId || front.enemyLand || world.military.territory.get(front.target).ownerId === country)) {
       const kind = front.fort > 0 ? 'siege' : 'offensive';
       const group = assigned.map(army => army.id);
       const stagingId = world.military.territory.get(front.home).controllerId === country ? front.home : null;
       if (launchFieldPlan(world, country, plan, { kind, armyIds: group, stagingId, destinationId: front.target }, front)) return;
+    }
+    if (!assigned.length && front.objectiveId && world.military.territory.get(front.home).controllerId === country) {
+      const distant = ready.filter(army => !plan.reserveArmyIds.includes(army.id) &&
+        !plan.fronts.some(candidate => candidate.armyIds.includes(army.id))).find(army => {
+        const route = previewMarch(world, army.id, front.home, HOUR_MS);
+        return !route.error && route.hours <= 720 && route.legs.every(edge => world.military.territory.get(edge.to).controllerId === country);
+      });
+      if (distant && launchFieldPlan(world, country, plan, { kind: 'march', armyIds: [distant.id], destinationId: front.home }, front)) return;
     }
   }
   const threatened = plan.fronts.find(front => front.enemyLand >= 1800 && (front.defended || front.depot));

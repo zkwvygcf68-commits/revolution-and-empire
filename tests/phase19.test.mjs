@@ -134,7 +134,7 @@ test('v23公開版は旧地図で復帰し、セーブ済みの国庫・人口�
   const worker = await open('es', old);
   assert.ok(worker.ready.restored);
   const save = worker.snapshot();
-  assert.equal(save.version, 26);
+  assert.equal(save.version, 27);
   assert.equal(save.atlasEdition, 'classic');
   assert.deepEqual(save.territory, old.territory);
   assert.deepEqual(save.economy.account, old.economy.account);

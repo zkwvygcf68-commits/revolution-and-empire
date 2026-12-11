@@ -40,6 +40,7 @@ const workerCode = [
   await inlineModule('industry.js'),
   await inlineModule('war-aims.js'),
   await inlineModule('relations.js'),
+  await inlineModule('diplomatic-accords.js'),
   await inlineModule('institutions.js'),
   await inlineModule('congress.js'),
   await inlineModule('world-orders.js'),

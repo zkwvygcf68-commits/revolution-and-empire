@@ -17,14 +17,14 @@ export const chronicleCategories = {
   finance: '財政・通商', knowledge: '技術・制度',
 };
 const chronicleKinds = {
-  war: ['war', 'battle', 'naval-battle', 'field-operation'], treaty: ['peace', 'congress', 'alliance', 'guarantee', 'dynastic-marriage'],
+  war: ['war', 'battle', 'naval-battle', 'field-operation'], treaty: ['peace', 'congress', 'alliance', 'guarantee', 'dynastic-marriage', 'containment', 'non-aggression', 'commercial-agreement'],
   government: ['revolution', 'civil-war-start', 'historical-choice', 'constitutional-reform', 'ruler-changed', 'regency', 'succession-dispute', 'election', 'dynasty-changed'],
   borders: ['state-founded', 'state-dissolved', 'state-restored', 'state-reorganized', 'border-change', 'capital-changed', 'colonial-independence', 'autonomy-granted'],
   finance: ['bankruptcy', 'fiscal-recovery', 'debt-accord', 'commercial-agreement', 'colonial-policy', 'cabinet-policy'],
   knowledge: ['development', 'technology-rollout', 'law'],
 };
 const publicChronicle = new Set(['war', 'battle', 'naval-battle', 'peace', 'congress', 'revolution', 'civil-war-start', 'colonial-independence', 'state-founded', 'state-dissolved', 'state-restored',
-  'state-reorganized', 'border-change', 'capital-changed', 'constitutional-reform', 'ruler-changed', 'regency', 'law', 'election', 'development', 'bankruptcy', 'commercial-agreement', 'alliance']);
+  'state-reorganized', 'border-change', 'capital-changed', 'constitutional-reform', 'ruler-changed', 'regency', 'law', 'election', 'development', 'bankruptcy', 'commercial-agreement', 'alliance', 'containment', 'non-aggression']);
 const reviewGoals = {
   fr: ['革命後の統治と財政を安定させる', 'institutions'], gb: ['艦隊と世界貿易を維持する', 'maritime'],
   es: ['本土と海外領の統治を維持する', 'overseas'], at: ['諸領の統治と同盟網を維持する', 'balance'],
@@ -108,7 +108,8 @@ export function worldIntelligence(world, id) {
   const report = world.relations.intelligence?.[actor]?.[id];
   const date = world.time.timestamp;
   const agents = report && date >= report.ready && date < report.until && !relation?.war;
-  return relation?.alliance || relation?.access?.length || relation?.privilegedTrade?.until > date || agents ? 'estimated' : 'public';
+  return relation?.alliance || relation?.access?.length || relation?.privilegedTrade?.until > date ||
+    relation?.tradeAccordUntil > world.relations.day || agents ? 'estimated' : 'public';
 }
 
 function quoteIntelligence(world, id) {

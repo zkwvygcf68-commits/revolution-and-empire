@@ -753,6 +753,7 @@ function planNationalArmy(world, army) {
   const adjacent = military.neighbors.get(army.provinceId);
   const aims = [...military.hostilities.get(army.countryId)].map(id =>
     bilateral(world, army.countryId, id)?.war?.aims?.[army.countryId]?.provinceId).filter(Boolean);
+  const objectiveFront = field?.fronts.find(front => front.objectiveId && (front.armyIds?.includes(army.id) || front.home === army.provinceId));
   const coalitionAllies = [...military.troops.values()].filter(unit =>
     aiControls(world, unit.countryId, 'operations') && areAllied(military, army.countryId, unit.countryId) &&
     unit.soldiers && !unit.embarked && unit !== army);
@@ -768,7 +769,8 @@ function planNationalArmy(world, army) {
       .reduce((sum, unit) => sum + unit.soldiers * unit.morale / 75, 0);
     if (enemy && capacity + presentStrength * .82 < hostile * (own ? .78 : .82)) return [];
     const terrain = military.provinces.get(edge.to).terrain;
-    const score = (enemy ? own ? 75 : 46 : 0) + (edge.to === army.objectiveId ? 15 : 0) + (aims.includes(edge.to) ? 18 : 0) -
+    const score = (enemy ? own ? 75 : 46 : 0) + (edge.to === army.objectiveId ? 15 : 0) +
+      (aims.includes(edge.to) || edge.to === objectiveFront?.target ? 25 : 0) -
       edge.distanceKm * .12 - hostile * .0018 - (['山地', '高地'].includes(terrain) ? 9 : 0);
     return [{ target: edge.to, score }];
   });
@@ -797,7 +799,7 @@ function planNationalArmy(world, army) {
         (stance === 'advance' || area.ownerId === army.countryId);
     });
     if (!onFront && id !== army.objectiveId) return [];
-    const combatValue = onFront * 35 + (id === army.objectiveId) * 28 + fellow * 20;
+    const combatValue = onFront * 35 + (id === army.objectiveId) * 28 + (id === objectiveFront?.home && stance === 'advance' ? 32 : 0) + fellow * 20;
     return [{ id, score: combatValue - hours * .1 }];
   }).sort((a, b) => b.score - a.score).find(({ id, score }) =>
     score > 0 && supplyAt(world, { ...army, provinceId: id }).level >= 38);

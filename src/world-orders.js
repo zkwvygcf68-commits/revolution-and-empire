@@ -17,6 +17,7 @@ import { quoteNationalConstruction, startConstruction } from './construction.js'
 import { issueMarch, orderFieldRetreat } from './military.js';
 import { applyNationalTradeOrder, estimateNationalTrade, issueFleetMission, maritimeColonyCommand, maritimeYardCommand, quoteGrainAid, sendGrainAid } from './maritime.js';
 import { concludeCongress, joinWarConference } from './congress.js';
+import { diplomaticAccord, signContainmentCharter } from './diplomatic-accords.js';
 
 export function canSendNationalAid(world, actor, target) {
   const sender = world.nations.states[actor];
@@ -92,6 +93,11 @@ export function executeWorldOrder(world, actor, order) {
     }
     case 'congress':
       return concludeCongress(world, actor, order);
+    case 'non-aggression':
+    case 'commercial-agreement':
+      return diplomaticAccord(world, actor, order.target, order.type);
+    case 'containment':
+      return signContainmentCharter(world, actor, order.target, order.partner);
     case 'war':
     case 'peace':
     case 'alliance':

@@ -159,7 +159,7 @@ test('v21の公開HTMLの研究済み効果を保ち、旧セーブに無かっ�
   const worker = await open('gb', saved);
   assert.ok(worker.ready.restored);
   const upgraded = worker.snapshot();
-  assert.equal(upgraded.version, 26);
+  assert.equal(upgraded.version, 27);
   assert.deepEqual(upgraded.nationals.gb.account, saved.nationals.gb.account);
   assert.deepEqual(upgraded.development.nations.gb.completed, saved.development.nations.gb.completed);
   assert.equal(upgraded.development.nations.gb.rolloutSpent, 0);

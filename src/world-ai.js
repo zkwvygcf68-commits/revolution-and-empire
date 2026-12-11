@@ -16,6 +16,7 @@ import { aiControls, issueAiOrder } from './governance.js';
 import { planNationalImports } from './maritime.js';
 import { conferenceForPair, congressWars, settlementSummits } from './congress.js';
 import { commandInstitution, refreshInstitutions } from './institutions.js';
+import { containmentCommitment } from './diplomatic-accords.js';
 
 const weeksFromOpening = world => Math.floor((world.time.timestamp - Date.parse(world.definitions.scenario.start)) / (7 * 24 * HOUR_MS));
 
@@ -40,9 +41,10 @@ function considerAllianceCall(world, war, strength) {
   for (const ally of Object.keys(world.nations.profiles)) {
     if (!aiControls(world, ally, 'diplomacy') || ally === aggressor || (strength[ally] ?? 0) < 3500 || world.nations.states[ally].credit < 30) continue;
     const relation = bilateral(world, ally, aggressor);
-    if (relation.war || relation.alliance || nationalWar(world, ally)) continue;
+    if (!relation || relation.war || relation.alliance || nationalWar(world, ally)) continue;
     const pact = bilateral(world, ally, defender);
-    if (!pact?.alliance && !pact?.guarantees?.includes(ally) && pact?.protector !== ally) continue;
+    if (!pact?.alliance && !pact?.guarantees?.includes(ally) && pact?.protector !== ally &&
+        !containmentCommitment(world, ally, defender, aggressor)) continue;
     issueAiOrder(world, ally, { type: 'join-war', warId: war.id }, { goal: '同盟国の防衛', military: { strength: Math.round(strength[ally]) },
       diplomatic: { defender, aggressor }, reason: '防衛上の約束があり、自軍と信用が参戦基準を満たしています。' });
   }

@@ -91,7 +91,7 @@ test('年間台帳は決済した日だけを積み上げ、再開前後で同�
     assert.ok(ledger.output > ledger.consumption);
   }
   const save = session.snapshot();
-  assert.equal(save.version, 26);
+  assert.equal(save.version, 27);
   const resumed = await open('fr', { save });
   assert.equal(resumed.ready.restored, true);
   for (const worker of [session, resumed]) advance(worker, 3);

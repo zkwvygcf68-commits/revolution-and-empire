@@ -82,3 +82,7 @@
 ## Phase 21 財政・人口・内戦の対照
 
 `PHASE20_ARTIFACT=/path/to/phase20/index.html npm run test:phase21` は長引く不満と新たな悪化、少量穀物の実決済、暦年の加算と再開、満期前償還、v25の公開セーブを検証します。`npm run audit:phase21` は既存の監査に各年の経済決済結果を加えます。[改修前後の記録](audit/phase21.md)
+
+## Phase 22 宣戦目的・戦域・合意の対照
+
+`PHASE21_ARTIFACT=/path/to/phase21/index.html npm run test:phase22` で、不可侵・通商・共同防衛、地上の経路、戦果から条約への移行と人口の整合、停戦後の再戦、公開v26セーブの移行を検証します。`npm run audit:phase22` で既存の国別年次集計・戦争目的・講和条項を収集し、Phase 21を同条件の対照に使います。[計測と再実行条件](audit/phase22.md)

@@ -1,12 +1,14 @@
 import { currentlyBlockades } from './maritime.js';
 import { HOUR_MS } from './world.js';
+import { containmentPact } from './diplomatic-accords.js';
 
 const warDay = 24 * HOUR_MS;
 export const warAimNames = {
   territory: '国境の変更', reconquest: '領土奪回', release: '国家解放', independence: '独立の保障',
   unification: '領土統合', regime: '政体変更', succession: '王朝上の権利', sphere: '勢力圏の確保',
   colony: '海外領土の獲得', commerce: '通商権', indemnity: '賠償', security: '軍事的脅威の排除',
-  defense: '同盟国の防衛', revolution: '革命の拡大・抑制',
+  defense: '同盟国の防衛', revolution: '革命の拡大', port: '港湾の獲得', subject: '保護国化', restore: '王政復古',
+  charter: '占領地に新国家を設立', counterrevolution: '革命政権の封じ込め',
 };
 
 export const regimeWarTerms = ['constitutional', 'republic', 'royal'];
@@ -30,7 +32,11 @@ export function warAimOptions(world, actor, target) {
   const bounds = holdings.filter(area => area.id !== capital && border(area)).sort((a, b) =>
     warProvinceValue(world, b) - warProvinceValue(world, a) || a.id.localeCompare(b.id));
   const options = [{ kind: 'security' }, { kind: 'indemnity' }];
-  for (const area of bounds) options.push({ kind: 'territory', provinceId: area.id });
+  for (const area of bounds) {
+    options.push({ kind: 'territory', provinceId: area.id });
+    if (world.military.provinces.get(area.id).port) options.push({ kind: 'port', provinceId: area.id });
+    if (world.governance?.shared) options.push({ kind: 'charter', provinceId: area.id });
+  }
   for (const area of holdings) {
     const origin = world.nations.provinces[area.id].origin;
     if (origin === actor) options.push({ kind: 'reconquest', provinceId: area.id }, { kind: 'unification', provinceId: area.id });
@@ -44,12 +50,20 @@ export function warAimOptions(world, actor, target) {
   if (naval) for (const area of holdings) {
     if (colonialHoldings.has(area.id)) {
       if (area.id !== capital) options.push({ kind: 'colony', provinceId: area.id });
+      if (area.id !== capital && world.military.provinces.get(area.id).port && !bounds.includes(area)) {
+        options.push({ kind: 'port', provinceId: area.id });
+      }
     }
   }
   options.push({ kind: 'sphere' });
+  if (!state.government.protector && !opponent.government.protector) options.push({ kind: 'subject' });
   if (state.government.protector === target) options.push({ kind: 'independence' });
   if (opponent.regime !== 'constitutional') options.push({ kind: 'regime', regime: 'constitutional' });
   if (state.regime === 'republic' && opponent.regime !== 'republic') options.push({ kind: 'revolution', regime: 'republic' });
+  if (['royal', 'constitutional', 'westminster'].includes(state.regime) && ['republic', 'terror', 'directory', 'consulate', 'empire'].includes(opponent.regime)) {
+    options.push({ kind: 'counterrevolution', regime: 'constitutional' });
+    if (target === 'fr') options.push({ kind: 'restore' });
+  }
   if (opponent.regime === 'royal' || opponent.regime === 'constitutional') options.push({ kind: 'succession' });
   return options.map(aim => ({ ...aim, label: warAimNames[aim.kind] + (aim.provinceId ? '・' + warProvinceName(world, aim.provinceId) : '') }));
 }
@@ -77,15 +91,20 @@ export function estimateWarDeclaration(world, actor, target, aim, ownStrength, o
   const strength = ownStrength / Math.max(4000, opposingStrength);
   const budget = state.budget;
   const upkeep = Math.round((budget?.upkeep ?? ownStrength * .11) * .3 + (budget?.navalUpkeep ?? 0) * .15 + ownStrength * .02);
-  const exposure = (state.debt / 365 + upkeep + Math.max(0, -(budget?.net ?? 0))) / Math.max(100, budget?.revenue ?? 1000);
+  const interest = budget?.interest ?? state.debt * (state.fiscal?.coupons ?? 60) / 365000;
+  const exposure = (interest + upkeep + Math.max(0, -(state.fiscal?.primaryBalance ?? budget?.net ?? 0))) /
+    Math.max(100, budget?.revenue ?? 1000);
   const cost = Math.min(26, exposure * 12);
   const treaty = warPair(world, actor, target);
-  const opposition = Math.min(28, (treaty.balanceAlarm ?? 0) * .36 + (['sphere', 'revolution', 'regime', 'succession'].includes(aim.kind) ? 8 : 2) +
-    [...(world.military.alliances.get(target) ?? [])].length * 4);
+  const pact = containmentPact(world, actor);
+  const allies = new Set(world.military.alliances.get(target) ?? []);
+  if (pact?.members.includes(target)) for (const member of pact.members) if (member !== target) allies.add(member);
+  const opposition = Math.min(31, (treaty.balanceAlarm ?? 0) * .36 +
+    (['sphere', 'subject', 'charter', 'revolution', 'counterrevolution', 'regime', 'restore', 'succession'].includes(aim.kind) ? 8 : 2) + allies.size * 4);
   const feasibility = Math.min(25, strength * arms * 13 + (!opponent.government.seat ? 5 : 0));
   const memory = (treaty.memory ?? []).filter(entry => entry.aggressor === actor && aimKey(entry.aim) === aimKey(aim) &&
     world.time.timestamp - entry.endedAt < 8 * 365 * warDay);
-  const repetition = memory.reduce((score, entry) => score + (entry.fulfilled ? 17 : 9) *
+  const repetition = memory.reduce((score, entry) => score + (entry.white ? 18 : entry.fulfilled ? 17 : 12) *
     (1 - (world.time.timestamp - entry.endedAt) / (8 * 365 * warDay)), 0);
   return { cost, opposition, feasibility, repetition, upkeep, strength, arms };
 }
@@ -175,13 +194,15 @@ export function aimFulfilled(aim, id, opponent, clauses) {
   if (!aim) return false;
   const transfer = clauses.some(row => row.kind === 'cession' && row.to === id && row.from === opponent && row.provinceId === aim.provinceId);
   const treaty = (...kinds) => clauses.some(row => kinds.includes(row.kind) && row.from === opponent && row.to === id);
-  if (['territory', 'reconquest', 'unification', 'colony'].includes(aim.kind)) return transfer || treaty('annex');
+  if (['territory', 'reconquest', 'unification', 'colony', 'port'].includes(aim.kind)) return transfer || treaty('annex');
+  if (aim.kind === 'charter') return clauses.some(row => row.kind === 'charter' && row.from === opponent &&
+    row.to === id && row.provinceId === aim.provinceId);
   if (aim.kind === 'release') return clauses.some(row => row.kind === 'release' && row.from === opponent &&
     row.to === aim.beneficiary && row.provinceId === aim.provinceId);
   if (aim.kind === 'defense') return !clauses.some(row => row.from === id && ['cession', 'annex', 'release', 'subject', 'sphere', 'regime', 'restore', 'succession'].includes(row.kind));
   if (aim.kind === 'security') return treaty('arms-limit', 'guarantee', 'subject', 'sphere');
   if (aim.kind === 'independence') return treaty('renounce');
-  if (aim.kind === 'regime' || aim.kind === 'revolution') return clauses.some(row => row.from === opponent && row.to === id &&
+  if (['regime', 'revolution', 'counterrevolution'].includes(aim.kind)) return clauses.some(row => row.from === opponent && row.to === id &&
     (row.kind === 'regime' && row.regime === aim.regime || row.kind === 'restore' && aim.regime === 'constitutional'));
   return treaty(aim.kind);
 }

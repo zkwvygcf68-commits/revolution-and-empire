@@ -52,7 +52,7 @@ export function worldObservation(world, requested, options = {}) {
       fatigue: state.fatigue, credit: state.credit, territories: territories.length,
       occupied: territories.filter(row => row.controllerId !== country).length, armies,
       fleets: world.maritime.fleets.filter(row => row.countryId === country).map(({ name, ships }) => ({ name, ships })),
-      strategy: plan ? { ...plan, label: nationalStrategyNames[plan.goal],
+      strategy: plan ? { ...plan, label: nationalStrategyNames[plan.goal], horizonLabel: nationalStrategyNames[plan.horizon?.goal],
         diplomacy: world.relations.nationalAi.decisions[country] ?? null } : null,
       theater: world.land?.strategy.countries[country] ?? null,
       reserves: world.land?.strategy.reserves[country] ?? 0,

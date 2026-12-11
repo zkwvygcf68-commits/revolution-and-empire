@@ -174,6 +174,7 @@ function pickStrategy(world, id, map, facts, traits, previous) {
   const emergency = c.capital >= 80 || c.revolution >= 77 || c.food >= 76 || c.bankruptcy >= 78;
   const programme = nationalProgramme(world, id);
   if (programme) strengths[programme.goal] += emergency ? 3 : 17;
+  if (!emergency && previous?.horizon?.until > day) strengths[previous.horizon.goal] += 8;
   if (emergency) strengths.survival += 40;
   const sorted = Object.entries(strengths).map(([goal, score]) => ({ goal, score: Math.round(score) })).sort((a, b) => b.score - a.score);
   if (previous && day < previous.review && (!emergency || previous.goal === 'survival')) return { goal: previous.goal, review: previous.review, ranked: sorted };
@@ -228,7 +229,9 @@ export function refreshNationalAi(world) {
     const changed = !prior || selected.goal !== prior.goal || (prior.commitment ?? null) !== commitment;
     const since = changed ? day : prior.since;
     const policy = changed || prior.policy.until <= day ? annualProgramme(selected.goal, facts, traits, nation, map.strength[id], day) : prior.policy;
-    const plan = { ...facts, traits, ...selected, commitment, since, until: changed ? day + 2 * 365 : prior.until, policy,
+    const horizon = prior?.horizon?.until > day && (prior.commitment ?? null) === commitment ? prior.horizon :
+      { goal: selected.ranked.find(row => row.goal !== 'survival').goal, since: day, until: day + 5 * 365 };
+    const plan = { ...facts, traits, ...selected, commitment, since, until: changed ? day + 2 * 365 : prior.until, policy, horizon,
       priority: Object.entries(facts.crises).filter(([, value]) => value >= 44).sort((a, b) => b[1] - a[1]).slice(0, 3)
         .map(([key, level]) => ({ key, level, reason: crisisNames[key] })) };
     ai.plans[id] = plan;
