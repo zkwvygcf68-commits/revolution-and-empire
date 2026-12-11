@@ -2,6 +2,10 @@ import { fiscalOrderQuote, fiscalPercent } from './finance.js';
 import { quoteInstitutionLaw } from './institutions.js';
 import { applyRelationCommand, bilateral, worldCountryName, worldDecision } from './relations.js';
 import { estimateNationalTrade } from './maritime.js';
+import { quoteDiplomaticAccord } from './diplomatic-accords.js';
+import { quoteNationalConstruction } from './construction.js';
+import { withNationalContext } from './national-contexts.js';
+import { aiControls } from './governance.js';
 import { nationalAccount, nationalWar } from './nations.js';
 import { adoptStatehoodIdentity, quoteStatehood, statehoodEvent } from './statehood.js';
 import { canSendNationalAid, executeWorldOrder } from './world-orders.js';
@@ -14,16 +18,20 @@ const programmeActions = {
   defense: ['diplomacy', 'alliance'], dynasty: ['diplomacy', 'dynasty'], subsidy: ['budget', 'aid'],
   institution: ['politics', 'institution'], equity: ['tax', 'fiscal-equity'], colony: ['politics', 'colonial-policy'],
   recall: ['politics', 'history-choice'], batavia: ['diplomacy', 'alliance'],
+  works: ['construction', 'build'], bond: ['debt', 'fiscal-debt'], grain: ['trade', 'trade'],
+  pact: ['diplomacy', 'non-aggression'], market: ['diplomacy', 'commercial-agreement'],
 };
 
 export function setupNationalProgrammes(world, data) {
   const events = new Map(data.events.map(row => [row.id, row]));
   for (const [id, profile] of Object.entries(data.profiles)) {
     const signed = events.get(profile.event);
-    if (!world.nations.states[id] || signed?.country !== id || profile.tracks.length < 2 ||
+    if (!world.nations.states[id] || signed?.country !== id || profile.tracks.length < 3 ||
         new Set(profile.tracks.map(track => track.id)).size !== profile.tracks.length ||
         profile.tracks.some(track => !signed.choices.some(choice => choice.id === track.id) ||
-          events.get(track.followup)?.country !== id)) throw Error('国家の進路データが無効です。');
+          events.get(track.followup)?.country !== id || track.works.some(type => !world.industryRules.projects[type]) ||
+          track.law && !world.institutionRules.laws[track.law] ||
+          track.regions.some(province => !world.military.provinces.has(province)))) throw Error('国家の進路データが無効です。');
   }
   for (const event of events.values()) {
     if (!data.profiles[event.country] || !(Date.parse(event.from) < Date.parse(event.until)) || !Number.isSafeInteger(event.window) ||
@@ -34,7 +42,11 @@ export function setupNationalProgrammes(world, data) {
       (action.partners ?? [action.target].filter(Boolean)).some(id => id === event.country || !world.nations.states[id]) ||
       (action.provinces ?? [action.province].filter(Boolean)).some(id => !world.military.provinces.has(id)) ||
       action.colony && !Object.hasOwn(world.colonyRules, action.colony) ||
-      action.law && !Object.hasOwn(world.institutionRules.laws, action.law)) throw Error('国家の進路に無効な効果があります。');
+      action.law && !Object.hasOwn(world.institutionRules.laws, action.law) ||
+      action.kind === 'works' && (!action.provinces?.length || !world.industryRules.projects[action.project]) ||
+      ['bond', 'grain'].includes(action.kind) && (!Number.isSafeInteger(action.amount) || action.amount <= 0)) {
+      throw Error('国家の進路に無効な効果があります。');
+    }
   }
   world.programmeRules = data.profiles;
   world.programmeEvents = events;
@@ -63,13 +75,21 @@ export function nationalProgrammeView(world, id, full = false) {
   if (!full) return answer;
   const rule = world.programmeEvents.get(profile.event);
   return { ...answer, description: profile.description, event: profile.event, from: rule.from,
-    trigger: rule.text, ready: Boolean(opening && !opening.choice && !opening.expired), expired: Boolean(opening?.expired),
-    tracks: profile.tracks.map(track => ({ ...track, episode: episode(track) })) };
+    trigger: rule.text, ready: Boolean(opening && !opening.choice && !opening.expired),
+    expired: Boolean(opening?.expired || !opening?.choice && world.time.timestamp > Date.parse(rule.until)),
+    tracks: profile.tracks.map(track => ({ ...track, active: selected?.id === track.id, episode: episode(track) })) };
 }
 
 export function programmeConditions(world, id, when) {
   const nation = world.nations.states[id];
+  const completedWorks = requirement => {
+    const queue = world.nationalContexts?.[id]?.construction.current ??
+      (world.construction.countryId === id ? world.construction.current : world.foreignConstruction.get(id));
+    return [...(queue?.values() ?? [])].some(row => row.type === requirement.type && row.remaining === 0 &&
+      requirement.provinces.includes(row.provinceId) && world.military.territory.get(row.provinceId).controllerId === id);
+  };
   return (!when.warsWith || when.warsWith.every(other => Boolean(bilateral(world, id, other)?.war))) &&
+    (!when.completedWorks || completedWorks(when.completedWorks)) &&
     (!when.partners || when.partners.every(other => world.nations.states[other]?.government.seat)) &&
     (!when.colonies || when.colonies.every(key => {
       const rule = world.colonyRules[key];
@@ -138,6 +158,51 @@ export function quoteProgrammeAction(world, id, plan) {
     const result = fiscalOrderQuote(world, id, order);
     return result.error ? result : { cost: result.cashCost, order };
   }
+  if (plan.kind === 'works') {
+    return withNationalContext(world, id, () => {
+      const choices = plan.provinces.filter(local);
+      const queue = world.construction.countryId === id ? world.construction.current : world.foreignConstruction.get(id);
+      const existing = [...(queue?.values() ?? [])].some(row =>
+        row.type === plan.project && choices.includes(row.provinceId));
+      if (existing) return { existing: true, cost: 0 };
+      for (const provinceId of choices) {
+        const order = { type: 'build', projectType: plan.project, provinceId };
+        const quote = quoteNationalConstruction(world, id, order);
+        if (!quote.error) return { order, cost: quote.cost, provinces: [provinceId] };
+      }
+      return { error: '候補地を実効支配し、建設資金と工期を確保する必要があります。' };
+    });
+  }
+  if (plan.kind === 'bond') {
+    const order = { type: 'fiscal-debt', action: 'domestic', amount: plan.amount };
+    let result = fiscalOrderQuote(world, id, order);
+    while (result.error && order.amount >= 1000) {
+      order.amount = Math.floor(order.amount / 2);
+      result = fiscalOrderQuote(world, id, order);
+    }
+    return result.error ? result : { cost: result.cashCost, authorization: result.amount, amount: result.amount, order };
+  }
+  if (plan.kind === 'pact' || plan.kind === 'market') {
+    const type = programmeActions[plan.kind][1];
+    const candidates = plan.partners.map(target => ({ target, ...quoteDiplomaticAccord(world, id, target, type) }))
+      .filter(row => !row.error).sort((a, b) => Number(b.existing) - Number(a.existing) || b.pair.opinion - a.pair.opinion);
+    const partner = candidates[0];
+    return partner ? { order: { type, target: partner.target }, cost: 0, target: partner.target, existing: partner.existing } :
+      { error: '協定を結べる友好国と、通商協定には利用できる交易路が必要です。' };
+  }
+  if (plan.kind === 'grain') {
+    const contracts = world.governance?.shared || id !== world.military.playerCountryId
+      ? country.contracts ?? [] : world.maritime.contracts;
+    const candidates = plan.partners.map(target => {
+      const order = { type: 'trade', target, good: 'food', units: plan.amount };
+      return { order, target, price: estimateNationalTrade(world, id, order) };
+    }).filter(row => Number.isFinite(row.price) && account.treasury >= row.price &&
+      nationalAccount(world, row.target).food >= plan.amount).sort((a, b) => a.price - b.price);
+    const partner = candidates[0];
+    if (!partner) return { error: '開かれた交易路、相手の食料在庫、日次の輸入資金を確保してください。' };
+    return { order: partner.order, cost: 0, authorization: partner.price, target: partner.target,
+      existing: contracts.some(row => row.countryId === partner.target && row.good === 'food' && row.units >= plan.amount) };
+  }
   if (plan.kind === 'capital' || plan.kind === 'union') {
     if (plan.kind === 'capital' && country.government.capital === plan.province) return { cost: 0, existing: true };
     const order = { type: 'statehood', action: plan.kind, provinceId: plan.province, target: plan.target, template: plan.template };
@@ -146,7 +211,7 @@ export function quoteProgrammeAction(world, id, plan) {
   }
   if (plan.kind === 'institution') {
     if (Object.hasOwn(world.institutions[id].laws, plan.law)) return { cost: 0, existing: true };
-    const result = quoteInstitutionLaw(world, id, plan.law);
+    const result = withNationalContext(world, id, () => quoteInstitutionLaw(world, id, plan.law));
     return result.error ? result : { cost: result.cost, order: { type: 'institution', action: 'enact', law: plan.law } };
   }
   if (plan.kind === 'colony') {
@@ -181,8 +246,14 @@ export function programmeAuthority(world, actor, order) {
   const permission = world.governance?.permissions[domain];
   const quote = quoteProgrammeAction(world, actor, plan);
   const allowed = domain === 'politics' && type === 'history-choice' ||
-    Boolean(permission?.enabled && permission.orders.includes(type) && !quote.error && quote.cost <= permission.limit);
-  return { allowed, impact: plan.kind === 'union' ? 'cession' : null };
+    Boolean(permission?.enabled && permission.orders.includes(type) && !quote.error && (quote.authorization ?? quote.cost) <= permission.limit);
+  return { allowed, impact: plan.kind === 'union' ? 'cession' : plan.kind === 'bond' && quote.amount >= 30000 ? 'borrowing' : null };
+}
+
+export function programmeManualBlock(world, actor, action) {
+  const domain = programmeActions[action?.kind]?.[0];
+  return domain && world.governance?.mode === 'partial' && aiControls(world, actor, domain)
+    ? 'この進路の実施に必要な分野をAIに委任中です。' : '';
 }
 
 export function programmeChoiceScore(world, id, choice, facts) {
@@ -190,6 +261,9 @@ export function programmeChoiceScore(world, id, choice, facts) {
   const needs = {
     war: facts.war ? 5 : 0, peace: !facts.war ? 4 : 0, unrest: facts.instability >= 17 ? 5 : 0,
     solvency: world.nations.states[id].credit >= 52 ? 3 : 0,
+    food: world.nations.states[id].market.food >= 118 || (world.nations.states[id].distribution?.civilianFoodShortage ?? 0) > 0 ? 9 : 0,
+    deficit: (world.nations.states[id].budget?.net ?? 0) < 0 ? 4 : 0,
+    parliament: world.politics.rules.regimes[facts.regime].legislature ? 3 : 0,
   };
   return (choice.favors ?? []).reduce((sum, key) => sum + needs[key], 0);
 }
@@ -204,7 +278,7 @@ function programmeExpense(world, id, cost) {
 export function applyProgrammeAction(world, id, plan) {
   const quote = quoteProgrammeAction(world, id, plan);
   if (quote.error) return quote;
-  if (quote.existing) return { title: 'すでに実施している制度を継続しました。', cost: 0 };
+  if (quote.existing) return { title: 'すでに実施している政策を継続しました。', cost: 0, target: quote.target };
   const account = nationalAccount(world, id);
   if (account.treasury < quote.cost) return { error: '政策を実施する国庫資金が不足しています。' };
   if (quote.order) {
@@ -214,7 +288,7 @@ export function applyProgrammeAction(world, id, plan) {
       const { transfers } = world.nations.states[id];
       transfers.reformExpense = (transfers.reformExpense ?? 0) + quote.cost;
     }
-    return { ...result, cost: quote.cost, target: quote.target };
+    return { ...result, cost: quote.cost, target: quote.target, provinces: quote.provinces };
   }
   if (plan.kind === 'autonomy') {
     programmeExpense(world, id, quote.cost);

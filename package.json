@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "node src/scripts/build-standalone.mjs index.html",
-    "test": "node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs tests/phase15.test.mjs tests/phase16.test.mjs tests/phase17.test.mjs tests/phase18.test.mjs tests/phase19.test.mjs tests/phase20.test.mjs tests/phase21.test.mjs tests/phase22.test.mjs tests/phase23.test.mjs",
+    "test": "node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs tests/phase15.test.mjs tests/phase16.test.mjs tests/phase17.test.mjs tests/phase18.test.mjs tests/phase19.test.mjs tests/phase20.test.mjs tests/phase21.test.mjs tests/phase22.test.mjs tests/phase23.test.mjs tests/phase24.test.mjs",
     "test:diagnostics": "node tests/phase0/diagnostics.test.mjs",
     "test:browser": "node tests/browser.test.mjs",
     "audit": "node tests/phase0/simulate.mjs",
@@ -49,7 +49,9 @@
     "test:phase22": "node --test --test-isolation=none tests/phase22.test.mjs",
     "audit:phase22": "node tests/phase9/simulate.mjs",
     "test:phase23": "node --test --test-isolation=none tests/phase23.test.mjs",
-    "audit:phase23": "node tests/phase9/simulate.mjs"
+    "audit:phase23": "node tests/phase9/simulate.mjs",
+    "test:phase24": "node --test --test-isolation=none tests/phase24.test.mjs",
+    "audit:phase24": "node tests/phase9/simulate.mjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"

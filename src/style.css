@@ -835,7 +835,8 @@ body { grid-template-rows: 76px auto minmax(0, 1fr) 45px; }
   grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
   gap: 8px 16px;
 }
-#national-programme-events { min-height: 44px; margin-top: 10px; }
+.national-programme article[data-active="true"] { border-left: 3px solid var(--gold); padding-left: 10px; }
+#national-programme-events { min-height: 44px; margin-bottom: 10px; }
 
 .world-sections { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.6rem), 1fr)); }
 .world-sections button { min-width: 0; padding: .35rem .45rem; }

@@ -4,7 +4,7 @@ import { tradeConnections } from './maritime.js';
 const accordTerms = { 'non-aggression': { years: 3, opinion: 8, field: 'nonAggressionUntil', label: '不可侵協定' },
   'commercial-agreement': { years: 4, opinion: 24, field: 'tradeAccordUntil', label: '通商協定' } };
 
-export function diplomaticAccord(world, actor, target, type) {
+export function quoteDiplomaticAccord(world, actor, target, type) {
   const spec = accordTerms[type];
   const pair = bilateral(world, actor, target);
   const day = world.relations.day;
@@ -12,8 +12,16 @@ export function diplomaticAccord(world, actor, target, type) {
       !world.nations.states[actor]?.government.seat || !world.nations.states[target]?.government.seat) {
     return { error: '両政府が平時で、相互の友好度が協定を結べる水準にある必要があります。' };
   }
-  if (pair[spec.field] > day) return { error: '同じ協定が有効です。' };
   if (type === 'commercial-agreement' && !tradeConnections(world, actor).has(target)) return { error: '陸路または海路で通商できる相手を選んでください。' };
+  return { spec, pair, existing: pair[spec.field] > day };
+}
+
+export function diplomaticAccord(world, actor, target, type) {
+  const quote = quoteDiplomaticAccord(world, actor, target, type);
+  if (quote.error) return quote;
+  if (quote.existing) return { error: '同じ協定が有効です。' };
+  const { spec, pair } = quote;
+  const day = world.relations.day;
   pair[spec.field] = day + spec.years * 365;
   world.diplomacy.revision++;
   const detail = worldCountryName(world, actor) + 'と' + worldCountryName(world, target) + 'が' + spec.years + '年間の' + spec.label + 'を締結。';

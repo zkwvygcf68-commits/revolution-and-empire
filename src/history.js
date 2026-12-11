@@ -1,4 +1,4 @@
-import { applyProgrammeAction, programmeAuthority, programmeChoiceScore, programmeConditions, quoteProgrammeAction } from './national-programmes.js';
+import { applyProgrammeAction, programmeAuthority, programmeChoiceScore, programmeConditions, programmeManualBlock, quoteProgrammeAction } from './national-programmes.js';
 import { peopleCanServe, syncPersonalGovernment } from './people.js';
 import { advanceBonaparteCareer, commissionBonaparteCommand, napoleonPoliticalBasis, newNapoleonCareer } from './political-career.js';
 import { aiControls, issueAiOrder } from './governance.js';
@@ -103,8 +103,8 @@ function eligibleHistoryRivals(world, country, rivals) {
   });
 }
 
-function historyChoiceBlock(world, country, choice, facts) {
-  const action = quoteProgrammeAction(world, country, choice.action);
+function historyChoiceBlock(world, country, choice, facts, action = quoteProgrammeAction(world, country, choice.action)) {
+  if (choice.when && !matchesHistory(world, choice.when, facts)) return choice.requirement ?? 'この選択肢に必要な制度や条件を満たしていません。';
   if (action.error) return action.error;
   if ((choice.cost ?? 0) + action.cost > nationalAccount(world, country).treasury) return '決定に必要な国庫資金が不足しています。';
   if (choice.capital && !historyControls(world, country, choice.capital)) return '移転先を自国が支配している必要があります。';
@@ -293,8 +293,12 @@ export function nationalHistoryView(world) {
     return [{ id: definition.id, title: definition.title, text: world.definitions.countries.find(row => row.id === state.country).short,
       detail: definition.text, selected: state.choice, choices: definition.choices.map(choice =>
         {
-          const reason = status || (!state.choice && historyChoiceBlock(world, state.country, choice, facts)) || '';
-          return { ...choice, disabled: Boolean(reason), reason };
+          const action = !state.choice && choice.action ? quoteProgrammeAction(world, state.country, choice.action) : null;
+          const reason = status || (!state.choice &&
+            (programmeManualBlock(world, state.country, choice.action) || historyChoiceBlock(world, state.country, choice, facts, action ?? undefined))) || '';
+          const estimate = action && !action.error ? { cost: action.cost + (choice.cost ?? 0), target: action.target,
+            amount: action.amount, provinces: action.provinces, dailyCost: choice.action.kind === 'grain' ? action.authorization : undefined } : undefined;
+          return { ...choice, disabled: Boolean(reason), reason, estimate };
         }), opened: state.opened, expires: state.expires }];
   });
 }
@@ -308,7 +312,10 @@ export function quoteHistoricalOrder(world, actor, order) {
 }
 
 export function commandNationalHistory(world, id, choiceId) {
-  return orderNationalHistoryChoice(world, world.military.playerCountryId, { event: id, choice: choiceId });
+  const actor = world.military.playerCountryId;
+  const action = world.programmeEvents?.get(id)?.choices.find(row => row.id === choiceId)?.action;
+  const blocked = programmeManualBlock(world, actor, action);
+  return blocked ? { error: blocked } : orderNationalHistoryChoice(world, actor, { event: id, choice: choiceId });
 }
 
 export function orderNationalHistoryChoice(world, actor, order) {

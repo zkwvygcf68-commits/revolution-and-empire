@@ -1,4 +1,5 @@
 import { nationalPlan, strategicReserve } from './national-ai.js';
+import { nationalProgramme } from './national-programmes.js';
 import { aiControls, issueAiOrder } from './governance.js';
 import { withNationalContext } from './national-contexts.js';
 import { hasBarracks, quoteNationalConstruction } from './construction.js';
@@ -6,8 +7,9 @@ import { previewFormation } from './formation.js';
 import { fiscalReformEligible, quoteWorldOrder } from './world-orders.js';
 import { nationalWar } from './nations.js';
 import { bilateral } from './relations.js';
+import { quoteInstitutionLaw } from './institutions.js';
 
-function planDevelopmentWorks(world, id, plan, sites) {
+function planDevelopmentWorks(world, id, plan, sites, agenda) {
   const nation = world.nations.states[id];
   const { budget, account } = nation;
   const queue = world.nationalContexts[id]?.construction.current;
@@ -18,7 +20,7 @@ function planDevelopmentWorks(world, id, plan, sites) {
   const defensive = plan.crises.supply >= 36 || plan.crises.capital >= 44;
   const preparation = world.relations.nationalAi?.decisions[id]?.preparation;
   const programme = [...new Set([...(distressed ? ['farm'] : []), ...(defensive || preparation ? ['warehouse', 'road'] : []),
-    ...plan.policy.construction])];
+    ...(!distressed && !defensive ? agenda?.works ?? [] : []), ...plan.policy.construction])];
   if (building.some(row => row.remaining && row.status === '待機中') && building.length >= 2) return;
   const rank = (projectType, provinceId, crossing) => {
     const entry = world.nations.provinces[provinceId];
@@ -26,7 +28,8 @@ function planDevelopmentWorks(world, id, plan, sites) {
       edge.kind === 'land' && world.military.territory.get(edge.to).ownerId !== id);
     const staging = preparation && (projectType === 'warehouse' && provinceId === preparation ||
       projectType === 'road' && [provinceId, crossing].includes(preparation));
-    return (programme.length - programme.indexOf(projectType)) * 11 + (staging && !distressed ? 47 : 0) +
+    const plannedDistrict = !distressed && !defensive && agenda?.works.includes(projectType) && agenda.regions.includes(provinceId);
+    return (programme.length - programme.indexOf(projectType)) * 11 + (staging && !distressed ? 47 : 0) + (plannedDistrict ? 12 : 0) +
       (atBorder && ['warehouse', 'road', 'barracks'].includes(projectType) ? 8 : 0) +
       (entry?.agriculture && projectType === 'farm' ? entry.agriculture * 4 : 0);
   };
@@ -48,7 +51,8 @@ function planDevelopmentWorks(world, id, plan, sites) {
       if (price.error || (!distressed && !defensive && (price.goods?.materials ?? 0) > account.materials * 2) ||
           (!investor && account.treasury < price.cost + reserve)) continue;
       const result = issueAiOrder(world, id, { ...order, type: investor ? 'invest' : 'build' }, {
-        goal: distressed ? '食料生産と地域経済の再建' : defensive || preparation ? '補給拠点と輸送路の整備' : '年間の産業投資計画',
+        goal: distressed ? '食料生産と地域経済の再建' : defensive || preparation ? '補給拠点と輸送路の整備' :
+          agenda?.works.includes(order.projectType) ? agenda.name : '年間の産業投資計画',
         choices: candidates.filter(row => !row.quote.error).slice(0, 4).map(row => ({ action: row.quote.name, score: Math.round(row.score) })),
         score: Math.round(score), reason: '施設の用途、着工費、備蓄資材と運転資金を比較した。',
       });
@@ -122,20 +126,26 @@ export function runNationalPolicies(world, map, elapsed) {
     if (!plan || !nation.government.seat || !nation.budget || !world.nationalContexts[id]) continue;
     planContingencies(world, id, plan, map);
     if (elapsed % 28 !== 0) continue;
+    const agenda = nationalProgramme(world, id);
     const sites = world.territory.filter(area => area.ownerId === id && area.controllerId === id);
     if (aiControls(world, id, 'tax') && (nation.budget.net <= 0 || plan.goal === 'survival') &&
         fiscalReformEligible(world, id)) issueAiOrder(world, id, { type: 'fiscal-reform' },
       { goal: '再建期間に安定した徴税を回復', reason: '徴税能力を回復できる正統性と政府所在地を確認。' });
-    if (aiControls(world, id, 'politics') && (plan.traits.reform >= .56 || plan.rebuilt) && nation.credit >= 30) {
-      const law = plan.crises.revolution >= 44 || nation.budget.life < 66 ? 'land-tenure' :
+    if (aiControls(world, id, 'politics') && (plan.traits.reform >= .56 || plan.rebuilt || agenda?.law) && nation.credit >= 30) {
+      const priority = plan.crises.revolution >= 44 || nation.budget.life < 66 ? 'land-tenure' :
         plan.crises.bankruptcy >= 40 ? 'equal-tax' :
           ['constitutional', 'directory', 'republic'].includes(nation.regime) ? 'franchise' : null;
-      const legislation = { type: 'institution', action: 'enact', law };
-      if (law && !world.institutions[id].laws[law] && Number.isFinite(quoteWorldOrder(world, id, legislation))) {
-        issueAiOrder(world, id, legislation, { goal: '社会階層の要求に応じた改革', reason: '再発防止と運営資金を両立する法案を検討。' });
+      const urgent = plan.crises.revolution >= 44 || plan.crises.bankruptcy >= 40 || nation.budget.life < 66;
+      const law = withNationalContext(world, id, () => [!urgent && agenda?.law, priority]
+        .find(key => key && !world.institutions[id].laws[key] && !quoteInstitutionLaw(world, id, key).error));
+      if (law) {
+        issueAiOrder(world, id, { type: 'institution', action: 'enact', law }, {
+          goal: !urgent && agenda?.law === law ? agenda.name : '社会階層の要求に応じた改革',
+          reason: '議会の支持と施行費を確認して法案を選択。',
+        });
       }
     }
-    planDevelopmentWorks(world, id, plan, sites);
+    planDevelopmentWorks(world, id, plan, sites, agenda);
     adjustNationalForces(world, id, plan, sites);
   }
 }

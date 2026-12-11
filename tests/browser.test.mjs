@@ -835,12 +835,15 @@ test('phone portrait displays a national route and enacts its historical decisio
     await button('保存から再開').tap();
     await page.locator('[data-module-group="country"]').tap();
     await page.getByRole('tab', { name: '国家方針', exact: true }).tap();
-    assert.match(await page.locator('#national-programme').textContent(), /大陸の同盟と国民軍.*法典と商業による安定/s);
+    assert.match(await page.locator('#national-programme').textContent(), /大陸の同盟と国民軍.*法典と商業による安定.*憲政と地方協約/s);
     await button('進路の選択肢を開く').tap();
-    await button('民政と市場の再建を優先').tap();
+    const autonomy = button('リヨンとトゥールの地方自治を認める');
+    assert.match(await autonomy.locator('..').textContent(), /費用 12,000 リーヴル/);
+    await autonomy.tap();
     await page.waitForFunction(() => document.querySelector('#strategy-feedback')?.textContent.includes('革命の制度'));
     await button('方針ツリー').tap();
-    assert.match(await page.locator('#national-programme-summary').textContent(), /採択済み.*法典と商業による安定/);
+    assert.match(await page.locator('#national-programme-summary').textContent(), /採択済み.*憲政と地方協約/);
+    assert.match(await page.locator('#national-programme-routes article[data-active="true"]').textContent(), /地方協約の更新と代表制/);
     assert.deepEqual(errors, []);
   } finally {
     await page.close();

@@ -14,7 +14,15 @@
             "industry"
           ],
           "description": "列強との競争に備えて陸軍を優先します。英仏戦が続けば通商戦を検討できます。",
-          "followup": "fr-continental-system"
+          "followup": "fr-continental-system",
+          "works": [
+            "arsenal",
+            "warehouse"
+          ],
+          "regions": [
+            "lille",
+            "strasbourg"
+          ]
         },
         {
           "id": "civil",
@@ -25,7 +33,36 @@
             "finance"
           ],
           "description": "議会・行政と中立国の市場を保護します。フランスで編纂された法典の制度を地方へ展開します。",
-          "followup": "fr-code-enforcement"
+          "followup": "fr-code-enforcement",
+          "works": [
+            "weaving",
+            "academy"
+          ],
+          "regions": [
+            "paris",
+            "lyon"
+          ],
+          "law": "equal-tax"
+        },
+        {
+          "id": "compact",
+          "name": "憲政と地方協約",
+          "goal": "ideology",
+          "research": [
+            "administration",
+            "education"
+          ],
+          "description": "地方の協力で革命後の統治を安定させます。自治移行費を支払い、対象地域で直轄徴税を手放します。",
+          "followup": "fr-municipal-pact",
+          "works": [
+            "academy",
+            "farm"
+          ],
+          "regions": [
+            "lyon",
+            "tours"
+          ],
+          "law": "franchise"
         }
       ]
     },
@@ -43,7 +80,15 @@
             "finance"
           ],
           "description": "海軍支出を優先し、受け入れる大陸諸国への援助や通商の足場を確保します。",
-          "followup": "gb-india-charter"
+          "followup": "gb-india-charter",
+          "works": [
+            "woods",
+            "warehouse"
+          ],
+          "regions": [
+            "cardiff",
+            "london"
+          ]
         },
         {
           "id": "reform",
@@ -54,7 +99,36 @@
             "finance"
           ],
           "description": "産業と通商に支出を向け、アイルランドとの連合は同意と議会の条件に従います。",
-          "followup": "gb-irish-union"
+          "followup": "gb-irish-union",
+          "works": [
+            "weaving",
+            "colliery"
+          ],
+          "regions": [
+            "york",
+            "london"
+          ],
+          "law": "franchise"
+        },
+        {
+          "id": "credit",
+          "name": "議会の公債と大陸均衡",
+          "goal": "balance",
+          "research": [
+            "finance",
+            "administration"
+          ],
+          "description": "議会の信用を使って公債を発行します。受取金には利払い・償還の義務が伴い、大陸外交には相手国の協力も必要です。",
+          "followup": "gb-credit-support",
+          "works": [
+            "warehouse",
+            "materials"
+          ],
+          "regions": [
+            "london",
+            "cardiff"
+          ],
+          "law": "equal-tax"
         }
       ]
     },
@@ -72,7 +146,16 @@
             "education"
           ],
           "description": "ハンガリー諸領と合意し、王朝関係と周辺諸邦との防衛を維持します。",
-          "followup": "at-german-balance"
+          "followup": "at-german-balance",
+          "works": [
+            "road",
+            "farm"
+          ],
+          "regions": [
+            "budapest",
+            "vienna"
+          ],
+          "law": "land-tenure"
         },
         {
           "id": "central",
@@ -83,7 +166,35 @@
             "industry"
           ],
           "description": "徴税と行政を統合します。イタリアの工業・市場と国内の資金を結び付けます。",
-          "followup": "at-italian-balance"
+          "followup": "at-italian-balance",
+          "works": [
+            "academy",
+            "materials"
+          ],
+          "regions": [
+            "vienna",
+            "prague"
+          ],
+          "law": "equal-tax"
+        },
+        {
+          "id": "dynastic",
+          "name": "王朝外交と中欧の相互防衛",
+          "goal": "prestige",
+          "research": [
+            "administration",
+            "army"
+          ],
+          "description": "王朝間の取り決めで外交の足場を作り、諸領の内政を保ちながら周辺列強との中欧防衛を交渉します。",
+          "followup": "at-dynastic-security",
+          "works": [
+            "road",
+            "warehouse"
+          ],
+          "regions": [
+            "vienna",
+            "prague"
+          ]
         }
       ]
     },
@@ -101,7 +212,16 @@
             "education"
           ],
           "description": "士官学校の設置、参謀教育、農奴制改革を進めます。",
-          "followup": "pr-land-reform"
+          "followup": "pr-land-reform",
+          "works": [
+            "academy",
+            "arsenal"
+          ],
+          "regions": [
+            "berlin",
+            "breslau"
+          ],
+          "law": "land-tenure"
         },
         {
           "id": "compact",
@@ -112,7 +232,35 @@
             "finance"
           ],
           "description": "大規模動員を避け、周辺諸邦との安全保障を積み上げます。",
-          "followup": "pr-german-defense"
+          "followup": "pr-german-defense",
+          "works": [
+            "warehouse",
+            "road"
+          ],
+          "regions": [
+            "berlin",
+            "stettin"
+          ]
+        },
+        {
+          "id": "schools",
+          "name": "官僚制と士官教育の再建",
+          "goal": "industry",
+          "research": [
+            "education",
+            "administration"
+          ],
+          "description": "軍備の数を追うより官僚と士官を育てます。学校は資材・労働・時間を必要とし、税制改革には支持を集める必要があります。",
+          "followup": "pr-school-and-land",
+          "works": [
+            "academy",
+            "ironworks"
+          ],
+          "regions": [
+            "berlin",
+            "breslau"
+          ],
+          "law": "equal-tax"
         }
       ]
     },
@@ -130,7 +278,16 @@
             "agriculture"
           ],
           "description": "評議会と国内行政を強化し、農村制度の改正を検討します。",
-          "followup": "ru-serfdom"
+          "followup": "ru-serfdom",
+          "works": [
+            "farm",
+            "academy"
+          ],
+          "regions": [
+            "moscow",
+            "st-petersburg"
+          ],
+          "law": "land-tenure"
         },
         {
           "id": "frontier",
@@ -141,7 +298,34 @@
             "agriculture"
           ],
           "description": "国境の補給拠点と外交を優先し、商業と対仏・対オスマン関係を調整します。",
-          "followup": "ru-trade-pressure"
+          "followup": "ru-trade-pressure",
+          "works": [
+            "road",
+            "barracks"
+          ],
+          "regions": [
+            "kyiv",
+            "kherson"
+          ]
+        },
+        {
+          "id": "blacksea",
+          "name": "黒海の兵站と南方通商",
+          "goal": "balance",
+          "research": [
+            "agriculture",
+            "navy"
+          ],
+          "description": "港と陸路を備え、遠隔の戦線へ物資を届けます。南方貿易の維持は航路とオスマン側の外交判断に依存します。",
+          "followup": "ru-blacksea-compact",
+          "works": [
+            "warehouse",
+            "road"
+          ],
+          "regions": [
+            "crimea",
+            "kherson"
+          ]
         }
       ]
     },
@@ -159,7 +343,16 @@
             "education"
           ],
           "description": "本土の地方評議会を承認し、海外領にも代表権を求める声を反映します。",
-          "followup": "es-american-representation"
+          "followup": "es-american-representation",
+          "works": [
+            "farm",
+            "road"
+          ],
+          "regions": [
+            "zaragoza",
+            "valencia"
+          ],
+          "law": "franchise"
         },
         {
           "id": "crown",
@@ -170,7 +363,35 @@
             "finance"
           ],
           "description": "海軍と王室の港を守り、植民地間の財政運営と防衛協定を優先します。",
-          "followup": "es-atlantic-charter"
+          "followup": "es-atlantic-charter",
+          "works": [
+            "woods",
+            "warehouse"
+          ],
+          "regions": [
+            "sevilla",
+            "barcelona"
+          ]
+        },
+        {
+          "id": "atlantic",
+          "name": "大西洋の自治と通商再編",
+          "goal": "overseas",
+          "research": [
+            "finance",
+            "administration"
+          ],
+          "description": "海上帝国を維持しながらアメリカ諸領の自治を広げます。統治費と現地の不満を調整する必要があります。",
+          "followup": "es-atlantic-assembly",
+          "works": [
+            "warehouse",
+            "weaving"
+          ],
+          "regions": [
+            "sevilla",
+            "valencia"
+          ],
+          "law": "franchise"
         }
       ]
     },
@@ -188,7 +409,15 @@
             "finance"
           ],
           "description": "同盟と船団を使い、ブラジルへの移転以後の現地行政も検討します。",
-          "followup": "pt-brazil-charter"
+          "followup": "pt-brazil-charter",
+          "works": [
+            "woods",
+            "warehouse"
+          ],
+          "regions": [
+            "lisbon",
+            "porto"
+          ]
         },
         {
           "id": "neutral",
@@ -199,7 +428,36 @@
             "administration"
           ],
           "description": "開港した本土からの複線的な交易を目指し、財政改革を優先します。",
-          "followup": "pt-lisbon-recovery"
+          "followup": "pt-lisbon-recovery",
+          "works": [
+            "farm",
+            "road"
+          ],
+          "regions": [
+            "porto",
+            "lisbon"
+          ],
+          "law": "equal-tax"
+        },
+        {
+          "id": "provisions",
+          "name": "穀物確保と本土の財政再建",
+          "goal": "survival",
+          "research": [
+            "agriculture",
+            "finance"
+          ],
+          "description": "首都圏の食料と徴税基盤を立て直します。本土の農業を整え、不足時は実際に入荷できる穀物契約を選びます。",
+          "followup": "pt-provision-pact",
+          "works": [
+            "farm",
+            "warehouse"
+          ],
+          "regions": [
+            "porto",
+            "lisbon"
+          ],
+          "law": "equal-tax"
         }
       ]
     },
@@ -217,7 +475,15 @@
             "industry"
           ],
           "description": "中央の財政・行政を整え、フランスとの関係を取引に結び付けます。",
-          "followup": "nl-batavian-reassembly"
+          "followup": "nl-batavian-reassembly",
+          "works": [
+            "materials",
+            "weaving"
+          ],
+          "regions": [
+            "amsterdam"
+          ],
+          "law": "equal-tax"
         },
         {
           "id": "merchant",
@@ -228,7 +494,32 @@
             "navy"
           ],
           "description": "都市の自治を守り、海運・植民地の利益を市場と金融につなげます。",
-          "followup": "nl-overseas-company"
+          "followup": "nl-overseas-company",
+          "works": [
+            "woods",
+            "warehouse"
+          ],
+          "regions": [
+            "amsterdam"
+          ]
+        },
+        {
+          "id": "neutrality",
+          "name": "中立港と商人の通商網",
+          "goal": "balance",
+          "research": [
+            "navy",
+            "finance"
+          ],
+          "description": "列強間の対立から港を守り、商取引を外交の軸にします。不可侵協定には相手国の同意と実効政府が必要です。",
+          "followup": "nl-neutral-shipping",
+          "works": [
+            "warehouse",
+            "weaving"
+          ],
+          "regions": [
+            "amsterdam"
+          ]
         }
       ]
     },
@@ -246,7 +537,16 @@
             "army"
           ],
           "description": "憲法の実務を強め、分割を抑止する同盟を検討します。",
-          "followup": "pl-constitutional-defense"
+          "followup": "pl-constitutional-defense",
+          "works": [
+            "warehouse",
+            "academy"
+          ],
+          "regions": [
+            "warsaw",
+            "lublin"
+          ],
+          "law": "equal-tax"
         },
         {
           "id": "neutral",
@@ -257,7 +557,35 @@
             "agriculture"
           ],
           "description": "地方の自治と穀物輸送・予算の再建を優先します。",
-          "followup": "pl-grain-neutrality"
+          "followup": "pl-grain-neutrality",
+          "works": [
+            "farm",
+            "road"
+          ],
+          "regions": [
+            "vilnius",
+            "gdansk"
+          ]
+        },
+        {
+          "id": "militia",
+          "name": "郡兵舎と武装交渉",
+          "goal": "balance",
+          "research": [
+            "army",
+            "agriculture"
+          ],
+          "description": "郡の兵舎に投資し、継戦できる防衛軍の編成を目指します。兵員と装備の負担は徴兵・国庫・補給に反映されます。",
+          "followup": "pl-district-defence",
+          "works": [
+            "barracks",
+            "warehouse"
+          ],
+          "regions": [
+            "lublin",
+            "poznan"
+          ],
+          "law": "land-tenure"
         }
       ]
     }
@@ -317,6 +645,24 @@
           "favors": [
             "peace",
             "solvency"
+          ]
+        },
+        {
+          "id": "compact",
+          "name": "リヨンとトゥールの地方自治を認める",
+          "text": "二地域に移行費を払い、地方自治を5年間保障します。",
+          "action": {
+            "kind": "autonomy",
+            "provinces": [
+              "lyon",
+              "tours"
+            ]
+          },
+          "historical": 3,
+          "adaptive": 5,
+          "favors": [
+            "unrest",
+            "parliament"
           ]
         }
       ],
@@ -529,6 +875,25 @@
           "favors": [
             "peace"
           ]
+        },
+        {
+          "id": "credit",
+          "name": "国内公債を引き受ける",
+          "text": "引受余力に応じて最大12,000の民間資金を国庫へ移し、元本と利息を負担します。",
+          "action": {
+            "kind": "bond",
+            "amount": 12000
+          },
+          "historical": 5,
+          "adaptive": 5,
+          "favors": [
+            "solvency",
+            "deficit"
+          ],
+          "when": {
+            "technology": "public-credit"
+          },
+          "requirement": "公債市場の制度が必要です。"
         }
       ],
       "window": 90
@@ -676,6 +1041,24 @@
           "adaptive": 7,
           "favors": [
             "solvency"
+          ]
+        },
+        {
+          "id": "dynastic",
+          "name": "諸王家と王朝協定を交渉する",
+          "text": "候補の君主政国が友好度と政体の条件を満たす必要があります。",
+          "action": {
+            "kind": "dynasty",
+            "partners": [
+              "ru",
+              "es",
+              "pr"
+            ]
+          },
+          "historical": 6,
+          "adaptive": 4,
+          "favors": [
+            "peace"
           ]
         }
       ],
@@ -831,6 +1214,24 @@
           "adaptive": 8,
           "favors": [
             "peace"
+          ]
+        },
+        {
+          "id": "schools",
+          "name": "ベルリン圏に士官学校を建てる",
+          "text": "建設費を払い、着工後に労働と資材を配分します。",
+          "action": {
+            "kind": "works",
+            "project": "academy",
+            "provinces": [
+              "berlin",
+              "breslau"
+            ]
+          },
+          "historical": 4,
+          "adaptive": 6,
+          "favors": [
+            "solvency"
           ]
         }
       ],
@@ -994,6 +1395,25 @@
           "favors": [
             "war"
           ]
+        },
+        {
+          "id": "blacksea",
+          "name": "黒海沿岸の補給倉庫を建てる",
+          "text": "支配できる候補港を選び、倉庫の費用・資材・時間を負担します。",
+          "action": {
+            "kind": "works",
+            "project": "warehouse",
+            "provinces": [
+              "crimea",
+              "kherson"
+            ]
+          },
+          "historical": 6,
+          "adaptive": 5,
+          "favors": [
+            "war",
+            "food"
+          ]
         }
       ],
       "window": 90
@@ -1121,6 +1541,9 @@
           },
           {
             "debtPerWorker": 21
+          },
+          {
+            "technology": "public-credit"
           }
         ]
       },
@@ -1156,6 +1579,22 @@
           "adaptive": 7,
           "favors": [
             "peace"
+          ]
+        },
+        {
+          "id": "atlantic",
+          "name": "ヌエバ・エスパーニャの自治枠を広げる",
+          "text": "自国で現地を統治する場合に実施し、統治費と現地の支持に影響します。",
+          "action": {
+            "kind": "colony",
+            "colony": "new-spain",
+            "policy": "autonomy"
+          },
+          "historical": 3,
+          "adaptive": 5,
+          "favors": [
+            "unrest",
+            "deficit"
           ]
         }
       ],
@@ -1308,6 +1747,25 @@
           "adaptive": 8,
           "favors": [
             "peace"
+          ]
+        },
+        {
+          "id": "provisions",
+          "name": "ポルトの農地を整備する",
+          "text": "備蓄の基盤を作るため、農場に費用・資材・労働を割り当てます。",
+          "action": {
+            "kind": "works",
+            "project": "farm",
+            "provinces": [
+              "porto",
+              "lisbon"
+            ]
+          },
+          "historical": 5,
+          "adaptive": 6,
+          "favors": [
+            "food",
+            "deficit"
           ]
         }
       ],
@@ -1474,6 +1932,24 @@
           "favors": [
             "peace"
           ]
+        },
+        {
+          "id": "neutrality",
+          "name": "周辺列強と中立の協定を結ぶ",
+          "text": "実効政府と友好度を確認し、署名国間の宣戦を3年間拘束します。",
+          "action": {
+            "kind": "pact",
+            "partners": [
+              "gb",
+              "pr",
+              "fr"
+            ]
+          },
+          "historical": 5,
+          "adaptive": 6,
+          "favors": [
+            "peace"
+          ]
         }
       ],
       "window": 90
@@ -1620,6 +2096,25 @@
             "unrest",
             "peace"
           ]
+        },
+        {
+          "id": "militia",
+          "name": "郡に新設の兵舎を置く",
+          "text": "実効支配下の郡に建設します。完成した兵舎で通常どおり部隊を募集・訓練できます。",
+          "action": {
+            "kind": "works",
+            "project": "barracks",
+            "provinces": [
+              "lublin",
+              "poznan"
+            ]
+          },
+          "historical": 6,
+          "adaptive": 5,
+          "favors": [
+            "war",
+            "solvency"
+          ]
         }
       ],
       "window": 90
@@ -1719,6 +2214,487 @@
         }
       ],
       "window": 90
+    },
+    {
+      "id": "fr-municipal-pact",
+      "country": "fr",
+      "title": "地方協約の更新と代表制",
+      "from": "1796-01-01",
+      "until": "1815-08-01",
+      "window": 540,
+      "programme": true,
+      "text": "憲法と地方自治を結び付けます。選挙を行う議会の支持を得るか、自治を別の都市に広げます。",
+      "when": {
+        "afterChoice": {
+          "fr-settlement": [
+            "compact"
+          ]
+        },
+        "effectiveGovernment": true
+      },
+      "choices": [
+        {
+          "id": "franchise",
+          "name": "選挙の代表枠を広げる",
+          "text": "選挙を行う議会と、既存の法案の可決条件が必要です。",
+          "action": {
+            "kind": "institution",
+            "law": "franchise"
+          },
+          "historical": 5,
+          "adaptive": 6,
+          "favors": []
+        },
+        {
+          "id": "dijon",
+          "name": "ディジョンとも自治協約を結ぶ",
+          "text": "ディジョンの協力を得るため、行政権を一部移管します。",
+          "action": {
+            "kind": "autonomy",
+            "provinces": [
+              "dijon"
+            ]
+          },
+          "historical": 4,
+          "adaptive": 5,
+          "favors": []
+        }
+      ]
+    },
+    {
+      "id": "gb-credit-support",
+      "country": "gb",
+      "title": "議会による供与の審議",
+      "from": "1796-01-01",
+      "until": "1815-08-01",
+      "window": 540,
+      "programme": true,
+      "text": "保有する公債を背景に、大陸同盟国への戦費援助か、本国の貯蔵施設整備に資金を回します。",
+      "when": {
+        "afterChoice": {
+          "gb-parliament": [
+            "credit"
+          ]
+        },
+        "effectiveGovernment": true
+      },
+      "choices": [
+        {
+          "id": "subsidy",
+          "name": "交戦中の同盟国へ戦費を供与する",
+          "text": "援助できる同盟国、本国の備えと国庫を確認します。",
+          "action": {
+            "kind": "subsidy",
+            "partners": [
+              "at",
+              "pr",
+              "ru",
+              "pt"
+            ]
+          },
+          "historical": 8,
+          "adaptive": 5,
+          "favors": [
+            "war"
+          ]
+        },
+        {
+          "id": "warehouse",
+          "name": "本国の軍需保管を増設する",
+          "text": "指定港湾または近郊の補給倉庫を建て、建設資材と工期を負担します。",
+          "action": {
+            "kind": "works",
+            "project": "warehouse",
+            "provinces": [
+              "york",
+              "cardiff"
+            ]
+          },
+          "historical": 5,
+          "adaptive": 6,
+          "favors": []
+        }
+      ]
+    },
+    {
+      "id": "at-dynastic-security",
+      "country": "at",
+      "title": "帝国の安全保障協議",
+      "from": "1797-01-01",
+      "until": "1815-08-01",
+      "window": 540,
+      "programme": true,
+      "text": "王朝協定を外交に生かします。他国の政府、実際の友好度と政体が約束できる範囲を決めます。",
+      "when": {
+        "afterChoice": {
+          "at-imperial": [
+            "dynastic"
+          ]
+        },
+        "effectiveGovernment": true
+      },
+      "choices": [
+        {
+          "id": "defense",
+          "name": "ドイツ諸邦と防衛協定を結ぶ",
+          "text": "同盟が発効します。参戦の判断には防衛側という条件と各国の国力も関わります。",
+          "action": {
+            "kind": "defense",
+            "partners": [
+              "pr",
+              "hre"
+            ]
+          },
+          "historical": 7,
+          "adaptive": 5,
+          "favors": []
+        },
+        {
+          "id": "passage",
+          "name": "中欧の不可侵を取り決める",
+          "text": "有効期間中は双方の宣戦を拘束します。",
+          "action": {
+            "kind": "pact",
+            "partners": [
+              "pr",
+              "ru",
+              "hre"
+            ]
+          },
+          "historical": 5,
+          "adaptive": 7,
+          "favors": []
+        }
+      ]
+    },
+    {
+      "id": "pr-school-and-land",
+      "country": "pr",
+      "title": "教育改革とユンカーの交渉",
+      "from": "1798-01-01",
+      "until": "1815-08-01",
+      "window": 540,
+      "programme": true,
+      "text": "土地所有層に税制・農民の地位の変更を求めるか、軍需産業を整えて時間を稼ぎます。 候補地の指定事業が完成し、自国で利用できることが必要です。",
+      "when": {
+        "afterChoice": {
+          "pr-mobilization": [
+            "schools"
+          ]
+        },
+        "effectiveGovernment": true,
+        "completedWorks": {
+          "type": "academy",
+          "provinces": [
+            "berlin",
+            "breslau"
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "tenure",
+          "name": "農民の土地保有を法で改める",
+          "text": "法律の可決には王権・議会の支持が必要で、既得権層も反応します。",
+          "action": {
+            "kind": "institution",
+            "law": "land-tenure"
+          },
+          "historical": 6,
+          "adaptive": 7,
+          "favors": [
+            "unrest"
+          ]
+        },
+        {
+          "id": "forge",
+          "name": "ブレスラウの製鉄を育成する",
+          "text": "資材と労働を確保して国内の軍需生産へつなげます。",
+          "action": {
+            "kind": "works",
+            "project": "ironworks",
+            "provinces": [
+              "breslau",
+              "berlin"
+            ]
+          },
+          "historical": 4,
+          "adaptive": 5,
+          "favors": []
+        }
+      ]
+    },
+    {
+      "id": "ru-blacksea-compact",
+      "country": "ru",
+      "title": "黒海の補給網と国境協議",
+      "from": "1800-01-01",
+      "until": "1815-08-01",
+      "window": 540,
+      "programme": true,
+      "text": "確保した港からの補給を軸に、国境の休戦的合意か穀物生産への投資を選びます。 候補地の指定事業が完成し、自国で利用できることが必要です。",
+      "when": {
+        "afterChoice": {
+          "ru-frontiers": [
+            "blacksea"
+          ]
+        },
+        "effectiveGovernment": true,
+        "completedWorks": {
+          "type": "warehouse",
+          "provinces": [
+            "crimea",
+            "kherson"
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "pact",
+          "name": "黒海周辺の不可侵を取り決める",
+          "text": "オスマンやオーストリアとの友好度が条件を満たす場合に発効します。",
+          "action": {
+            "kind": "pact",
+            "partners": [
+              "ot",
+              "at"
+            ]
+          },
+          "historical": 5,
+          "adaptive": 6,
+          "favors": []
+        },
+        {
+          "id": "farmland",
+          "name": "南方の農業を拡張する",
+          "text": "穀物を現実に増産するため、建設資材と農業労働を確保します。",
+          "action": {
+            "kind": "works",
+            "project": "farm",
+            "provinces": [
+              "kyiv",
+              "kharkiv"
+            ]
+          },
+          "historical": 6,
+          "adaptive": 5,
+          "favors": [
+            "food"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "es-atlantic-assembly",
+      "country": "es",
+      "title": "海外代表とカディスの通商",
+      "from": "1803-01-01",
+      "until": "1815-08-01",
+      "window": 540,
+      "programme": true,
+      "text": "海上の実効支配が維持できるとき、海外自治の拡張か選挙を通じた代表制を検討します。",
+      "when": {
+        "afterChoice": {
+          "es-crownlands": [
+            "atlantic"
+          ]
+        },
+        "effectiveGovernment": true
+      },
+      "choices": [
+        {
+          "id": "cortes",
+          "name": "代表制の拡大を議会に諮る",
+          "text": "議会のある政体と支持を得て選挙権を変更します。",
+          "action": {
+            "kind": "institution",
+            "law": "franchise"
+          },
+          "historical": 6,
+          "adaptive": 7,
+          "favors": []
+        },
+        {
+          "id": "cuba",
+          "name": "カリブ海でも自治を認める",
+          "text": "キューバの統治が続いている場合に現地の反発を和らげます。",
+          "action": {
+            "kind": "colony",
+            "colony": "cuba",
+            "policy": "autonomy"
+          },
+          "historical": 5,
+          "adaptive": 6,
+          "favors": []
+        }
+      ]
+    },
+    {
+      "id": "pt-provision-pact",
+      "country": "pt",
+      "title": "リスボンの穀物と徴税協議",
+      "from": "1794-01-01",
+      "until": "1815-08-01",
+      "window": 540,
+      "programme": true,
+      "text": "続く不足に対して、国境・港を通る穀物か国内の歳入改革を選びます。 候補地の指定事業が完成し、自国で利用できることが必要です。",
+      "when": {
+        "afterChoice": {
+          "pt-atlantic": [
+            "provisions"
+          ]
+        },
+        "effectiveGovernment": true,
+        "completedWorks": {
+          "type": "farm",
+          "provinces": [
+            "porto",
+            "lisbon"
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "grain",
+          "name": "利用できる航路・陸路から穀物を買う",
+          "text": "日量1,500単位を取引します。決済には船団の通行、売り手の在庫と支払資金が必要です。",
+          "action": {
+            "kind": "grain",
+            "partners": [
+              "es",
+              "gb",
+              "nl"
+            ],
+            "amount": 1500
+          },
+          "historical": 7,
+          "adaptive": 7,
+          "favors": [
+            "food"
+          ]
+        },
+        {
+          "id": "equity",
+          "name": "徴税網の等税化を進める",
+          "text": "免除や既得権を見直し、国内の支持を検査します。",
+          "action": {
+            "kind": "equity"
+          },
+          "historical": 6,
+          "adaptive": 7,
+          "favors": [
+            "deficit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nl-neutral-shipping",
+      "country": "nl",
+      "title": "商館と中立航路の再編",
+      "from": "1796-01-01",
+      "until": "1815-08-01",
+      "window": 540,
+      "programme": true,
+      "text": "通商協定を使って輸入費を下げるか、国内港の在庫容量を増やします。",
+      "when": {
+        "afterChoice": {
+          "nl-states": [
+            "neutrality"
+          ]
+        },
+        "effectiveGovernment": true
+      },
+      "choices": [
+        {
+          "id": "market",
+          "name": "北海と大陸の商館に通商権を得る",
+          "text": "開かれた通商先と友好度が必要です。署名後は相互の貿易価格に反映します。",
+          "action": {
+            "kind": "market",
+            "partners": [
+              "gb",
+              "pr",
+              "fr"
+            ]
+          },
+          "historical": 6,
+          "adaptive": 7,
+          "favors": []
+        },
+        {
+          "id": "warehouse",
+          "name": "アムステルダムで保管港を整える",
+          "text": "工費と資材を使い、港湾に補給拠点を置きます。",
+          "action": {
+            "kind": "works",
+            "project": "warehouse",
+            "provinces": [
+              "amsterdam"
+            ]
+          },
+          "historical": 5,
+          "adaptive": 6,
+          "favors": []
+        }
+      ]
+    },
+    {
+      "id": "pl-district-defence",
+      "country": "pl",
+      "title": "郡の防衛と自由拒否権後の交渉",
+      "from": "1794-01-01",
+      "until": "1815-08-01",
+      "window": 540,
+      "programme": true,
+      "text": "憲法論争の後も各郡の協力が必要です。徴税を見直すか、周辺国との宣戦制限を確保します。 候補地の指定事業が完成し、自国で利用できることが必要です。",
+      "when": {
+        "afterChoice": {
+          "pl-commonwealth": [
+            "militia"
+          ]
+        },
+        "effectiveGovernment": true,
+        "completedWorks": {
+          "type": "barracks",
+          "provinces": [
+            "lublin",
+            "poznan"
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "tax",
+          "name": "軍費負担を等税化する",
+          "text": "支持を集め、恒久財源を整えます。",
+          "action": {
+            "kind": "institution",
+            "law": "equal-tax"
+          },
+          "historical": 6,
+          "adaptive": 7,
+          "favors": [
+            "deficit"
+          ]
+        },
+        {
+          "id": "pact",
+          "name": "周辺国と不可侵を交渉する",
+          "text": "友好度と停戦の状況が条件を満たせば宣戦を抑えられます。",
+          "action": {
+            "kind": "pact",
+            "partners": [
+              "pr",
+              "at",
+              "ru"
+            ]
+          },
+          "historical": 5,
+          "adaptive": 6,
+          "favors": []
+        }
+      ]
     }
   ]
 }

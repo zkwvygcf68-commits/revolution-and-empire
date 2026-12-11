@@ -173,7 +173,8 @@ export function createStrategyPanel(initial, send) {
     button.hidden = !(programme.ready || programme.milestone?.ready);
     strategyNode('national-programme-routes').replaceChildren(...programme.tracks.map(track => {
       const item = document.createElement('article');
-      item.append(strategyText('strong', track.name), strategyText('p', track.description),
+      item.dataset.active = track.active;
+      item.append(strategyText('strong', (track.active ? '採択済み · ' : '') + track.name), strategyText('p', track.description),
         strategyText('p', Number(track.episode.from.slice(0, 4)) + '年以降 · ' + track.episode.title),
         strategyText('p', track.episode.choice ? '決定済み　' + track.episode.choice : track.episode.text));
       return item;
@@ -249,7 +250,12 @@ export function createStrategyPanel(initial, send) {
         button.dataset.event = event.id;
         button.dataset.choice = choice.id;
         button.disabled = Boolean(pending) || state.ended || choice.disabled;
-        row.append(button, strategyText('p', choice.text + (choice.reason ? ' ' + choice.reason : '')));
+        const estimate = choice.estimate;
+        const financing = [estimate?.cost ? '費用 ' + strategyNumber(estimate.cost) + ' リーヴル' : '',
+          estimate?.amount ? '公債元本 ' + strategyNumber(estimate.amount) + ' リーヴル' : '',
+          estimate?.dailyCost ? '輸入費の見込 ' + strategyNumber(estimate.dailyCost) + ' リーヴル／日' : ''].filter(Boolean).join(' · ');
+        row.append(button, strategyText('p', choice.text + (choice.reason ? ' ' + choice.reason : '') +
+          (financing ? ' ' + financing + '。' : '')));
         card.append(row);
       }
       return card;
@@ -352,7 +358,10 @@ export function createStrategyPanel(initial, send) {
     view = 'people';
     send({ type: 'people-state' });
     renderStrategy();
-    strategyNode('strategy-events').querySelector('button:not(:disabled)')?.focus();
+    const programme = state.programme;
+    const event = programme.milestone?.ready ? programme.milestone.event : programme.event;
+    [...strategyNode('strategy-events').querySelectorAll('button:not(:disabled)')]
+      .find(button => button.dataset.event === event)?.focus();
   });
   technologyChoice.addEventListener('change', () => renderRolloutTargets());
   technologyProvince.addEventListener('change', renderRolloutQuote);

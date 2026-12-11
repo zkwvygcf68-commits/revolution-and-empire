@@ -66,7 +66,7 @@ test('主要9か国に別々の進路と、選んだ後に続く固有の節目�
       assert.ok(worker.ready.restored, country);
       const starting = worker.ready.strategy.programme;
       assert.equal(starting.event, id);
-      assert.equal(starting.tracks.length, 2);
+      assert.equal(starting.tracks.length, 3);
       assert.notEqual(starting.tracks[0].episode.event, starting.tracks[1].episode.event);
       nextDay(worker);
       assert.equal(outcome(worker, id)?.choice, null, country + ' was eligible');

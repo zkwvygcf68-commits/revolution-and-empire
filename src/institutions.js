@@ -1,4 +1,5 @@
 import { personalOfficeModifier } from './people.js';
+import { politicalParties } from './politics.js';
 import { HOUR_MS } from './world.js';
 import { apportion, nationalAccount } from './nations.js';
 import { worldCountryName, worldDecision } from './relations.js';
@@ -163,7 +164,8 @@ export function quoteInstitutionLaw(world, actor, lawId, parties) {
   const player = actor === world.military.playerCountryId;
   const coalition = player ? world.politics.government : civic.coalition;
   const seats = player ? world.politics.seats : civic.seats;
-  const approval = parties ? Object.fromEntries(parties.map(row => [row.id, row.approval])) : civic.approval;
+  const delegates = parties ?? (player ? politicalParties(world) : null);
+  const approval = delegates ? Object.fromEntries(delegates.map(row => [row.id, row.approval])) : civic.approval;
   const votes = Object.keys(law.votes).map(id => ({
     id, seats: seats[id], score: institutionLimit(law.votes[id] + ((approval[id] ?? 64) - 64) * .47 + (coalition.includes(id) ? 8 : 0)),
   })).map(row => ({ ...row, yes: row.score >= 50 }));
