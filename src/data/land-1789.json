@@ -21,9 +21,10 @@
     "guard":{"name":"近衛・重装編制","mix":{"line":27,"guard":28,"grenadiers":15,"heavy-cavalry":10,"artillery":12,"engineers":2,"train":6}}
   },
   "openingTemplates":{"north":"line","rhine":"siege","reserve":"reserve","brabant":"line","imperial":"reserve","british-expedition":"line","spanish-front":"mobile","danube":"siege","prussian-main":"guard","prussian-east":"mobile","russian-south":"line","russian-north":"reserve"},
-  "forts":{"strasbourg":2,"lille":1,"brussels":1,"vienna":2,"berlin":1,"warsaw":1,"ochakov":1,"madrid":1},
+  "forts":{"strasbourg":2,"lille":1,"brussels":1,"vienna":2,"berlin":1,"warsaw":1,"ochakov":1,"madrid":1,"brest":1,"dover":1,"cadiz-port":1,"toulon":1,"st-petersburg":1},
   "bridges":[["brussels","lille"],["reims","strasbourg"],["zaragoza","toulouse"],["prague","vienna"],["vienna","budapest"],["kyiv","kherson"]],
   "transport":{"幹線道路":32000,"地方道":19000,"未整備路":9900},
+  "riverFreight":{"paris:rouen":6200,"budapest:vienna":7000,"krems:vienna":4600,"krems:linz":4600,"kherson:kyiv":4200,"angers:tours":4800,"damietta:rosetta":3600,"cairo:fayoum":2400},
   "sourceCapacity":52000,
   "warehouseCapacity":38000,
   "weaponGoods":["food","equipment","fodder","ammunition"]

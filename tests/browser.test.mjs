@@ -256,7 +256,7 @@ test('phone landscape opens overseas charts and manages a shipyard and colonial 
     await page.locator('#region-picker').selectOption('india-overseas');
     assert.equal(await page.locator('#region-picker option:checked').textContent(), 'インド洋');
     await page.getByRole('tab', { name: '海軍・通商', exact: true }).click();
-    assert.match(await page.locator('#sea-manifest').textContent(), /戦列艦.*船体/);
+    assert.match(await page.locator('#sea-manifest').textContent(), /戦列艦.*船体.*艦内食料.*日分/);
     await page.getByRole('button', { name: '造船・修理', exact: true }).click();
     await page.locator('#yard-fleet').selectOption('home');
     await page.locator('#yard-port').selectOption('london');
@@ -693,6 +693,7 @@ for (const [losingArmy, result] of [
       await page.locator('#battle-notice-details').tap();
       assert.equal(await page.locator('#battle-result').textContent(), result);
       assert.match(await page.locator('#battle-factors tr').first().textContent(), /7,200人.*9,200人/);
+      assert.match(await page.locator('#battle-factors').textContent(), /兵種と戦場の相性×/);
       await page.getByRole('button', { name: '会戦通知を閉じる' }).tap();
       assert.ok(await notice.isHidden());
       assert.equal(await page.locator('#battle-result').textContent(), result);

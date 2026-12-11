@@ -264,7 +264,9 @@ export function createFormationPanel(initial, send) {
     }));
     const goods = { food: '食料', fodder: '飼料', equipment: '装備', ammunition: '弾薬' };
     byId('field-logistics-summary').textContent = `輸送中 ${land.inbound.length}件` +
-      Object.entries(land.totals).map(([id, row]) => ` ／ ${goods[id]} 到着 ${count(row.delivered ?? 0)}・喪失 ${count(row.lost ?? 0)}`).join('');
+      Object.entries(land.totals).map(([id, row]) => ` ／ ${goods[id]} 到着 ${count(row.delivered ?? 0)}・喪失 ${count(row.lost ?? 0)}` +
+        (row.foraged ? '・占領地から徴発 ' + count(row.foraged) : '') +
+        (row.requisitioned ? '・敵軍に徴発された量 ' + count(row.requisitioned) : '')).join('');
     byId('field-logistics-shipments').replaceChildren(...land.inbound.slice(0, 40).map(shipment => {
       const line = document.createElement('li');
       const route = [shipment.sourceId, shipment.warehouseId, shipment.destinationId].filter(Boolean).map(id => provinces.get(id)).join(' → ');

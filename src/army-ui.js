@@ -211,6 +211,11 @@ export function createArmyPanel({ rows, initialBattles, depots, generals, provin
         cells.push(`${number(side.width)}人 / ${number(side.reserves)}人`, factor(side.readiness), factor(side.river), side.encircled ? '包囲' : '開通');
       }
     }
+    if (player.tactics !== undefined) {
+      labels.push('兵種と戦場の相性');
+      left.push(factor(player.tactics));
+      right.push(factor(enemy.tactics));
+    }
     labels.push('累計損失', '降伏');
     left.push(`${number(battle.losses.player)}人`);
     right.push(`${number(battle.losses.enemy)}人`);
@@ -259,6 +264,9 @@ export function createArmyPanel({ rows, initialBattles, depots, generals, provin
       byId('land-units').textContent = land.units.map(unit => `${unit.name} ${number(unit.count)}人`).join(' · ');
       byId('land-stores').textContent = Object.entries({ food: '食料', fodder: '飼料', equipment: '装備', ammunition: '弾薬' })
         .map(([id, label]) => `${label} ${number(land.stocks[id])}（直近の充足 ${percent(land.fulfilled?.[id] ?? 1)}）`).join(' · ');
+      if (land.lastPath?.dailyFreight) byId('land-stores').append(
+        ` ／ 補給輸送枠 ${number(land.lastPath.allocated)} / 日次需要 ${number(land.lastPath.dailyFreight)}（重量換算）`);
+      if (land.lastForage) byId('land-stores').append(` ／ 占領地の徴発 ${number(land.lastForage)}`);
       byId('land-siege').textContent = land.siege && land.siege.progress < 100
         ? `攻城進捗 ${land.siege.progress}% · 要塞レベル ${land.fort}`
         : land.fort ? `要塞レベル ${land.fort}` : '';

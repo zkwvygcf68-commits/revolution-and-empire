@@ -3,7 +3,7 @@ import { cabinetChoice } from './cabinet-policy.js';
 import { fiscalInterest, fiscalPercent, mergeFiscalObligations, publicFinanceProfile, seedPublicFinance, settlePublicFinance } from './finance.js';
 import { governedBorrowingCeiling, noteWorldTimeline } from './governance.js';
 import { campaignUpkeepFactor } from './quality.js';
-import { allocateMilitaryGood, collectMilitaryShipments, dispatchMilitaryShipments, receiveMilitaryShipments } from './landforces.js';
+import { allocateMilitaryGood, collectMilitaryShipments, dispatchMilitaryShipments, receiveMilitaryShipments, requisitionFood } from './landforces.js';
 import { supplyAt } from './military.js';
 import { overseasPopulationDistribution } from './overseas.js';
 import { personalExecutiveFactor } from './people.js';
@@ -291,7 +291,8 @@ export function calculateNationalDay(context, account) {
     const construction = nation.transfers.construction?.[good] ?? 0;
     const technology = nation.transfers.technologyGoods?.[good] ?? 0;
     const fleetRations = good === 'food' ? nation.transfers.navalFood ?? 0 : 0;
-    const start = account[good] - brought + sent + construction + technology + fleetRations;
+    const requisition = good === 'food' ? nation.transfers.fieldRequisition ?? 0 : 0;
+    const start = account[good] - brought + sent + construction + technology + fleetRations + requisition;
     const produced = production[good] ?? 0;
     const stock = account[good] + produced;
     const industryUsed = industry?.consumed[good] ?? 0;
@@ -302,14 +303,14 @@ export function calculateNationalDay(context, account) {
     const dispatched = shipment?.delivered ?? 0;
     militaryWants[good] = shipment?.wanted ?? 0;
     const used = bought + industryUsed + dispatched;
-    const wanted = (demand[good] ?? 0) + (industry?.desired[good] ?? 0) + construction + technology + militaryWants[good] + fleetRations;
+    const wanted = (demand[good] ?? 0) + (industry?.desired[good] ?? 0) + construction + technology + militaryWants[good] + fleetRations + requisition;
     const spoilage = Math.floor((stock - used) * (goods?.[good].decay ?? (good === 'food' ? .006 : .0007)) / fiscalPercent(nation, 'storage'));
     const limit = capacity[good] ?? Math.max(50, Math.round(account.civilianWorkers * .16 + wanted * goods[good].reserve));
     const discarded = Math.max(0, stock - used - spoilage - limit);
     next[good] = stock - used - spoilage - discarded;
     inventories[good] = { start, produced, imports: brought, colonialImports: nation.transfers.colonialImports?.[good] ?? 0,
-      exports: sent, demand: wanted, used: used + construction + technology + fleetRations,
-      industryUsed, construction, technology, fleetRations, household: bought, dispatched, spoilage, discarded, capacity: limit, end: next[good] };
+      exports: sent, demand: wanted, used: used + construction + technology + fleetRations + requisition,
+      industryUsed, construction, technology, fleetRations, requisition, household: bought, dispatched, spoilage, discarded, capacity: limit, end: next[good] };
     const scarcity = nationLimit(1 - (next[good] + produced) / Math.max(1, wanted * (good === 'food' ? 2.5 : 10)), -.25, 1);
     market[good] = Math.round((100 + 74 * scarcity + (1 - currency) * 85) * .24 + (nation.market[good] ?? 100) * .76);
   }
@@ -390,6 +391,7 @@ export function settleNations(world, timestamp) {
   if (world.population) {
     for (const id of Object.keys(world.nations.profiles)) reconcilePopulation(world, id);
   }
+  requisitionFood(world);
   const indexed = industryByController(world);
   const regional = territorialEconomy(world);
   const logistics = collectMilitaryShipments(world, supplyAt);

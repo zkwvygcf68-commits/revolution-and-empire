@@ -2,16 +2,19 @@ import { fiscalReadiness } from './finance.js';
 import { HOUR_MS } from './world.js';
 import { apportion, nationalAccount } from './nations.js';
 import { areAllied, areHostile } from './relations.js';
-import { maritimeSupplyPorts } from './maritime.js';
+import { maritimeSupplyCapacity, maritimeSupplyPorts } from './maritime.js';
 import { cabinetModifier } from './institutions.js';
 
 const landLimit = (n, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, n));
 export const landDay = 24 * HOUR_MS;
+export const landFreight = { food: 1, fodder: 1, equipment: 8, ammunition: 4 };
+export const freightWeight = goods => Object.entries(goods).reduce((sum, [good, qty]) => sum + qty * landFreight[good], 0);
 
 export function setupLandForces(world, rules) {
   world.landRules = rules;
   world.landTemplateStats = {};
-  world.land = { corps: {}, nextCorps: 1, forts: { ...rules.forts }, sieges: {}, orders: {}, nextOrder: 1,
+  const forts = Object.fromEntries(Object.entries(rules.forts).filter(([id]) => world.military.provinces.has(id)));
+  world.land = { corps: {}, nextCorps: 1, forts, sieges: {}, orders: {}, nextOrder: 1,
     shipments: [], day: Math.floor(world.time.timestamp / landDay), totals: {}, casualtyTypes: {},
     strategy: { countries: {}, reserves: {}, activity: {} } };
   for (const army of world.military.troops.values()) initializeLandArmy(world, army, rules.openingTemplates[army.id], true);
@@ -34,13 +37,18 @@ export function landArmyStats(world, army) {
   const cached = world.landTemplateStats[templateId];
   if (cached) return cached;
   const template = world.landRules.templates[templateId];
-  const stats = { power: 0, mobility: 0, screen: 0, siege: 0, kit: 0, mounted: 0, train: 0, artillery: 0 };
+  const stats = { power: 0, mobility: 0, screen: 0, siege: 0, kit: 0, mounted: 0, train: 0, artillery: 0,
+    shock: 0, light: 0, engineers: 0, regulars: 0 };
   for (const [id, share] of Object.entries(template.mix)) {
     const rule = world.landRules.branches[id];
     for (const key of ['power', 'mobility', 'screen', 'siege', 'kit']) stats[key] += rule[key] * share / 100;
     if (rule.mounted) stats.mounted += share / 100;
     if (id === 'train') stats.train += share / 100;
     if (['artillery', 'horse-artillery'].includes(id)) stats.artillery += share / 100;
+    if (['heavy-cavalry', 'lancers'].includes(id)) stats.shock += share / 100;
+    if (id === 'light' || id === 'hussars') stats.light += share / 100;
+    if (id === 'engineers') stats.engineers += share / 100;
+    if (['line', 'grenadiers', 'guard'].includes(id)) stats.regulars += share / 100;
   }
   return world.landTemplateStats[templateId] = stats;
 }
@@ -100,19 +108,93 @@ export function recordLandLoss(world, country, reason, count) {
   row[reason] = (row[reason] ?? 0) + count;
 }
 
-export function landTransportCapacity(world, route) {
+export function requisitionFood(world) {
+  if (!world.land || !world.population) return;
+  const month = new Date(world.time.timestamp).getUTCMonth();
+  const winter = month === 11 || month < 2;
+  const available = new Map();
+  const requests = new Map();
+  for (const army of world.military.troops.values()) {
+    if (!army.soldiers || !army.land || army.embarked || army.battleId) continue;
+    army.land.lastForage = 0;
+    const area = world.military.territory.get(army.provinceId);
+    if (area.controllerId !== army.countryId || !areHostile(world.military, army.countryId, area.ownerId)) continue;
+    const demand = landDailyDemand(army, landArmyStats(world, army)).food;
+    const unmet = Math.max(0, Math.ceil(demand * .75) - army.land.stocks.food);
+    if (!unmet) continue;
+    if (!requests.has(area.id)) requests.set(area.id, []);
+    requests.get(area.id).push({ army, unmet });
+  }
+  for (const [id, eligible] of requests) {
+    const { ownerId } = world.military.territory.get(id);
+    const account = nationalAccount(world, ownerId);
+    if (!available.has(ownerId)) available.set(ownerId, Math.floor(account.food * .025));
+    const workers = world.population.provinces[id]?.workers ?? 0;
+    const local = Math.floor(workers * (winter ? .04 : .095));
+    const drawn = Math.min(local, available.get(ownerId), eligible.reduce((sum, row) => sum + row.unmet, 0));
+    if (!drawn) continue;
+    available.set(ownerId, available.get(ownerId) - drawn);
+    account.food -= drawn;
+    const transfers = world.nations.states[ownerId].transfers;
+    transfers.fieldRequisition = (transfers.fieldRequisition ?? 0) + drawn;
+    writeLogisticsTotal(world, ownerId, 'food', 'requisitioned', drawn);
+    const amounts = apportion(drawn, eligible.map(row => row.unmet));
+    for (const [i, { army }] of eligible.entries()) {
+      army.land.stocks.food += amounts[i];
+      army.land.lastForage = amounts[i];
+      writeLogisticsTotal(world, army.countryId, 'food', 'foraged', amounts[i]);
+    }
+  }
+}
+
+function freightLinks(world, route, country) {
+  if (!route.sourceId || route.pathLevel <= 0) return [];
   const winter = route.season === '冬' ? .76 : 1;
-  const caps = [['source:' + route.sourceId, world.landRules.sourceCapacity]];
+  const sea = route.seaLoss ? maritimeSupplyCapacity(world, country, route.sourceId) : null;
+  const caps = [['source:' + route.sourceId, route.seaLoss ? sea?.space ?? 0 : world.landRules.sourceCapacity]];
+  if (sea) caps.push([sea.key, sea.space]);
   if (route.warehouseId) caps.push(['warehouse:' + route.warehouseId, world.landRules.warehouseCapacity]);
-  for (const edge of route.legs) caps.push([[edge.from, edge.to].sort().join(':'), world.landRules.transport[edge.road]]);
+  for (const edge of route.legs) {
+    const id = [edge.from, edge.to].sort().join(':');
+    const road = world.landRules.transport[edge.road];
+    const river = (world.landRules.riverFreight?.[id] ?? 0) * (route.season === '冬' ? .35 : 1);
+    caps.push([id, road + river]);
+  }
+  return [...new Map(caps)].map(([id, value]) => [id, Math.floor(value * winter)]);
+}
+
+export function landTransportCapacity(world, route, country) {
   const factor = landLimit(.42 + route.pathLevel / 125, .42, 1);
-  return route.sourceId && route.pathLevel > 0 ? caps.map(([id, value]) => [id, Math.floor(value * winter * factor)]) : [];
+  return freightLinks(world, route, country).map(([id, value]) => [id, Math.floor(value * factor)]);
+}
+
+function distributeFreight(plans, remaining, requests) {
+  const pressure = new Map();
+  const loads = requests.map(freightWeight);
+  for (const [i, plan] of plans.entries()) for (const [id] of plan.links) {
+    pressure.set(id, (pressure.get(id) ?? 0) + loads[i]);
+  }
+  for (const [i, plan] of plans.entries()) {
+    if (!loads[i] || !plan.space) continue;
+    const fraction = Math.min(1, plan.space / loads[i], ...plan.links.map(([id]) => remaining.get(id) / pressure.get(id)));
+    // Use the same pass budget for every claimant. Per-claim rounding leaves physical capacity unused.
+    plan.pass = {};
+    for (const [good, amount] of Object.entries(requests[i])) plan.pass[good] = Math.floor(amount * fraction);
+  }
+  for (const plan of plans) {
+    if (!plan.pass) continue;
+    const used = freightWeight(plan.pass);
+    for (const [good, qty] of Object.entries(plan.pass)) plan.wants[good] += qty;
+    for (const [id] of plan.links) remaining.set(id, remaining.get(id) - used);
+    plan.space -= used;
+    plan.pass = null;
+  }
 }
 
 export function collectMilitaryShipments(world, findRoute, country = null) {
   if (!world.land) return null;
-  const usage = new Map();
-  const indexed = {};
+  const plans = [];
+  const remaining = new Map();
   const inbound = {};
   for (const record of world.land.shipments) {
     const sum = inbound[record.armyId] ??= {};
@@ -123,33 +205,34 @@ export function collectMilitaryShipments(world, findRoute, country = null) {
     initializeLandArmy(world, army);
     const route = findRoute(world, army);
     const demand = landDailyDemand(army, landArmyStats(world, army));
-    const wants = {};
-    const caps = [];
-    if (!army.embarked && route.sourceId && route.pathLevel > 0) {
-      caps.push(['source:' + route.sourceId, world.landRules.sourceCapacity]);
-      if (route.warehouseId) caps.push(['warehouse:' + route.warehouseId, world.landRules.warehouseCapacity]);
-      for (const edge of route.legs) caps.push([[edge.from, edge.to].sort().join(':'), world.landRules.transport[edge.road]]);
-    }
-    const winter = route.season === '冬' ? .76 : 1;
-    const resource = ([id, capacity]) => Math.max(0, Math.floor(capacity * winter) - (usage.get(id) ?? 0));
-    let space = caps.length ? Math.floor(Math.min(...caps.map(resource)) *
+    const links = army.embarked ? [] : freightLinks(world, route, army.countryId);
+    const capacity = links.length ? Math.floor(Math.min(...links.map(([, size]) => size)) *
       landLimit(.42 + route.pathLevel / 125, .42, 1)) : 0;
-    const nominalCapacity = space;
+    for (const [id, size] of links) remaining.set(id, Math.min(remaining.get(id) ?? Infinity, size));
+    const wants = {}, urgent = {}, potential = {};
     for (const [good, qty] of Object.entries(demand)) {
-      const weight = { food: 1, fodder: 1, equipment: 8, ammunition: 4 }[good];
-      const inventory = army.land.stocks[good] + (inbound[army.id]?.[good] ?? 0);
-      const goal = qty * (army.order ? 4 : 5);
-      const units = Math.min(Math.max(0, goal - inventory + qty), Math.floor(space / weight));
-      wants[good] = units;
-      space -= units * weight;
-      for (const [id] of caps) usage.set(id, (usage.get(id) ?? 0) + units * weight);
+      const stock = army.land.stocks[good];
+      const incoming = inbound[army.id]?.[good] ?? 0;
+      wants[good] = 0;
+      potential[good] = Math.max(0, qty * (army.order ? 5 : 6) - stock - incoming);
+      urgent[good] = Math.max(0, Math.min(potential[good], qty * 2 - stock));
     }
     const destinationId = army.provinceId;
     const routeInfo = { sourceId: route.sourceId, warehouseId: route.warehouseId ?? null, destinationId,
       hops: route.legs.map(edge => edge.to), days: (route.seaLoss ? 1 : 0) +
         Math.ceil(route.distanceKm / (route.season === '冬' ? 160 : 220)),
-      capacity: nominalCapacity, provinceId: army.provinceId, sea: Boolean(route.seaLoss) };
-    (indexed[army.countryId] ??= []).push({ armyId: army.id, wants, demand, route: routeInfo });
+      capacity, provinceId: army.provinceId, sea: Boolean(route.seaLoss) };
+    plans.push({ armyId: army.id, country: army.countryId, wants, demand, route: routeInfo, links, space: capacity, urgent, potential });
+  }
+  distributeFreight(plans, remaining, plans.map(plan => plan.space ? plan.urgent : {}));
+  distributeFreight(plans, remaining, plans.map(plan => plan.space ? Object.fromEntries(Object.entries(plan.potential)
+    .map(([good, qty]) => [good, qty - plan.wants[good]])) : {}));
+  const indexed = {};
+  for (const { armyId, country: actor, wants, demand, route, urgent } of plans) {
+    route.allocated = freightWeight(wants);
+    route.dailyFreight = freightWeight(demand);
+    (indexed[actor] ??= []).push({ armyId, wants, demand, route,
+      urgent: Object.fromEntries(Object.entries(urgent).map(([good, qty]) => [good, Math.min(qty, wants[good])])) });
   }
   return indexed;
 }
@@ -158,7 +241,11 @@ export function allocateMilitaryGood(plans, good, available) {
   const wanted = plans.reduce((total, plan) => total + plan.wants[good], 0);
   const delivered = Math.min(available, wanted);
   if (!delivered) return { wanted, delivered, shipments: [] };
-  const divided = apportion(delivered, plans.map(plan => plan.wants[good]));
+  const immediate = plans.map(plan => Math.min(plan.wants[good], plan.urgent?.[good] ?? 0));
+  const urgent = Math.min(delivered, immediate.reduce((sum, qty) => sum + qty, 0));
+  const priority = urgent ? apportion(urgent, immediate) : plans.map(() => 0);
+  const reserves = delivered > urgent ? apportion(delivered - urgent, plans.map((plan, i) => plan.wants[good] - priority[i])) : priority.map(() => 0);
+  const divided = priority.map((qty, i) => qty + reserves[i]);
   return { wanted, delivered, shipments: plans.flatMap((plan, index) => divided[index] ?
     [{ armyId: plan.armyId, good, amount: divided[index], route: plan.route }] : []) };
 }
@@ -303,7 +390,7 @@ export function fieldReadiness(world, army) {
   if (!land) return 1;
   const supply = land.fulfilled ?? {};
   return (1 + .015 * cabinetModifier(world, army.countryId, 'army')) * (.65 + land.kit * .0035) * (.65 + land.organization * .0035) *
-    (.8 + land.training * .002) * (1 - land.fatigue * .0017) *
+    (.8 + land.training * .002) * (.94 + land.experience * .002) * (1 - land.fatigue * .0017) *
     (.63 + .23 * (supply.food ?? 1) + .14 * Math.min(supply.ammunition ?? 1, land.roundAmmo ?? 1));
 }
 

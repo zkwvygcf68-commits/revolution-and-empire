@@ -8,6 +8,7 @@ import { reconcilePopulation } from './population.js';
 import { worldDecision } from './relations.js';
 
 const oceanDay = 24 * HOUR_MS;
+const reserveDaysAtSea = 28;
 const navalClamp = (value, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, value));
 
 export function setupNaval(world, rules) {
@@ -35,6 +36,7 @@ function initializeFlotilla(world, fleet) {
   fleet.training = 75;
   fleet.navalSupply = 100;
   fleet.navalRest = null;
+  fleet.rations = 0;
 }
 
 function fleetManifest(world, fleet) {
@@ -79,10 +81,32 @@ export function flotillaRations(world, fleet) {
   return Math.round(fleetManifest(world, fleet).crew * .07);
 }
 
+export function flotillaLoading(world, fleet, departure = false) {
+  const daily = flotillaRations(world, fleet);
+  return Math.max(0, Math.min(daily * (departure ? reserveDaysAtSea : 3), daily * reserveDaysAtSea - (fleet.rations ?? 0)));
+}
+
+function rationLedger(fleet) {
+  return fleet.rationLedger ??= { loaded: 0, consumed: 0, lost: 0 };
+}
+
+export function provisionFlotilla(world, fleet, departure = false) {
+  const account = nationalAccount(world, fleet.countryId);
+  const ration = Math.min(flotillaLoading(world, fleet, departure), account.food);
+  if (!ration) return 0;
+  fleet.rations = (fleet.rations ?? 0) + ration;
+  rationLedger(fleet).loaded += ration;
+  account.food -= ration;
+  const transfers = world.nations.states[fleet.countryId].transfers;
+  transfers.navalFood = (transfers.navalFood ?? 0) + ration;
+  return ration;
+}
+
 export function flotillaView(world, fleet) {
   if (!world.ocean) return fleet;
   const manifest = fleetManifest(world, fleet);
-  return { ...fleet, capacity: manifest.capacity, crew: manifest.crew, power: Math.round(flotillaPower(world, fleet) * 10) / 10,
+  return { ...fleet, capacity: manifest.capacity, crew: manifest.crew, rationDays: (fleet.rations ?? 0) / Math.max(1, flotillaRations(world, fleet)),
+    power: Math.round(flotillaPower(world, fleet) * 10) / 10,
     admiral: personalAdmiral(world, fleet)?.name ?? world.navalRules.admirals[fleet.id]?.name };
 }
 
@@ -164,18 +188,19 @@ export function sustainFlotillas(world, resupply) {
   if (!world.ocean) return;
   for (const fleet of world.maritime.fleets) {
     if (!fleet.ships) continue;
-    const account = nationalAccount(world, fleet.countryId);
     const harbor = resupply(world, fleet);
     const demand = flotillaRations(world, fleet);
-    const food = harbor ? Math.min(demand, account.food) : 0;
-    account.food -= food;
-    const transfers = world.nations.states[fleet.countryId].transfers;
-    transfers.navalFood = (transfers.navalFood ?? 0) + food;
+    if (harbor) provisionFlotilla(world, fleet);
+    const food = Math.min(demand, fleet.rations ?? 0);
+    if (food) {
+      fleet.rations -= food;
+      rationLedger(fleet).consumed += food;
+    }
     const funding = fiscalReadiness(world.nations.states[fleet.countryId], 'navy');
     fleet.training = navalClamp(fleet.training + (funding - 1) * .32, 38, 100);
     if (funding < .8) fleet.integrity = navalClamp(fleet.integrity - (.8 - funding) * .28, 45, 100);
-    fleet.navalSupply = navalClamp(fleet.navalSupply + (food === demand ? 6 : -2));
-    fleet.navalMorale = navalClamp(fleet.navalMorale + (harbor ? 1 : fleet.navalSupply < 35 ? -.8 : 0), 30, 95);
+    fleet.navalSupply = navalClamp(fleet.navalSupply + (food === demand ? (harbor ? 6 : 2) : -4));
+    fleet.navalMorale = navalClamp(fleet.navalMorale + (food === demand && harbor ? 1 : fleet.navalSupply < 35 ? -.8 : 0), 30, 95);
   }
 }
 
@@ -187,6 +212,10 @@ function damageSquadron(world, fleet, hits) {
   const shipClass = types.sort((a, b) => world.navalRules.classes[b].fire - world.navalRules.classes[a].fire)[0];
   fleet.hulls[shipClass]--;
   fleet.ships--;
+  if (!fleet.ships && fleet.rations) {
+    rationLedger(fleet).lost += fleet.rations;
+    fleet.rations = 0;
+  }
   fleet.integrity = Math.min(77, fleet.integrity + 28);
   return shipClass;
 }
@@ -222,6 +251,10 @@ export function verifyNavalSave(world, ocean) {
     if (!fleet.hulls || !ids.every(id => integer(fleet.hulls[id])) ||
         ids.reduce((sum, id) => sum + fleet.hulls[id], 0) !== fleet.ships ||
         !['integrity', 'navalMorale', 'training', 'navalSupply'].every(key => bounded(fleet[key]))) throw Error('艦隊セーブが無効です。');
+    const ledger = fleet.rationLedger;
+    if ((fleet.rations !== undefined && !integer(fleet.rations)) ||
+        (ledger ? !['loaded', 'consumed', 'lost'].every(key => integer(ledger[key])) ||
+          ledger.loaded !== ledger.consumed + ledger.lost + fleet.rations : fleet.rations > 0)) throw Error('艦隊の食料台帳が無効です。');
   }
   const fleetIds = new Set(world.maritime.fleets.map(fleet => fleet.id));
   if (ocean.projects.some(row => !fleetIds.has(row.fleetId) || !world.military.provinces.get(row.portId)?.port || !integer(row.remaining))) {

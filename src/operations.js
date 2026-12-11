@@ -1,6 +1,6 @@
 import { HOUR_MS } from './world.js';
 import { issueMarch, previewMarch, supplyAt } from './military.js';
-import { landArmyStats, landDailyDemand, landTransportCapacity } from './landforces.js';
+import { freightWeight, landArmyStats, landDailyDemand, landTransportCapacity } from './landforces.js';
 import { cancelTransport, issueTransport, previewTransport } from './maritime.js';
 import { areAllied, areHostile, worldDecision } from './relations.js';
 
@@ -9,7 +9,6 @@ export const operationKinds = {
   march: '集結・進軍', offensive: '段階攻勢', defence: '防衛線', siege: '要塞攻略',
   withdrawal: '戦略的撤退', relief: '増援・補給拠点の確保', landing: '上陸作戦',
 };
-const routeWeight = { food: 1, fodder: 1, equipment: 8, ammunition: 4 };
 
 function membersFor(world, countryId, command) {
   const corps = world.land.corps[command.corpsId];
@@ -36,11 +35,11 @@ function operationForecast(world, countryId, armies, destinationId, stagingId, k
     if (last.error) return { error: army.name + '。' + last.error };
     hours = Math.max(hours, first.hours + (last.hours ?? last.remaining));
     const daily = landDailyDemand({ ...army, order: true }, landArmyStats(world, army));
-    const freight = Object.entries(daily).reduce((sum, [good, value]) => sum + value * routeWeight[good], 0);
+    const freight = freightWeight(daily);
     demand += freight;
     stores += Math.min(...Object.entries(daily).map(([good, value]) => (army.land.stocks[good] ?? 0) / Math.max(1, value))) * freight;
     const route = supplyAt(world, { ...staged, provinceId: destinationId }, true);
-    const caps = landTransportCapacity(world, route);
+    const caps = landTransportCapacity(world, route, countryId);
     if (!caps.length) capacity = 0;
     for (const [key, maximum] of caps) {
       const shared = aidRoutes.get(key) ?? { total: 0, cap: maximum };

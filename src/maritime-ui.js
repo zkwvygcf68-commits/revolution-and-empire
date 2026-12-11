@@ -109,12 +109,12 @@ export function createMaritimePanel(initial, send) {
     estimate.textContent = order ? missionStatus : transport && selected ? '輸送定員 ' + seaNumber(selected.capacity ?? selected.ships * 850) + '人。' :
       refit ? '22,500 リーヴル、48時間で3隻を増強します。' :
       mission === 'blockade' ? '制海権を確保すると、敵港への入港と給養を妨げます。' :
-      mission === 'escort' ? '海上輸入の運賃を下げ、制海権争いを支えます。' : mission === 'raid' ? '海域を通る交戦国の船団を攻撃します。' : '海域の制海権を確保します。';
+      mission === 'escort' ? '商船の出港を守り、海上輸入の運賃を下げます。' : mission === 'raid' ? '敵の商船の出港を抑え、海外領の船団を襲います。' : '海域の制海権を確保します。';
     seaNode('sea-manifest').hidden = !selected?.hulls;
     if (selected?.hulls) {
       const classes = Object.entries(selected.hulls).filter(([, size]) => size)
         .map(([id, size]) => state.classes[id].name + ' ' + size).join('・');
-      seaNode('sea-manifest').textContent = `${classes || '艦船なし'} ／ 乗員 ${seaNumber(selected.crew)}・船体 ${seaNumber(selected.integrity)}%・練度 ${seaNumber(selected.training)}%・士気 ${seaNumber(selected.navalMorale)}%・補給 ${seaNumber(selected.navalSupply)}%${selected.admiral ? ' ／ 司令官 ' + selected.admiral : ''}`;
+      seaNode('sea-manifest').textContent = `${classes || '艦船なし'} ／ 乗員 ${seaNumber(selected.crew)}・船体 ${seaNumber(selected.integrity)}%・練度 ${seaNumber(selected.training)}%・士気 ${seaNumber(selected.navalMorale)}%・補給 ${seaNumber(selected.navalSupply)}%・艦内食料 ${selected.rationDays.toFixed(1)}日分${selected.admiral ? ' ／ 司令官 ' + selected.admiral : ''}`;
     }
     showControl();
   }
@@ -185,7 +185,8 @@ export function createMaritimePanel(initial, send) {
       const spec = state.goods[contract.good];
       const last = contract.last;
       const result = !last ? '次の日次入荷を待っています。' : last.paid
-        ? '入荷 ' + seaNumber(last.units) + '／支払 ' + seaNumber(last.cost) + ' リーヴル。'
+        ? '入荷 ' + seaNumber(last.units) + '／支払 ' + seaNumber(last.cost) + ' リーヴル。' +
+          (last.heldAtPort ? ' 通商破壊で出港見送り ' + seaNumber(last.heldAtPort) + '。' : '')
         : last.reason;
       const remove = seaText('button', '契約を解除');
       remove.type = 'button';
@@ -215,9 +216,10 @@ export function createMaritimePanel(initial, send) {
     const seller = market();
     const quantity = units.valueAsNumber;
     const rate = seller?.prices[good];
+    const expected = Math.floor(Math.max(0, quantity || 0) * (seller?.passage ?? 1));
     seaNode('sea-trade-route').textContent = seller ? (seller.route ? seller.route + ' · ' : '') + seller.reason : '交易できる隣国がありません。';
     estimate.textContent = rate == null ? seller?.reason ?? '' :
-      '一日の見積もり ' + seaNumber(Math.ceil(Math.max(0, quantity || 0) * rate)) + ' リーヴル。国庫 ' + seaNumber(state.treasury) + '。';
+      '一日の見積もり ' + seaNumber(Math.ceil(expected * rate)) + ' リーヴル。国庫 ' + seaNumber(state.treasury) + '。';
     submit.textContent = quantity === 0 ? '輸入を停止' : '輸入契約を設定';
     submit.disabled = Boolean(state.ended || pending || !seller || !units.validity.valid || !Number.isSafeInteger(quantity));
     embargo.textContent = seller?.embargo ? '禁輸を解除' : '禁輸を発令';

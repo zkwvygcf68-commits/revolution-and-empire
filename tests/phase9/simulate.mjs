@@ -134,6 +134,17 @@ function census(snapshot) {
     assert.equal(new Set(assigned).size, assigned.length, 'armies have unique field assignments');
   }
   const losses = field ? snapshot.land.casualtyTypes : undefined;
+  const landSupply = snapshot.land?.totals;
+  if (landSupply) {
+    const tally = event => Object.values(landSupply).reduce((sum, row) => sum + (row.food?.[event] ?? 0), 0);
+    assert.equal(tally('foraged'), tally('requisitioned'), 'requisition debits the owner exactly once');
+  }
+  const navalLogistics = Object.fromEntries(snapshot.maritime.fleets.flatMap(fleet => {
+    if (!fleet.rationLedger) return [];
+    const { loaded, consumed, lost } = fleet.rationLedger;
+    assert.equal(loaded, consumed + lost + fleet.rations, fleet.id + ' afloat rations');
+    return [[fleet.id, { owner: fleet.countryId, ships: fleet.ships, crewStores: fleet.rations, loaded, consumed, lost }]];
+  }));
   const statehood = snapshot.statehood;
   for (const [id, row] of Object.entries(statehood?.foundations ?? {})) {
     const country = snapshot.nationals[id];
@@ -172,7 +183,7 @@ function census(snapshot) {
       activeBonds: snapshot.people.bonds.filter(row => row.ended === null), deaths: Object.values(snapshot.people.persons).filter(row => row.status === 'dead').length,
     } : undefined,
     counts: snapshot.relations.counts, programmes, colonial, remittances, history: snapshot.history.events, career: snapshot.history.people.napoleon,
-    strategies, field, losses, statehood: statehood ? { foundations: statehood.foundations,
+    strategies, field, losses, landSupply, navalLogistics, statehood: statehood ? { foundations: statehood.foundations,
       transformations: statehood.transformations, integrationCount: Object.keys(statehood.territories).length } : undefined,
     domestic: { warsStarted: snapshot.governance?.timeline.filter(row => row.kind === 'civil-war-start').length ?? 0,
       warsRemaining: Object.keys(snapshot.nationals).filter(id =>

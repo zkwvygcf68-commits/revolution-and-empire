@@ -8,9 +8,35 @@ function average(rows, name, soldiers) {
   return rows.reduce((sum, row) => sum + row.soldiers * row[name], 0) / soldiers;
 }
 
+export function formationScreen(armies, getStats) {
+  let men = 0, formed = 0, cover = 0;
+  for (const army of armies) {
+    const branch = getStats(army);
+    men += army.soldiers;
+    if (!branch) continue;
+    formed += army.soldiers * branch.regulars * (army.land.organization / 100) * (army.land.training / 100);
+    cover += army.soldiers * branch.screen;
+  }
+  return { formed: formed / Math.max(1, men), cover: cover / Math.max(1, men) };
+}
+
+function localTactics(army, branch, terrain, defending, crossing, enemy) {
+  const confined = terrain === '山岳' || terrain === '森林';
+  const broken = confined || terrain === '丘陵';
+  const ammo = Math.min(army.land.roundAmmo ?? 1, army.land.fulfilled?.ammunition ?? 1);
+  const hardGoing = confined ? .65 : broken ? .24 : .06;
+  const resistance = Math.min(.9, enemy.formed * 1.6 + enemy.cover * .65);
+  const mounted = -branch.mounted * hardGoing +
+    (crossing || defending ? 0 : branch.shock * (confined ? .20 : .9) * (1 - resistance) * (army.land.fulfilled?.fodder ?? 1));
+  const skirmish = branch.light * (broken ? .48 : .15) * ammo;
+  const guns = branch.artillery * ((confined ? .12 : .46) * ammo - .28 * (1 - ammo));
+  const pioneers = branch.engineers * (crossing ? .88 : broken && defending ? .36 : .08);
+  return 1 + mounted + skirmish + guns + pioneers;
+}
+
 export function battleStrength(armies, terrain, defending, getSupply, getGeneral, operations) {
   const total = armies.reduce((sum, row) => sum + row.soldiers, 0);
-  const width = operations ? ({ 山岳: 6500, 丘陵: 9200, 沿岸: 10800 }[terrain] ?? 13500) : total;
+  const width = operations ? ({ 山岳: 6500, 森林: 8200, 丘陵: 9200, 沿岸: 10800 }[terrain] ?? 13500) : total;
   const reserves = Math.max(0, total - width);
   const frontage = total ? (total - reserves * .68) / total : 1;
   const river = operations?.crossing && !defending ? .88 : 1;
@@ -26,9 +52,10 @@ export function battleStrength(armies, terrain, defending, getSupply, getGeneral
     const readiness = operations?.readiness(army) ?? 1;
     const encircled = operations?.surrounded(army) ?? false;
     const screening = branch?.screen ?? 0;
-    const power = (branch?.power ?? 1) * readiness * frontage * river * (encircled ? .83 : 1);
+    const tactics = branch ? localTactics(army, branch, terrain, defending, river < 1, operations.enemy) : 1;
+    const power = (branch?.power ?? 1) * readiness * frontage * river * tactics * (encircled ? .83 : 1);
     return {
-      soldiers, morale, supply, moraleFactor, supplyFactor, commandFactor, readiness, screening, encircled,
+      soldiers, morale, supply, moraleFactor, supplyFactor, commandFactor, readiness, screening, encircled, tactics,
       power: soldiers * moraleFactor * supplyFactor * terrainFactor * commandFactor * power,
     };
   });
@@ -44,6 +71,7 @@ export function battleStrength(armies, terrain, defending, getSupply, getGeneral
     commandFactor: soldiers ? average(rows, 'commandFactor', soldiers) : 0,
     terrainFactor,
     ...(operations ? { width, reserves, frontage, river, readiness: soldiers ? average(rows, 'readiness', soldiers) : 0,
+      tactics: soldiers ? average(rows, 'tactics', soldiers) : 1,
       screen: soldiers ? average(rows, 'screening', soldiers) : 0, encircled: rows.some(row => row.encircled) } : {}),
     power: rows.reduce((sum, row) => sum + row.power, 0),
   };

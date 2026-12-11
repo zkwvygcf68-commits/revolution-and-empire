@@ -131,7 +131,7 @@ function launchFieldPlan(world, country, plan, command, front) {
   if (quote.error || quote.hours > (command.kind === 'landing' ? 216 : command.kind === 'march' ? 720 : 330)) return false;
   if (command.kind === 'march' && quote.capacity < quote.demand * .45 && quote.reserveDays < 4) return false;
   if (['offensive', 'siege'].includes(command.kind) &&
-      (quote.soldiers + front.alliedLand * .6 < (quote.hostile ?? front.enemyLand) * 1.25 ||
+      (quote.soldiers < (quote.hostile ?? front.enemyLand) * 1.25 ||
         quote.capacity < quote.demand * .55 && quote.reserveDays < Math.min(4, quote.hours / 24 + 1))) return false;
   const nation = world.nations.states[country];
   if (command.kind === 'landing' && (quote.hostile === null || quote.soldiers < quote.hostile * 1.35)) return false;
