@@ -843,13 +843,20 @@
   <dialog id="world-dialog" class="play-dialog" aria-labelledby="world-heading">
     <header><h2 id="world-heading" tabindex="-1">世界・委任</h2><button type="button" data-close-dialog aria-label="閉じる">×</button></header>
     <div class="play-dialog-body world-body">
+      <nav class="world-toolbar world-sections" aria-label="国家と世界">
+        <button type="button" data-world-pane="overview" aria-pressed="true">国家概要</button>
+        <button type="button" data-world-pane="ranking" aria-pressed="false">世界統計</button>
+        <button type="button" data-world-pane="chronicle" aria-pressed="false">年表</button>
+        <button type="button" data-world-pane="policies" aria-pressed="false">政策を選ぶ</button>
+      </nav>
       <div class="world-toolbar">
         <label>観察する国家<select id="world-country"></select></label>
         <label>AIの判断方針<select id="world-ai-mode"><option value="historical">史実AI</option><option value="adaptive">情勢AI</option></select></label>
         <button type="button" id="world-takeover" hidden>この国を引き継ぐ</button>
       </div>
-      <section aria-labelledby="world-country-heading">
+      <section id="world-nation-panel" aria-labelledby="world-country-heading">
         <h3 id="world-country-heading"></h3>
+        <p id="world-intelligence"></p>
         <dl id="world-overview" class="world-overview"></dl>
         <details><summary>陸軍・海軍</summary><ul id="world-forces"></ul></details>
         <details><summary>外交関係</summary><ul id="world-relations"></ul></details>
@@ -869,14 +876,43 @@
       </form>
       <section id="world-approvals" hidden><h3>承認待ち</h3><div id="world-proposals"></div></section>
       <p id="world-status" role="status"></p>
-      <section aria-labelledby="world-timeline-heading">
+      <section id="world-chronicle-panel" aria-labelledby="world-timeline-heading">
         <h3 id="world-timeline-heading">世界史年表</h3>
+        <div class="world-toolbar" id="world-chronicle-filters" hidden>
+          <label>種類<select id="world-event-category"><option value="">すべて</option><option value="war">宣戦・戦闘</option><option value="treaty">講和・外交</option><option value="government">政治・革命</option><option value="borders">領土・国家</option><option value="finance">財政・通商</option><option value="knowledge">技術・制度</option></select></label>
+          <label>年<select id="world-event-year"><option value="">全期間</option></select></label>
+          <label class="world-checkbox"><input id="world-event-country" type="checkbox"> 選択国のみ</label>
+        </div>
         <ol id="world-timeline"></ol>
         <div class="world-toolbar">
           <button type="button" id="world-newer">新しい記録</button>
           <button type="button" id="world-older">古い記録</button>
         </div>
         <details id="world-debug"><summary>観察国のAI判断記録</summary><ol id="world-decisions"></ol></details>
+      </section>
+      <section id="world-ranking-panel" hidden aria-labelledby="world-ranking-heading">
+        <h3 id="world-ranking-heading">世界統計</h3>
+        <div class="world-toolbar">
+          <label>指標<select id="world-metric"></select></label>
+          <label>比較時点<select id="world-metric-year"></select></label>
+          <button type="button" id="world-ranking-refresh">更新</button>
+        </div>
+        <p id="world-ranking-method" class="society-meta"></p>
+        <div class="world-ranking-scroll" tabindex="0" aria-label="国家ランキング">
+          <table class="campaign-table"><thead><tr><th scope="col">国家</th><th scope="col" id="world-metric-title">値</th><th scope="col">資料の確度</th></tr></thead><tbody id="world-ranks"></tbody></table>
+        </div>
+        <h3 id="world-series-label">年次推移</h3>
+        <div class="world-toolbar"><button type="button" id="world-intelligence-order" hidden>外交調査</button><p id="world-intelligence-feedback" role="status"></p></div>
+        <figure class="statistics-figure"><canvas id="world-series" role="img"></canvas><figcaption id="world-series-note"></figcaption></figure>
+        <details><summary>年次の数値</summary><table class="campaign-table"><thead><tr><th scope="col">観測日</th><th scope="col">値</th></tr></thead><tbody id="world-series-rows"></tbody></table></details>
+        <section id="world-end-assessment" hidden aria-label="終局評価"></section>
+      </section>
+      <section id="world-policy-panel" hidden aria-labelledby="world-policy-heading">
+        <h3 id="world-policy-heading">政策の選択</h3>
+        <label>分野<select id="cabinet-axis"></select></label>
+        <p class="society-meta">同じ分野の再変更には90日必要です。予算費目が重なる政策では、後から実施した配分を使います。</p>
+        <div id="cabinet-choices"></div>
+        <p id="cabinet-feedback" role="status"></p>
       </section>
     </div>
   </dialog>
@@ -955,6 +991,7 @@
       </div>
       <div id="campaign-review" hidden>
         <p id="campaign-ending"></p>
+        <section id="campaign-assessment" aria-label="終局評価" hidden></section>
         <table class="campaign-table">
           <thead><tr><th scope="col" id="campaign-stat-country">フランス</th><th scope="col">開始時</th><th scope="col">終了時</th></tr></thead>
           <tbody id="campaign-metrics"></tbody>

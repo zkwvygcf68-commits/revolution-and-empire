@@ -424,7 +424,8 @@ export function estimateNationalTrade(world, actor, order) {
   if (!order.units) return 0;
   const quote = tradeRoute(world, order.target, tradeConnections(world, actor).get(order.target), actor);
   if (!quote.route) return Infinity;
-  return Math.ceil(tradeUnitPrice(world, order.target, order.good, quote.freight, actor) * order.units);
+  const volume = cabinetImportVolume(world.nations?.states[actor], order.good, order.units, tradeGoods(world)[order.good]?.step ?? 1);
+  return Math.ceil(tradeUnitPrice(world, order.target, order.good, quote.freight, actor) * volume);
 }
 
 export function quoteGrainAid(world, donor, target) {
@@ -534,7 +535,12 @@ function settleImports(world, buyer, contracts, previous) {
   const permission = governance?.actor === buyer && governance.mode === 'partial' && governance.permissions.trade.enabled ?
     governance.permissions.trade : null;
   let remainingBudget = permission ? (permission.orders.includes('trade') ? permission.limit : 0) : Infinity;
-  for (const { id, countryId, good, units } of contracts) {
+  for (const { id, countryId, good, units: contracted } of contracts) {
+    const units = cabinetImportVolume(world.nations?.states[buyer], good, contracted, tradeGoods(world)[good]?.step ?? 1);
+    if (!units) {
+      received[id] = { paid: false, reason: '国内調達の政策で輸入枠を停止しています。', units: 0, cost: 0 };
+      continue;
+    }
     const verdict = tradeRoute(world, countryId, connections.get(countryId), buyer);
     const cost = verdict.route ? Math.ceil(tradeUnitPrice(world, countryId, good, verdict.freight, buyer) * units) : 0;
     const hasStock = !world.nations || nationalAccount(world, countryId)[good] >= units;
@@ -732,3 +738,4 @@ export function maritimeView(world) {
     treasury: world.economy.account.treasury, ended: world.time.ended,
   };
 }
+import { cabinetImportVolume } from './cabinet-policy.js';

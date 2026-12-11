@@ -92,7 +92,8 @@ function causes(world, region, pop, price) {
     food: Math.max(0, price - 100) * .86 * region.definition.food * type.food,
     tax: 16 * region.definition.tax * type.tax * (economy.rates.taxPerWorker / economy.baseTaxPerWorker) * warTaxFactor(world),
     levy: 180 * (pop.drafted / Math.max(1, pop.initial)) * type.levy,
-    law: tax.pressure[pop.id] + rights.pressure[pop.id] + institutionalUnrest(world, world.military.playerCountryId, pop.id),
+    law: tax.pressure[pop.id] + rights.pressure[pop.id] + institutionalUnrest(world, world.military.playerCountryId, pop.id) +
+      cabinetRegionalPressure(world.nations?.states[world.military.playerCountryId], pop.id),
     fiscal: world.nations?.states[world.military.playerCountryId].fiscal.taxReformed ?
       ({ notables: 8, farmers: -3, merchants: -1, workers: -1 }[pop.id] ?? 0) : 0,
     backlash: region.backlash,
@@ -684,3 +685,4 @@ export function applyPoliticalUnrest(world, { title, detail, national = 0, membe
   logSocialEvent(world, title, detail);
   society.revision++;
 }
+import { cabinetRegionalPressure } from './cabinet-policy.js';

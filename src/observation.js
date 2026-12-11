@@ -6,6 +6,7 @@ import { publicFinanceView } from './finance.js';
 import { governanceDomains } from './governance.js';
 import { nationalWar } from './nations.js';
 import { worldCountryName } from './relations.js';
+import { nationalReviewGoal, worldChronicle, worldIntelligence } from './world-review.js';
 
 export function worldObservation(world, requested, options = {}) {
   const { governance } = world;
@@ -13,12 +14,15 @@ export function worldObservation(world, requested, options = {}) {
   const states = world.nations.states;
   const country = states[requested] && states[requested].government.status !== 'inactive' ? requested : governance.actor;
   const state = states[country];
+  const tier = worldIntelligence(world, country);
+  const exact = tier === 'exact';
   const plan = nationalPlan(world, country);
   const candidates = Object.keys(states).filter(id => states[id].government.status !== 'inactive').map(id => ({
     id, name: worldCountryName(world, id), canTake: Boolean(world.nationalContexts?.[id] && states[id].government.seat),
   }));
   const local = world.nationalContexts?.[country];
   const cabinet = local?.politics ?? (country === governance.actor ? world.politics : null);
+  const construction = local?.construction ?? (country === governance.actor ? world.construction : null);
   const territories = world.territory.filter(row => row.ownerId === country);
   const armies = [];
   for (const army of world.military.troops.values()) {
@@ -31,18 +35,18 @@ export function worldObservation(world, requested, options = {}) {
     return { country: counterpart, name: worldCountryName(world, counterpart), war: Boolean(row.war),
       alliance: Boolean(row.alliance), truce: row.truce, opinion: row.opinion };
   });
-  const offset = Number.isSafeInteger(options.offset) ? Math.max(0, options.offset) : 0;
-  const timelineEnd = Math.max(0, governance.timeline.length - offset);
-  const timeline = governance.timeline.slice(Math.max(0, timelineEnd - 40), timelineEnd).reverse();
   return {
     timestamp: world.time.timestamp, ended: world.time.ended, actor: governance.actor, mode: governance.mode,
     candidates, domains: governanceDomains, permissions: governance.permissions, approvals: governance.approvals,
     pending: governance.pending.filter(row => row.expires > world.time.timestamp),
-    timeline, timelineSize: governance.timeline.length, offset,
-    decisions: governance.decisions.filter(row => row.country === country).slice(-20).reverse(),
-    recentWorldDecisions: governance.highlights.slice(-12).reverse(),
-    nation: { id: country, name: worldCountryName(world, country), account: state.account, budget: state.budget,
-      programme: nationalProgrammeView(world, country), population: state.account.civilianPopulation, development: nationalDevelopmentSummary(world, country),
+    ...worldChronicle(world, options),
+    decisions: exact ? governance.decisions.filter(row => row.country === country).slice(-20).reverse() : [],
+    recentWorldDecisions: exact && governance.mode === 'spectator' ? governance.highlights.slice(-12).reverse() : [],
+    nation: { id: country, name: worldCountryName(world, country), tier, ...(exact ? { account: state.account, budget: state.budget,
+      programme: nationalProgrammeView(world, country), goal: nationalReviewGoal(world, country)[0], population: state.account.civilianPopulation,
+      projects: [...(construction?.current.values() ?? []), ...(world.foreignConstruction.get(country)?.values() ?? [])]
+        .filter(row => row.remaining > 0).slice(0, 4).map(row => ({ name: row.name, province: row.provinceId })),
+      development: nationalDevelopmentSummary(world, country),
       government: state.government, people: peopleView(world, country), regime: state.regime, fiscal: publicFinanceView(world, country), cabinet: cabinet?.government,
       parties: cabinet?.rules.parties.map(({ id, name }) => ({ id, name })),
       fatigue: state.fatigue, credit: state.credit, territories: territories.length,
@@ -54,6 +58,10 @@ export function worldObservation(world, requested, options = {}) {
       reserves: world.land?.strategy.reserves[country] ?? 0,
       civilWar: Boolean(local?.society.civilWar), civilOutcome: state.civilOutcome,
       unrest: local ? Math.round(Math.max(0, ...[...local.society.regions.values()].map(row => row.previousUnrest ?? 0))) : null,
-      atWar: Boolean(nationalWar(world, country)), relations },
+      atWar: Boolean(nationalWar(world, country)), relations } : {
+      government: { capital: state.government.capital, seat: state.government.seat, status: state.government.status },
+      regime: state.regime, territories: territories.length, occupied: territories.filter(row => row.controllerId !== country).length,
+      armies: [], fleets: [], relations: relations.filter(row => row.war || row.alliance).map(({ opinion, ...row }) => row),
+    }) },
   };
 }

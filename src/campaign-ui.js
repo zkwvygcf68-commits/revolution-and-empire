@@ -1,4 +1,5 @@
 import { readBrowserSaves, writeBrowserSave, readCampaignTransfer, campaignAutosaveSetting } from './save-store.js';
+import { renderCampaignAssessment } from './world-dashboard-ui.js';
 const campaignNode = id => document.getElementById(id);
 const formatCounter = new Intl.NumberFormat('ja-JP');
 const formatCampaignTime = new Intl.DateTimeFormat('ja-JP', {
@@ -153,6 +154,7 @@ export function createCampaignPanel(initial, launch, send) {
 
   function showReview() {
     campaignNode('campaign-ending').textContent = progress.outcome.detail;
+    renderCampaignAssessment(campaignNode('campaign-assessment'), progress.assessment);
     const metrics = [
       ...reviewMetrics,
       ...(['debt', 'population'].every(key => Number.isFinite(progress.latest[key])) ?

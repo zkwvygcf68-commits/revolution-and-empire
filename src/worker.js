@@ -5,6 +5,8 @@ import { describeTerritory, quoteStatehood, restoreStatehoodIdentities } from '.
 import { personalOrderType, configureGovernance, governanceCommandDomain, aiControls, resolveAiApproval, takeWorldCountry } from './governance.js';
 import { enableNationalContexts, switchWorldActor, forNationalContexts } from './national-contexts.js';
 import { worldObservation } from './observation.js';
+import { orderIntelligence, recordWorldCensus, worldStatistics, worldChronicle } from './world-review.js';
+import { cabinetPolicyView, enactCabinetPolicy } from './cabinet-policy.js';
 import { updatePopulationPolitics } from './population.js';
 import { configureQuality, notifyCampaign, qualityView, recordQualityStatistics } from './quality.js';
 import { advanceDevelopment } from './development.js';
@@ -182,6 +184,7 @@ function scheduleTick() {
       }
       if (world.time.timestamp % (24 * HOUR_MS) === 0 || world.time.ended) {
         recordQualityStatistics(world, world.nations ? undefined : economyView(world));
+        recordWorldCensus(world, world.time.ended);
       }
     }
     const territory = [...changed.values()];
@@ -244,6 +247,27 @@ self.onmessage = ({ data: command }) => {
       if (command.type === 'governance-observe' && world.nations?.states[command.country]) observerId = command.country;
       self.postMessage({ type: 'governance-state', view: worldObservation(world, observerId, command) });
       return;
+    case 'world-statistics':
+    case 'world-chronicle':
+      if (world.governance) self.postMessage({ type: command.type, requestId: command.requestId,
+        view: command.type === 'world-statistics' ? worldStatistics(world, command) : worldChronicle(world, command) });
+      return;
+    case 'world-intelligence':
+      if (world.governance) {
+        const result = orderIntelligence(world, command.country);
+        self.postMessage({ type: 'world-intelligence', result, economy: result.error ? undefined : economyView(world) });
+      }
+      return;
+    case 'cabinet-policies':
+    case 'cabinet-policy': {
+      if (!world.governance || world.governance.mode === 'spectator') return;
+      const actor = world.governance.actor;
+      const result = command.type === 'cabinet-policy' ? enactCabinetPolicy(world, actor, command.axis, command.choice) : null;
+      if (result?.title) recordTurningPoint(world, result.title);
+      self.postMessage({ type: 'cabinet-policies', requestId: command.requestId, result, policies: cabinetPolicyView(world, actor),
+        ...(result?.title ? { economy: economyView(world), politics: politicsView(world), campaign: campaignView(world) } : {}) });
+      return;
+    }
     case 'governance-config': {
       const result = configureGovernance(world, command);
       self.postMessage({ type: 'governance-result', result, view: worldObservation(world, observerId) });
@@ -582,6 +606,7 @@ function restoreSession(definitions, mode, seed, save) {
     restoreStatehoodIdentities(candidate, save.statehood);
   }
   restoreSave(candidate, save);
+  recordWorldCensus(candidate);
   return candidate;
 }
 
@@ -645,6 +670,7 @@ async function boot({ mode, save, seed, control, observe, atlas }) {
     const { definitions, territory } = world;
     const openingEconomy = economyView(world);
     recordQualityStatistics(world, openingEconomy);
+    recordWorldCensus(world);
     self.postMessage({ type: 'ready', quality: qualityView(world), definitions, territory: territorialViews(territory), ...militaryState(),
       governance: worldObservation(world, observerId), depots: world.military.depots, economy: openingEconomy, society: societyView(world),
       construction: constructionView(world), formation: formationView(world), diplomacy: diplomacyView(world),

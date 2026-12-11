@@ -158,8 +158,13 @@ export function transferSovereignProvince(world, area, from, to, kind = 'cession
   if (world.statehood) {
     const stamp = world.time.timestamp;
     const origin = world.nations.provinces[area.id].origin;
-    const integrationDays = kind === 'union' || kind === 'founding' ? 180 : origin === to ? 240 : 730;
+    let integrationDays = kind === 'union' || kind === 'founding' ? 180 : origin === to ? 240 : 730;
+    if (kind === 'cession' && cabinetChoice(recipient, 'diplomacy') === 'expand') {
+      integrationDays = Math.round(integrationDays * .8);
+      cabinetDiplomaticCost(world, from, to);
+    }
     world.statehood.territories[area.id] = { from, to, at: stamp, until: stamp + integrationDays * statehoodDay, kind };
+    statehoodEvent(world, 'border-change', [from, to], world.military.provinces.get(area.id).name + 'の主権が' + worldCountryName(world, to) + 'へ移りました。');
   }
   if (oldStatus === 'annexed' && world.nations.profiles[to]) {
     const original = world.nations.profiles[to].capital;
@@ -484,3 +489,4 @@ export function advanceHistoricalReorganizations(world) {
   if (changed.length) updateGovernments(world);
   return changed;
 }
+import { cabinetChoice, cabinetDiplomaticCost } from './cabinet-policy.js';

@@ -1,4 +1,5 @@
 import { setupNationalProgrammes } from './national-programmes.js';
+import { campaignAssessment } from './world-review.js';
 import { setupPeople } from './people.js';
 import { setupStatehood } from './statehood.js';
 import { setupPublicFinance } from './finance.js';
@@ -160,6 +161,7 @@ export function campaignView(world) {
   if (!world.campaign) return null;
   const { outcome, opening, journal } = world.campaign;
   return { outcome, opening, journal, end: world.end, latest: campaignMeasures(world),
+    assessment: outcome && world.nations && world.governance.mode !== 'spectator' ? campaignAssessment(world, world.governance.actor) : null,
     opponents: [...world.diplomacy.nations.values()].filter(country => country.atWar).map(country => country.name) };
 }
 

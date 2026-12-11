@@ -265,10 +265,13 @@ export function fiscalOrderQuote(world, actor, order) {
   const arrears = fiscalSum(fiscal.arrears);
   if (order.type === 'budget-plan') {
     const preset = Object.hasOwn(fiscalPlanPresets, order.action);
-    if (!preset && (!fiscalHeadings.includes(order.category) || !fiscalRates.includes(order.rate))) {
+    const packageRates = order.rates && typeof order.rates === 'object' && !Array.isArray(order.rates) &&
+      Object.entries(order.rates).every(([key, value]) => fiscalHeadings.includes(key) && fiscalRates.includes(value));
+    if (!preset && !packageRates && (!fiscalHeadings.includes(order.category) || !fiscalRates.includes(order.rate))) {
       return fiscalError('費目と予算比率を指定してください。');
     }
-    const rates = preset ? { ...fiscalPlanPresets[order.action] } : { ...fiscal.budgets, [order.category]: order.rate };
+    const rates = preset ? { ...fiscalPlanPresets[order.action] } :
+      { ...fiscal.budgets, ...(packageRates ? order.rates : { [order.category]: order.rate }) };
     const lastDay = budget?.appropriations ?? {};
     const spendingChange = Object.keys(lastDay).filter(key => key !== 'interest').reduce((delta, key) =>
       delta + lastDay[key] * ((rates[key] ?? 100) / (fiscal.budgets[key] ?? 100) - 1), 0);

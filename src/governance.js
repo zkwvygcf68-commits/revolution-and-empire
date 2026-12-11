@@ -18,7 +18,7 @@ const orderDomains = Object.fromEntries(Object.entries(governanceDomains).flatMa
 const worldTimelineKinds = new Set(['war', 'peace', 'congress', 'civil-war-start', 'battle', 'naval-battle', 'colonial-independence',
   'historical-choice', 'commercial-agreement', 'revolution', 'bankruptcy', 'constitutional-reform', 'development', 'law', 'election', 'fiscal-recovery', 'debt-accord', 'technology-rollout', 'national-strategy', 'grain-aid', 'colonial-policy', 'field-operation',
   'state-founded', 'state-dissolved', 'state-restored', 'capital-changed', 'autonomy-granted', 'state-reorganized', 'dynasty-changed', 'ruler-changed', 'regency', 'succession-dispute', 'succession-endorsement',
-  'dynastic-marriage', 'person-appointed', 'person-departure', 'military-promotion']);
+  'dynastic-marriage', 'person-appointed', 'person-departure', 'military-promotion', 'alliance', 'guarantee', 'border-change', 'cabinet-policy']);
 
 export function initializeGovernance(world, actor) {
   if (!world.nations) return;

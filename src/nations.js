@@ -1,4 +1,5 @@
 import { treatyRecruitmentRoom } from './war-aims.js';
+import { cabinetChoice } from './cabinet-policy.js';
 import { fiscalInterest, fiscalPercent, mergeFiscalObligations, publicFinanceProfile, seedPublicFinance, settlePublicFinance } from './finance.js';
 import { governedBorrowingCeiling, noteWorldTimeline } from './governance.js';
 import { campaignUpkeepFactor } from './quality.js';
@@ -216,7 +217,9 @@ export function calculateNationalDay(context, account) {
   const output = (industry ? Math.max(0, industry.employed - sectorWorkers) / .967 : labor) * productivity * capitalFactor;
   const income = Math.round(output * .9 + (industry?.wages ?? 0) + (industry?.constructionWorkers ?? 0) * .53);
   const administration = fiscalPercent(nation, 'administration');
+  const regional = cabinetChoice(nation, 'administration');
   const collection = nation.government.administration * context.executiveFactor * (.45 + .55 * administration) *
+    (regional === 'central' ? 1.08 : regional === 'local' ? .92 : 1) *
     (1 - .18 * (context.autonomyShare ?? 0) - .22 * (context.integrationShare ?? 0));
   const privilege = nation.fiscal.taxReformed ? 0 : context.financeProfile.privilege ?? 0;
   const taxBase = income * collection * nation.taxReform * (context.technicalTax ?? 1);

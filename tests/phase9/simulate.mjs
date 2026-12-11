@@ -9,11 +9,14 @@ const { values } = parseArgs({ options: {
   out: { type: 'string' }, nation: { type: 'string', default: 'fr' }, artifact: { type: 'string' },
   control: { type: 'string', default: 'spectator' }, 'fixed-observer': { type: 'boolean', default: false },
   'found-province': { type: 'string' }, atlas: { type: 'string', default: 'expanded' },
+  'cabinet-agent': { type: 'string' },
 } });
 const { ai, out, control } = values;
 const seed = Number(values.seed);
 assert.ok(out && ['adaptive', 'historical'].includes(ai) && ['spectator', 'delegated', 'direct'].includes(control));
 assert.ok(Number.isSafeInteger(seed) && seed >= 0 && seed <= 0xffffffff);
+const agent = values['cabinet-agent'];
+if (agent) assert.ok(control === 'direct' && ['markets', 'military'].includes(agent));
 
 const started = performance.now();
 const artifact = await loadArtifact(values.artifact);
@@ -78,6 +81,11 @@ function census(snapshot) {
     return [id, { local, treasury: record.treasury, administrativeTax: record.lastTax, unrest: record.unrest, independent: record.independent }];
   })) : undefined;
   const remittances = snapshot.ocean?.remittances;
+  if (snapshot.reviewArchive) {
+    const samples = snapshot.reviewArchive.samples;
+    assert.ok(samples.length && samples.length <= 30);
+    assert.ok(samples.every((frame, index) => frame.at <= snapshot.time.timestamp && (!index || frame.at > samples[index - 1].at)));
+  }
   for (const [country, entry] of Object.entries(remittances ?? {})) {
     const afloat = snapshot.ocean.convoys.filter(row => row.country === country).reduce((sum, row) => sum + row.specie, 0);
     assert.equal(entry.dispatched, entry.delivered + entry.returned + entry.lost + afloat, country + ' remittances');
@@ -177,6 +185,8 @@ worker.command({ type: 'toggle-pause' });
 const opening = worker.time.timestamp;
 const batches = [];
 let nextYear = Date.UTC(1790, 0, 1);
+let nextReview = opening;
+const cabinetDecisions = [];
 while (!worker.time.ended) {
   if (worker.time.paused) {
     assert.equal(control, 'direct', 'Unexpected automatic pause in an autonomous world');
@@ -185,6 +195,25 @@ while (!worker.time.ended) {
   const batch = performance.now();
   worker.tick();
   batches.push(performance.now() - batch);
+  if (agent && !worker.time.ended && worker.time.timestamp >= nextReview) {
+    nextReview = worker.time.timestamp + 30 * 24 * HOUR_MS;
+    const nation = worker.snapshot().nationals[values.nation];
+    const { policies } = worker.command({ type: 'cabinet-policies' }, 'cabinet-policies');
+    const reserve = nation.account.food / Math.max(1, nation.account.civilianWorkers);
+    const stressed = ['liquidity', 'suspension', 'negotiation', 'insolvent'].includes(nation.fiscal.stage);
+    const decisions = agent === 'markets' ? [
+      ['commerce', reserve < 6 || stressed ? 'open' : 'protect'], ['investment', reserve < 6 || stressed ? 'relief' : 'works'],
+      ['administration', stressed ? 'central' : 'local'],
+    ] : [['services', nation.fatigue > 20 ? 'sea' : 'land'], ['readiness', stressed ? 'reserve' : 'prepare'],
+      ['diplomacy', nation.fatigue > 20 || stressed ? 'balance' : 'expand']];
+    for (const [axis, choice] of decisions) {
+      const group = policies.find(row => row.axis === axis);
+      const option = group.options.find(row => row.choice === choice);
+      if (group.active === choice || option.error) continue;
+      const { result } = worker.command({ type: 'cabinet-policy', axis, choice }, 'cabinet-policies');
+      cabinetDecisions.push({ at: worker.time.timestamp, axis, choice, reserve, stressed, result: result.error ?? result.title });
+    }
+  }
   if (worker.time.timestamp >= nextYear || worker.time.ended) {
     const snapshot = worker.snapshot();
     years.push(census(snapshot));
@@ -199,6 +228,11 @@ while (!worker.time.ended) {
 }
 const save = worker.snapshot();
 assert.equal((worker.time.timestamp - opening) / HOUR_MS, 236639);
+const assessment = save.reviewArchive ? worker.command({ type: 'world-statistics', metric: 'population', focus: values.nation }, 'world-statistics').view.review : null;
+if (assessment) {
+  assert.ok(assessment.complete && assessment.score >= 0 && assessment.score <= 100);
+  assert.equal(save.reviewArchive.samples.at(-1).at, save.time.timestamp);
+}
 batches.sort((a, b) => a - b);
 const pick = rows => rows?.filter(row => ['war', 'peace', 'congress', 'historical-choice', 'revolution', 'colonial-independence', 'civil-war-start', 'bankruptcy', 'national-strategy', 'grain-aid', 'colonial-policy', 'debt-accord', 'fiscal-recovery', 'field-operation',
   'state-founded', 'state-dissolved', 'state-restored', 'capital-changed', 'autonomy-granted', 'state-reorganized', 'dynasty-changed',
@@ -208,7 +242,8 @@ await writeFile(out, JSON.stringify({ ai, seed, control, observed: values.nation
   atlas: save.atlasEdition, provinces: save.territory.length,
   hours: (worker.time.timestamp - opening) / HOUR_MS, seconds: (performance.now() - started) / 1000,
   batchP95ms: batches[Math.floor(batches.length * .95)], maxSaveBytes,
-  snapshotSha256: sha256(JSON.stringify(save)), years, outcome: save.campaign.outcome, statehood: save.statehood, people: save.people, installations: save.development.installations, foundProvince: values['found-province'],
+  snapshotSha256: sha256(JSON.stringify(save)), years, outcome: save.campaign.outcome, assessment, reviewSamples: save.reviewArchive?.samples.length, statehood: save.statehood, people: save.people, installations: save.development.installations, foundProvince: values['found-province'],
+  ...(agent ? { agent, cabinetDecisions } : {}),
   timeline: pick(save.governance?.timeline), settlements: save.relations.settlements, aiTotals: save.governance?.totals,
 }, null, 2) + '\n');
 console.log(ai, seed, control, years.length, 'yearly samples');

@@ -834,3 +834,19 @@ body { grid-template-rows: 76px auto minmax(0, 1fr) 45px; }
   gap: 8px 16px;
 }
 #national-programme-events { min-height: 44px; margin-top: 10px; }
+
+.world-sections { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.6rem), 1fr)); }
+.world-sections button { min-width: 0; padding: .35rem .45rem; }
+.world-sections button[aria-pressed="true"] { border-color: var(--gold); background: #39483c; color: #ffe0a7; }
+.world-ranking-scroll { max-height: min(42vh, 25rem); overflow: auto; }
+.world-ranking-scroll + h3 { margin-top: 1rem; }
+.world-ranking-scroll table { margin-top: 0; }
+#world-chronicle-filters .world-checkbox { min-height: 44px; display: flex; align-items: center; gap: .35rem; }
+#world-chronicle-filters input { width: 1.1rem; height: 1.1rem; }
+#world-series { display: block; width: 100%; max-height: 128px; }
+#world-series[hidden] { display: none; }
+#world-policy-panel > label { display: grid; max-width: 24rem; }
+#cabinet-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .65rem; }
+#cabinet-choices article { border: 1px solid #697360; border-radius: .35rem; padding: .65rem; }
+#cabinet-choices h4 { margin: 0; color: #f0c887; }
+#campaign-assessment, #world-end-assessment { margin-block: .6rem 1rem; }

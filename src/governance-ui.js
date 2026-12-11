@@ -1,4 +1,5 @@
 import { writeBrowserSave } from './save-store.js';
+import { mountWorldDashboard } from './world-dashboard-ui.js';
 
 const worldNode = id => document.getElementById(id);
 const governanceNumber = new Intl.NumberFormat('ja-JP');
@@ -26,7 +27,7 @@ const statusLabels = {
 };
 const regimeLabels = {
   royal: '君主政', constitutional: '立憲君主政', parliamentary: '議会君主政', republic: '共和政',
-  terror: '恐怖政治', directory: '総裁政府', consulate: '統領政府', empire: '帝政', socialist: '社会主義政権',
+  terror: '恐怖政治', directory: '総裁政府', consulate: '統領政府', empire: '帝政', socialist: '社会主義政権', westminster: '議会君主政',
 };
 const modeHints = {
   direct: '自国の命令を直接出します。',
@@ -67,6 +68,16 @@ export function mountWorldPanel(initial, send, navigate) {
   let nextUpdate = 0;
   let feedbackTimer;
   let candidateKey = '';
+  let pane = 'overview';
+  const dashboard = mountWorldDashboard(send, () => picker.value);
+  const eventYear = worldNode('world-event-year');
+  for (let year = 1815; year >= 1789; year--) eventYear.add(new Option(String(year), String(year)));
+  const requestObservation = (offset = 0, country) => send({ type: country ? 'governance-observe' : 'governance-state',
+    ...(country ? { country } : {}), offset, ...eventFilters(country) });
+  const eventFilters = (country = picker.value) => pane === 'chronicle' ? {
+    category: worldNode('world-event-category').value, year: Number(eventYear.value),
+    ...(worldNode('world-event-country').checked ? { eventCountry: country } : {}),
+  } : {};
   const permissionInputs = {};
   const approvalInputs = {};
   ai.value = initial.strategy.mode;
@@ -116,7 +127,7 @@ export function mountWorldPanel(initial, send, navigate) {
 
   function drawObservation() {
     const { nation } = view;
-    const key = view.candidates.map(row => row.id).join(',');
+    const key = view.candidates.map(row => row.id + ':' + row.name).join(',');
     if (key !== candidateKey) {
       picker.replaceChildren(...view.candidates.map(row => new Option(row.name, row.id)));
       candidateKey = key;
@@ -125,6 +136,8 @@ export function mountWorldPanel(initial, send, navigate) {
     takeover.hidden = view.mode !== 'spectator';
     takeover.disabled = view.ended || !view.candidates.find(row => row.id === nation.id)?.canTake;
     worldNode('world-country-heading').textContent = nation.name;
+    worldNode('world-intelligence').textContent = nation.tier === 'exact' ? '確認済みの国家資料' :
+      nation.tier === 'estimated' ? '公開資料と条約相手からの推定値は世界統計で閲覧できます。' : '公開資料のみ閲覧できます。';
     const provinceName = id => initial.definitions.provinces.find(row => row.id === id)?.name ?? id ?? '—';
     const factions = nation.cabinet?.map(id => nation.parties?.find(party => party.id === id)?.name ?? id);
     const rows = [
@@ -143,11 +156,12 @@ export function mountWorldPanel(initial, send, navigate) {
         ['研究計画', nation.development.research ?? '保留'],
         ...(nation.development.latest.length ? [['最近の研究', nation.development.latest.join('・')]] : []),
       ] : []),
-      ['民間人口', showWorldNumber(nation.population)], ['国庫', showWorldNumber(nation.account.treasury)],
+      ...(nation.goal ? [['国家目標', nation.goal]] : []),
+      ['民間人口', showWorldNumber(nation.population)], ['国庫', showWorldNumber(nation.account?.treasury)],
       ['日次収支', showWorldNumber(nation.budget?.net)], ['信用', showWorldNumber(nation.credit)],
       ['国家債務', showWorldNumber(nation.fiscal?.debt)], ['累積未払い', showWorldNumber(nation.fiscal?.arrears)],
       ['一人当たり年換算生産', showWorldNumber(nation.fiscal?.outputPerPerson)], ['貿易収支 / 日', showWorldNumber(nation.fiscal?.trade)],
-      ['穀物備蓄', showWorldNumber(nation.account.food)], ['戦争疲弊', showWorldNumber(nation.fatigue)],
+      ['穀物備蓄', showWorldNumber(nation.account?.food)], ['戦争疲弊', showWorldNumber(nation.fatigue)],
       ['所有地', showWorldNumber(nation.territories)], ['うち被占領', showWorldNumber(nation.occupied)],
       ['地域不満の最大値', showWorldNumber(nation.unrest)],
       ['内戦', nation.civilWar ? '継続中' : nation.civilOutcome?.title ?? 'なし'],
@@ -163,8 +177,15 @@ export function mountWorldPanel(initial, send, navigate) {
         ['動員', '現役目標 ' + showWorldNumber(nation.theater.target) + '人・予備役 ' + showWorldNumber(nation.reserves) + '人'],
       ] : []),
       ['陸軍兵力', showWorldNumber(nation.armies.reduce((sum, army) => sum + army.soldiers, 0))],
+      ['艦艇数', showWorldNumber(nation.fleets.reduce((sum, fleet) => sum + fleet.ships, 0))],
+      ['生活水準', showWorldNumber(nation.fiscal?.life)],
+      ['建設計画', nation.projects?.length ? nation.projects.map(row => `${provinceName(row.province)} ${row.name}`).join('・') : '進行中の工事なし'],
+      ['交戦国', nation.relations.filter(row => row.war).map(row => row.name).join('・') || 'なし'],
     ];
-    worldNode('world-overview').replaceChildren(...rows.flatMap(([label, value]) => [worldText('dt', label), worldText('dd', value)]));
+    const disclosed = nation.tier === 'exact' ? rows : rows.filter(([label]) => ['政体', '政府', '政府所在地', '所有地', 'うち被占領', '交戦国'].includes(label));
+    worldNode('world-overview').replaceChildren(...disclosed.flatMap(([label, value]) => [worldText('dt', label), worldText('dd', value)]));
+    worldNode('world-forces').parentElement.hidden = nation.tier !== 'exact';
+    worldNode('world-debug').hidden = nation.tier !== 'exact';
     const forceRows = [...nation.armies.filter(row => row.soldiers > 0).map(row =>
       `${row.name}　${showWorldNumber(row.soldiers)}人、${row.location ?? '移動中'}${row.destination ? ' → ' + row.destination : ''}`),
     ...nation.fleets.map(row => `${row.name}　${showWorldNumber(row.ships)}隻`)];
@@ -209,6 +230,9 @@ export function mountWorldPanel(initial, send, navigate) {
     if (blocked && !document.body.classList.contains('world-readonly')) navigate('map-tab');
     document.body.classList.toggle('world-readonly', blocked);
     open.textContent = view.mode === 'spectator' ? '観戦・世界史' : '世界・委任';
+    const policiesButton = dialog.querySelector('[data-world-pane="policies"]');
+    policiesButton.hidden = view.mode === 'spectator';
+    if (policiesButton.hidden && pane === 'policies') showPane('overview');
     worldNode('world-approvals').hidden = view.pending.length === 0;
     worldNode('world-proposals').replaceChildren(...view.pending.map(row => {
       const block = document.createElement('article');
@@ -224,16 +248,35 @@ export function mountWorldPanel(initial, send, navigate) {
     }));
   }
 
+  function showPane(next) {
+    pane = next;
+    for (const button of dialog.querySelectorAll('[data-world-pane]')) button.setAttribute('aria-pressed', String(button.dataset.worldPane === pane));
+    worldNode('world-ranking-panel').hidden = pane !== 'ranking';
+    worldNode('world-policy-panel').hidden = pane !== 'policies';
+    worldNode('world-nation-panel').hidden = pane !== 'overview';
+    worldNode('world-form').hidden = pane !== 'overview';
+    worldNode('world-chronicle-panel').hidden = !['overview', 'chronicle'].includes(pane);
+    worldNode('world-chronicle-filters').hidden = pane !== 'chronicle';
+    if (pane === 'ranking') dashboard.requestStats();
+    else if (pane === 'policies') dashboard.requestPolicies();
+    else requestObservation();
+  }
+  for (const button of dialog.querySelectorAll('[data-world-pane]')) button.addEventListener('click', () => showPane(button.dataset.worldPane));
+  for (const field of ['world-event-category', 'world-event-year', 'world-event-country']) worldNode(field).addEventListener('change', () => requestObservation());
+
   open.addEventListener('click', () => {
     dialog.showModal();
     worldNode('world-heading').focus();
-    send({ type: 'governance-state' });
+    requestObservation();
   });
-  picker.addEventListener('change', () => send({ type: 'governance-observe', country: picker.value }));
+  picker.addEventListener('change', () => {
+    requestObservation(0, picker.value);
+    if (pane === 'ranking') dashboard.requestStats();
+  });
   mode.addEventListener('change', displayMode);
   ai.addEventListener('change', () => send({ type: 'strategy-ai-mode', mode: ai.value }));
-  worldNode('world-newer').addEventListener('click', () => send({ type: 'governance-state', offset: Math.max(0, view.offset - 40) }));
-  worldNode('world-older').addEventListener('click', () => send({ type: 'governance-state', offset: view.offset + 40 }));
+  worldNode('world-newer').addEventListener('click', () => requestObservation(Math.max(0, view.offset - 40)));
+  worldNode('world-older').addEventListener('click', () => requestObservation(view.offset + 40));
   worldNode('world-debug').addEventListener('toggle', () => { if (worldNode('world-debug').open) drawObservation(); });
   worldNode('world-form').addEventListener('input', () => { dirty = true; });
   worldNode('world-form').addEventListener('submit', event => {
@@ -269,6 +312,7 @@ export function mountWorldPanel(initial, send, navigate) {
 
   render();
   return { update(data) {
+    dashboard.update(data);
     if (data.type === 'governance-takeover') void handoff(data);
     if (data.type === 'governance-denied') {
       feedback.textContent = data.result.error;
@@ -284,9 +328,9 @@ export function mountWorldPanel(initial, send, navigate) {
       }
       render();
     }
-    if (data.type === 'tick' && dialog.open && !dirty && !worldNode('world-debug').open && !view.offset && performance.now() >= nextUpdate) {
+    if (data.type === 'tick' && dialog.open && ['overview', 'chronicle'].includes(pane) && !dirty && !worldNode('world-debug').open && !view.offset && performance.now() >= nextUpdate) {
       nextUpdate = performance.now() + 1800;
-      send({ type: 'governance-state' });
+      requestObservation();
     }
     if (data.strategy?.mode) ai.value = data.strategy.mode;
   } };

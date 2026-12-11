@@ -72,3 +72,9 @@
 `PHASE18_ARTIFACT=/path/to/phase18/index.html npm run test:phase19` は435州の実行時接続、初期の人口・軍の保存、喜望峰航路、送金と封鎖、自治領の政治・食料・独立、v23公開版の再開を確認します。Chromiumでは縦画面で新地域に切り替え、地名を検索して現地市場の政策を変更します。
 
 `node tests/phase19/opening.mjs --out /tmp/phase19-opening.json` で両AIの開始90日を旧地図と拡張地図で比較します。`npm run audit:phase19 -- --ai historical --seed 1790 --nation fr --out /tmp/phase19.json` は新しい地図で全期間を進め、通常の年次項目に現地の食料収支、送金、領土数を記録します。旧地図を明示する場合は `--atlas classic` を付けます。[試験環境、結果、生データ](audit/phase19.md)
+
+## Phase 20 世界統計、年表、政策、終局
+
+`PHASE19_ARTIFACT=/path/to/phase19/index.html npm run test:phase20` は公開Workerの情報範囲、外交調査、年表の抽出、政策の支出と輸入決済、年次資料、終局評価、v24の実セーブ復帰を検証します。Chromiumでは世界統計と年表、政策の適用、終局の振り返りを縦画面で操作します。
+
+`npm run audit:phase20 -- --ai adaptive --seed 1790 --nation pt --out /tmp/end.json` は従来の長期監査に終局評価を追加します。`--control direct --cabinet-agent markets` は30日ごとに食料と財政を確認し、輸入、救済・工事、徴税制度を実際の政策命令で切り替える対照です。`--cabinet-agent military` では軍と外交の配分を評価します。[結果と生データ](audit/phase20.md)

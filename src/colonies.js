@@ -134,9 +134,10 @@ function charterCargo(world, country, rule, state, routeBetween) {
     available -= amount;
   }
   const quantity = Object.values(cargo).reduce((a, b) => a + b, 0);
-  const retained = state.local ? Math.max(35, state.local.expense * (state.local.market === 'open' ? 28 : 14)) : 0;
+  const domestic = cabinetChoice(world.nations.states[country], 'overseas') === 'domestic';
+  const retained = state.local ? Math.max(35, state.local.expense * (state.local.market === 'open' || domestic ? 28 : 14)) : 0;
   const fee = Math.ceil(24 + quantity * (.09 + route.hours / 5400));
-  const specie = state.local ? Math.floor(Math.max(0, state.treasury - retained - fee) * .8) : 0;
+  const specie = state.local ? Math.floor(Math.max(0, state.treasury - retained - fee) * (domestic ? .55 : .8)) : 0;
   if (quantity < 35 && specie < 50) return { error: '積荷35単位または送金50リーヴルが必要です。' };
   const colonialFreight = state.local ? Math.min(fee, Math.max(0, state.treasury - retained - specie)) : 0;
   const nationalFreight = fee - colonialFreight;
@@ -425,3 +426,4 @@ export function restoreColonies(world, data) {
   }
   world.colonies = data;
 }
+import { cabinetChoice } from './cabinet-policy.js';

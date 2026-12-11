@@ -107,7 +107,7 @@ test('a v12 save gains a baseline and retains geography, armies and accounts', a
   const restored = await open(legacy);
   assert.ok(restored.ready.restored, restored.ready.restoreError);
   const modern = restored.snapshot();
-  assert.equal(modern.version, 24);
+  assert.equal(modern.version, 25);
   assert.deepEqual(modern.economy, legacy.economy);
   assert.deepEqual(modern.military, legacy.military);
   assert.deepEqual(modern.territory, legacy.territory);

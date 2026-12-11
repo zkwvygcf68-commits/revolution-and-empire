@@ -6,6 +6,8 @@ import { openingWarAims, warAimNames } from './war-aims.js';
 import { restorePublicFinance } from './finance.js';
 import { restoreGovernance } from './governance.js';
 import { restoreQuality } from './quality.js';
+import { restoreWorldCensus, validateIntelligence } from './world-review.js';
+import { cabinetPoliciesValid } from './cabinet-policy.js';
 import { migrateDevelopment, restoreDevelopment } from './development.js';
 import { initializeLandArmy, landDay } from './landforces.js';
 import { initializeIndustryAssets, restoreOpeningIndustry } from './industry.js';
@@ -19,7 +21,7 @@ import { migrateFleets, verifyNavalSave } from './naval.js';
 import { restoreColonies } from './colonies.js';
 import { operationKinds } from './operations.js';
 
-const SAVE_VERSION = 24;
+const SAVE_VERSION = 25;
 const militaryFields = ['depots', 'militaryHours', 'nextBattleId'];
 const economyFields = ['account', 'rates', 'treatyTax', 'lastSettledDay', 'distribution', 'revision'];
 const societyFields = ['day', 'laws', 'events', 'revision', 'civilWar', 'nextRebel'];
@@ -59,7 +61,7 @@ function saveConstructionContext(construction) {
 export function createSave(world) {
   const { military, economy, society, diplomacy, construction, formation } = world;
   return {
-    version: SAVE_VERSION, scenarioId: world.definitions.scenario.id, atlasEdition: world.atlasEdition,
+    version: SAVE_VERSION, scenarioId: world.definitions.scenario.id, atlasEdition: world.atlasEdition, reviewArchive: world.reviewArchive ?? null,
     governance: world.governance ?? null,
     nationalContexts: world.nationalContexts ? Object.fromEntries(Object.entries(world.nationalContexts)
       .filter(([id]) => id !== military.playerCountryId).map(([id, context]) => [id, saveNationalContext(context)])) : null,
@@ -102,7 +104,7 @@ function restoreFields(target, saved, fields) {
 export function restoreSave(world, save) {
   const { military, economy, society, diplomacy, construction, formation } = world;
   if (!Number.isInteger(save?.version) || save.version < 1 || save.version > SAVE_VERSION ||
-      (save.version === SAVE_VERSION && save.atlasEdition !== world.atlasEdition) || save.scenarioId !== world.definitions.scenario.id ||
+      (save.version >= 24 && save.atlasEdition !== world.atlasEdition) || save.scenarioId !== world.definitions.scenario.id ||
       !Number.isSafeInteger(save.time?.timestamp) || save.time.timestamp % HOUR_MS ||
       save.time.timestamp < world.time.timestamp || save.time.timestamp > world.end ||
       !SPEEDS.includes(save.time.speed) || typeof save.time.ended !== 'boolean' ||
@@ -171,7 +173,10 @@ export function restoreSave(world, save) {
     if (typeof save.independentRevolution !== 'boolean') throw invalidSave();
     if (save.independentRevolution) military.independentRevolution = true;
   }
-  if (world.relations) restoreRelations(world, save);
+  if (world.relations) {
+    restoreRelations(world, save);
+    validateIntelligence(world);
+  }
   if (world.population) {
     if (save.version < 11) initializeIndustryAssets(world);
     if (save.version < 8) restoreOpeningIndustry(world);
@@ -203,6 +208,7 @@ export function restoreSave(world, save) {
   }
   if (save.version >= 21) restorePeople(world, save.people);
   else if (world.people) setupPeople(world, world.peopleRules, true);
+  if (world.nations && save.version >= 25) restoreWorldCensus(world, save.reviewArchive);
   const politics = world.politics;
   if (!politics) return;
   if (save.version === 1) {
@@ -346,6 +352,7 @@ function restoreNationalState(world, save) {
     if (saved.autonomousProvinces && Object.entries(saved.autonomousProvinces).some(([province, until]) =>
       !world.military.provinces.has(province) || !Number.isSafeInteger(until))) throw invalidSave();
     restorePublicFinance(world, id, saved, save.version);
+    if (!cabinetPoliciesValid(saved.cabinetPolicies, world.time.timestamp)) throw invalidSave();
     states[id] = saved;
   }
   states[player].account = world.economy.account;

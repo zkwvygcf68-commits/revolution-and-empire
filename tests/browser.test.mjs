@@ -79,7 +79,7 @@ test('phone landscape keeps the country and suspended date after save, reload, a
     await button('書き出す').click();
     const data = JSON.parse(await readFile(await (await download).path(), 'utf8'));
     assert.equal(data.scenarioId, 'grand-gb');
-    assert.equal(data.version, 24);
+    assert.equal(data.version, 25);
     assert.equal(data.time.paused, true);
     assert.deepEqual(errors, []);
   } finally {
@@ -750,6 +750,69 @@ test('phone portrait finds the Cape and operates its colonial market on the expa
     assert.match(await page.locator('#colony-local').textContent(), /通商独占.*現地国庫.*穀物備蓄.*独立要求/);
     await button('現地市場を開放').tap();
     await page.waitForFunction(() => document.querySelector('#colony-local')?.textContent.includes('現地市場を開放中'));
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test('portrait campaign compares world records, filters the chronicle and enacts a cabinet policy', async () => {
+  const { page, errors } = await open({ width: 390, height: 844 }, true);
+  const button = name => page.getByRole('button', { name, exact: true });
+  try {
+    await page.goto(url + '?scenario=grand&nation=fr');
+    await button('作戦を立てる').tap();
+    await page.locator('#open-world').tap();
+    assert.match(await page.locator('#world-overview').textContent(), /国家目標.*建設計画/);
+    await button('世界統計').tap();
+    await page.locator('#world-metric').selectOption('debt');
+    await page.waitForFunction(() => document.getElementById('world-metric-title').textContent === '国家債務');
+    const britain = page.locator('#world-ranks tr').filter({ hasText: 'イギリス' });
+    assert.match(await britain.textContent(), /未確認/);
+    await page.locator('#world-country').selectOption('gb');
+    await page.waitForFunction(() => document.querySelector('#world-series-label').textContent.includes('イギリス'));
+    assert.match(await page.locator('#world-series-note').textContent(), /観測値がまだありません/);
+    await page.getByRole('button', { name: /外交調査を依頼/ }).tap();
+    await page.waitForFunction(() => document.querySelector('#world-intelligence-feedback').textContent.includes('調査中'));
+    await button('年表').tap();
+    await page.locator('#world-event-category').selectOption('borders');
+    await page.locator('#world-event-year').selectOption('1789');
+    await page.locator('#world-event-country').check();
+    assert.ok(await page.locator('#world-newer').isDisabled());
+    await button('政策を選ぶ').tap();
+    await page.locator('#cabinet-axis').selectOption('investment');
+    await button('救済を優先').tap();
+    await page.waitForFunction(() => document.querySelector('#cabinet-feedback').textContent.includes('施行しました'));
+    assert.match(await page.locator('#cabinet-choices').textContent(), /救済を優先（採択済み）/);
+    assert.ok(await page.locator('#world-dialog').evaluate(node => node.getBoundingClientRect().right <= 390));
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test('portrait displays a multidimensional review in an ended grand campaign', async () => {
+  const worker = await openWorker(await loadArtifact(), { mode: 'grand-fr', atlas: 'expanded', control: 'direct' });
+  worker.inspect(`world.time.timestamp = world.end - HOUR_MS;
+    const endDay = Math.floor(world.time.timestamp / (24 * HOUR_MS));
+    const date = new Date(world.time.timestamp);
+    world.population.month = world.development.month = date.getUTCFullYear() * 12 + date.getUTCMonth();
+    for (const state of [world.history, world.society, world.diplomacy, world.maritime, world.relations, world.land]) state.day = endDay;
+    world.economy.lastSettledDay = endDay;
+    for (const context of Object.values(world.nationalContexts)) context.society.day = context.economy.lastSettledDay = endDay;`);
+  worker.command({ type: 'toggle-pause' });
+  worker.tick();
+  const save = worker.snapshot();
+  assert.ok(save.time.ended);
+  const { page, errors } = await open({ width: 390, height: 844 }, true);
+  try {
+    await page.goto(url + '?scenario=grand&nation=fr');
+    await page.evaluate(record => localStorage.setItem('revolution-and-empire:save:grand-fr', JSON.stringify(record)), save);
+    await page.reload();
+    await page.getByRole('button', { name: '保存から再開', exact: true }).tap();
+    const assessment = page.locator('#campaign-assessment');
+    await assessment.waitFor();
+    assert.match(await assessment.textContent(), /終局評価.*財政健全性.*生活水準.*国家目標/s);
     assert.deepEqual(errors, []);
   } finally {
     await page.close();
