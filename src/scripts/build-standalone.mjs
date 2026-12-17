@@ -49,6 +49,7 @@ const workerCode = [
   await inlineModule('observation.js'),
   await inlineModule('economic-accounts.js'),
   await inlineModule('world-review.js'),
+  await inlineModule('world-report.js'),
   await inlineModule('cabinet-policy.js'),
   await inlineModule('national-ai.js'),
   await inlineModule('strategic-diplomacy.js'),

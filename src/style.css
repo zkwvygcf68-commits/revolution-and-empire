@@ -853,3 +853,17 @@ body { grid-template-rows: 76px auto minmax(0, 1fr) 45px; }
 #cabinet-choices article { border: 1px solid #697360; border-radius: .35rem; padding: .65rem; }
 #cabinet-choices h4 { margin: 0; color: #f0c887; }
 #campaign-assessment, #world-end-assessment { margin-block: .6rem 1rem; }
+
+#world-map-detail { margin-block: .9rem; }
+#world-map-detail > label { display: grid; margin-top: .6rem; max-width: 24rem; }
+#world-metric-map { display: block; width: 100%; height: clamp(13rem, 34vw, 23rem); background: #22343b; border: 1px solid #697360; border-radius: .35rem; }
+#world-metric-map[hidden] { display: none; }
+#world-report-content h4 { margin-bottom: .35rem; }
+#world-report-content ol { padding-inline-start: 1.4rem; }
+#world-report-content .campaign-table { margin-top: .25rem; }
+
+#campaign-assessment th small, #world-end-assessment th small, #world-report-content th small {
+  display: block;
+  margin-block-start: .25rem;
+  font-weight: normal;
+}

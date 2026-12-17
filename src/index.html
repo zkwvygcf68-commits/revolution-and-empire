@@ -858,6 +858,7 @@
         <button type="button" data-world-pane="overview" aria-pressed="true">国家概要</button>
         <button type="button" data-world-pane="ranking" aria-pressed="false">世界統計</button>
         <button type="button" data-world-pane="chronicle" aria-pressed="false">年表</button>
+        <button type="button" data-world-pane="reports" aria-pressed="false">報告書</button>
         <button type="button" data-world-pane="policies" aria-pressed="false">政策を選ぶ</button>
       </nav>
       <div class="world-toolbar">
@@ -912,16 +913,34 @@
         <div class="world-ranking-scroll" tabindex="0" aria-label="国家ランキング">
           <table class="campaign-table"><thead><tr><th scope="col">国家</th><th scope="col" id="world-metric-title">値</th><th scope="col">資料の確度</th></tr></thead><tbody id="world-ranks"></tbody></table>
         </div>
+        <details id="world-map-detail">
+          <summary>地図で比較</summary>
+          <label>表示地域<select id="world-map-region"></select></label>
+          <figure class="statistics-figure">
+            <canvas id="world-metric-map" role="img" aria-describedby="world-metric-map-note"></canvas>
+            <figcaption id="world-metric-map-note" role="status"></figcaption>
+          </figure>
+        </details>
         <h3 id="world-series-label">年次推移</h3>
         <div class="world-toolbar"><button type="button" id="world-intelligence-order" hidden>外交調査</button><p id="world-intelligence-feedback" role="status"></p></div>
         <figure class="statistics-figure"><canvas id="world-series" role="img"></canvas><figcaption id="world-series-note"></figcaption></figure>
         <details><summary>年次の数値</summary><table class="campaign-table"><thead><tr><th scope="col">観測日</th><th scope="col">値</th></tr></thead><tbody id="world-series-rows"></tbody></table></details>
         <section id="world-end-assessment" hidden aria-label="終局評価"></section>
       </section>
+      <section id="world-report-panel" hidden aria-labelledby="world-report-heading">
+        <h3 id="world-report-heading">国家報告書</h3>
+        <div class="world-toolbar">
+          <label>報告書の種類<select id="world-report-kind"></select></label>
+          <label>報告期間<select id="world-report-period"></select></label>
+          <button type="button" id="world-report-refresh">更新</button>
+        </div>
+        <p id="world-report-status" class="society-meta" role="status"></p>
+        <div id="world-report-content"></div>
+      </section>
       <section id="world-policy-panel" hidden aria-labelledby="world-policy-heading">
         <h3 id="world-policy-heading">政策の選択</h3>
         <label>分野<select id="cabinet-axis"></select></label>
-        <p class="society-meta">同じ分野の再変更には90日必要です。予算費目が重なる政策では、後から実施した配分を使います。</p>
+        <p class="society-meta">同じ分野の再変更には90日必要です。予算費目が重なる場合は、各政策の増減が合算されます。</p>
         <div id="cabinet-choices"></div>
         <p id="cabinet-feedback" role="status"></p>
       </section>

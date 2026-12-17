@@ -7,6 +7,12 @@ const dashTiers = { exact: '確認済み', estimated: '推定範囲', public: '�
 const dashBudgetNames = { army: '陸軍', navy: '海軍', works: '公共事業', storage: '備蓄', education: '教育', relief: '救済', aid: '同盟支援', colonial: '海外行政' };
 const dashMethods = { output: '日次の生産推計を365倍した値です。', perPerson: '年換算の生産推計を人口で割った値です。',
   trade: '直近の輸出入取引額の合計です。', prestige: '防衛同盟4点、独立保障2点、保護国3点の合計です。',
+  realOutput: '基準価格で測った純生産を、観測日の日平均から年換算しています。',
+  realPerPerson: '観測日の日平均を年換算した実質生産を、現在の人口で割っています。',
+  prices: '食料70%、織物24%、砂糖4%、コーヒー2%の固定配分で計算します。',
+  realIncome: '価格指数で割り戻した一人当たり日次所得を100倍して表示します。',
+  debtToOutput: '当時の市場価格で計算した生産を年換算し、現在の債務残高と比較します。',
+  annualArmsShare: '同じ観測期間の公的陸海軍費と時価生産額を比較します。',
   population: '民間人口と現役陸軍の合計です。', colonies: '港を実効支配している海外行政区の数です。' };
 
 function dashboardText(tag, content) {
@@ -33,33 +39,49 @@ export function renderCampaignAssessment(container, review) {
   const list = document.createElement('table');
   list.className = 'campaign-table';
   const head = list.createTHead().insertRow();
-  for (const value of ['評価軸', '基準 → 終局', '得点']) {
+  for (const value of ['評価軸と根拠', '基準 → 終局', '比重', '得点']) {
     const cell = dashboardText('th', value);
     cell.scope = 'col';
     head.append(cell);
   }
-  list.createTBody().append(...review.factors.map(row => dashboardRow(row.label,
-    row.metric ? dashValue(row.before) + ' → ' + dashValue(row.after) : '—', dashValue(row.score))));
+  list.createTBody().append(...review.factors.map(row => {
+    const line = dashboardRow(row.label, row.metric || row.before !== null || row.after !== null ?
+      dashValue(row.before) + ' → ' + dashValue(row.after) : '—',
+    row.weight == null ? '—' : dashValue(Math.round(row.weight * 10) / 10) + '%', dashValue(row.score));
+    if (row.reason) line.cells[0].append(dashboardText('small', row.reason));
+    return line;
+  }));
   container.replaceChildren(title, summary, goal, ...(review.programme?.selected ? [dashboardText('p', '採択した進路　' + review.programme.selected)] : []), list);
 }
 
 const disclosedText = entry => entry?.value !== undefined ? dashValue(entry.value) : entry ? `${dashValue(entry.from)}〜${dashValue(entry.to)}` : '未確認';
 
-export function mountWorldDashboard(send, currentNation) {
+export function mountWorldDashboard(send, currentNation, definitions) {
   const metric = dashNode('world-metric');
   const year = dashNode('world-metric-year');
   const axis = dashNode('cabinet-axis');
   const canvas = dashNode('world-series');
   const intelligence = dashNode('world-intelligence-order');
+  const mapDetail = dashNode('world-map-detail');
+  const mapSelector = dashNode('world-map-region');
+  const mapCanvas = dashNode('world-metric-map');
+  const reportKind = dashNode('world-report-kind');
+  const reportPeriod = dashNode('world-report-period');
+  const atlas = definitions.atlas.views;
+  const monthLabel = new Intl.DateTimeFormat('ja-JP', { year: 'numeric', month: 'long', timeZone: 'UTC' });
+  const mapColors = ['#405779', '#648aae', '#a4c6c7', '#e6cb8b', '#cb823b'];
+  mapSelector.replaceChildren(...atlas.map(view => new Option(view.name, view.id)));
+  let shapes;
   let policies = [];
   let stats;
   let requestId = 0;
   let rankingRequest = 0;
+  let reportRequest = 0;
   let pending = false;
 
   function requestStats() {
     rankingRequest = ++requestId;
-    send({ type: 'world-statistics', requestId: rankingRequest, metric: metric.value, at: year.value ? Number(year.value) : null, focus: currentNation() });
+    send({ type: 'world-statistics', requestId: rankingRequest, metric: metric.value, at: year.value ? Number(year.value) : null, focus: currentNation(), map: mapDetail.open });
   }
 
   function drawTrend() {
@@ -95,15 +117,100 @@ export function mountWorldDashboard(send, currentNation) {
     ctx.stroke();
   }
 
+  function drawMetricMap() {
+    if (!stats || !mapDetail.open || dashNode('world-ranking-panel').hidden) return;
+    const note = dashNode('world-metric-map-note');
+    mapCanvas.hidden = !stats.map;
+    if (!stats.map) {
+      note.textContent = 'この時点の領土記録がありません。';
+      return;
+    }
+    shapes ??= new Map(definitions.provinces.map(province => {
+      const path = new Path2D();
+      path.moveTo(...province.polygon[0]);
+      for (const vertex of province.polygon.slice(1)) path.lineTo(...vertex);
+      path.closePath();
+      return [province.id, path];
+    }));
+    const view = atlas.find(row => row.id === mapSelector.value) ?? atlas[0];
+    const width = Math.floor(mapCanvas.clientWidth);
+    const height = Math.floor(mapCanvas.clientHeight);
+    if (!width || !height) return;
+    const ratio = Math.min(devicePixelRatio || 1, 2);
+    mapCanvas.width = Math.floor(width * ratio);
+    mapCanvas.height = Math.floor(height * ratio);
+    const context = mapCanvas.getContext('2d');
+    const scale = Math.min(width / view.span[0], height / view.span[1]);
+    context.scale(ratio, ratio);
+    context.translate(width / 2, height / 2);
+    context.scale(scale, scale);
+    context.translate(-view.center[0], -view.center[1]);
+    const values = new Map(stats.rows.filter(row => row.value).map(row => [row.id, row.value.value ?? (row.value.from + row.value.to) / 2]));
+    const low = Math.min(...values.values()), high = Math.max(...values.values());
+    for (const [id, owner, controller] of stats.map) {
+      const path = shapes.get(id);
+      if (!path) continue;
+      const value = values.get(owner);
+      const shade = high === low ? 2 : Math.round((value - low) / (high - low) * (mapColors.length - 1));
+      context.fillStyle = value === undefined ? '#6c7067' : mapColors[shade];
+      context.fill(path);
+      context.strokeStyle = owner === controller ? '#283a44' : '#f5ab5e';
+      context.lineWidth = (owner === controller ? .5 : 2.1) / scale;
+      context.stroke(path);
+    }
+    const range = values.size ? `青 ${dashValue(low)} ～ 黄褐色 ${dashValue(high)}。推定範囲は中央値で着色。` : '確認できる数値はありません。';
+    mapCanvas.setAttribute('aria-label', view.name + 'の' + stats.metrics[stats.key] + '分布');
+    note.textContent = `${dashDate.format(stats.selected ?? stats.timestamp)}。 ${range} 灰色は未確認、橙の輪郭は軍事占領。`;
+  }
+
+  function requestReport(reset = false) {
+    reportRequest = ++requestId;
+    send({ type: 'world-report', requestId: reportRequest, focus: currentNation(), report: reportKind.value,
+      period: reset || !reportPeriod.value ? null : Number(reportPeriod.value) });
+  }
+
+  function showReport(report) {
+    if (!reportKind.options.length) {
+      reportKind.replaceChildren(...Object.entries(report.kinds).map(([id, label]) => new Option(label, id)));
+    }
+    reportKind.value = report.kind;
+    reportPeriod.replaceChildren(...report.periods.map(row => new Option(
+      report.kind === 'monthly' ? monthLabel.format(row.date) :
+        row.date !== undefined ? dashDate.format(row.date) + ' ' + row.label : row.label, String(row.value))));
+    reportPeriod.disabled = !report.periods.length;
+    if (!reportPeriod.disabled) reportPeriod.value = String(report.period);
+    dashNode('world-report-status').textContent = report.name + '　' + (report.error ?? report.periodSummary ?? '');
+    const contents = dashNode('world-report-content');
+    contents.replaceChildren();
+    if (report.error) return;
+    for (const section of report.sections) {
+      const table = document.createElement('table');
+      table.className = 'campaign-table';
+      table.createTBody().append(...section.rows.map(row => dashboardRow(row.label,
+        typeof row.value === 'string' ? row.value : row.value === null ? '資料なし' : dashValue(row.value) + row.unit)));
+      contents.append(dashboardText('h4', section.label), table);
+    }
+    if (report.events.length) {
+      const list = document.createElement('ol');
+      list.append(...report.events.map(row => dashboardText('li', dashDate.format(row.at) + '　' + row.detail)));
+      contents.append(dashboardText('h4', '関連する実際の記録' + (report.eventCount > report.events.length ? `（直近${report.events.length}件）` : '')), list);
+    }
+    if (report.review) {
+      const assessment = document.createElement('section');
+      renderCampaignAssessment(assessment, report.review);
+      contents.append(assessment);
+    }
+  }
+
   function showStats() {
     if (!metric.options.length) metric.replaceChildren(...Object.entries(stats.metrics).map(([key, title]) => new Option(title, key)));
     metric.value = stats.key;
     year.replaceChildren(new Option('現在', ''), ...stats.years.slice().reverse().map(stamp => new Option(dashDate.format(stamp), String(stamp))));
     year.value = stats.selected === null ? '' : String(stats.selected);
     dashNode('world-metric-title').textContent = stats.metrics[stats.key];
-    dashNode('world-ranking-method').textContent = stats.key.startsWith('annual') ?
+    dashNode('world-ranking-method').textContent = dashMethods[stats.key] ?? (stats.key.startsWith('annual') ?
       '暦年の決済累計です。年の途中と旧セーブの復帰初年度は記録できた日までを集計します。' :
-      dashMethods[stats.key] ?? '自国と観戦では確定値、他国には入手できる資料を表示します。';
+      '自国と観戦では確定値、他国には入手できる資料を表示します。');
     dashNode('world-ranks').replaceChildren(...stats.rows.map(row => dashboardRow(row.name, disclosedText(row.value), row.value ? dashTiers[row.tier] : '資料なし')));
     dashNode('world-series-label').textContent = '年次推移　' + (stats.candidates.find(row => row.id === stats.country)?.name ?? '');
     intelligence.hidden = !stats.intelligence;
@@ -112,7 +219,7 @@ export function mountWorldDashboard(send, currentNation) {
     if (stats.intelligence?.error || !stats.intelligence) dashNode('world-intelligence-feedback').textContent = stats.intelligence?.error ?? '';
     dashNode('world-series-rows').replaceChildren(...stats.series.slice().reverse().map(row => dashboardRow(dashDate.format(row.at), disclosedText(row.value))));
     renderCampaignAssessment(dashNode('world-end-assessment'), stats.review);
-    requestAnimationFrame(drawTrend);
+    requestAnimationFrame(() => { drawTrend(); drawMetricMap(); });
   }
 
   function showPolicies() {
@@ -166,15 +273,22 @@ export function mountWorldDashboard(send, currentNation) {
     send({ type: 'world-intelligence', country: stats.country });
   });
   axis.addEventListener('change', showPolicies);
-  window.addEventListener('resize', drawTrend);
+  mapDetail.addEventListener('toggle', () => { if (mapDetail.open) requestStats(); });
+  mapSelector.addEventListener('change', drawMetricMap);
+  reportKind.addEventListener('change', () => requestReport(true));
+  reportPeriod.addEventListener('change', () => requestReport());
+  dashNode('world-report-refresh').addEventListener('click', () => requestReport());
+  window.addEventListener('resize', () => { drawTrend(); drawMetricMap(); });
   return {
     requestStats,
+    requestReport,
     requestPolicies: () => send({ type: 'cabinet-policies' }),
     update(data) {
       if (data.type === 'world-statistics' && (!data.requestId || data.requestId === rankingRequest)) {
         stats = data.view;
         showStats();
       }
+      if (data.type === 'world-report' && data.requestId === reportRequest) showReport(data.view);
       if (data.type === 'world-intelligence') {
         dashNode('world-intelligence-feedback').textContent = data.result.error ?? data.result.title;
         requestStats();

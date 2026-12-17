@@ -5,7 +5,8 @@ import { describeTerritory, quoteStatehood, restoreStatehoodIdentities } from '.
 import { personalOrderType, configureGovernance, governanceCommandDomain, aiControls, resolveAiApproval, takeWorldCountry } from './governance.js';
 import { enableNationalContexts, switchWorldActor, forNationalContexts } from './national-contexts.js';
 import { worldObservation } from './observation.js';
-import { orderIntelligence, recordWorldCensus, worldStatistics, worldChronicle } from './world-review.js';
+import { worldReport } from './world-report.js';
+import { orderIntelligence, recordCivilReviewLosses, recordWorldCensus, worldStatistics, worldChronicle } from './world-review.js';
 import { advanceCabinetPolicies, cabinetPolicyView, enactCabinetPolicy } from './cabinet-policy.js';
 import { updatePopulationPolitics } from './population.js';
 import { configureQuality, notifyCampaign, qualityView, recordQualityStatistics } from './quality.js';
@@ -66,6 +67,7 @@ function liveCountryDefinitions() {
 function recordBattles() {
   for (const battle of world.military.battles.values()) {
     if (battle.endedAt !== world.time.timestamp) continue;
+    recordCivilReviewLosses(world, battle);
     const playerId = world.military.playerCountryId;
     const player = world.definitions.countries.find(row => row.id === playerId).short;
     if (world.governance?.shared && battle.countries) {
@@ -252,6 +254,9 @@ self.onmessage = ({ data: command }) => {
     case 'world-chronicle':
       if (world.governance) self.postMessage({ type: command.type, requestId: command.requestId,
         view: command.type === 'world-statistics' ? worldStatistics(world, command) : worldChronicle(world, command) });
+      return;
+    case 'world-report':
+      if (world.governance) self.postMessage({ type: command.type, requestId: command.requestId, view: worldReport(world, command) });
       return;
     case 'world-intelligence':
       if (world.governance) {

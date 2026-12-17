@@ -109,7 +109,7 @@ test('旧v27で競合していた予算を移行し、手動で指定した別�
   assert.equal(original.nationals.fr.fiscal.budgets.army, 125);
   const next = await open('fr', original);
   assert.ok(next.ready.restored);
-  assert.equal(next.snapshot().version, 28);
+  assert.equal(next.snapshot().version, 29);
   assert.equal(budget(next, 'army'), 100);
   assert.equal(budget(next, 'education'), 50);
   assert.equal(next.snapshot().nationals.fr.account.treasury, original.nationals.fr.account.treasury);

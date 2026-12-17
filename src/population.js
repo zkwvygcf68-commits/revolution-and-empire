@@ -1,3 +1,4 @@
+import { recordDemographicYear } from './economic-accounts.js';
 import { refreshDevelopmentEffects } from './development.js';
 import { fiscalReadiness } from './finance.js';
 import { regionalDevelopmentEffect } from './technology-rollout.js';
@@ -228,6 +229,9 @@ export function advancePopulation(world) {
     world.population.changes[id] = { births, deaths, migrants, crossBorder: 0 };
   }
   if (month % 3 === 0) migrateAcrossBorders(world);
+  for (const [id, rows] of Object.entries(pools)) if (rows.length) {
+    recordDemographicYear(world.nations.states[id], world.time.timestamp, world.population.changes[id]);
+  }
   updatePopulationPolitics(world);
   world.economy.revision++;
 }

@@ -95,6 +95,13 @@ function census(snapshot) {
     const samples = snapshot.reviewArchive.samples;
     assert.ok(samples.length && samples.length <= 30);
     assert.ok(samples.every((frame, index) => frame.at <= snapshot.time.timestamp && (!index || frame.at > samples[index - 1].at)));
+    if (snapshot.version >= 29 && control === 'spectator') {
+      const frame = samples.at(-1);
+      assert.equal(frame.territory?.length, snapshot.territory.length);
+      for (const [id, owner, controller] of frame.territory) {
+        assert.ok(typeof id === 'string' && Object.hasOwn(snapshot.nationals, owner) && Object.hasOwn(snapshot.nationals, controller));
+      }
+    }
   }
   for (const [country, entry] of Object.entries(remittances ?? {})) {
     const afloat = snapshot.ocean.convoys.filter(row => row.country === country).reduce((sum, row) => sum + row.specie, 0);
@@ -254,6 +261,12 @@ if (assessment) {
   assert.ok(assessment.complete && assessment.score >= 0 && assessment.score <= 100);
   assert.equal(save.reviewArchive.samples.at(-1).at, save.time.timestamp);
 }
+const assessments = save.version >= 29 && control === 'spectator' ? worker.inspect(
+  "Object.fromEntries(['fr','gb','es','at','pr','ru','pt','nl','pl'].map(id => [id, worldReport(world,{focus:id,report:'final'}).review]))") : undefined;
+if (assessments) for (const [id, review] of Object.entries(assessments)) {
+  assert.ok(review?.complete && review.score >= 0 && review.score <= 100, id + ' campaign assessment');
+  assert.ok(Math.abs(review.factors.reduce((sum, row) => sum + (row.weight ?? 0), 0) - 100) < .00001, id + ' weights');
+}
 batches.sort((a, b) => a - b);
 const pick = rows => rows?.filter(row => ['war', 'peace', 'congress', 'historical-choice', 'revolution', 'colonial-independence', 'civil-war-start', 'bankruptcy', 'national-strategy', 'grain-aid', 'colonial-policy', 'debt-accord', 'fiscal-recovery', 'field-operation',
   'cabinet-policy', 'state-founded', 'state-dissolved', 'state-restored', 'capital-changed', 'autonomy-granted', 'state-reorganized', 'dynasty-changed',
@@ -263,7 +276,7 @@ await writeFile(out, JSON.stringify({ ai, seed, control, observed: values.nation
   atlas: save.atlasEdition, provinces: save.territory.length,
   hours: (worker.time.timestamp - opening) / HOUR_MS, seconds: (performance.now() - started) / 1000,
   batchP95ms: batches[Math.floor(batches.length * .95)], maxSaveBytes,
-  snapshotSha256: sha256(JSON.stringify(save)), years, outcome: save.campaign.outcome, assessment, reviewSamples: save.reviewArchive?.samples.length, statehood: save.statehood, people: save.people, installations: save.development.installations, foundProvince: values['found-province'],
+  snapshotSha256: sha256(JSON.stringify(save)), years, outcome: save.campaign.outcome, assessment, assessments, reviewSamples: save.reviewArchive?.samples.length, statehood: save.statehood, people: save.people, installations: save.development.installations, foundProvince: values['found-province'],
   ...(agent ? { agent, cabinetDecisions } : {}),
   timeline: pick(save.governance?.timeline), settlements: save.relations.settlements, aiTotals: save.governance?.totals,
 }, null, 2) + '\n');

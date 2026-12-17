@@ -79,7 +79,7 @@ test('phone landscape keeps the country and suspended date after save, reload, a
     await button('書き出す').click();
     const data = JSON.parse(await readFile(await (await download).path(), 'utf8'));
     assert.equal(data.scenarioId, 'grand-gb');
-    assert.equal(data.version, 28);
+    assert.equal(data.version, 29);
     assert.equal(data.time.paused, true);
     assert.deepEqual(errors, []);
   } finally {
@@ -934,7 +934,50 @@ test('portrait displays a multidimensional review in an ended grand campaign', a
     await page.getByRole('button', { name: '保存から再開', exact: true }).tap();
     const assessment = page.locator('#campaign-assessment');
     await assessment.waitFor();
-    assert.match(await assessment.textContent(), /終局評価.*財政健全性.*生活水準.*国家目標/s);
+    assert.match(await assessment.textContent(), /終局評価.*比重.*財政健全性.*生活水準.*国家目標/s);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test('portrait world statistics show a historical map and open ledger-backed reports', async () => {
+  const worker = await openWorker(await loadArtifact(), { mode: 'grand-fr', atlas: 'expanded', control: 'direct' });
+  worker.command({ type: 'set-speed', speed: 2400 });
+  worker.command({ type: 'toggle-pause' });
+  for (let index = 0; index < 5 && worker.time.timestamp < Date.UTC(1789, 1, 4); index++) {
+    if (worker.time.paused) worker.command({ type: 'toggle-pause' });
+    worker.tick();
+  }
+  const save = worker.snapshot();
+  assert.ok(save.nationals.fr.monthlyFinance.length >= 2);
+  const { page, errors } = await open({ width: 390, height: 844 }, true);
+  const button = name => page.getByRole('button', { name, exact: true });
+  try {
+    await page.goto(url + '?scenario=grand&nation=fr');
+    await page.evaluate(record => localStorage.setItem('revolution-and-empire:save:grand-fr', JSON.stringify(record)), save);
+    await page.reload();
+    await button('保存から再開').tap();
+    await page.locator('#open-world').tap();
+    await button('世界統計').tap();
+    await page.locator('#world-metric').selectOption('population');
+    await page.locator('#world-metric-year').selectOption(String(Date.UTC(1789, 0, 1)));
+    await page.locator('#world-map-detail summary').tap();
+    await page.waitForFunction(() => document.querySelector('#world-metric-map-note').textContent.includes('橙の輪郭'));
+    assert.match(await page.locator('#world-metric-map').getAttribute('aria-label'), /人口分布/);
+    assert.ok(await page.locator('#world-metric-map').evaluate(canvas => {
+      const context = canvas.getContext('2d');
+      return context.getImageData(0, 0, canvas.width, canvas.height).data.some((value, index) => index % 4 === 3 && value > 0);
+    }));
+    await button('報告書').tap();
+    await page.waitForFunction(() => document.querySelector('#world-report-content').textContent.includes('前月との日次収支'));
+    await page.locator('#world-report-kind').selectOption('economy');
+    await page.waitForFunction(() => document.querySelector('#world-report-content').textContent.includes('工業純生産'));
+    assert.match(await page.locator('#world-report-content').textContent(), /実質生産.*穀物生産.*貿易収支/s);
+    await page.locator('#world-country').selectOption('gb');
+    await page.waitForFunction(() => document.querySelector('#world-report-status').textContent.includes('自国または観戦'));
+    assert.equal((await page.locator('#world-report-content').textContent()).trim(), '');
+    assert.ok(await page.locator('#world-dialog').evaluate(node => node.getBoundingClientRect().right <= 390));
     assert.deepEqual(errors, []);
   } finally {
     await page.close();

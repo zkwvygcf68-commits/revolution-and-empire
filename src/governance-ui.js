@@ -69,7 +69,7 @@ export function mountWorldPanel(initial, send, navigate) {
   let feedbackTimer;
   let candidateKey = '';
   let pane = 'overview';
-  const dashboard = mountWorldDashboard(send, () => picker.value);
+  const dashboard = mountWorldDashboard(send, () => picker.value, initial.definitions);
   const eventYear = worldNode('world-event-year');
   for (let year = 1815; year >= 1789; year--) eventYear.add(new Option(String(year), String(year)));
   const requestObservation = (offset = 0, country) => send({ type: country ? 'governance-observe' : 'governance-state',
@@ -253,6 +253,7 @@ export function mountWorldPanel(initial, send, navigate) {
   function showPane(next) {
     pane = next;
     for (const button of dialog.querySelectorAll('[data-world-pane]')) button.setAttribute('aria-pressed', String(button.dataset.worldPane === pane));
+    worldNode('world-report-panel').hidden = pane !== 'reports';
     worldNode('world-ranking-panel').hidden = pane !== 'ranking';
     worldNode('world-policy-panel').hidden = pane !== 'policies';
     worldNode('world-nation-panel').hidden = pane !== 'overview';
@@ -260,6 +261,7 @@ export function mountWorldPanel(initial, send, navigate) {
     worldNode('world-chronicle-panel').hidden = !['overview', 'chronicle'].includes(pane);
     worldNode('world-chronicle-filters').hidden = pane !== 'chronicle';
     if (pane === 'ranking') dashboard.requestStats();
+    else if (pane === 'reports') dashboard.requestReport(true);
     else if (pane === 'policies') dashboard.requestPolicies();
     else requestObservation();
   }
@@ -274,6 +276,7 @@ export function mountWorldPanel(initial, send, navigate) {
   picker.addEventListener('change', () => {
     requestObservation(0, picker.value);
     if (pane === 'ranking') dashboard.requestStats();
+    if (pane === 'reports') dashboard.requestReport(true);
   });
   mode.addEventListener('change', displayMode);
   ai.addEventListener('change', () => send({ type: 'strategy-ai-mode', mode: ai.value }));

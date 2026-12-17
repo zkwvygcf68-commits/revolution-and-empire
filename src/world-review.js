@@ -3,12 +3,15 @@ import { nationalProgrammeView } from './national-programmes.js';
 import { nationalWar } from './nations.js';
 import { aiControls } from './governance.js';
 import { HOUR_MS } from './world.js';
-import { annualEconomicIndicators, annualIndicatorValues } from './economic-accounts.js';
+import { annualEconomicIndicators, annualIndicatorValues, reviewPriceIndex } from './economic-accounts.js';
 
 export const worldMetrics = {
   population: '人口', output: '経済規模（推計）', perPerson: '一人当たり経済規模', debt: '国家債務',
   revenue: '日次歳入', army: '陸軍兵力', navy: '艦艇数', industry: '日次工業付加価値', trade: '日次貿易額',
   technology: '研究完了数', prestige: '外交的影響力', territory: '所有州', colonies: '海外領', living: '生活水準',
+  realOutput: '実質経済規模（観測日平均の年換算）', realPerPerson: '実質経済規模／人口', populationGrowth: '人口変化（直近年初から）',
+  unemployment: '失業率（%）', foodPrice: '食料価格指数', prices: '生活物価指数', realIncome: '一人当たり日次実質所得（リーヴル×100）',
+  stability: '政治安定度', landLosses: '累計陸軍損失', civilBattleLosses: '累計内戦会戦損失（降伏含む）',
   ...annualEconomicIndicators,
 };
 const reviewPublic = new Set(['territory', 'colonies', 'prestige']);
@@ -35,12 +38,18 @@ const reviewGoals = {
 export function nationalReviewGoal(world, id) {
   return reviewGoals[world.statehood?.foundations[id]?.origin ?? id] ?? ['政府の独立と領土を維持する', 'institutions'];
 }
-const reviewFields = [...Object.keys(worldMetrics), 'treasury', 'arrears', 'net', 'legitimacy', 'occupied', 'fatigue', 'activeWars'];
+const reviewFields = [...Object.keys(worldMetrics), 'treasury', 'arrears', 'net', 'legitimacy', 'occupied', 'fatigue', 'activeWars',
+  'territorialValue', 'territorialControl', 'rollout', 'annualDays', 'battleLosses', 'shortageLosses', 'weatherLosses', 'diseaseLosses', 'colonialUnrest'];
+const optionalReviewFields = new Set([...Object.keys(annualEconomicIndicators), 'realOutput', 'realPerPerson', 'populationGrowth',
+  'unemployment', 'foodPrice', 'prices', 'realIncome', 'stability', 'landLosses', 'civilBattleLosses',
+  'territorialValue', 'territorialControl', 'rollout', 'annualDays', 'battleLosses', 'shortageLosses', 'weatherLosses', 'diseaseLosses', 'colonialUnrest']);
+const signedReviewMetrics = new Set(['industry','annualBalance','annualOutput','annualTradeBalance','annualIndustry',
+  'populationGrowth','realOutput','realPerPerson','net']);
 const reviewValue = number => Number.isFinite(number) ? Math.round(number) : null;
 const intelligenceDay = 24 * HOUR_MS;
 const reviewClamp = (number, min = 0, max = 100) => Math.min(max, Math.max(min, number));
 const reviewValues = (data = {}) => Object.fromEntries(reviewFields.map(key => [key, reviewValue(data[key])]));
-const emptyCountryCounts = () => ({ army: 0, navy: 0, territory: 0, occupied: 0, colonies: 0, prestige: 0, activeWars: 0 });
+const emptyCountryCounts = () => ({ army: 0, navy: 0, territory: 0, occupied: 0, colonies: 0, prestige: 0, activeWars: 0, territorialValue: 0, territorialControl: 0, rollout: 0, colonialUnrestTotal: 0 });
 
 export function captureWorldIndicators(world) {
   const states = world.nations.states;
@@ -50,13 +59,28 @@ export function captureWorldIndicators(world) {
     const row = countries[area.ownerId]?.counts;
     if (!row) continue;
     row.territory++;
+    const province = world.military.provinces.get(area.id);
+    const regional = states[area.ownerId].industry?.regionalJobs?.[area.id] ?? 0;
+    const residents = world.nations.provinces[area.id].population;
+    const value = 400 + residents + Math.round(regional * .8) + (province.port ? 1800 : 0) +
+      (area.id === states[area.ownerId].government.capital ? 3000 : 0) + (world.land?.forts[area.id] ?? 0) * 450;
+    row.territorialValue += value;
     if (area.controllerId !== area.ownerId) row.occupied++;
+    else {
+      row.territorialControl += value;
+      for (const development of Object.values(world.development.installations?.[area.id] ?? {})) row.rollout += development.level;
+    }
   }
   for (const army of world.military.troops.values()) if (countries[army.countryId]) countries[army.countryId].counts.army += army.soldiers;
   for (const fleet of world.maritime.fleets) if (countries[fleet.countryId]) countries[fleet.countryId].counts.navy += fleet.ships;
   for (const [id, rule] of Object.entries(world.colonyRules ?? {})) {
     const area = world.military.territory.get(rule.port);
-    if (area.ownerId === area.controllerId && countries[area.ownerId] && !world.colonies[id].independent) countries[area.ownerId].counts.colonies++;
+    const colony = world.colonies[id];
+    const counts = countries[area.ownerId]?.counts;
+    if (area.ownerId === area.controllerId && counts && !colony.independent) {
+      counts.colonies++;
+      counts.colonialUnrestTotal += colony.unrest;
+    }
   }
   for (const pair of Object.values(world.relations.pairs)) for (const id of pair.countries) {
     if (!countries[id]) continue;
@@ -67,13 +91,31 @@ export function captureWorldIndicators(world) {
     const budget = nation.budget;
     const population = nation.account.civilianPopulation + counts.army;
     const output = Number.isFinite(budget?.output) ? budget.output * 365 : null;
+    const annual = Object.values(nation.annualEconomy ?? {}).at(-1);
+    const realOutput = annual?.days ? annual.output * 365 / annual.days : null;
+    const prices = reviewPriceIndex(nation.market);
+    const civilWar = Boolean(world.nationalContexts?.[id]?.society.civilWar ?? (id === world.military.playerCountryId && world.society.civilWar));
+    const archived = world.reviewArchive?.samples;
+    const year = new Date(world.time.timestamp).getUTCFullYear();
+    const openingYear = year - Number(world.time.timestamp === Date.UTC(year, 0, 1));
+    const previousYear = archived?.find(frame => frame.at === Date.UTC(openingYear, 0, 1))?.countries[id]?.population;
+    const land = world.land?.casualtyTypes[id];
     return [id, { ...reviewValues({ ...counts, ...annualIndicatorValues(nation), population, output, perPerson: population && output !== null ? output / population : null,
+      realOutput, realPerPerson: population && realOutput !== null ? realOutput / population : null, annualDays: annual?.days,
+      colonialUnrest: counts.colonies ? counts.colonialUnrestTotal / counts.colonies : null,
+      populationGrowth: Number.isFinite(previousYear) ? population - previousYear : null,
+      foodPrice: nation.market.food, prices, realIncome: budget && population && prices ? budget.income * 10000 / (population * prices) : null,
+      unemployment: nation.account.civilianWorkers && nation.industry ? nation.industry.unemployment / nation.account.civilianWorkers * 100 : null,
+      stability: reviewClamp(nation.government.legitimacy - (civilWar ? 28 : 0) - (1 - counts.territorialControl / Math.max(1, counts.territorialValue)) * 30),
+      landLosses: world.military.nationalCasualties.get(id) ?? 0, civilBattleLosses: world.reviewArchive?.civilLosses?.[id] ?? 0,
+      battleLosses: (land?.battle ?? 0) + (land?.pursuit ?? 0) + (land?.captured ?? 0),
+      shortageLosses: land?.shortage ?? 0, weatherLosses: land?.weather ?? 0, diseaseLosses: land?.disease ?? 0,
       treasury: nation.account.treasury, net: budget?.net, debt: nation.debt, arrears: Object.values(nation.fiscal?.arrears ?? {}).reduce((a, b) => a + b, 0),
       revenue: budget?.revenue, industry: nation.industry?.valueAdded, trade: budget ? budget.imports + budget.exports : null,
       technology: Object.keys(world.development.nations[id]?.completed ?? {}).length, living: budget?.life,
       legitimacy: nation.government.legitimacy, fatigue: nation.fatigue }),
       regime: nation.regime, status: nation.government.status, independent: Boolean(nation.government.seat && !nation.government.protector),
-      civilWar: Boolean(world.nationalContexts?.[id]?.society.civilWar ?? (id === world.military.playerCountryId && world.society.civilWar)) }];
+      civilWar }];
   }));
 }
 
@@ -86,16 +128,41 @@ export function recordWorldCensus(world, force = false) {
   const date = new Date(at);
   const firstSettlement = samples.length === 1 && at - samples[0].at === 24 * 3600000;
   if (!force && samples.length && !firstSettlement && (date.getUTCMonth() || date.getUTCDate() !== 1 || date.getUTCHours())) return;
-  samples.push({ at, countries: captureWorldIndicators(world) });
+  samples.push({ at, countries: captureWorldIndicators(world), territory: reviewTerritory(world) });
+}
+
+function reviewTerritory(world) {
+  return world.territory.map(({ id, ownerId, controllerId }) => [id, ownerId, controllerId]);
+}
+
+export function recordCivilReviewLosses(world, battle) {
+  const pair = battle.countries;
+  if (!world.nations || !pair || !pair.some(id => (world.military.rebelOwners?.has(id) || id === 'rev') &&
+      !world.military.independentRebels?.has(id) && !(id === 'rev' && world.military.independentRevolution))) return;
+  const records = world.reviewArchive?.civilLosses ?? {};
+  if (!world.reviewArchive) return;
+  world.reviewArchive.civilLosses = records;
+  for (const [index, country] of pair.entries()) {
+    const side = index ? 'enemy' : 'player';
+    const losses = battle.losses[side] + (battle.surrendered?.[side] ?? 0);
+    if (losses) records[country] = (records[country] ?? 0) + losses;
+  }
 }
 
 export function restoreWorldCensus(world, archive) {
   const samples = archive?.samples;
-  const valid = Array.isArray(samples) && samples.length <= 30 && samples.every((sample, index) =>
+  const validTerritory = rows => rows === undefined || Array.isArray(rows) && rows.length === world.territory.length &&
+    new Set(rows.map(row => row?.[0])).size === rows.length &&
+    rows.every(row => Array.isArray(row) && row.length === 3 && world.military.provinces.has(row[0]) &&
+      Object.hasOwn(world.nations.states, row[1]) && Object.hasOwn(world.nations.states, row[2]));
+  const validLosses = archive?.civilLosses === undefined || archive.civilLosses && typeof archive.civilLosses === 'object' &&
+    !Array.isArray(archive.civilLosses) && Object.entries(archive.civilLosses).every(([id, value]) =>
+      Object.hasOwn(world.nations.states, id) && Number.isSafeInteger(value) && value >= 0);
+  const valid = validLosses && Array.isArray(samples) && samples.length <= 30 && samples.every((sample, index) =>
     Number.isSafeInteger(sample.at) && sample.at <= world.time.timestamp && sample.at >= Date.parse(world.definitions.scenario.start) &&
-    (!index || sample.at > samples[index - 1].at) && sample.countries && Object.entries(sample.countries).every(([id, row]) =>
+    (!index || sample.at > samples[index - 1].at) && validTerritory(sample.territory) && sample.countries && Object.entries(sample.countries).every(([id, row]) =>
       Object.hasOwn(world.nations.states, id) && row && reviewFields.every(key => row[key] === null || Number.isSafeInteger(row[key]) ||
-        Object.hasOwn(annualEconomicIndicators, key) && row[key] === undefined) &&
+        optionalReviewFields.has(key) && row[key] === undefined) &&
       typeof row.independent === 'boolean' && typeof row.civilWar === 'boolean' && typeof row.status === 'string' && typeof row.regime === 'string'));
   if (!valid) throw Error('世界統計の保存内容が無効です。');
   world.reviewArchive = archive;
@@ -159,7 +226,7 @@ function disclosedValue(value, key, tier) {
   const step = Math.max(1, 10 ** Math.max(0, Math.floor(Math.log10(Math.abs(value) || 1)) - 1));
   const rounded = Math.round(value / step) * step;
   const uncertainty = Math.max(step, Math.ceil(Math.abs(rounded) * .12 / step) * step);
-  return { from: ['industry', 'annualBalance', 'annualOutput'].includes(key) ? rounded - uncertainty : Math.max(0, rounded - uncertainty), to: rounded + uncertainty };
+  return { from: signedReviewMetrics.has(key) ? rounded - uncertainty : Math.max(0, rounded - uncertainty), to: rounded + uncertainty };
 }
 
 export function worldChronicle(world, options = {}) {
@@ -194,12 +261,32 @@ export function worldStatistics(world, options = {}) {
   const country = Object.hasOwn(current, options.focus) ? options.focus : world.governance.actor;
   const tier = worldIntelligence(world, country);
   const series = history.flatMap(row => row.countries[country] ? [{ at: row.at, value: disclosedValue(row.countries[country][key], key, tier) }] : []);
-  return { key, metrics: worldMetrics, selected: frame?.at ?? null, years: history.map(row => row.at), rows, candidates,
+  const map = options.map === true ? frame ? frame.territory ?? null : reviewTerritory(world) : undefined;
+  return { key, map, metrics: worldMetrics, selected: frame?.at ?? null, years: history.map(row => row.at), rows, candidates,
     country, series, intelligence: quoteIntelligence(world, country), timestamp: world.time.timestamp, ended: world.time.ended, review: world.time.ended ? campaignAssessment(world,
       world.governance.mode === 'spectator' ? country : world.governance.actor, current) : null };
 }
 
 const reviewDifficultyFactors = { assisted: .90, standard: 1, veteran: 1.10 };
+
+const reviewWeights = {
+  fr: { politics: 16, economy: 13, recovery: 11, treasury: 13, aims: 10 },
+  gb: { security: 16, diplomacy: 14, colonies: 16, economy: 14, treasury: 13 },
+  es: { colonies: 17, territory: 13, recovery: 11, politics: 12 },
+  at: { diplomacy: 17, politics: 15, territory: 13, goal: 13 },
+  pr: { security: 18, technology: 14, recovery: 11, diplomacy: 12 },
+  ru: { security: 17, territory: 15, life: 13, technology: 11 },
+  pt: { survival: 20, economy: 14, treasury: 15, colonies: 14, goal: 14 },
+  nl: { economy: 17, treasury: 15, colonies: 14, life: 12 },
+  pl: { survival: 24, politics: 15, goal: 17, territory: 12, diplomacy: 12 },
+};
+const baseReviewWeights = { survival: 15, territory: 8, economy: 10, treasury: 10, life: 10, politics: 9, security: 9,
+  aims: 8, diplomacy: 8, technology: 7, colonies: 7, recovery: 7, goal: 10 };
+
+export function reviewSettlements(world, id, start = -Infinity, end = Infinity) {
+  return (world.relations.settlements ?? []).filter(row => row.endedAt >= start && row.endedAt < end &&
+    (row.attacker === id || row.defender === id));
+}
 
 export function campaignAssessment(world, id, indicators = captureWorldIndicators(world)) {
   const current = indicators[id];
@@ -207,36 +294,88 @@ export function campaignAssessment(world, id, indicators = captureWorldIndicator
   const history = world.reviewArchive?.samples ?? [];
   const baseline = history.find(row => row.at < world.time.timestamp && row.countries[id]);
   const start = baseline?.countries[id] ?? null;
-  const firstMeasured = history.find(row => row.at - (baseline?.at ?? Infinity) <= 24 * 3600000 && row.countries[id]?.output !== null && row.countries[id]?.output !== undefined)?.countries[id];
+  const firstMeasured = history.find(row => row.at >= (baseline?.at ?? Infinity) &&
+    row.at - baseline.at <= intelligenceDay && row.countries[id]?.output != null)?.countries[id];
+  const fullAnnual = history.filter(row => {
+    const year = new Date(row.at).getUTCFullYear();
+    return row.at === Date.UTC(year, 0, 1) && row.countries[id]?.annualDays ===
+      (row.at - Date.UTC(year - 1, 0, 1)) / intelligenceDay;
+  });
+  const firstAnnual = fullAnnual[0]?.countries[id];
   const openingValue = key => start ? start[key] ?? firstMeasured?.[key] ?? null : null;
-  const compare = (key, rate = 80, floor = 1) => openingValue(key) !== null && current[key] !== null ?
-    50 + (current[key] - openingValue(key)) / Math.max(floor, Math.abs(openingValue(key))) * rate : null;
-  const category = (label, key, score) => ({ label, before: openingValue(key), after: current[key], score: score === null ? null : Math.round(reviewClamp(score)), metric: key });
+  const relativeScore = (before, after, rate = 80, floor = 1) => Number.isFinite(before) && Number.isFinite(after) ?
+    50 + (after - before) / Math.max(floor, Math.abs(before)) * rate : null;
+  const measured = (key, rate, floor) => relativeScore(openingValue(key), current[key], rate, floor);
+  const origin = world.statehood?.foundations[id]?.origin ?? id;
+  const priorityWeights = reviewWeights[origin] ?? {};
+  const factor = (key, label, metric, score, reason, before = openingValue(metric), after = current[metric]) =>
+    ({ key, label, before, after, score: score === null ? null : Math.round(reviewClamp(score)), metric, reason, points: priorityWeights[key] ?? baseReviewWeights[key] });
   const conflict = current.civilWar ? 28 : 0;
-  const finance = (row, output) => (row.debt + row.arrears) / Math.max(1, output ?? (row.population * 200));
-  const debtRatio = finance(current, current.output);
-  const recovered = start ? (finance(start, start.output) - debtRatio) * 30 : 0;
-  const occupied = current.occupied / Math.max(1, current.territory);
-  const survival = current.independent ? 100 - 50 * occupied - conflict : current.territory ? 25 : 0;
+  const occupied = current.territorialValue ? 1 - current.territorialControl / current.territorialValue : current.occupied / Math.max(1, current.territory);
+  const debtRatio = current.debtToOutput !== null ? current.debtToOutput / 100 :
+    (current.debt + current.arrears) / Math.max(1, current.realOutput ?? current.output ?? current.population * 200);
+  const arrearRatio = current.arrears / Math.max(1, (current.revenue ?? 0) * 30);
+  const survival = current.independent ? 100 - 60 * occupied - conflict : current.territory ? 25 : 0;
   const institution = current.status === 'stable' && !current.civilWar && current.legitimacy >= 55;
   const [goal, priority] = nationalReviewGoal(world, id);
   const goalMet = current.independent && Boolean(start) && ({ institutions: institution && occupied < .2,
-    maritime: current.navy >= Math.max(2, start?.navy ?? 0) && (current.trade ?? 0) > 0,
+    maritime: current.navy >= Math.max(2, start?.navy ?? 0) && (current.annualTrade ?? current.trade ?? 0) > 0,
     overseas: (current.colonies ?? 0) >= (start?.colonies ?? 0) && institution,
     balance: current.prestige >= Math.max(4, start?.prestige ?? 0) && institution,
     defense: occupied < .2 && (current.army >= (start?.army ?? 0) * .8 || current.activeWars === 0) }[priority]);
-  const factors = [category('国家の存続', 'occupied', survival), category('領土保全', 'territory', compare('territory', 27, 4)),
-    category('経済成長', 'output', compare('output', 48, 100)), category('財政健全性', 'debt', 88 - Math.min(66, debtRatio * 85) + recovered - (current.arrears > 0 ? 22 : 0)),
-    category('生活水準', 'living', current.living === null ? null : current.living - (start?.living ? Math.max(0, start.living - current.living) : 0)),
-    category('政治安定', 'legitimacy', current.legitimacy - conflict - occupied * 25),
-    category('軍事と防衛', 'army', current.independent ? 67 + (compare('army', 25, 2000) ?? 50) * .35 - current.fatigue * .45 - occupied * 40 : 20),
-    category('外交的影響力', 'prestige', compare('prestige', 40, 5)), category('研究と制度', 'technology', compare('technology', 7, 1)),
-    ...(current.colonies || start?.colonies ? [category('海外領経営', 'colonies', compare('colonies', 50, 1))] : []),
-    { label: '国家目標', metric: null, before: null, after: null, score: start ? goalMet ? 100 : 25 : null }];
+  const wars = reviewSettlements(world, id).map(row => row.goals[id]).filter(row => row?.aim);
+  const fulfilled = wars.filter(row => row.fulfilled).length;
+  const financeStatus = world.nations.states[id].fiscal.stage;
+  const crisisStates = ['suspension', 'negotiation', 'insolvent', 'liquidity'];
+  const crises = (world.governance.timeline ?? []).filter(row => row.kind === 'bankruptcy' && row.countries.includes(id)).length;
+  const recoveries = (world.governance.timeline ?? []).filter(row => row.kind === 'fiscal-recovery' && row.countries.includes(id)).length;
+  const realStart = firstAnnual?.realPerPerson ?? null;
+  const endDate = new Date(world.time.timestamp);
+  const observedClosingDays = Math.floor((world.time.timestamp - Date.UTC(endDate.getUTCFullYear(), 0, 1)) / intelligenceDay);
+  const finalYearCovered = endDate.getUTCMonth() === 11 && endDate.getUTCDate() === 31 && current.annualDays === observedClosingDays;
+  const realEnd = finalYearCovered ? current.realPerPerson : fullAnnual.at(-1)?.countries[id]?.realPerPerson ?? null;
+  const lastColonyLedger = Object.values(world.nations.states[id].annualEconomy ?? {}).at(-1)?.detail;
+  const colonyBalance = lastColonyLedger ? lastColonyLedger.colonial - lastColonyLedger.colonialAdministration : null;
+  const colonyScore = (measured('colonies', 45, 1) ?? 50) * .60 +
+    (current.colonialUnrest === null ? 0 : 30 * (1 - current.colonialUnrest / 100)) + (colonyBalance === null ? 0 : colonyBalance >= 0 ? 10 : 0);
+  const factors = [
+    factor('survival', '国家の存続', 'occupied', survival, current.independent ? '独立政府の実効支配と内戦の有無。' : '独立した政府所在地を確保できていません。'),
+    factor('territory', '領土保全', 'territorialControl', measured('territorialControl', 35, 8000), '実効支配下の人口、事業所の雇用、港・首都・要塞の価値を集計。'),
+    factor('economy', '経済成長', 'realPerPerson', relativeScore(realStart, realEnd, 72, 1),
+      '最初の全暦年と終局年の一人当たり実質生産を比較。終局年の観測が途中からなら最後の全暦年を使用。', realStart, realEnd),
+    factor('treasury', '財政健全性', 'debt', 92 - Math.min(80, debtRatio * 56) - Math.min(38, arrearRatio * 24) -
+      (crisisStates.includes(financeStatus) ? 14 : 0), '経済規模に対する債務、経常歳入に対する未払い、終局の財政状態。'),
+    factor('life', '生活水準', 'living', current.living === null ? null : current.living - (openingValue('living') === null ? 0 : Math.max(0, openingValue('living') - current.living)),
+      '終局の生活水準と、開幕時からの悪化。'),
+    factor('politics', '政治安定', 'legitimacy', current.legitimacy - conflict - occupied * 30, '正統性、内戦、経済的価値のある領土の占領。'),
+    factor('security', '軍事と安全保障', 'army', current.independent ?
+      65 + (measured('army', 16, 2000) ?? 50) * .25 - current.fatigue * .40 - occupied * 62 -
+      (current.activeWars ? 7 : 0) : 10, '守備と作戦を続ける余力、実効支配、交戦と戦争疲弊。'),
+    factor('aims', '戦争目的の達成', null, wars.length ? fulfilled / wars.length * 100 : null,
+      wars.length ? `${wars.length}件の署名済み講和で自国の目的を${fulfilled}件達成。` : '結果を判定できる講和がありません。', wars.length || null, wars.length ? fulfilled : null),
+    factor('diplomacy', '外交的影響力', 'prestige', measured('prestige', 38, 5), '同盟、独立保障、保護国から得た影響力の変化。'),
+    factor('technology', '科学技術と制度の普及', 'rollout', openingValue('rollout') === null ? null :
+      28 + Math.min(45, current.technology * 3) + Math.min(27, current.rollout / Math.max(1, current.territory) * .4),
+      '完了した研究と、自国の実効支配地域に普及した技術。'),
+    ...(current.colonies || start?.colonies ? [factor('colonies', '海外領経営', 'colonies',
+      colonyScore, '実効支配にある海外領、現地の不満、海外領収入と海軍費を除く海外行政費。')] : []),
+    factor('recovery', '危機からの復興', null, crises || recoveries || (start && crisisAtOpening(start)) ?
+      reviewClamp(40 + recoveries * 22 - (crisisStates.includes(financeStatus) ? 24 : 0) - (current.civilWar ? 17 : 0) - occupied * 22) : null,
+      crises || recoveries ? `支払停止${crises}件、財政回復への移行${recoveries}件。` : '開幕時の未払いと終局の統治状態。', crises, recoveries),
+    factor('goal', '国家目標', null, start ? goalMet ? 100 : 25 : null, goal),
+  ];
   const scored = factors.filter(row => row.score !== null);
+  const totalWeight = scored.reduce((sum, row) => sum + row.points, 0);
+  for (const row of factors) row.weight = row.score === null ? null : row.points / totalWeight * 100;
   const difficulty = id === world.governance.actor && world.governance.mode !== 'spectator' ? world.quality.preferences.difficulty : 'standard';
   const coverage = baseline?.at ?? null;
+  const total = scored.reduce((sum, row) => sum + row.score * row.points, 0) / totalWeight;
+  const limit = current.independent ? 100 : current.territory ? 49 : 24;
   return { id, name: worldCountryName(world, id), goal, goalMet, complete: coverage === Date.parse(world.definitions.scenario.start),
-    from: coverage, difficulty, factors, score: Math.round(reviewClamp(scored.reduce((sum, row) => sum + row.score, 0) / scored.length * reviewDifficultyFactors[difficulty])),
+    from: coverage, difficulty, factors, score: Math.round(reviewClamp(total * reviewDifficultyFactors[difficulty], 0, limit)),
     programme: nationalProgrammeView(world, id), status: current.status, regime: current.regime };
+}
+
+function crisisAtOpening(start) {
+  return start.arrears > 0 || start.civilWar || start.occupied > 0;
 }
