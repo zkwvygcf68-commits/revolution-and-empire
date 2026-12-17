@@ -86,3 +86,7 @@
 ## Phase 22 宣戦目的・戦域・合意の対照
 
 `PHASE21_ARTIFACT=/path/to/phase21/index.html npm run test:phase22` で、不可侵・通商・共同防衛、地上の経路、戦果から条約への移行と人口の整合、停戦後の再戦、公開v26セーブの移行を検証します。`npm run audit:phase22` で既存の国別年次集計・戦争目的・講和条項を収集し、Phase 21を同条件の対照に使います。[計測と再実行条件](audit/phase22.md)
+
+## Phase 27
+
+`npm run audio:verify` で各MP3のハッシュ、再生時間、形式、権利資料の記載を照合します。`PHASE26_ARTIFACT=/path/to/phase26/index.html npm run test:phase27` でPhase 26とWorkerのハッシュを比較し、同一シード・同一命令を音声設定の異なる状態で実行します。Chromiumでは音源取得と実際の再生、設定の復元、MP3が欠落した場合の切り替えを試験します。

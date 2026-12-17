@@ -388,7 +388,7 @@ export function createMap(canvas, definitions, countries, territory, onSelect, o
     for (const label of atlas.labels) paintLabel(label);
     paintCities();
     paintDepots();
-    onFrame(projectMarker, width, height);
+    onFrame(projectMarker, width, height, scale / minScale);
   }
 
   function pick(point) {

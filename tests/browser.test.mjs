@@ -15,8 +15,19 @@ const open = async (viewport, touch = false) => {
   const page = await browser.newPage({ viewport, hasTouch: touch, isMobile: touch });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.route('http://127.0.0.1:3000/**', route =>
-    route.fulfill({ body: html, contentType: 'text/html; charset=UTF-8' }));
+  await page.route('http://127.0.0.1:3000/**', async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (!path.startsWith('/assets/audio/')) return route.fulfill({ body: html, contentType: 'text/html; charset=UTF-8' });
+    if (!/^\/assets\/audio\/(music|effects|ambience)\/[a-z0-9-]+\.mp3$/.test(path)) return route.fulfill({ status: 404 });
+    const data = await readFile(new URL('..' + path, import.meta.url));
+    const range = route.request().headers().range?.match(/^bytes=(\d+)-(\d*)$/);
+    if (!range) return route.fulfill({ body: data, contentType: 'audio/mpeg' });
+    const from = Number(range[1]);
+    const to = range[2] ? Math.min(Number(range[2]), data.length - 1) : data.length - 1;
+    if (from > to) return route.fulfill({ status: 416, headers: { 'content-range': `bytes */${data.length}` } });
+    return route.fulfill({ status: 206, body: data.subarray(from, to + 1), contentType: 'audio/mpeg',
+      headers: { 'accept-ranges': 'bytes', 'content-range': `bytes ${from}-${to}/${data.length}` } });
+  });
   return { page, errors };
 };
 
@@ -978,6 +989,135 @@ test('portrait world statistics show a historical map and open ledger-backed rep
     await page.waitForFunction(() => document.querySelector('#world-report-status').textContent.includes('自国または観戦'));
     assert.equal((await page.locator('#world-report-content').textContent()).trim(), '');
     assert.ok(await page.locator('#world-dialog').evaluate(node => node.getBoundingClientRect().right <= 390));
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test('portrait audio is opt-in and plays local MP3, changes tracks, shows credits and persists settings', async () => {
+  const { page, errors } = await open({ width: 390, height: 844 }, true);
+  const downloads = [];
+  page.on('request', request => { if (request.url().includes('/assets/audio/')) downloads.push(request.url()); });
+  try {
+    await page.addInitScript(() => {
+      const NativeAudio = window.Audio;
+      window.testAudio = [];
+      window.Audio = function (...args) {
+        const element = new NativeAudio(...args);
+        window.testAudio.push(element);
+        return element;
+      };
+    });
+    await page.goto(url);
+    const campaign = page.locator('#campaign-dialog');
+    await campaign.getByRole('button', { name: 'サウンド', exact: true }).tap();
+    const audio = page.getByRole('dialog', { name: 'サウンド', exact: true });
+    assert.deepEqual(downloads, []);
+    assert.equal(await page.evaluate(() => window.testAudio.length), 0);
+    await audio.getByRole('button', { name: '音声を有効にする' }).tap();
+    await page.waitForFunction(() => window.testAudio.some(element => element.currentTime > .03 && !element.paused));
+    const first = await page.locator('#audio-now-playing').textContent();
+    assert.match(first, /フィガロ/);
+    assert.ok(downloads.every(path => path.startsWith(url + 'assets/audio/music/')));
+    await audio.getByRole('button', { name: '次の曲' }).tap();
+    await page.waitForFunction(() => document.querySelector('#audio-now-playing').textContent.includes('第40番'));
+    await audio.getByRole('button', { name: '前の曲' }).tap();
+    await page.waitForFunction(() => document.querySelector('#audio-now-playing').textContent.includes('フィガロ'));
+    await audio.getByRole('button', { name: '一時停止', exact: true }).tap();
+    assert.ok(await page.evaluate(() => window.testAudio.every(element => element.paused)));
+    await audio.getByRole('button', { name: '再生', exact: true }).tap();
+    await page.waitForFunction(() => window.testAudio.some(element => !element.paused));
+    await page.locator('#audio-library-details summary').tap();
+    assert.equal(await page.locator('#audio-library li').count(), 22);
+    const firstRow = page.locator('#audio-library li').first();
+    assert.match(await firstRow.textContent(), /Musopen Symphony.*CC0-1.0/s);
+    await firstRow.getByRole('button', { name: /お気に入り/ }).tap();
+    await firstRow.getByRole('button', { name: '再生から除外' }).tap();
+    await audio.getByRole('slider', { name: 'マスター' }).fill('42');
+    await audio.getByRole('checkbox', { name: '完全ミュート' }).check();
+    assert.ok(await page.evaluate(() => window.testAudio.every(element => element.paused)));
+    assert.ok(await audio.evaluate(node => {
+      const rect = node.getBoundingClientRect();
+      return rect.width <= 390 && rect.height <= 844 && node.scrollWidth <= rect.width;
+    }));
+    const count = downloads.length;
+    await page.reload();
+    await campaign.getByRole('button', { name: 'サウンド', exact: true }).tap();
+    assert.equal(await audio.getByRole('slider', { name: 'マスター' }).inputValue(), '42');
+    assert.ok(await audio.getByRole('checkbox', { name: '完全ミュート' }).isChecked());
+    await page.locator('#audio-library-details summary').tap();
+    assert.equal(await firstRow.getByRole('button', { name: /お気に入り/ }).getAttribute('aria-pressed'), 'true');
+    assert.equal(await firstRow.getByRole('button', { name: '再生対象に戻す' }).getAttribute('aria-pressed'), 'true');
+    assert.equal(downloads.length, count);
+    await audio.getByRole('button', { name: 'サウンドを閉じる' }).tap();
+    await campaign.getByRole('button', { name: '作戦を立てる', exact: true }).tap();
+    assert.equal(await page.locator('#date').textContent(), '1792年4月20日');
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test('unavailable music files fall back to another local track and normal play continues', async () => {
+  const { page, errors } = await open({ width: 1280, height: 800 });
+  try {
+    await page.route('**/assets/audio/music/figaro.mp3', route => route.fulfill({ status: 404 }));
+    await page.goto(url + '?scenario=grand&control=spectator');
+    await page.locator('#campaign-dialog [data-open-audio]').click();
+    await page.getByRole('button', { name: '音声を有効にする' }).click();
+    await page.waitForFunction(() => document.querySelector('#audio-now-playing').textContent.includes('第40番'));
+    await page.getByRole('button', { name: 'サウンドを閉じる' }).click();
+    await page.getByRole('button', { name: '作戦を立てる' }).click();
+    assert.ok(await page.getByRole('button', { name: '時間を進める' }).isVisible());
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test('browser audio starts ambience lazily and follows the document visibility setting', async () => {
+  const { page, errors } = await open({ width: 768, height: 1024 }, true);
+  try {
+    await page.addInitScript(() => {
+      const original = AudioContext.prototype.decodeAudioData;
+      window.decodedClips = 0;
+      AudioContext.prototype.decodeAudioData = async function (buffer) {
+        const decoded = await original.call(this, buffer);
+        window.decodedClips++;
+        return decoded;
+      };
+      const AudioElement = window.Audio;
+      window.testAudio = [];
+      window.Audio = function () {
+        const element = new AudioElement();
+        window.testAudio.push(element);
+        return element;
+      };
+    });
+    await page.goto(url);
+    await page.locator('#campaign-dialog [data-open-audio]').tap();
+    const audio = page.getByRole('dialog', { name: 'サウンド', exact: true });
+    await audio.getByRole('button', { name: '音声を有効にする' }).tap();
+    await page.waitForFunction(() => window.testAudio.some(element => !element.paused && element.currentTime > .03));
+    assert.equal(await page.evaluate(() => window.decodedClips), 0);
+    const ambient = page.waitForResponse('**/assets/audio/ambience/court.mp3');
+    await audio.getByRole('checkbox', { name: '環境音を流す' }).check();
+    assert.ok((await ambient).ok());
+    await page.waitForFunction(() => window.decodedClips === 1);
+    const changeVisibility = hidden => page.evaluate(value => {
+      Object.defineProperty(document, 'hidden', { configurable: true, value });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, hidden);
+    await changeVisibility(true);
+    await page.waitForFunction(() => window.testAudio.every(element => element.paused));
+    await changeVisibility(false);
+    await page.waitForFunction(() => window.testAudio.some(element => !element.paused));
+    await audio.getByRole('button', { name: 'サウンドを閉じる' }).tap();
+    const press = page.waitForResponse('**/assets/audio/effects/press.mp3');
+    await page.getByRole('button', { name: '作戦を立てる' }).tap();
+    assert.ok((await press).ok());
+    await page.waitForFunction(() => window.decodedClips >= 2);
     assert.deepEqual(errors, []);
   } finally {
     await page.close();

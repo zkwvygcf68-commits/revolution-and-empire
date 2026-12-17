@@ -847,6 +847,7 @@
       <button type="button" id="portrait-campaign">シナリオ・保存</button>
       <button type="button" data-open-help>チュートリアル</button>
       <button type="button" data-open-options>プレイ設定</button>
+      <button type="button" data-open-audio>サウンド</button>
     </div>
   </dialog>
 
@@ -990,6 +991,45 @@
         <p class="society-meta">研究予算の有無は「技術・制度」で設定します。</p>
       </fieldset>
       <p id="options-feedback" role="status"></p>
+      <button type="button" data-open-audio>サウンド</button>
+    </div>
+  </dialog>
+
+  <dialog id="audio-dialog" class="play-dialog" aria-labelledby="audio-heading">
+    <header><h2 id="audio-heading">サウンド</h2><button type="button" id="audio-close" aria-label="サウンドを閉じる">×</button></header>
+    <div class="play-dialog-body audio-body">
+      <section aria-label="ミュージックプレイヤー">
+        <p id="audio-scene" class="society-meta">メインメニュー</p>
+        <p><strong id="audio-now-playing"></strong><br><span id="audio-now-credit" class="society-meta"></span></p>
+        <div class="audio-player-actions">
+          <button type="button" id="audio-previous">前の曲</button>
+          <button type="button" id="audio-player-toggle" autofocus>音声を有効にする</button>
+          <button type="button" id="audio-next">次の曲</button>
+        </div>
+        <p id="audio-status" class="society-meta" role="status"></p>
+      </section>
+      <fieldset class="audio-volumes">
+        <legend>音量</legend>
+        <label>マスター <input type="range" min="0" max="100" data-audio-setting="master"><output></output></label>
+        <label>BGM <input type="range" min="0" max="100" data-audio-setting="musicVolume"><output></output></label>
+        <label>効果音 <input type="range" min="0" max="100" data-audio-setting="effectsVolume"><output></output></label>
+        <label>環境音 <input type="range" min="0" max="100" data-audio-setting="ambienceVolume"><output></output></label>
+      </fieldset>
+      <fieldset class="audio-checks">
+        <legend>再生設定</legend>
+        <label><input type="checkbox" data-audio-setting="music"> BGMを流す</label>
+        <label><input type="checkbox" data-audio-setting="effects"> 効果音を鳴らす</label>
+        <label><input type="checkbox" data-audio-setting="ambience"> 環境音を流す</label>
+        <label><input type="checkbox" data-audio-setting="muted"> 完全ミュート</label>
+        <label><input type="checkbox" data-audio-setting="dynamic"> 情勢に合わせて選曲</label>
+        <label><input type="checkbox" data-audio-setting="era"> 作曲年を迎えた曲だけ再生</label>
+        <label><input type="checkbox" data-audio-setting="shuffle"> シャッフル</label>
+        <label><input type="checkbox" data-audio-setting="background"> バックグラウンドで停止</label>
+      </fieldset>
+      <details id="audio-library-details">
+        <summary>曲一覧・音源の権利</summary>
+        <ol id="audio-library"></ol>
+      </details>
     </div>
   </dialog>
 
@@ -1054,6 +1094,7 @@
       <button type="button" id="campaign-restart">最初から</button>
       <button type="button" data-open-help>チュートリアル</button>
       <button type="button" data-open-options>プレイ設定</button>
+      <button type="button" data-open-audio>サウンド</button>
       <a id="campaign-other" href="?scenario=1789">1789年の地図</a>
       <a id="campaign-republic" href="?scenario=republic">1792年の共和政</a>
       <a id="campaign-directory" href="?scenario=directory">1799年の総裁政府</a>

@@ -12,6 +12,7 @@ import { createPoliticsPanel } from './politics-ui.js';
 import { createStrategyPanel } from './strategy-ui.js';
 import { createMaritimePanel } from './maritime-ui.js';
 import { campaignLaunch, createCampaignPanel } from './campaign-ui.js';
+import { mountCampaignAudio } from './audio-ui.js';
 
 const byId = id => document.getElementById(id);
 const controls = [
@@ -75,7 +76,7 @@ function setExpanded(expanded) {
   byId('detail-body').hidden = !expanded;
 }
 
-function mountMap({ definitions, territory: territoryRows, armies, battles, depots, generals }, send) {
+function mountMap({ definitions, territory: territoryRows, armies, battles, depots, generals }, send, audio) {
   byId('map-title').textContent = definitions.scenario.name;
   byId('atlas-year').textContent = definitions.scenario.start.slice(0, 4);
   const countries = new Map(definitions.countries.map(country => [country.id, country]));
@@ -91,11 +92,18 @@ function mountMap({ definitions, territory: territoryRows, armies, battles, depo
   let selectedId;
   let mapArmies = armies;
   const map = createMap(byId('map'), definitions, countries, territory,
-    id => selectMapDestination(id), (...view) => military.placeMarkers(...view));
+    id => selectMapDestination(id), (project, width, height, zoom) => {
+      audio.observe(undefined, zoom);
+      military.placeMarkers(project, width, height);
+    });
   const military = createArmyPanel({
     rows: armies, initialBattles: battles, depots, generals, provinces, countries, map, send, playerName: actor.short,
-    open(id) {
+    open(id, army) {
       if (id) for (const picker of pickers) picker.value = id;
+      if (army) {
+        audio.observe(provinces.get(id), undefined, army);
+        void audio.play('unit');
+      }
       showMode('army');
       setExpanded(true);
       byId('detail-body').scrollTop = 0;
@@ -226,6 +234,7 @@ function mountMap({ definitions, territory: territoryRows, armies, battles, depo
     const province = provinces.get(id);
     if (!province) return;
     selectedId = id;
+    audio.observe(province, undefined, null);
     showMode('province');
     const state = states.get(province.stateId);
     map.select(id, center);
@@ -356,6 +365,7 @@ function mountTabs(actions, showDraft) {
 }
 
 async function start() {
+  const audio = mountCampaignAudio();
   const launch = await campaignLaunch();
   const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
   let updateMap;
@@ -375,7 +385,7 @@ async function start() {
     if (data.type === 'ready') {
       try {
         const send = command => worker.postMessage(command);
-        updateMap = mountMap(data, send);
+        updateMap = mountMap(data, send, audio);
         economyPanel = createEconomyPanel(data, send);
         fiscalPanel = mountFiscalPanel(data, send);
         societyPanel = createSocietyPanel(data.society, send);
@@ -399,7 +409,7 @@ async function start() {
         controls.forEach(control => { control.disabled = false; });
         showTime(data.time);
         byId('load-status').hidden = true;
-        campaignPanel = createCampaignPanel(data, launch, send);
+        campaignPanel = createCampaignPanel(data, launch, send, ok => audio.play(ok ? 'save' : 'failed', true));
         playTools = mountPlayTools(data, launch, send, navigate, campaignPanel.setAutosave);
         if (data.governance) worldPanel = mountWorldPanel(data, send, navigate);
         if (document.hidden) worker.postMessage({ type: 'pause' });
@@ -456,6 +466,7 @@ async function start() {
     maritimePanel?.update(data);
     campaignPanel?.update(data);
     playTools?.update(data);
+    audio.update(data);
   });
   worker.addEventListener('error', event => {
     showError('時間進行の Worker を起動できませんでした。');

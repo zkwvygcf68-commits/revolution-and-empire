@@ -66,7 +66,7 @@ const reviewMetrics = [
   ['所有プロヴィンス', 'territory', ''],
 ];
 
-export function createCampaignPanel(initial, launch, send) {
+export function createCampaignPanel(initial, launch, send, onManualSave) {
   const dialog = campaignNode('campaign-dialog');
   const open = campaignNode('open-campaign');
   const back = campaignNode('campaign-start');
@@ -131,13 +131,16 @@ export function createCampaignPanel(initial, launch, send) {
       if (!data.save) throw Error('このシナリオに対応する有効なセーブを選んでください。');
       await writeBrowserSave(launch.mode, operation.slot, data.save);
       records.set(operation.slot, data.save);
-      if (manual) message.textContent = operation.kind === 'import' ? 'ファイルを保存枠に読み込みました。' : 'このブラウザに保存しました。';
-      else {
+      if (manual) {
+        message.textContent = operation.kind === 'import' ? 'ファイルを保存枠に読み込みました。' : 'このブラウザに保存しました。';
+        onManualSave?.(true);
+      } else {
         latestAutoStamp = data.save.time.timestamp;
         latestAutoWall = Date.now();
       }
     } catch (error) {
-      if (!manual) latestAutoWall = Date.now();
+      if (manual) onManualSave?.(false);
+      else latestAutoWall = Date.now();
       message.textContent = !data.save ? error.message : 'このブラウザに保存できませんでした。';
     } finally {
       pending = null;
@@ -189,6 +192,7 @@ export function createCampaignPanel(initial, launch, send) {
 
   function show() {
     const ended = Boolean(progress?.outcome);
+    dialog.toggleAttribute('data-start-screen', !entered && !ended);
     campaignNode('campaign-title').textContent = ended ? progress.outcome.title : scenario.name;
     campaignNode('campaign-brief').hidden = ended;
     campaignNode('campaign-review').hidden = !ended;

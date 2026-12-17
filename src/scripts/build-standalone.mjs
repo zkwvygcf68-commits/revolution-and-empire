@@ -95,6 +95,10 @@ const app = replaceOnce(
 );
 const bundle = [
   `const workerCode = ${JSON.stringify(workerCode).replaceAll('<', '\\u003c')};`,
+  `const audioManifest = ${JSON.stringify(JSON.parse(await read('../assets/audio/manifest.json'))).replaceAll('<', '\\u003c')};`,
+  await inlineModule('audio-manager.js'),
+  replaceOnce(await inlineModule('audio-ui.js'),
+    "new URL('../assets/audio/', import.meta.url)", "new URL('./assets/audio/', document.baseURI)"),
   await inlineModule('play-ui.js'),
   await inlineModule('map.js'),
   `const createArmyPanel = (() => {\n${armyPanel}\nreturn createArmyPanel;\n})();`,

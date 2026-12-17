@@ -126,7 +126,7 @@ export function createArmyPanel({ rows, initialBattles, depots, generals, provin
     clearTarget();
     together.checked = false;
     picker.value = id;
-    open(army.order?.destinationId ?? army.provinceId);
+    open(army.order?.destinationId ?? army.provinceId, army.id);
     map.select(army.provinceId, center);
     render();
   }
