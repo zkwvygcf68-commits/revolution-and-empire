@@ -1,0 +1,234 @@
+Phase 27 · Linux x86_64 · Node.js 24.22.3 · Chromium 156.0.8078.79 · 2 vCPU
+Phase 26 reference c77e5b906181eb572ad9d5df06ad34930c94215a
+FFmpeg 7.1.5
+
+$ npm run build
+index.html SHA-256 f54d3d68eb3257d4c519c6f4a0d83be086db9713660e300cb4b35971d0234c55
+Embedded Worker SHA-256 38a1e595349dc08d4bcd7784084a3189e06dc35ee6782ee4627b54897cb088ac
+
+$ npm run audio:verify
+
+> revolution-and-empire@0.0.0 audio:verify
+> python3 src/scripts/prepare-audio.py --verify
+
+75 MP3 files verified
+
+$ PHASE26_ARTIFACT=/workspace/scratch/phase27/phase26.html npm run test:phase27
+
+> revolution-and-empire@0.0.0 test:phase27
+> node --test --test-isolation=none tests/phase27.test.mjs
+
+✔ sound stays unloaded until enabled and preserves independent volume, music and mute preferences (20.339108ms)
+✔ actual playback time, transition stability and a real-time crossfade govern dynamic music (5.727995ms)
+✔ missing MP3 is skipped, old dates exclude upcoming tracks and previous returns to the played track (2.385491ms)
+✔ high-speed effects are rate limited; backgrounds pause or continue per preference and ambient remains one loop (5.833086ms)
+✔ musical scenes and ambience derive from the campaign, region and zoom (0.809204ms)
+✔ battle presentation respects national perspective, avoids replays and handles taking over from observation (57.936657ms)
+✔ audio presentation and settings leave Worker messages and save state identical for the same seed (8339.951162ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8608.950566
+
+$ CHROMIUM_EXECUTABLE=/usr/bin/chromium node --test --test-name-pattern="portrait audio|unavailable music" tests/browser.test.mjs (first run)
+
+失敗原因はブラウザーのタイマーAPIを呼ぶ際の Illegal invocation。音声モジュールの呼び出しを修正して再試験した。
+✖ portrait audio is opt-in and plays local MP3, changes tracks, shows credits and persists settings (36305.474739ms)
+✖ unavailable music files fall back to another local track and normal play continues (34723.893432ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 78090.239571
+
+✖ failing tests:
+
+test at tests/browser.test.mjs:998:1
+✖ portrait audio is opt-in and plays local MP3, changes tracks, shows credits and persists settings (36305.474739ms)
+  page.waitForFunction: Timeout 30000ms exceeded.
+      at TestContext.<anonymous> (/workspace/github-pages/tests/browser.test.mjs:1019:16) {
+    name: 'TimeoutError',
+    log: []
+  }
+
+test at tests/browser.test.mjs:1062:1
+✖ unavailable music files fall back to another local track and normal play continues (34723.893432ms)
+  page.waitForFunction: Timeout 30000ms exceeded.
+      at TestContext.<anonymous> (/workspace/github-pages/tests/browser.test.mjs:1069:16) {
+    name: 'TimeoutError',
+    log: []
+  }
+
+$ CHROMIUM_EXECUTABLE=/usr/bin/chromium node --test --test-isolation=none --test-name-pattern="portrait audio|unavailable music" tests/browser.test.mjs (retry)
+✔ portrait audio is opt-in and plays local MP3, changes tracks, shows credits and persists settings (16890.761226ms)
+✔ unavailable music files fall back to another local track and normal play continues (8787.879719ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30096.936823
+
+$ CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (9227.914136ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (8362.911922ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (7128.068159ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (4864.504214ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (12631.453637ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (11507.795125ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (7440.88242ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (7838.071606ms)
+✔ phone portrait previews logistics before ordering a frontline defence (6666.709962ms)
+✔ phone portrait can charter a province and observe the new sovereign country (6921.320612ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (6327.269356ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (5590.075793ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (13801.933048ms)
+✔ a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate (9678.42132ms)
+✔ portrait tutorial, difficulty, statistics and automatic saves use the live worker (11296.908342ms)
+✔ portrait saves independent slots and validates exports before importing (10471.737701ms)
+✔ portrait can find an army, inspect a route and issue a movement order (6156.794675ms)
+✔ portrait spectator can browse a nation and take control without resetting the campaign (10374.572054ms)
+✔ portrait spectator shows distinct national strategies and annual plans (6482.666877ms)
+✔ portrait partial delegation submits only the configured fields and returns to direct control (5787.764418ms)
+✔ portrait fiscal panel previews and applies a funding change and displays fiscal statistics (6799.714558ms)
+✔ phone portrait selects a war aim and displays the conference voting factors (5734.224218ms)
+✔ phone portrait signs reciprocal trade and non-aggression agreements (5488.963865ms)
+✔ phone portrait loads an AI offer in a separate peace conference and signs its territorial treaty (13610.965502ms)
+✔ a short scenario keeps its own treaty controls (3603.506643ms)
+✔ phone portrait shows イギリス軍の勝利 from the current country and dismisses the battle notice (17145.794513ms)
+✔ phone portrait shows 敵軍の勝利 from the current country and dismisses the battle notice (15245.972334ms)
+✔ phone portrait explains why Bonaparte cannot take power and shows the current movement (11711.117172ms)
+✔ phone portrait opens the court roster, reads the line of succession, and dismisses a minister (5584.737311ms)
+✔ phone portrait separates learned technology from local deployment and shows material costs (13681.861457ms)
+✔ phone portrait displays a national route and enacts its historical decision (13814.176746ms)
+✔ phone portrait finds the Cape and operates its colonial market on the expanded atlas (6681.954094ms)
+✔ portrait campaign compares world records, filters the chronicle and enacts a cabinet policy (6890.164317ms)
+✔ portrait displays a multidimensional review in an ended grand campaign (12903.323115ms)
+✔ portrait world statistics show a historical map and open ledger-backed reports (20597.25575ms)
+✔ portrait audio is opt-in and plays local MP3, changes tracks, shows credits and persists settings (10140.515164ms)
+✔ unavailable music files fall back to another local track and normal play continues (6165.362114ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 344717.325348
+
+$ CHROMIUM_EXECUTABLE=/usr/bin/chromium node --test --test-isolation=none --test-name-pattern="browser audio starts ambience" tests/browser.test.mjs
+✔ browser audio starts ambience lazily and follows the document visibility setting (9719.030812ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13312.497467
+
+$ npm test（下記の旧公開HTMLを指定して実行）
+
+PHASE11=/tmp/re-phase11-published.html · PHASE13=/tmp/re-phase13-published.html · PHASE15=/tmp/re-phase15-live.html · PHASE17=/tmp/re-phase17-published.html
+
+PHASE19=/tmp/re-phase19-v23.html · PHASE20=/tmp/re-phase21-v25.html · PHASE21=/tmp/re-phase22-v26.html · PHASE22=/tmp/re-phase23-v27.html
+
+PHASE23=/tmp/re-phase23-final.html · PHASE24=/tmp/re-phase24-candidate.html · PHASE25=/tmp/re-phase25-site-verified.html · PHASE26=/workspace/scratch/phase27/phase26.html
+
+環境変数の形式は PHASE19_ARTIFACT。Phase 20の初回だけv24の代わりにv23を渡したため、旧資料の版の照合が失敗した。
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs tests/phase15.test.mjs tests/phase16.test.mjs tests/phase17.test.mjs tests/phase18.test.mjs tests/phase19.test.mjs tests/phase20.test.mjs tests/phase21.test.mjs tests/phase22.test.mjs tests/phase23.test.mjs tests/phase24.test.mjs tests/phase25.test.mjs tests/phase26.test.mjs tests/phase27.test.mjs
+
+✔ tests/phase1.test.mjs (68784.144362ms)
+✔ tests/phase10.test.mjs (59140.03624ms)
+✔ tests/phase11.test.mjs (11264.088578ms)
+✔ tests/phase12.test.mjs (27376.576922ms)
+✔ tests/phase13.test.mjs (10748.276794ms)
+✔ tests/phase14.test.mjs (12592.884219ms)
+✔ tests/phase15.test.mjs (7773.035264ms)
+✔ tests/phase16.test.mjs (33340.315588ms)
+✔ tests/phase17.test.mjs (51208.766196ms)
+✔ tests/phase18.test.mjs (41894.777853ms)
+✔ tests/phase19.test.mjs (15540.202791ms)
+✔ tests/phase2.test.mjs (49285.533529ms)
+✖ tests/phase20.test.mjs (20987.793099ms)
+✔ tests/phase21.test.mjs (10535.38452ms)
+✔ tests/phase22.test.mjs (21056.151765ms)
+✔ tests/phase23.test.mjs (5047.313889ms)
+✔ tests/phase24.test.mjs (38836.92296ms)
+✔ tests/phase25.test.mjs (13818.137924ms)
+✔ tests/phase26.test.mjs (12538.184265ms)
+✔ tests/phase27.test.mjs (2201.482741ms)
+✔ tests/phase3.test.mjs (44961.549714ms)
+✔ tests/phase4.test.mjs (14402.122612ms)
+✔ tests/phase5.test.mjs (9878.809001ms)
+✔ tests/phase6.test.mjs (20026.002258ms)
+✔ tests/phase7.test.mjs (21980.931164ms)
+✔ tests/phase8.test.mjs (8628.417383ms)
+✔ tests/phase9.test.mjs (20811.807164ms)
+✔ tests/regression.test.mjs (13464.721757ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 27
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 668371.233442
+
+✖ failing tests:
+
+test at tests/phase20.test.mjs:1:1
+✖ tests/phase20.test.mjs (20987.793099ms)
+  'test failed'
+
+$ PHASE19_ARTIFACT=/tmp/re-phase19-published.html node --test --test-isolation=none tests/phase20.test.mjs
+✔ 通常プレイの世界統計は未確認の国庫債務を送らず、同盟国を推定範囲で表示し、観戦は確定値を返す (3925.599859ms)
+✔ 年表の年代と当事国の絞り込みは観察対象を変えず、他国の軍事詳細と財政記録を伏せる (2782.131756ms)
+✔ 外交調査は資金を使い、到着後にだけ推定範囲を出し、期限と開戦で情報が失効する (2405.060531ms)
+✔ 政策の選択は実際の予算・徴税・階級別不満を変え、同一分野の再施行と委任の越権を拒否する (2403.838378ms)
+✔ 輸入保護政策は現実の決済数量を減らし、穀物と国際会計は維持する (1014.752662ms)
+✔ 拡張政策は領土の実際の統合を早め、外交上の摩擦を伴う (938.827151ms)
+✔ 植民地の国内投資政策は本国への現金の割当を下げ、現地と航海中の資金を保存する (2003.019368ms)
+✔ 国家比較の年次資料は観察国の変更で改変されず、終局評価は拡張以外も数え、負債を反映する (2329.522904ms)
+✔ v24の実際の公開セーブを現在時点から観測し、途中までの年次資料を捏造しない (3660.25789ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22282.668423
+
+$ node tests/phase9/simulate.mjs --ai historical --seed 1790 --nation fr --out /workspace/scratch/phase27/historical-1790.json
+historical 1790 1794-01-05T00:00:00.000Z
+historical 1790 1799-01-09T00:00:00.000Z
+historical 1790 1804-01-04T00:00:00.000Z
+historical 1790 1809-01-07T00:00:00.000Z
+historical 1790 1814-01-01T00:00:00.000Z
+historical 1790 spectator 27 yearly samples
+
+$ node tests/phase9/simulate.mjs --ai adaptive --seed 1791 --nation fr --out /workspace/scratch/phase27/adaptive-1791.json
+adaptive 1791 1794-01-05T00:00:00.000Z
+adaptive 1791 1799-01-09T00:00:00.000Z
+adaptive 1791 1804-01-04T00:00:00.000Z
+adaptive 1791 1809-01-07T00:00:00.000Z
+adaptive 1791 1814-01-01T00:00:00.000Z
+adaptive 1791 spectator 27 yearly samples
+
+両シードでPhase 26のJSONを比較。実行秒とバッチp95を除く全フィールドが一致。
