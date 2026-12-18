@@ -4,6 +4,8 @@ import { arch, platform, availableParallelism } from 'node:os';
 import { parseArgs } from 'node:util';
 import { HOUR_MS, loadArtifact, openWorker, sha256 } from '../support/worker-harness.mjs';
 import { economicAccountsValid } from '../../src/economic-accounts.js';
+import { createStrategyAgent, strategies } from '../phase28/agents.mjs';
+import { campaignMetrics, observeAiResults } from '../phase28/metrics.mjs';
 
 const { values } = parseArgs({ options: {
   ai: { type: 'string', default: 'historical' }, seed: { type: 'string', default: '1790' },
@@ -11,18 +13,44 @@ const { values } = parseArgs({ options: {
   control: { type: 'string', default: 'spectator' }, 'fixed-observer': { type: 'boolean', default: false },
   'found-province': { type: 'string' }, atlas: { type: 'string', default: 'expanded' },
   'cabinet-agent': { type: 'string' },
+  'strategy-agent': { type: 'string' }, difficulty: { type: 'string' },
+  hours: { type: 'string' }, metrics: { type: 'boolean', default: false },
 } });
 const { ai, out, control } = values;
 const seed = Number(values.seed);
-assert.ok(out && ['adaptive', 'historical'].includes(ai) && ['spectator', 'delegated', 'direct'].includes(control));
+assert.ok(out && ['adaptive', 'historical'].includes(ai) && ['spectator', 'delegated', 'partial', 'direct'].includes(control));
 assert.ok(Number.isSafeInteger(seed) && seed >= 0 && seed <= 0xffffffff);
 const agent = values['cabinet-agent'];
 if (agent) assert.ok(control === 'direct' && ['markets', 'military'].includes(agent));
+const strategyName = values['strategy-agent'];
+if (strategyName) assert.ok(control === 'direct' && !agent && Object.hasOwn(strategies, strategyName));
+const hoursLimit = values.hours === undefined ? 236639 : Number(values.hours);
+assert.ok(Number.isSafeInteger(hoursLimit) && hoursLimit > 0 && hoursLimit <= 236639);
 
 const started = performance.now();
 const artifact = await loadArtifact(values.artifact);
+const initialDifficulty = values.difficulty && values.difficulty !== 'standard';
+const configureBeforeDelegating = initialDifficulty && ['delegated', 'spectator'].includes(control);
 const worker = await openWorker(artifact, { mode: control === 'spectator' ? 'grand-fr' : 'grand-' + values.nation,
-  control: values['found-province'] ? 'direct' : control, observe: values.nation, seed, atlas: values.atlas });
+  control: values['found-province'] || configureBeforeDelegating ? 'direct' : control,
+  observe: values.nation, seed, atlas: values.atlas });
+const strategyAgent = strategyName && createStrategyAgent(strategyName, values.nation, worker.ready);
+const watchAi = values.metrics && observeAiResults(worker);
+if (initialDifficulty) {
+  const { result } = worker.command({ type: 'quality-config', difficulty: values.difficulty }, 'quality-result');
+  assert.ok(!result.error, result.error);
+}
+if (configureBeforeDelegating) {
+  const { result } = worker.command({ type: 'governance-config', mode: control }, 'governance-result');
+  assert.ok(!result.error, result.error);
+}
+if (control === 'partial') {
+  const response = worker.command({ type: 'governance-config', mode: 'partial', permissions: {
+    trade: { enabled: true, limit: 5000, orders: ['trade'] },
+    construction: { enabled: true, limit: 24000, orders: ['build'] },
+  } }, 'governance-result');
+  assert.ok(!response.result.error, response.result.error);
+}
 if (values['found-province']) {
   assert.equal(control, 'delegated');
   const provinceId = values['found-province'];
@@ -32,10 +60,10 @@ if (values['found-province']) {
 }
 const years = [];
 let maxSaveBytes = 0;
-function census(snapshot) {
+function census(snapshot, partial = false) {
   const localAdoption = snapshot.development.installations;
   const date = new Date(snapshot.time.timestamp);
-  const accountingYear = date.getUTCFullYear() - Number(date.getUTCMonth() === 0);
+  const accountingYear = date.getUTCFullYear() - Number(!partial && date.getUTCMonth() === 0);
   const countries = Object.fromEntries(Object.entries(snapshot.nationals)
     .filter(([, row]) => row.government.status !== 'inactive').map(([id, row]) => {
       const holdings = snapshot.territory.filter(area => area.ownerId === id);
@@ -206,23 +234,32 @@ function census(snapshot) {
   };
 }
 
-const openingOwners = Object.fromEntries(worker.snapshot().territory.map(area => [area.id, area.ownerId]));
+const initialSave = worker.snapshot();
+const openingOwners = Object.fromEntries(initialSave.territory.map(area => [area.id, area.ownerId]));
 worker.command({ type: 'strategy-ai-mode', mode: ai }, 'strategy-result');
 worker.command({ type: 'set-speed', speed: 2400 });
 worker.command({ type: 'toggle-pause' });
 const opening = worker.time.timestamp;
+const limit = opening + hoursLimit * HOUR_MS;
 const batches = [];
 let nextYear = Date.UTC(1790, 0, 1);
 let nextReview = opening;
 const cabinetDecisions = [];
-while (!worker.time.ended) {
+if (strategyAgent) strategyAgent.review(worker);
+while (!worker.time.ended && worker.time.timestamp < limit) {
   if (worker.time.paused) {
-    assert.equal(control, 'direct', 'Unexpected automatic pause in an autonomous world');
+    assert.ok(['direct', 'partial'].includes(control), 'Unexpected automatic pause in an autonomous world');
     worker.command({ type: 'toggle-pause' });
   }
   const batch = performance.now();
-  worker.tick();
+  const tick = worker.tick();
   batches.push(performance.now() - batch);
+  if (watchAi) watchAi.sample();
+  if (strategyAgent) strategyAgent.update(tick);
+  if (strategyAgent && !worker.time.ended && worker.time.timestamp >= nextReview + 30 * 24 * HOUR_MS) {
+    nextReview = worker.time.timestamp;
+    strategyAgent.review(worker);
+  }
   if (agent && !worker.time.ended && worker.time.timestamp >= nextReview) {
     nextReview = worker.time.timestamp + 30 * 24 * HOUR_MS;
     const nation = worker.snapshot().nationals[values.nation];
@@ -255,13 +292,16 @@ while (!worker.time.ended) {
   }
 }
 const save = worker.snapshot();
-assert.equal((worker.time.timestamp - opening) / HOUR_MS, 236639);
-const assessment = save.reviewArchive ? worker.command({ type: 'world-statistics', metric: 'population', focus: values.nation }, 'world-statistics').view.review : null;
+const hours = (worker.time.timestamp - opening) / HOUR_MS;
+if (hoursLimit === 236639) assert.equal(hours, 236639);
+else if (years.at(-1)?.date !== new Date(save.time.timestamp).toISOString()) years.push(census(save, true));
+maxSaveBytes = Math.max(maxSaveBytes, Buffer.byteLength(JSON.stringify(save)));
+const assessment = save.time.ended && save.reviewArchive ? worker.command({ type: 'world-statistics', metric: 'population', focus: values.nation }, 'world-statistics').view.review : null;
 if (assessment) {
   assert.ok(assessment.complete && assessment.score >= 0 && assessment.score <= 100);
   assert.equal(save.reviewArchive.samples.at(-1).at, save.time.timestamp);
 }
-const assessments = save.version >= 29 && control === 'spectator' ? worker.inspect(
+const assessments = save.time.ended && save.version >= 29 && control === 'spectator' ? worker.inspect(
   "Object.fromEntries(['fr','gb','es','at','pr','ru','pt','nl','pl'].map(id => [id, worldReport(world,{focus:id,report:'final'}).review]))") : undefined;
 if (assessments) for (const [id, review] of Object.entries(assessments)) {
   assert.ok(review?.complete && review.score >= 0 && review.score <= 100, id + ' campaign assessment');
@@ -274,10 +314,13 @@ const pick = rows => rows?.filter(row => ['war', 'peace', 'congress', 'historica
 await writeFile(out, JSON.stringify({ ai, seed, control, observed: values.nation, fixedObserver: values['fixed-observer'], runtime: process.version,
   platform: platform() + '/' + arch(), threads: availableParallelism(), workerSha256: artifact.workerSha256,
   atlas: save.atlasEdition, provinces: save.territory.length,
-  hours: (worker.time.timestamp - opening) / HOUR_MS, seconds: (performance.now() - started) / 1000,
+  hours, seconds: (performance.now() - started) / 1000,
   batchP95ms: batches[Math.floor(batches.length * .95)], maxSaveBytes,
   snapshotSha256: sha256(JSON.stringify(save)), years, outcome: save.campaign.outcome, assessment, assessments, reviewSamples: save.reviewArchive?.samples.length, statehood: save.statehood, people: save.people, installations: save.development.installations, foundProvince: values['found-province'],
   ...(agent ? { agent, cabinetDecisions } : {}),
+  ...(strategyAgent ? { strategyAgent: strategyName, interventions: strategyAgent.log } : {}),
+  ...(values.metrics ? { difficulty: save.quality.preferences.difficulty, complete: save.time.ended, requestedHours: hoursLimit,
+    maxRssKiB: process.resourceUsage().maxRSS, metrics: campaignMetrics(initialSave, save, strategyAgent?.log ?? [], watchAi.results()) } : {}),
   timeline: pick(save.governance?.timeline), settlements: save.relations.settlements, aiTotals: save.governance?.totals,
 }, null, 2) + '\n');
 console.log(ai, seed, control, years.length, 'yearly samples');

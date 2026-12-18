@@ -1123,3 +1123,83 @@ test('browser audio starts ambience lazily and follows the document visibility s
     await page.close();
   }
 });
+
+test('throttled portrait stops hidden canvas work and restores a save after a connection drop', async () => {
+  const { page, errors } = await open({ width: 390, height: 844 }, true);
+  const button = name => page.getByRole('button', { name, exact: true });
+  const cdp = await page.context().newCDPSession(page);
+  const clocks = () => page.evaluate(() => ['date', 'hour'].map(id => document.getElementById(id).textContent).join(' '));
+  const paintCount = () => page.evaluate(() => window.atlasPaints);
+  try {
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    await cdp.send('Performance.enable');
+    await page.addInitScript(() => {
+      window.atlasPaints = 0;
+      const draw = CanvasRenderingContext2D.prototype.drawImage;
+      CanvasRenderingContext2D.prototype.drawImage = function (...args) {
+        if (this.canvas.id === 'map') window.atlasPaints++;
+        return draw.apply(this, args);
+      };
+    });
+    await page.goto(url + '?scenario=grand&nation=gb');
+    await button('作戦を立てる').tap();
+    await page.waitForFunction(() => window.atlasPaints > 0);
+    await page.locator('[data-module-group="country"]').tap();
+    await page.getByRole('tab', { name: '財政・徴兵', exact: true }).tap();
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const hiddenPaints = await paintCount();
+    const opening = await clocks();
+    await page.context().setOffline(true);
+    await page.locator('#portrait-speed').selectOption('240');
+    await button('時間を進める').tap();
+    await page.waitForFunction(previous => ['date', 'hour'].map(id => document.getElementById(id).textContent).join(' ') !== previous, opening);
+    assert.equal(await paintCount(), hiddenPaints);
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await button('時間を進める').waitFor();
+    const paused = await clocks();
+    const saved = await page.waitForFunction(() => new Promise(resolve => {
+      const request = indexedDB.open('revolution-and-empire', 1);
+      request.onerror = () => resolve(false);
+      request.onsuccess = () => {
+        const db = request.result;
+        const data = db.transaction('saves').objectStore('saves').get('grand-gb:auto');
+        data.onerror = () => { db.close(); resolve(false); };
+        data.onsuccess = () => {
+          const save = data.result;
+          db.close();
+          resolve(save ? { date: save.time.timestamp, paused: save.time.paused, bytes: JSON.stringify(save).length } : false);
+        };
+      };
+    }));
+    assert.equal((await saved.jsonValue()).paused, true);
+    await page.evaluate(() => {
+      delete document.hidden;
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await page.locator('[data-dock-tab="map-tab"]').tap();
+    await page.waitForFunction(count => window.atlasPaints > count, hiddenPaints);
+    assert.equal(await clocks(), paused);
+    await page.context().setOffline(false);
+    const storage = await saved.jsonValue();
+    const canvas = await page.locator('#map').evaluate(node => ({ width: node.width, height: node.height }));
+    const { metrics } = await cdp.send('Performance.getMetrics');
+    const measure = name => metrics.find(row => row.name === name)?.value;
+    assert.ok(measure('JSHeapUsedSize') > 0);
+    await page.reload();
+    await page.locator('#save-slot').selectOption('auto');
+    await button('保存から再開').tap();
+    await page.waitForFunction(() => document.getElementById('campaign-dialog')?.open === false &&
+      Boolean(document.getElementById('date')?.dateTime));
+    assert.equal(await clocks(), paused);
+    assert.deepEqual(errors, []);
+    console.log('Phase 28 mobile ' + JSON.stringify({
+      viewport: '390x844', cpuThrottle: 4, canvas, jsHeapBytes: measure('JSHeapUsedSize'),
+      paintsWhileHidden: 0, resumedTimestamp: storage.date, saveCharacters: storage.bytes,
+    }));
+  } finally {
+    await page.close();
+  }
+});

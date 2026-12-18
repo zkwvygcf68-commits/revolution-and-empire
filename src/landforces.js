@@ -203,7 +203,7 @@ export function collectMilitaryShipments(world, findRoute, country = null) {
   for (const army of world.military.troops.values()) {
     if (!army.soldiers || (country && army.countryId !== country)) continue;
     initializeLandArmy(world, army);
-    const route = findRoute(world, army);
+    const route = findRoute(army);
     const demand = landDailyDemand(army, landArmyStats(world, army));
     const links = army.embarked ? [] : freightLinks(world, route, army.countryId);
     const capacity = links.length ? Math.floor(Math.min(...links.map(([, size]) => size)) *

@@ -102,26 +102,58 @@ function estimateLeg(edge, begin, hourMs, remaining = edge.distanceKm, speed = 1
   return elapsed;
 }
 
-function shortestPaths(neighbors, starts, cost, startingCosts = new Map()) {
-  const distances = new Map(starts.map(id => [id, startingCosts.get(id) ?? 0]));
-  const pending = new Set(starts);
+export function shortestPaths(neighbors, starts, cost, startingCosts) {
+  const distances = new Map();
+  const rank = new Map();
+  const pending = [];
   const settled = new Set();
   const cameFrom = new Map();
-  while (pending.size) {
-    let current;
-    for (const id of pending) {
-      if (current === undefined || distances.get(id) < distances.get(current)) current = id;
+  // First discovery breaks ties, as the original insertion-ordered frontier did.
+  const earlier = (a, b) => a.cost < b.cost || (a.cost === b.cost && a.rank < b.rank);
+  function enqueue(id, cost) {
+    if (!rank.has(id)) rank.set(id, rank.size);
+    const entry = { id, cost, rank: rank.get(id) };
+    let at = pending.length;
+    pending.push(entry);
+    while (at) {
+      const parent = (at - 1) >> 1;
+      if (!earlier(entry, pending[parent])) break;
+      pending[at] = pending[parent];
+      at = parent;
     }
-    pending.delete(current);
+    pending[at] = entry;
+  }
+  function dequeue() {
+    const first = pending[0];
+    const last = pending.pop();
+    if (!pending.length) return first;
+    let at = 0;
+    while (2 * at + 1 < pending.length) {
+      let child = 2 * at + 1;
+      if (child + 1 < pending.length && earlier(pending[child + 1], pending[child])) child++;
+      if (!earlier(pending[child], last)) break;
+      pending[at] = pending[child];
+      at = child;
+    }
+    pending[at] = last;
+    return first;
+  }
+  for (const id of starts) if (!distances.has(id)) {
+    const seed = startingCosts?.get(id) ?? 0;
+    distances.set(id, seed);
+    enqueue(id, seed);
+  }
+  while (pending.length) {
+    const { id: current, cost: currentCost } = dequeue();
+    if (settled.has(current) || currentCost !== distances.get(current)) continue;
     settled.add(current);
-    const currentCost = distances.get(current);
     for (const edge of neighbors.get(current)) {
       if (settled.has(edge.to)) continue;
       const nextCost = currentCost + cost(edge, currentCost);
       if (nextCost >= (distances.get(edge.to) ?? Infinity)) continue;
       distances.set(edge.to, nextCost);
       cameFrom.set(edge.to, edge);
-      pending.add(edge.to);
+      enqueue(edge.to, nextCost);
     }
   }
   return { distances, cameFrom };
@@ -311,25 +343,16 @@ function advanceMovement(world) {
   }
 }
 
-export function supplyAt(world, army, projectedObjective = false) {
+function planSupplyRoutes(world, army, season, contact) {
   const { depots, neighbors } = world.military;
   const friendly = id => isFriendly(world.military, army, id);
   const controlledDepots = depots.filter(depot => depot.countryId === army.countryId && friendly(depot.provinceId));
   const sources = controlledDepots.filter(depot => depot.kind !== 'warehouse').map(depot => depot.provinceId);
-  const season = seasonAt(world.time.timestamp);
-  const national = world.economy?.countryId === army.countryId ? world.economy.distribution :
-    world.nations?.states[army.countryId].distribution ?? null;
-  const loss = (edge, roadFactor = 1, seasonFactor = 1) => edge.distanceKm * .12 * roadFactor * seasonFactor;
-  const contact = projectedObjective || army.battleId || world.land?.sieges[army.provinceId]?.attacker === army.countryId;
-  const cost = edge => friendly(edge.from) && (friendly(edge.to) || (contact && edge.to === army.provinceId))
-    ? loss(edge, ROAD_FACTORS[edge.road].supplyLoss, season.distanceLoss) : Infinity;
+  const cost = edge => friendly(edge.from) && (friendly(edge.to) || contact === edge.to)
+    ? supplyLoss(edge, ROAD_FACTORS[edge.road].supplyLoss, season.distanceLoss) : Infinity;
   const portCosts = new Map(maritimeSupplyPorts(world, army.countryId).filter(id => !sources.includes(id)).map(id => [id, 29]));
   const allSources = [...sources, ...portCosts.keys()];
   const primary = shortestPaths(neighbors, allSources, cost, portCosts);
-  if (!primary.distances.has(army.provinceId)) {
-    return { level: 0, pathLevel: 0, season: season.name, legs: [], sourceId: null, national };
-  }
-
   const warehouses = controlledDepots.filter(depot =>
     depot.kind === 'warehouse' && primary.distances.has(depot.provinceId));
   const startingCosts = new Map(warehouses.map(depot => [
@@ -338,6 +361,36 @@ export function supplyAt(world, army, projectedObjective = false) {
   const route = startingCosts.size
     ? shortestPaths(neighbors, [...allSources, ...startingCosts.keys()], cost, new Map([...portCosts, ...startingCosts]))
     : primary;
+  return { primary, route, startingCosts, portCosts };
+}
+
+function supplyLoss(edge, roadFactor = 1, seasonFactor = 1) {
+  return edge.distanceKm * .12 * roadFactor * seasonFactor;
+}
+
+// Scope reuse to one read of the graph. Roadworks, blockades and occupations can
+// alter it between the logistics settlement and the next view of army positions.
+export function supplyReader(world) {
+  const routes = new Map();
+  return army => supplyAt(world, army, false, routes);
+}
+
+export function supplyAt(world, army, projectedObjective = false, routes) {
+  const season = seasonAt(world.time.timestamp);
+  const national = world.economy?.countryId === army.countryId ? world.economy.distribution :
+    world.nations?.states[army.countryId].distribution ?? null;
+  const hasContact = projectedObjective || army.battleId || world.land?.sieges[army.provinceId]?.attacker === army.countryId;
+  const contact = hasContact && !isFriendly(world.military, army, army.provinceId) ? army.provinceId : null;
+  const key = routes && army.countryId + ':' + (contact ?? '');
+  let view = routes?.get(key);
+  if (!view) {
+    view = planSupplyRoutes(world, army, season, contact);
+    routes?.set(key, view);
+  }
+  const { primary, route, startingCosts, portCosts } = view;
+  if (!primary.distances.has(army.provinceId)) {
+    return { level: 0, pathLevel: 0, season: season.name, legs: [], sourceId: null, national };
+  }
   const onward = tracedLegs(route.cameFrom, army.provinceId);
   const from = onward[0]?.from ?? army.provinceId;
   const warehouseId = startingCosts.has(from) ? from : null;
@@ -351,9 +404,9 @@ export function supplyAt(world, army, projectedObjective = false) {
   let seasonLoss = season.localLoss;
   let bottleneck = null;
   for (const edge of legs) {
-    const baseline = loss(edge);
-    const withRoad = loss(edge, ROAD_FACTORS[edge.road].supplyLoss);
-    const total = loss(edge, ROAD_FACTORS[edge.road].supplyLoss, season.distanceLoss);
+    const baseline = supplyLoss(edge);
+    const withRoad = supplyLoss(edge, ROAD_FACTORS[edge.road].supplyLoss);
+    const total = supplyLoss(edge, ROAD_FACTORS[edge.road].supplyLoss, season.distanceLoss);
     distanceKm += edge.distanceKm;
     distanceLoss += baseline;
     roadLoss += withRoad - baseline;
@@ -899,11 +952,12 @@ export function assignGeneral(world, id, generalId) {
 
 export function armyViews(world) {
   const military = world.military;
+  const findSupply = supplyReader(world);
   return Array.from(military.troops.values(), army => ({
     ...army,
     player: isPlayerArmy(world, army.id),
     atWar: military.enemies.has(army.countryId),
-    supply: supplyAt(world, army),
+    supply: findSupply(army),
     land: landArmyView(world, army),
     formation: readyFormation(military, army).map(member => member.id),
     retreatTo: army.battleId ? retreatEdge(world, army)?.to ?? null : null,

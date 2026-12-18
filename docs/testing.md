@@ -90,3 +90,18 @@
 ## Phase 27
 
 `npm run audio:verify` で各MP3のハッシュ、再生時間、形式、権利資料の記載を照合します。`PHASE26_ARTIFACT=/path/to/phase26/index.html npm run test:phase27` でPhase 26とWorkerのハッシュを比較し、同一シード・同一命令を音声設定の異なる状態で実行します。Chromiumでは音源取得と実際の再生、設定の復元、MP3が欠落した場合の切り替えを試験します。
+
+## Phase 28
+
+`PHASE27_ARTIFACT=/path/to/phase27.html npm run test:phase28` は公開Workerに同じ命令を送り、各応答とセーブを比較します。補給の検証では経路が同点のケース、暫定経路が短縮されるケース、占領と補給拠点の変化を確認します。
+
+```sh
+npm run audit:phase28 -- --mode opening --count 100 --baseline /path/to/phase27.html --work /path/to/cache --out /path/to/opening.json
+npm run audit:phase28 -- --mode agents --baseline /path/to/phase27.html --work /path/to/cache --out /path/to/agents.json
+npm run audit:phase28 -- --mode idle --candidate-only --work /path/to/cache --out /path/to/idle.json
+npm run audit:phase28 -- --mode campaign --baseline /path/to/phase27.html --work /path/to/cache --out /path/to/campaigns.json
+```
+
+`opening` は435州で最低30日進めます。観戦、完全・部分委任、無操作の直接操作、史実AI・情勢AI、主要9か国、3難易度を組み合わせます。`agents` は直接操作のテストエージェントが初日と約30日ごとに判断します。既定で約180日を進め、`idle` の対応する試行と介入の影響を比較します。`campaign` は1815年末まで進めます。期間、開始シード、同時実行数は `--hours`、`--start`、`--jobs` で指定できます。`--candidate-only` は単独計測を行います。完走した個別ファイルは、同じ試験コードと条件で再開する場合に再利用できます。
+
+`npm run test:browser` では従来の縦画面・横画面・タッチ操作に加え、ChromiumにCPU 4倍のスロットリングを掛けた端末サイズで、非表示タブの地図描画、通信断での進行、バックグラウンド移行による一時停止、自動セーブの再開を確認します。JavaScriptヒープとCanvasの画素数を記録します。[Phase 28の監査](audit/phase28.md)

@@ -177,9 +177,10 @@ export function createMap(canvas, definitions, countries, territory, onSelect, o
   let military = {};
   let tap;
   let framed = true;
+  let visible = false;
 
   function invalidate() {
-    if (!frame) frame = requestAnimationFrame(draw);
+    if (visible && !document.hidden && !frame) frame = requestAnimationFrame(draw);
   }
 
   function setPosition(cx, cy) {
@@ -200,10 +201,14 @@ export function createMap(canvas, definitions, countries, territory, onSelect, o
   function resize() {
     const lastCenter = width ? [(width / 2 - x) / scale, (height / 2 - y) / scale] : null;
     const bounds = canvas.getBoundingClientRect();
-    if (!bounds.width || !bounds.height) return;
+    visible = Boolean(bounds.width && bounds.height);
+    if (!visible) return;
     const ratio = Math.min(portraitLayout.matches ? 1.5 : 2, devicePixelRatio);
     if (bounds.width === width && bounds.height === height && canvas.width === Math.round(width * ratio) &&
-        canvas.height === Math.round(height * ratio)) return;
+        canvas.height === Math.round(height * ratio)) {
+      invalidate();
+      return;
+    }
     width = bounds.width;
     height = bounds.height;
     canvas.width = Math.max(1, Math.round(width * ratio));
@@ -361,7 +366,7 @@ export function createMap(canvas, definitions, countries, territory, onSelect, o
 
   function draw() {
     frame = 0;
-    if (!width || !height) return;
+    if (!visible || document.hidden) return;
     context.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
     drawOcean();
     context.save();
@@ -484,6 +489,7 @@ export function createMap(canvas, definitions, countries, territory, onSelect, o
 
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
+  document.addEventListener('visibilitychange', invalidate);
   resize();
   return {
     reset,

@@ -98,3 +98,7 @@ npm run test:browser
 - [音声設計と再生成手順](docs/audio-design.md)
 - [音源の利用条件](assets/audio/LICENSES.md)
 - [配信・互換性の検証](docs/audit/phase27.md)
+
+## Phase 28
+
+同一シードでの改修前後の比較、政策を継続して選ぶエージェント、縦画面での通信断と復帰の試験を追加しました。[監査と計測結果](docs/audit/phase28.md) · [再現手順](docs/testing.md#phase-28)

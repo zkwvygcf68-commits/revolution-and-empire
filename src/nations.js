@@ -4,7 +4,7 @@ import { fiscalInterest, fiscalPercent, mergeFiscalObligations, publicFinancePro
 import { governedBorrowingCeiling, noteWorldTimeline } from './governance.js';
 import { campaignUpkeepFactor } from './quality.js';
 import { allocateMilitaryGood, collectMilitaryShipments, dispatchMilitaryShipments, receiveMilitaryShipments, requisitionFood } from './landforces.js';
-import { supplyAt } from './military.js';
+import { supplyReader } from './military.js';
 import { overseasPopulationDistribution } from './overseas.js';
 import { personalExecutiveFactor } from './people.js';
 import { cabinetModifier, institutionalEffects } from './institutions.js';
@@ -164,7 +164,7 @@ function territorialEconomy(world) {
   return result;
 }
 
-function prepareNationalDay(world, id, timestamp, indexed = industryByController(world), economyByCountry = territorialEconomy(world), logistics = collectMilitaryShipments(world, supplyAt, id)) {
+function prepareNationalDay(world, id, timestamp, indexed = industryByController(world), economyByCountry = territorialEconomy(world), logistics = collectMilitaryShipments(world, supplyReader(world), id)) {
   const { states, profiles } = world.nations;
   const nation = states[id];
   const profile = profiles[id] ?? { productivity: .65, credit: .2, population: 0 };
@@ -395,7 +395,7 @@ export function settleNations(world, timestamp) {
   requisitionFood(world);
   const indexed = industryByController(world);
   const regional = territorialEconomy(world);
-  const logistics = collectMilitaryShipments(world, supplyAt);
+  const logistics = collectMilitaryShipments(world, supplyReader(world));
   const remittances = [];
   for (const [id, nation] of Object.entries(world.nations.states)) {
     if ((['inactive', 'annexed'].includes(nation.government.status) && !nation.government.capital)) continue;
