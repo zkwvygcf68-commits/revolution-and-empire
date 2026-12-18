@@ -1,0 +1,135 @@
+{
+  "ticks": 18,
+  "hoursPerTick": 240,
+  "scene": "historical spectator",
+  "runs": [
+    {
+      "before": {
+        "n": 3,
+        "min": 6312.277,
+        "max": 6491.061,
+        "mean": 6378.182333333333,
+        "median": 6331.209,
+        "p05": 6314.1702000000005,
+        "p25": 6321.743,
+        "p75": 6411.135,
+        "p95": 6475.0758,
+        "outliers": []
+      },
+      "after": {
+        "n": 3,
+        "min": 6129.67,
+        "max": 6443.976,
+        "mean": 6284.714,
+        "median": 6280.496,
+        "p05": 6144.7526,
+        "p25": 6205.0830000000005,
+        "p75": 6362.236,
+        "p95": 6427.628,
+        "outliers": []
+      },
+      "rows": [
+        {
+          "variant": "baseline",
+          "seed": 1790,
+          "ms": 6491.061,
+          "snapshot": "9d2910018a37d3879127ff66c6463e9b34d8680cd3dd8b87b7684bf432e6bfb1"
+        },
+        {
+          "variant": "candidate",
+          "seed": 1790,
+          "ms": 6443.976,
+          "snapshot": "9d2910018a37d3879127ff66c6463e9b34d8680cd3dd8b87b7684bf432e6bfb1"
+        },
+        {
+          "variant": "candidate",
+          "seed": 1791,
+          "ms": 6129.67,
+          "snapshot": "36c0de92225cb2fd13b406b1fe2f066684025dc6b54fe98f6c0c0ee1f14b5885"
+        },
+        {
+          "variant": "baseline",
+          "seed": 1791,
+          "ms": 6331.209,
+          "snapshot": "36c0de92225cb2fd13b406b1fe2f066684025dc6b54fe98f6c0c0ee1f14b5885"
+        },
+        {
+          "variant": "baseline",
+          "seed": 1792,
+          "ms": 6312.277,
+          "snapshot": "3c7452dfcb697235693dcf20887f858d25b235672f04c64bf9b3df033d71c831"
+        },
+        {
+          "variant": "candidate",
+          "seed": 1792,
+          "ms": 6280.496,
+          "snapshot": "3c7452dfcb697235693dcf20887f858d25b235672f04c64bf9b3df033d71c831"
+        }
+      ]
+    },
+    {
+      "before": {
+        "n": 3,
+        "min": 6469.298,
+        "max": 6834.741,
+        "mean": 6613.750999999999,
+        "median": 6537.214,
+        "p05": 6476.089599999999,
+        "p25": 6503.255999999999,
+        "p75": 6685.9775,
+        "p95": 6804.9883,
+        "outliers": []
+      },
+      "after": {
+        "n": 3,
+        "min": 6200.251,
+        "max": 6795.789,
+        "mean": 6457.678666666667,
+        "median": 6376.996,
+        "p05": 6217.9255,
+        "p25": 6288.6235,
+        "p75": 6586.3925,
+        "p95": 6753.9097,
+        "outliers": []
+      },
+      "rows": [
+        {
+          "variant": "baseline",
+          "seed": 1790,
+          "ms": 6834.741,
+          "snapshot": "9d2910018a37d3879127ff66c6463e9b34d8680cd3dd8b87b7684bf432e6bfb1"
+        },
+        {
+          "variant": "candidate",
+          "seed": 1790,
+          "ms": 6795.789,
+          "snapshot": "9d2910018a37d3879127ff66c6463e9b34d8680cd3dd8b87b7684bf432e6bfb1"
+        },
+        {
+          "variant": "candidate",
+          "seed": 1791,
+          "ms": 6200.251,
+          "snapshot": "36c0de92225cb2fd13b406b1fe2f066684025dc6b54fe98f6c0c0ee1f14b5885"
+        },
+        {
+          "variant": "baseline",
+          "seed": 1791,
+          "ms": 6537.214,
+          "snapshot": "36c0de92225cb2fd13b406b1fe2f066684025dc6b54fe98f6c0c0ee1f14b5885"
+        },
+        {
+          "variant": "baseline",
+          "seed": 1792,
+          "ms": 6469.298,
+          "snapshot": "3c7452dfcb697235693dcf20887f858d25b235672f04c64bf9b3df033d71c831"
+        },
+        {
+          "variant": "candidate",
+          "seed": 1792,
+          "ms": 6376.996,
+          "snapshot": "3c7452dfcb697235693dcf20887f858d25b235672f04c64bf9b3df033d71c831"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,293 @@
+Phase 28 · Linux x86_64 · Node.js v24.22.3 · Chromium 156.0.8078.79 · 2 vCPU · 8 GiB
+Baseline 6f8a20f5d243efdf92a3bb6066dc7f8b2e8f0a57
+Baseline Worker 38a1e595349dc08d4bcd7784084a3189e06dc35ee6782ee4627b54897cb088ac
+Candidate Worker 0057a5f610def3c364aa5e943a2063e821f339536a3d207e0923584bb2952b05
+Candidate HTML 56a6415f0235b15186f2316e8e0c5c31689ff4bb6f051dee9a06e8a839e0f1b6
+
+$ npm run build
+
+$ PHASE27_ARTIFACT=/workspace/scratch/phase28/base.html npm run test:phase28
+
+> revolution-and-empire@0.0.0 test:phase28
+> node --test --test-isolation=none tests/phase28.test.mjs
+
+✔ routes retain insertion-ordered ties after a tentative route is shortened (15.517657ms)
+✔ batched army supply is identical to independent requests after changes in route access (8391.785715ms)
+✔ Phase 27 and Phase 28 produce identical saves under the same active campaign orders (55974.566401ms)
+✔ audit distinguishes missing rates and outliers and collects sources for country-level aggregates (5973.641502ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 71308.944972
+
+$ CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (13941.06756ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (11903.852997ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (11681.73911ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (11318.223021ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (27879.572397ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (32394.787055ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (13621.636932ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (10446.54973ms)
+✔ phone portrait previews logistics before ordering a frontline defence (12319.966594ms)
+✔ phone portrait can charter a province and observe the new sovereign country (15549.991776ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (10603.367444ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (9941.015868ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (22960.067609ms)
+✔ a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate (16892.349957ms)
+✔ portrait tutorial, difficulty, statistics and automatic saves use the live worker (20904.684437ms)
+✔ portrait saves independent slots and validates exports before importing (21453.874545ms)
+✔ portrait can find an army, inspect a route and issue a movement order (12103.073752ms)
+✔ portrait spectator can browse a nation and take control without resetting the campaign (17194.350996ms)
+✔ portrait spectator shows distinct national strategies and annual plans (11897.831672ms)
+✔ portrait partial delegation submits only the configured fields and returns to direct control (10504.597566ms)
+✔ portrait fiscal panel previews and applies a funding change and displays fiscal statistics (9379.208867ms)
+✔ phone portrait selects a war aim and displays the conference voting factors (12929.840367ms)
+✔ phone portrait signs reciprocal trade and non-aggression agreements (12114.839451ms)
+✔ phone portrait loads an AI offer in a separate peace conference and signs its territorial treaty (28353.087992ms)
+✔ a short scenario keeps its own treaty controls (6924.234352ms)
+✔ phone portrait shows イギリス軍の勝利 from the current country and dismisses the battle notice (19871.881111ms)
+✔ phone portrait shows 敵軍の勝利 from the current country and dismisses the battle notice (21727.730299ms)
+✔ phone portrait explains why Bonaparte cannot take power and shows the current movement (22209.77615ms)
+✔ phone portrait opens the court roster, reads the line of succession, and dismisses a minister (9597.840793ms)
+✔ phone portrait separates learned technology from local deployment and shows material costs (20478.488803ms)
+✔ phone portrait displays a national route and enacts its historical decision (16301.258128ms)
+✔ phone portrait finds the Cape and operates its colonial market on the expanded atlas (9318.170681ms)
+✔ portrait campaign compares world records, filters the chronicle and enacts a cabinet policy (13980.611754ms)
+✔ portrait displays a multidimensional review in an ended grand campaign (19293.769035ms)
+✔ portrait world statistics show a historical map and open ledger-backed reports (25566.284865ms)
+✔ portrait audio is opt-in and plays local MP3, changes tracks, shows credits and persists settings (10859.805064ms)
+✔ unavailable music files fall back to another local track and normal play continues (6167.834846ms)
+✔ browser audio starts ambience lazily and follows the document visibility setting (5533.55799ms)
+Phase 28 mobile {"viewport":"390x844","cpuThrottle":4,"canvas":{"width":390,"height":673},"jsHeapBytes":10552868,"paintsWhileHidden":0,"resumedTimestamp":-5711385600000,"saveCharacters":983826}
+✔ throttled portrait stops hidden canvas work and restores a save after a connection drop (45377.534858ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 632273.839096
+
+$ CHROMIUM_EXECUTABLE=/usr/bin/chromium node --test --test-isolation=none --test-name-pattern="throttled portrait" tests/browser.test.mjs
+Phase 28 mobile {"viewport":"390x844","cpuThrottle":4,"canvas":{"width":390,"height":673},"jsHeapBytes":6509404,"paintsWhileHidden":0,"resumedTimestamp":-5711212800000,"saveCharacters":985590}
+✔ throttled portrait stops hidden canvas work and restores a save after a connection drop (83901.673147ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 94218.726579
+
+$ node tests/phase28/matrix.mjs --mode opening --count 100 --baseline /workspace/scratch/phase28/base.html --candidate /workspace/scratch/phase28/candidate.html --work /workspace/scratch/phase28/matrix-cache --out /workspace/scratch/phase28/opening-final.json --jobs 2
+10/100 complete
+20/100 complete
+30/100 complete
+40/100 complete
+50/100 complete
+60/100 complete
+70/100 complete
+80/100 complete
+90/100 complete
+100/100 complete
+opening 100/100 successful cases; pairs 100/100
+
+$ node tests/phase28/matrix.mjs --mode agents --baseline /workspace/scratch/phase28/base.html --candidate /workspace/scratch/phase28/candidate.html --work /workspace/scratch/phase28/matrix-cache --out /workspace/scratch/phase28/agents-final.json --jobs 1
+10/10 complete
+agents 10/10 successful cases; pairs 10/10
+
+$ node tests/phase28/matrix.mjs --mode idle --candidate-only --candidate /workspace/scratch/phase28/candidate.html --work /workspace/scratch/phase28/matrix-cache --out /workspace/scratch/phase28/idle-matrix.json --jobs 1
+10/10 complete
+idle 10/10 successful cases; pairs 0/0
+
+初回の序盤試験では、観戦・完全委任を開始した後に難易度を設定しようとして命令が拒否された。設定順を修正し、キャッシュを用いて100組を完了した。
+
+縦画面テストの初回では再読み込み中のダイアログ参照が失敗した。新しい文書の日時の反映を待つよう修正し、単独と全ブラウザー試験で再確認した。
+
+$ npm run benchmark:phase28 -- --baseline /workspace/scratch/phase28/base.html --candidate /workspace/scratch/phase28/candidate.html --out /workspace/scratch/phase28/benchmark-final.json
+
+> revolution-and-empire@0.0.0 benchmark:phase28
+> node tests/phase28/benchmark.mjs --baseline /workspace/scratch/phase28/base.html --candidate /workspace/scratch/phase28/candidate.html --out /workspace/scratch/phase28/benchmark-final.json
+
+CPU milliseconds 6537.214 → 6376.996
+
+縦画面テストの初回（再読み込み処理の修正前）
+✖ throttled portrait stops hidden canvas work and restores a save after a connection drop (46013.326237ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 50510.24858
+
+✖ failing tests:
+
+test at tests/browser.test.mjs:1127:1
+✖ throttled portrait stops hidden canvas work and restores a save after a connection drop (46013.326237ms)
+  page.waitForFunction: TypeError: Cannot read properties of null (reading 'open')
+      at eval (eval at predicate (eval at evaluate (:311:30)), <anonymous>:1:50)
+      at predicate (eval at evaluate (:311:30), <anonymous>:7:27)
+      at next (eval at evaluate (:311:30), <anonymous>:29:33)
+      at eval (eval at evaluate (:311:30), <anonymous>:42:13)
+      at UtilityScript.evaluate (<anonymous>:313:16)
+      at UtilityScript.<anonymous> (<anonymous>:1:44)
+      at TestContext.<anonymous> (/workspace/github-pages/tests/browser.test.mjs:1194:16) {
+    log: []
+  }
+
+$ npm test
+
+旧HTMLはPHASE19_ARTIFACT=/tmp/re-phase19-published.html、PHASE20_ARTIFACT=/tmp/re-phase21-v25.html、PHASE21_ARTIFACT=/tmp/re-phase22-v26.html、PHASE22_ARTIFACT=/tmp/re-phase23-v27.html、PHASE23_ARTIFACT=/tmp/re-phase23-final.html、PHASE24_ARTIFACT=/tmp/re-phase24-candidate.html、PHASE25_ARTIFACT=/tmp/re-phase25-site-verified.html、PHASE27_ARTIFACT=/workspace/scratch/phase28/base.html。
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs tests/phase15.test.mjs tests/phase16.test.mjs tests/phase17.test.mjs tests/phase18.test.mjs tests/phase19.test.mjs tests/phase20.test.mjs tests/phase21.test.mjs tests/phase22.test.mjs tests/phase23.test.mjs tests/phase24.test.mjs tests/phase25.test.mjs tests/phase26.test.mjs tests/phase27.test.mjs tests/phase28.test.mjs
+
+✔ tests/phase1.test.mjs (129636.618869ms)
+✔ tests/phase10.test.mjs (149340.429872ms)
+✔ tests/phase11.test.mjs (27757.976826ms)
+✔ tests/phase12.test.mjs (61435.103154ms)
+✔ tests/phase13.test.mjs (23860.545325ms)
+✔ tests/phase14.test.mjs (23116.081013ms)
+✔ tests/phase15.test.mjs (15911.128189ms)
+✔ tests/phase16.test.mjs (61788.557287ms)
+✔ tests/phase17.test.mjs (109703.984532ms)
+✔ tests/phase18.test.mjs (65784.456768ms)
+✔ tests/phase19.test.mjs (21034.320946ms)
+✔ tests/phase2.test.mjs (59960.899547ms)
+✔ tests/phase20.test.mjs (24197.970321ms)
+✔ tests/phase21.test.mjs (11111.809067ms)
+✔ tests/phase22.test.mjs (13591.331889ms)
+✔ tests/phase23.test.mjs (4705.507298ms)
+✔ tests/phase24.test.mjs (61164.497792ms)
+✔ tests/phase25.test.mjs (19204.155721ms)
+✔ tests/phase26.test.mjs (23590.057121ms)
+✔ tests/phase27.test.mjs (7158.354341ms)
+✔ tests/phase28.test.mjs (26742.965629ms)
+✔ tests/phase3.test.mjs (87304.027232ms)
+✔ tests/phase4.test.mjs (22419.41465ms)
+✔ tests/phase5.test.mjs (20297.601431ms)
+✔ tests/phase6.test.mjs (39811.66007ms)
+✔ tests/phase7.test.mjs (48871.948808ms)
+✔ tests/phase8.test.mjs (17937.11158ms)
+✔ tests/phase9.test.mjs (42801.551408ms)
+✔ tests/regression.test.mjs (25788.736929ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1246288.588949
+
+$ node tests/phase28/portugal.mjs /workspace/scratch/phase28/candidate.html
+[
+  {
+    "authorize": false,
+    "at": "1791-01-01T00:00:00.000Z",
+    "treasury": 0,
+    "arrears": 303167,
+    "debt": 487938,
+    "fiscal": "suspension",
+    "population": 30632,
+    "soldiers": 2900,
+    "authorizedDomains": [
+      "construction",
+      "trade"
+    ],
+    "timeline": [
+      {
+        "kind": "bankruptcy",
+        "countries": [
+          "pt"
+        ],
+        "detail": "資金不足が続き支払いを停止。債務と未払いを繰り越し。",
+        "timestamp": -5687798400000
+      }
+    ]
+  },
+  {
+    "authorize": true,
+    "at": "1791-01-01T00:00:00.000Z",
+    "treasury": 51696,
+    "arrears": 0,
+    "debt": 409000,
+    "fiscal": "sound",
+    "population": 30632,
+    "soldiers": 2900,
+    "authorizedDomains": [
+      "budget",
+      "tax",
+      "debt",
+      "construction",
+      "trade",
+      "army"
+    ],
+    "timeline": []
+  }
+]
+
+$ node tests/phase9/simulate.mjs --ai historical --seed 1792 --artifact <base.html|candidate.html> --out <fresh-baseline.json|fresh-candidate.json>
+
+基準側のみCPUプロファイルを同時取得。両試行とも236,639時間で終了した。
+
+$ node tests/phase9/simulate.mjs --ai historical --seed 1790 --artifact candidate.html --out release-historical-1790.json
+historical 1790 1794-01-05T00:00:00.000Z
+historical 1790 1799-01-09T00:00:00.000Z
+historical 1790 1804-01-04T00:00:00.000Z
+historical 1790 1809-01-07T00:00:00.000Z
+historical 1790 1814-01-01T00:00:00.000Z
+historical 1790 spectator 27 yearly samples
+
+$ node tests/phase9/simulate.mjs --ai adaptive --seed 1791 --artifact candidate.html --out release-adaptive-1791.json
+adaptive 1791 1794-01-05T00:00:00.000Z
+adaptive 1791 1799-01-09T00:00:00.000Z
+adaptive 1791 1804-01-04T00:00:00.000Z
+adaptive 1791 1809-01-07T00:00:00.000Z
+adaptive 1791 1814-01-01T00:00:00.000Z
+adaptive 1791 spectator 27 yearly samples
+
+$ node tests/phase9/simulate.mjs --metrics --control partial --difficulty veteran --ai adaptive --seed 28003 --nation pt --artifact <base.html|candidate.html> --out <partial-full-base.json|partial-full-candidate.json>
+adaptive 28003 1794-01-10T00:00:00.000Z
+adaptive 28003 1799-01-04T00:00:00.000Z
+adaptive 28003 1804-01-09T00:00:00.000Z
+adaptive 28003 1809-01-10T15:00:00.000Z
+adaptive 28003 1814-01-04T15:00:00.000Z
+adaptive 28003 partial 27 yearly samples
+adaptive 28003 1794-01-10T00:00:00.000Z
+adaptive 28003 1799-01-04T00:00:00.000Z
+adaptive 28003 1804-01-09T00:00:00.000Z
+adaptive 28003 1809-01-10T15:00:00.000Z
+adaptive 28003 1814-01-04T15:00:00.000Z
+adaptive 28003 partial 27 yearly samples
+
+$ node tests/phase9/simulate.mjs --metrics --control direct --difficulty standard --ai historical --seed 28000 --nation gb --artifact candidate.html --out idle-full-candidate.json
+historical 28000 1794-01-10T00:00:00.000Z
+historical 28000 1799-01-04T00:00:00.000Z
+historical 28000 1804-01-09T00:00:00.000Z
+historical 28000 1809-01-02T00:00:00.000Z
+historical 28000 1814-01-06T00:00:00.000Z
+historical 28000 direct 27 yearly samples
+
+$ node tests/phase9/simulate.mjs --metrics --control direct --strategy-agent growth --difficulty standard --ai historical --seed 28000 --nation gb --artifact candidate.html --out growth-full-candidate.json
+historical 28000 1794-01-10T00:00:00.000Z
+historical 28000 1799-01-04T00:00:00.000Z
+historical 28000 1804-01-09T00:00:00.000Z
+historical 28000 1809-01-02T00:00:00.000Z
+historical 28000 1814-01-06T00:00:00.000Z
+historical 28000 direct 27 yearly samples
+
+基準と改修後で同条件の4組は、処理時間、メモリ、Workerハッシュを除いた全フィールドが一致した。

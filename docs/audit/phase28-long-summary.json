@@ -1,0 +1,1092 @@
+{
+  "comparisons": [
+    {
+      "name": "史実AI観戦1790",
+      "before": {
+        "hours": 236639,
+        "seconds": 733.6241272379999,
+        "batchP95ms": 1473.1904009999707,
+        "saveBytes": 5634046,
+        "hash": "9345f8650c90a096ece01bec9c9be3c1cf3245cabd0981e63765dbfbc38509c4",
+        "end": "全期間キャンペーン終了",
+        "regime": "directory",
+        "countries": {
+          "fr": {
+            "population": 348594,
+            "treasury": 496187,
+            "debt": 6352413,
+            "defaults": 0,
+            "soldiers": 27510,
+            "output": 47359824,
+            "technology": 8
+          },
+          "gb": {
+            "population": 109877,
+            "treasury": 1184993,
+            "debt": 129886,
+            "defaults": 0,
+            "soldiers": 12600,
+            "output": 17618647,
+            "technology": 7
+          },
+          "es": {
+            "population": 126240,
+            "treasury": 322355,
+            "debt": 429973,
+            "defaults": 0,
+            "soldiers": 13400,
+            "output": 21361073,
+            "technology": 5
+          },
+          "at": {
+            "population": 279251,
+            "treasury": 15330646,
+            "debt": 0,
+            "defaults": 0,
+            "soldiers": 18200,
+            "output": 49909067,
+            "technology": 8
+          },
+          "pr": {
+            "population": 69858,
+            "treasury": 5672310,
+            "debt": 0,
+            "defaults": 0,
+            "soldiers": 10383,
+            "output": 12154053,
+            "technology": 7
+          },
+          "ru": {
+            "population": 442403,
+            "treasury": 495061,
+            "debt": 5378549,
+            "defaults": 0,
+            "soldiers": 17671,
+            "output": 58864564,
+            "technology": 6
+          },
+          "pt": {
+            "population": 34884,
+            "treasury": 76460,
+            "debt": 694562,
+            "defaults": 0,
+            "soldiers": 2900,
+            "output": 5685383,
+            "technology": 6
+          },
+          "nl": {
+            "population": 19821,
+            "treasury": 66885,
+            "debt": 404614,
+            "defaults": 0,
+            "soldiers": 2200,
+            "output": 3750204,
+            "technology": 6
+          },
+          "pl": {
+            "population": 70002,
+            "treasury": 0,
+            "debt": 462995,
+            "defaults": 0,
+            "soldiers": 7143,
+            "output": 8511518,
+            "technology": 6
+          }
+        },
+        "wars": 17,
+        "peace": 16,
+        "white": 12,
+        "goals": 4,
+        "territory": 8,
+        "civil": 11
+      },
+      "after": {
+        "hours": 236639,
+        "seconds": 1428.170898152,
+        "batchP95ms": 3033.3377520000213,
+        "saveBytes": 5634046,
+        "hash": "9345f8650c90a096ece01bec9c9be3c1cf3245cabd0981e63765dbfbc38509c4",
+        "end": "全期間キャンペーン終了",
+        "regime": "directory",
+        "countries": {
+          "fr": {
+            "population": 348594,
+            "treasury": 496187,
+            "debt": 6352413,
+            "defaults": 0,
+            "soldiers": 27510,
+            "output": 47359824,
+            "technology": 8
+          },
+          "gb": {
+            "population": 109877,
+            "treasury": 1184993,
+            "debt": 129886,
+            "defaults": 0,
+            "soldiers": 12600,
+            "output": 17618647,
+            "technology": 7
+          },
+          "es": {
+            "population": 126240,
+            "treasury": 322355,
+            "debt": 429973,
+            "defaults": 0,
+            "soldiers": 13400,
+            "output": 21361073,
+            "technology": 5
+          },
+          "at": {
+            "population": 279251,
+            "treasury": 15330646,
+            "debt": 0,
+            "defaults": 0,
+            "soldiers": 18200,
+            "output": 49909067,
+            "technology": 8
+          },
+          "pr": {
+            "population": 69858,
+            "treasury": 5672310,
+            "debt": 0,
+            "defaults": 0,
+            "soldiers": 10383,
+            "output": 12154053,
+            "technology": 7
+          },
+          "ru": {
+            "population": 442403,
+            "treasury": 495061,
+            "debt": 5378549,
+            "defaults": 0,
+            "soldiers": 17671,
+            "output": 58864564,
+            "technology": 6
+          },
+          "pt": {
+            "population": 34884,
+            "treasury": 76460,
+            "debt": 694562,
+            "defaults": 0,
+            "soldiers": 2900,
+            "output": 5685383,
+            "technology": 6
+          },
+          "nl": {
+            "population": 19821,
+            "treasury": 66885,
+            "debt": 404614,
+            "defaults": 0,
+            "soldiers": 2200,
+            "output": 3750204,
+            "technology": 6
+          },
+          "pl": {
+            "population": 70002,
+            "treasury": 0,
+            "debt": 462995,
+            "defaults": 0,
+            "soldiers": 7143,
+            "output": 8511518,
+            "technology": 6
+          }
+        },
+        "wars": 17,
+        "peace": 16,
+        "white": 12,
+        "goals": 4,
+        "territory": 8,
+        "civil": 11
+      }
+    },
+    {
+      "name": "情勢AI観戦1791",
+      "before": {
+        "hours": 236639,
+        "seconds": 716.1660391660001,
+        "batchP95ms": 1335.8602469999896,
+        "saveBytes": 5378081,
+        "hash": "f37e2b6ca681162b2c9801bac4420ec6e22508e9e583af63f49574efd0647046",
+        "end": "全期間キャンペーン終了",
+        "regime": "republic",
+        "countries": {
+          "fr": {
+            "population": 348739,
+            "treasury": 680103,
+            "debt": 4621467,
+            "defaults": 0,
+            "soldiers": 28800,
+            "output": 55042304,
+            "technology": 9
+          },
+          "gb": {
+            "population": 109870,
+            "treasury": 4660396,
+            "debt": 0,
+            "defaults": 0,
+            "soldiers": 12600,
+            "output": 17310196,
+            "technology": 6
+          },
+          "es": {
+            "population": 126240,
+            "treasury": 2977701,
+            "debt": 0,
+            "defaults": 0,
+            "soldiers": 13400,
+            "output": 20790487,
+            "technology": 7
+          },
+          "at": {
+            "population": 287973,
+            "treasury": 2809201,
+            "debt": 0,
+            "defaults": 0,
+            "soldiers": 21000,
+            "output": 42225500,
+            "technology": 8
+          },
+          "pr": {
+            "population": 64170,
+            "treasury": 4975535,
+            "debt": 0,
+            "defaults": 0,
+            "soldiers": 4600,
+            "output": 10672737,
+            "technology": 8
+          },
+          "ru": {
+            "population": 404585,
+            "treasury": 685646,
+            "debt": 3039879,
+            "defaults": 0,
+            "soldiers": 23442,
+            "output": 58284261,
+            "technology": 7
+          },
+          "pt": {
+            "population": 35875,
+            "treasury": 111306,
+            "debt": 723021,
+            "defaults": 0,
+            "soldiers": 2900,
+            "output": 5866662,
+            "technology": 6
+          },
+          "nl": {
+            "population": 24001,
+            "treasury": 2424942,
+            "debt": 0,
+            "defaults": 0,
+            "soldiers": 2200,
+            "output": 4439063,
+            "technology": 5
+          },
+          "pl": {
+            "population": 107740,
+            "treasury": 2259731,
+            "debt": 0,
+            "defaults": 0,
+            "soldiers": 6346,
+            "output": 19407128,
+            "technology": 7
+          }
+        },
+        "wars": 5,
+        "peace": 5,
+        "white": 3,
+        "goals": 1,
+        "territory": 6,
+        "civil": 13
+      },
+      "after": {
+        "hours": 236639,
+        "seconds": 360.11055915000003,
+        "batchP95ms": 762.4832079999978,
+        "saveBytes": 5378081,
+        "hash": "f37e2b6ca681162b2c9801bac4420ec6e22508e9e583af63f49574efd0647046",
+        "end": "全期間キャンペーン終了",
+        "regime": "republic",
+        "countries": {
+          "fr": {
+            "population": 348739,
+            "treasury": 680103,
+            "debt": 4621467,
+            "defaults": 0,
+            "soldiers": 28800,
+            "output": 55042304,
+            "technology": 9
+          },
+          "gb": {
+            "population": 109870,
+            "treasury": 4660396,
+            "debt": 0,
+            "defaults": 0,
+            "soldiers": 12600,
+            "output": 17310196,
+            "technology": 6
+          },
+          "es": {
+            "population": 126240,
+            "treasury": 2977701,
+            "debt": 0,
+            "defaults": 0,
+            "soldiers": 13400,
+            "output": 20790487,
+            "technology": 7
+          },
+          "at": {
+            "population": 287973,
+            "treasury": 2809201,
+            "debt": 0,
+            "defaults": 0,
+            "soldiers": 21000,
+            "output": 42225500,
+            "technology": 8
+          },
+          "pr": {
+            "population": 64170,
+            "treasury": 4975535,
+            "debt": 0,
+            "defaults": 0,
+            "soldiers": 4600,
+            "output": 10672737,
+            "technology": 8
+          },
+          "ru": {
+            "population": 404585,
+            "treasury": 685646,
+            "debt": 3039879,
+            "defaults": 0,
+            "soldiers": 23442,
+            "output": 58284261,
+            "technology": 7
+          },
+          "pt": {
+            "population": 35875,
+            "treasury": 111306,
+            "debt": 723021,
+            "defaults": 0,
+            "soldiers": 2900,
+            "output": 5866662,
+            "technology": 6
+          },
+          "nl": {
+            "population": 24001,
+            "treasury": 2424942,
+            "debt": 0,
+            "defaults": 0,
+            "soldiers": 2200,
+            "output": 4439063,
+            "technology": 5
+          },
+          "pl": {
+            "population": 107740,
+            "treasury": 2259731,
+            "debt": 0,
+            "defaults": 0,
+            "soldiers": 6346,
+            "output": 19407128,
+            "technology": 7
+          }
+        },
+        "wars": 5,
+        "peace": 5,
+        "white": 3,
+        "goals": 1,
+        "territory": 6,
+        "civil": 13
+      }
+    },
+    {
+      "name": "史実AI観戦1792",
+      "before": {
+        "hours": 236639,
+        "seconds": 307.887130613,
+        "batchP95ms": 429.2189630000212,
+        "saveBytes": 6131169,
+        "hash": "87baa9aaf3217e0e7489d04ea3e5798b83493a85fbaa3798650ce9864411229b",
+        "end": "全期間キャンペーン終了",
+        "regime": "directory",
+        "countries": {
+          "fr": {
+            "population": 348652,
+            "treasury": 674100,
+            "debt": 6303992,
+            "defaults": 0,
+            "soldiers": 27508,
+            "output": 47302312,
+            "technology": 8
+          },
+          "gb": {
+            "population": 109883,
+            "treasury": 1627720,
+            "debt": 0,
+            "defaults": 0,
+            "soldiers": 12600,
+            "output": 17314588,
+            "technology": 7
+          },
+          "es": {
+            "population": 126240,
+            "treasury": 5228776,
+            "debt": 0,
+            "defaults": 0,
+            "soldiers": 13400,
+            "output": 21378563,
+            "technology": 5
+          },
+          "at": {
+            "population": 279254,
+            "treasury": 15139047,
+            "debt": 0,
+            "defaults": 0,
+            "soldiers": 18200,
+            "output": 50008107,
+            "technology": 7
+          },
+          "pr": {
+            "population": 69882,
+            "treasury": 783424,
+            "debt": 0,
+            "defaults": 0,
+            "soldiers": 9346,
+            "output": 10987502,
+            "technology": 7
+          },
+          "ru": {
+            "population": 439640,
+            "treasury": 767123,
+            "debt": 3172225,
+            "defaults": 0,
+            "soldiers": 21785,
+            "output": 58356017,
+            "technology": 6
+          },
+          "pt": {
+            "population": 35875,
+            "treasury": 65158,
+            "debt": 605927,
+            "defaults": 0,
+            "soldiers": 2900,
+            "output": 6670763,
+            "technology": 6
+          },
+          "nl": {
+            "population": 19416,
+            "treasury": 59324,
+            "debt": 542310,
+            "defaults": 0,
+            "soldiers": 2200,
+            "output": 3356308,
+            "technology": 5
+          },
+          "pl": {
+            "population": 27661,
+            "treasury": 0,
+            "debt": 4069326,
+            "defaults": 0,
+            "soldiers": 1985,
+            "output": 3176922,
+            "technology": 6
+          }
+        },
+        "wars": 14,
+        "peace": 13,
+        "white": 10,
+        "goals": 4,
+        "territory": 12,
+        "civil": 11
+      },
+      "after": {
+        "hours": 236639,
+        "seconds": 272.86759066599996,
+        "batchP95ms": 380.01194199999736,
+        "saveBytes": 6131169,
+        "hash": "87baa9aaf3217e0e7489d04ea3e5798b83493a85fbaa3798650ce9864411229b",
+        "end": "全期間キャンペーン終了",
+        "regime": "directory",
+        "countries": {
+          "fr": {
+            "population": 348652,
+            "treasury": 674100,
+            "debt": 6303992,
+            "defaults": 0,
+            "soldiers": 27508,
+            "output": 47302312,
+            "technology": 8
+          },
+          "gb": {
+            "population": 109883,
+            "treasury": 1627720,
+            "debt": 0,
+            "defaults": 0,
+            "soldiers": 12600,
+            "output": 17314588,
+            "technology": 7
+          },
+          "es": {
+            "population": 126240,
+            "treasury": 5228776,
+            "debt": 0,
+            "defaults": 0,
+            "soldiers": 13400,
+            "output": 21378563,
+            "technology": 5
+          },
+          "at": {
+            "population": 279254,
+            "treasury": 15139047,
+            "debt": 0,
+            "defaults": 0,
+            "soldiers": 18200,
+            "output": 50008107,
+            "technology": 7
+          },
+          "pr": {
+            "population": 69882,
+            "treasury": 783424,
+            "debt": 0,
+            "defaults": 0,
+            "soldiers": 9346,
+            "output": 10987502,
+            "technology": 7
+          },
+          "ru": {
+            "population": 439640,
+            "treasury": 767123,
+            "debt": 3172225,
+            "defaults": 0,
+            "soldiers": 21785,
+            "output": 58356017,
+            "technology": 6
+          },
+          "pt": {
+            "population": 35875,
+            "treasury": 65158,
+            "debt": 605927,
+            "defaults": 0,
+            "soldiers": 2900,
+            "output": 6670763,
+            "technology": 6
+          },
+          "nl": {
+            "population": 19416,
+            "treasury": 59324,
+            "debt": 542310,
+            "defaults": 0,
+            "soldiers": 2200,
+            "output": 3356308,
+            "technology": 5
+          },
+          "pl": {
+            "population": 27661,
+            "treasury": 0,
+            "debt": 4069326,
+            "defaults": 0,
+            "soldiers": 1985,
+            "output": 3176922,
+            "technology": 6
+          }
+        },
+        "wars": 14,
+        "peace": 13,
+        "white": 10,
+        "goals": 4,
+        "territory": 12,
+        "civil": 11
+      }
+    },
+    {
+      "name": "情勢AI・ポルトガル部分委任28003",
+      "before": {
+        "hours": 236639,
+        "seconds": 1392.8634666760001,
+        "batchP95ms": 2989.12468899996,
+        "saveBytes": 5250627,
+        "residentKiB": 566380,
+        "hash": "98bab8f0031de41dbd4b9be333c228faa58001e6f2e20d30bb6b5217ffed6844",
+        "end": "内戦が継続しています",
+        "regime": "royal",
+        "countries": {
+          "fr": {
+            "population": 348804,
+            "treasury": 729364,
+            "debt": 4424587,
+            "defaults": 0,
+            "foodDeficitDays": 0,
+            "soldiers": 28800,
+            "output": 54567466,
+            "technology": 8
+          },
+          "gb": {
+            "population": 109870,
+            "treasury": 6083872,
+            "debt": 0,
+            "defaults": 0,
+            "foodDeficitDays": 0,
+            "soldiers": 12600,
+            "output": 17311141,
+            "technology": 6
+          },
+          "es": {
+            "population": 126767,
+            "treasury": 3371675,
+            "debt": 0,
+            "defaults": 0,
+            "foodDeficitDays": 0,
+            "soldiers": 13165,
+            "output": 22138706,
+            "technology": 7
+          },
+          "at": {
+            "population": 287973,
+            "treasury": 9153267,
+            "debt": 0,
+            "defaults": 0,
+            "foodDeficitDays": 0,
+            "soldiers": 21000,
+            "output": 42283208,
+            "technology": 8
+          },
+          "pr": {
+            "population": 69953,
+            "treasury": 757303,
+            "debt": 12398,
+            "defaults": 0,
+            "foodDeficitDays": 0,
+            "soldiers": 12000,
+            "output": 11807600,
+            "technology": 8
+          },
+          "ru": {
+            "population": 403798,
+            "treasury": 614011,
+            "debt": 3386800,
+            "defaults": 0,
+            "foodDeficitDays": 0,
+            "soldiers": 19683,
+            "output": 57231557,
+            "technology": 7
+          },
+          "pt": {
+            "population": 21351,
+            "treasury": 0,
+            "debt": 341078,
+            "defaults": 1,
+            "foodDeficitDays": 2761,
+            "soldiers": 2603,
+            "output": 2052593,
+            "technology": 0
+          },
+          "nl": {
+            "population": 24001,
+            "treasury": 2170094,
+            "debt": 0,
+            "defaults": 0,
+            "foodDeficitDays": 0,
+            "soldiers": 2200,
+            "output": 4437556,
+            "technology": 5
+          },
+          "pl": {
+            "population": 107577,
+            "treasury": 1360843,
+            "debt": 0,
+            "defaults": 0,
+            "foodDeficitDays": 0,
+            "soldiers": 4661,
+            "output": 19359062,
+            "technology": 7
+          }
+        },
+        "wars": 4,
+        "peace": 4,
+        "white": 2,
+        "goals": 1,
+        "territory": 5,
+        "civil": 11,
+        "social": {
+          "recurrences": 0,
+          "defaults": 10,
+          "recoveries": 1,
+          "aiReasonsMissing": 0
+        },
+        "intervention": {
+          "attempts": 0,
+          "accepted": 0,
+          "byDomain": {},
+          "failures": {}
+        }
+      },
+      "after": {
+        "hours": 236639,
+        "seconds": 371.82567309499996,
+        "batchP95ms": 812.4881759999989,
+        "saveBytes": 5250627,
+        "residentKiB": 567748,
+        "hash": "98bab8f0031de41dbd4b9be333c228faa58001e6f2e20d30bb6b5217ffed6844",
+        "end": "内戦が継続しています",
+        "regime": "royal",
+        "countries": {
+          "fr": {
+            "population": 348804,
+            "treasury": 729364,
+            "debt": 4424587,
+            "defaults": 0,
+            "foodDeficitDays": 0,
+            "soldiers": 28800,
+            "output": 54567466,
+            "technology": 8
+          },
+          "gb": {
+            "population": 109870,
+            "treasury": 6083872,
+            "debt": 0,
+            "defaults": 0,
+            "foodDeficitDays": 0,
+            "soldiers": 12600,
+            "output": 17311141,
+            "technology": 6
+          },
+          "es": {
+            "population": 126767,
+            "treasury": 3371675,
+            "debt": 0,
+            "defaults": 0,
+            "foodDeficitDays": 0,
+            "soldiers": 13165,
+            "output": 22138706,
+            "technology": 7
+          },
+          "at": {
+            "population": 287973,
+            "treasury": 9153267,
+            "debt": 0,
+            "defaults": 0,
+            "foodDeficitDays": 0,
+            "soldiers": 21000,
+            "output": 42283208,
+            "technology": 8
+          },
+          "pr": {
+            "population": 69953,
+            "treasury": 757303,
+            "debt": 12398,
+            "defaults": 0,
+            "foodDeficitDays": 0,
+            "soldiers": 12000,
+            "output": 11807600,
+            "technology": 8
+          },
+          "ru": {
+            "population": 403798,
+            "treasury": 614011,
+            "debt": 3386800,
+            "defaults": 0,
+            "foodDeficitDays": 0,
+            "soldiers": 19683,
+            "output": 57231557,
+            "technology": 7
+          },
+          "pt": {
+            "population": 21351,
+            "treasury": 0,
+            "debt": 341078,
+            "defaults": 1,
+            "foodDeficitDays": 2761,
+            "soldiers": 2603,
+            "output": 2052593,
+            "technology": 0
+          },
+          "nl": {
+            "population": 24001,
+            "treasury": 2170094,
+            "debt": 0,
+            "defaults": 0,
+            "foodDeficitDays": 0,
+            "soldiers": 2200,
+            "output": 4437556,
+            "technology": 5
+          },
+          "pl": {
+            "population": 107577,
+            "treasury": 1360843,
+            "debt": 0,
+            "defaults": 0,
+            "foodDeficitDays": 0,
+            "soldiers": 4661,
+            "output": 19359062,
+            "technology": 7
+          }
+        },
+        "wars": 4,
+        "peace": 4,
+        "white": 2,
+        "goals": 1,
+        "territory": 5,
+        "civil": 11,
+        "social": {
+          "recurrences": 0,
+          "defaults": 10,
+          "recoveries": 1,
+          "aiReasonsMissing": 0
+        },
+        "intervention": {
+          "attempts": 0,
+          "accepted": 0,
+          "byDomain": {},
+          "failures": {}
+        }
+      }
+    }
+  ],
+  "choices": {
+    "label": "成長重視と無操作・英国・28000",
+    "active": {
+      "hours": 236639,
+      "seconds": 1302.2141391979999,
+      "batchP95ms": 2916.7216860000044,
+      "saveBytes": 5932326,
+      "residentKiB": 576392,
+      "hash": "4a01768543d9f9fa76d21cd9512beb381ecd95038ca5304825ad5edd9f34dd33",
+      "end": "全期間キャンペーン終了",
+      "regime": "westminster",
+      "countries": {
+        "fr": {
+          "population": 348614,
+          "treasury": 485972,
+          "debt": 8104009,
+          "defaults": 0,
+          "foodDeficitDays": 0,
+          "soldiers": 27555,
+          "output": 47426786,
+          "technology": 7
+        },
+        "gb": {
+          "population": 119043,
+          "treasury": 834606,
+          "debt": 19523,
+          "defaults": 0,
+          "foodDeficitDays": 0,
+          "soldiers": 12600,
+          "output": 18603556,
+          "technology": 12
+        },
+        "es": {
+          "population": 126240,
+          "treasury": 5438647,
+          "debt": 0,
+          "defaults": 0,
+          "foodDeficitDays": 0,
+          "soldiers": 13400,
+          "output": 21379173,
+          "technology": 6
+        },
+        "at": {
+          "population": 279251,
+          "treasury": 15325005,
+          "debt": 0,
+          "defaults": 0,
+          "foodDeficitDays": 0,
+          "soldiers": 18200,
+          "output": 49922781,
+          "technology": 7
+        },
+        "pr": {
+          "population": 69835,
+          "treasury": 882168,
+          "debt": 0,
+          "defaults": 0,
+          "foodDeficitDays": 0,
+          "soldiers": 10369,
+          "output": 12368242,
+          "technology": 7
+        },
+        "ru": {
+          "population": 444266,
+          "treasury": 761020,
+          "debt": 2396500,
+          "defaults": 0,
+          "foodDeficitDays": 0,
+          "soldiers": 25413,
+          "output": 59371884,
+          "technology": 5
+        },
+        "pt": {
+          "population": 35875,
+          "treasury": 64493,
+          "debt": 702282,
+          "defaults": 0,
+          "foodDeficitDays": 0,
+          "soldiers": 2900,
+          "output": 5903613,
+          "technology": 6
+        },
+        "nl": {
+          "population": 19199,
+          "treasury": 66182,
+          "debt": 366763,
+          "defaults": 0,
+          "foodDeficitDays": 1,
+          "soldiers": 2200,
+          "output": 3083818,
+          "technology": 6
+        },
+        "pl": {
+          "population": 20188,
+          "treasury": 0,
+          "debt": 364061,
+          "defaults": 0,
+          "foodDeficitDays": 567,
+          "soldiers": 7503,
+          "output": 2116082,
+          "technology": 6
+        }
+      },
+      "wars": 10,
+      "peace": 9,
+      "white": 5,
+      "goals": 4,
+      "territory": 13,
+      "civil": 13,
+      "social": {
+        "recurrences": 1,
+        "defaults": 12,
+        "recoveries": 1,
+        "aiReasonsMissing": 0
+      },
+      "intervention": {
+        "attempts": 40,
+        "accepted": 40,
+        "byDomain": {
+          "construction": 20,
+          "research": 13,
+          "trade": 6,
+          "policy": 1
+        },
+        "failures": {}
+      }
+    },
+    "idle": {
+      "hours": 236639,
+      "seconds": 1033.388261301,
+      "batchP95ms": 2129.7976759999874,
+      "saveBytes": 5091885,
+      "residentKiB": 550800,
+      "hash": "af34a0aaf0cc4785aa7eab677fe1f76ca54982ddef6f3fcd051fc4e7fd08b11b",
+      "end": "全期間キャンペーン終了",
+      "regime": "westminster",
+      "countries": {
+        "fr": {
+          "population": 348614,
+          "treasury": 501527,
+          "debt": 7646415,
+          "defaults": 0,
+          "foodDeficitDays": 0,
+          "soldiers": 27506,
+          "output": 47260445,
+          "technology": 8
+        },
+        "gb": {
+          "population": 119043,
+          "treasury": 2856482,
+          "debt": 0,
+          "defaults": 0,
+          "foodDeficitDays": 0,
+          "soldiers": 12600,
+          "output": 18073694,
+          "technology": 0
+        },
+        "es": {
+          "population": 126240,
+          "treasury": 6098890,
+          "debt": 0,
+          "defaults": 0,
+          "foodDeficitDays": 0,
+          "soldiers": 13400,
+          "output": 21380193,
+          "technology": 5
+        },
+        "at": {
+          "population": 279061,
+          "treasury": 14244071,
+          "debt": 0,
+          "defaults": 0,
+          "foodDeficitDays": 0,
+          "soldiers": 18200,
+          "output": 49854820,
+          "technology": 8
+        },
+        "pr": {
+          "population": 69897,
+          "treasury": 3000379,
+          "debt": 0,
+          "defaults": 0,
+          "foodDeficitDays": 0,
+          "soldiers": 10707,
+          "output": 12217099,
+          "technology": 7
+        },
+        "ru": {
+          "population": 430559,
+          "treasury": 587255,
+          "debt": 2936500,
+          "defaults": 0,
+          "foodDeficitDays": 0,
+          "soldiers": 27423,
+          "output": 56272001,
+          "technology": 6
+        },
+        "pt": {
+          "population": 35875,
+          "treasury": 95906,
+          "debt": 613901,
+          "defaults": 0,
+          "foodDeficitDays": 0,
+          "soldiers": 2900,
+          "output": 5988291,
+          "technology": 5
+        },
+        "nl": {
+          "population": 19214,
+          "treasury": 82612,
+          "debt": 881599,
+          "defaults": 0,
+          "foodDeficitDays": 0,
+          "soldiers": 2200,
+          "output": 3454917,
+          "technology": 6
+        },
+        "pl": {
+          "population": 102239,
+          "treasury": 2611798,
+          "debt": 0,
+          "defaults": 0,
+          "foodDeficitDays": 0,
+          "soldiers": 0,
+          "output": 17963792,
+          "technology": 7
+        }
+      },
+      "wars": 10,
+      "peace": 9,
+      "white": 5,
+      "goals": 4,
+      "territory": 5,
+      "civil": 9,
+      "social": {
+        "recurrences": 0,
+        "defaults": 8,
+        "recoveries": 0,
+        "aiReasonsMissing": 0
+      },
+      "intervention": {
+        "attempts": 0,
+        "accepted": 0,
+        "byDomain": {},
+        "failures": {}
+      }
+    }
+  }
+}

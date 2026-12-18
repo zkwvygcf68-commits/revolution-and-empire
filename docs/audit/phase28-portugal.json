@@ -1,0 +1,45 @@
+[
+  {
+    "authorize": false,
+    "at": "1791-01-01T00:00:00.000Z",
+    "treasury": 0,
+    "arrears": 303167,
+    "debt": 487938,
+    "fiscal": "suspension",
+    "population": 30632,
+    "soldiers": 2900,
+    "authorizedDomains": [
+      "construction",
+      "trade"
+    ],
+    "timeline": [
+      {
+        "kind": "bankruptcy",
+        "countries": [
+          "pt"
+        ],
+        "detail": "資金不足が続き支払いを停止。債務と未払いを繰り越し。",
+        "timestamp": -5687798400000
+      }
+    ]
+  },
+  {
+    "authorize": true,
+    "at": "1791-01-01T00:00:00.000Z",
+    "treasury": 51696,
+    "arrears": 0,
+    "debt": 409000,
+    "fiscal": "sound",
+    "population": 30632,
+    "soldiers": 2900,
+    "authorizedDomains": [
+      "budget",
+      "tax",
+      "debt",
+      "construction",
+      "trade",
+      "army"
+    ],
+    "timeline": []
+  }
+]
