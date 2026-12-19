@@ -1410,3 +1410,47 @@ test('phase31 portrait signs and reloads the Iberian federation with separate so
     await page.close();
   }
 });
+
+test('phase32 portrait opens Westminster, votes in both houses, and receives a supply act', async () => {
+  const { page, errors } = await open({ width:390,height:844 },true);
+  try {
+    await page.goto(url+'?scenario=grand&nation=gb');
+    await page.locator('#campaign-start').tap();
+    await page.locator('[data-module-group="country"]').tap();
+    await page.locator('#politics-tab').tap();
+    await page.locator('#realm-council-panel summary').first().tap();
+    await page.getByRole('heading',{ name:'ウェストミンスター議会' }).waitFor();
+    assert.match(await page.locator('#realm-councils').textContent(),/庶民院.*トーリー.*ホイッグ.*貴族院/s);
+    await page.locator('#realm-councils').getByRole('button',{ name:'国防歳出法',exact:true }).tap();
+    await page.locator('#realm-council-sign').waitFor();
+    assert.match(await page.locator('#realm-council-conditions').textContent(),/庶民院.*貴族院.*裁可/s);
+    page.once('dialog',dialog=>dialog.accept());
+    await page.locator('#realm-council-sign').tap();
+    await page.waitForFunction(()=>document.querySelector('#realm-council-feedback').textContent.includes('国防歳出法が成立'));
+    assert.match(await page.locator('#realm-councils').textContent(),/国防歳出法　期限/);
+    assert.deepEqual(errors,[]);
+  } finally { await page.close(); }
+});
+
+test('phase32 portrait separates the electoral colleges from the Habsburg territorial diets', async () => {
+  const { page, errors } = await open({ width:390,height:844 },true);
+  try {
+    await page.goto(url+'?scenario=grand&nation=at');
+    await page.locator('#campaign-start').tap();
+    await page.locator('[data-module-group="country"]').tap();
+    await page.locator('#politics-tab').tap();
+    await page.locator('#realm-council-panel summary').first().tap();
+    await page.getByRole('heading',{ name:'神聖ローマ帝国議会' }).waitFor();
+    await page.getByText('選帝侯と管区',{ exact:true }).tap();
+    assert.match(await page.locator('#realm-councils').textContent(),/ブランデンブルク選帝侯.*ハンガリー議会.*ボヘミア等族議会/s);
+    await page.locator('#realm-councils').getByRole('button',{ name:'ハンガリー議会 · 等族の自治と特権を確認',exact:true }).tap();
+    await page.locator('#realm-council-sign').waitFor();
+    assert.match(await page.locator('#realm-council-conditions').textContent(),/地方等族の支持/);
+    page.once('dialog',dialog=>dialog.accept());
+    await page.locator('#realm-council-sign').tap();
+    await page.waitForFunction(()=>document.querySelector('#realm-council-feedback').textContent.includes('ハンガリー議会'));
+    assert.match(await page.locator('#realm-councils').textContent(),/ハンガリー議会.*自治協約/s);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    assert.deepEqual(errors,[]);
+  } finally { await page.close(); }
+});

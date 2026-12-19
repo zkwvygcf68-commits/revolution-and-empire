@@ -1,3 +1,4 @@
+import { westminsterBillBlock } from './westminster.js';
 import { personalOfficeModifier } from './people.js';
 import { politicalParties } from './politics.js';
 import { HOUR_MS } from './world.js';
@@ -177,6 +178,7 @@ export function quoteInstitutionLaw(world, actor, lawId, parties) {
   else if (civic.laws[lawId]) error = 'すでに施行されています。';
   else if (law.legislature && !definition.firstElectionHours) error = '選挙を行う議会が必要です。';
   else if (nationalAccount(world, actor).treasury < law.cost) error = '施行費が国庫にありません。';
+  else if (westminsterBillBlock(world,actor,'law')) error = westminsterBillBlock(world,actor,'law');
   else if (yes < required || (definition.crownThreshold && legit < definition.crownThreshold)) error = '議席または裁可に必要な支持に届きません。';
   return { id: lawId, name: law.name, cost: law.cost, description: law.description, votes, yes, required, error, active: Boolean(civic.laws[lawId]) };
 }
@@ -209,7 +211,7 @@ export function institutionsView(world, parties) {
   const id = world.military.playerCountryId;
   const regime = world.nations.states[id].regime;
   const civic = world.institutions[id];
-  const head = regime === 'empire' ? '皇帝ナポレオン1世' : regime === 'consulate' ? '第一統領' :
+  const head = regime === 'empire' && id === 'fr' ? '皇帝ナポレオン1世' : regime === 'consulate' ? '第一統領' :
     isMonarchy(regime) ? world.institutionRules.crowns[id] ?? '王室' : world.politics.regime.executive;
   return { head, offices: world.institutionRules.offices.map(role => ({ ...role, faction: civic.cabinet[role.id] })),
     laws: Object.keys(world.institutionRules.laws).map(law => quoteInstitutionLaw(world, id, law, parties)) };

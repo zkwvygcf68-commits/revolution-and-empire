@@ -1,3 +1,4 @@
+import { migrateWestminsterBudget } from './westminster.js';
 import { restorePeople, setupPeople } from './people.js';
 import { nationalStrategyNames } from './national-ai.js';
 import { newNapoleonCareer } from './political-career.js';
@@ -18,6 +19,7 @@ import { bilateral, synchronizeRelations, worldDay } from './relations.js';
 import { HOUR_MS, SPEEDS } from './world.js';
 import { ROAD_FACTORS } from './military.js';
 import { refreshPoliticalIdentity } from './politics.js';
+import { restoreRealmCouncils } from './realm-ledger.js';
 import { refreshInstitutions, restoreInstitutions } from './institutions.js';
 import { migrateFleets, verifyNavalSave } from './naval.js';
 import { restoreColonies } from './colonies.js';
@@ -73,6 +75,7 @@ export function createSave(world) {
       ? { regimeId: world.politics.regimeId, paths: world.politics.paths, ...pickSaveFields(world.politics, politicsFields) } : null,
     nationals: world.nations?.states ?? null, history: world.history ?? null,
     relations: world.relations ?? null, population: world.population ?? null, land: world.land ?? null,
+    ...(world.realmCouncils ? { realmCouncils: world.realmCouncils } : {}),
     statehood: world.statehood ?? null, people: world.people ?? null,
     institutions: world.institutions ?? null, independentRevolution: Boolean(military.independentRevolution),
     foreignConstruction: [...world.foreignConstruction].map(([id, projects]) => [id, [...projects]]),
@@ -210,6 +213,8 @@ export function restoreSave(world, save) {
   }
   if (save.version >= 21) restorePeople(world, save.people);
   else if (world.people) setupPeople(world, world.peopleRules, true);
+  restoreRealmCouncils(world, save.realmCouncils);
+  if (save.realmCouncils?.westminster === undefined) migrateWestminsterBudget(world);
   if (world.nations && save.version >= 25) restoreWorldCensus(world, save.reviewArchive);
   const politics = world.politics;
   if (!politics) return;

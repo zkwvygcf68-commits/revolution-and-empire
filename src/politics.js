@@ -1,3 +1,4 @@
+import { hasWestminster, westminsterBillBlock, westminsterElectionDate } from './westminster.js';
 import { napoleonInOffice } from './political-career.js';
 import { notifyCampaign } from './quality.js';
 import { HOUR_MS } from './world.js';
@@ -126,7 +127,7 @@ export function advancePolitics(world) {
     events.push(politicalEvent(world, title, detail));
   }
   const administration = world.nations?.states[world.military.playerCountryId].government;
-  if (isDayOfElection(politics, time.timestamp) && (!administration ||
+  if (!hasWestminster(world, world.military.playerCountryId) && isDayOfElection(politics, time.timestamp) && (!administration ||
       (administration.seat && (administration.reopensAt === null || time.timestamp >= administration.reopensAt)))) {
     events.push(holdElection(world));
   }
@@ -178,13 +179,13 @@ function assessPoliticalBill(world, bill, concessionId, context) {
   const yes = votes.reduce((total, vote) => total + (vote.yes ? vote.seats : 0), 0);
   const withoutDeal = votes.reduce((total, vote) => total + (vote.baseScore >= 50 ? vote.seats : 0), 0);
   const billBlock = billError(world, bill);
-  let regular = billBlock;
+  let regular = billBlock || westminsterBillBlock(world, world.military.playerCountryId, bill);
   if (!regular && candidate && (candidate.governing || votes.find(vote => vote.id === candidate.id).baseScore >= 50)) regular = '現在反対している政権外の勢力と交渉できます。';
   if (!regular && concessions && (costs.treasury < concessions.cost || costs.food < concessions.food)) regular = '譲歩に必要な国庫または食料が不足しています。';
   if (!regular && politics.regime.legislature && yes < 51) regular = '議会の過半数に届きません。';
   if (!regular && !politics.regime.legislature && yes < 45) regular = '王室評議会と利益集団の支持が不足しています。';
   if (!regular && politics.regime.crownThreshold && crown < politics.regime.crownThreshold) regular = `「${politics.regime.approvalName}」に必要な支持が不足しています。`;
-  let emergency = billBlock;
+  let emergency = billBlock || westminsterBillBlock(world, world.military.playerCountryId, bill);
   if (!emergency && !crisis) emergency = '対外戦争または国内の騒乱が必要です。';
   if (!emergency && timestamp < politics.nextEmergency) emergency = '前回の発動から72時間が必要です。';
   if (!emergency && (politics.regime.electiveCabinet ? withoutDeal : crown) < politics.regime.emergencyThreshold) {
@@ -218,7 +219,7 @@ export function politicsView(world) {
     draftRemaining: politics.draftRemaining, draftQuota: politics.rules.draftQuota,
     governmentStatus: world.nations ? nationalGovernmentView(world) : undefined,
     institutions: institutionsView(world, parties),
-    nextElection: politics.nextElection, lastElection: politics.lastElection, backlash: politics.backlash,
+    nextElection: hasWestminster(world,world.military.playerCountryId) ? westminsterElectionDate(world) : politics.nextElection, lastElection: politics.lastElection, backlash: politics.backlash,
     emergency: politics.rules.emergency, events: politics.events, ended: time.ended,
     countryName: world.definitions.countries.find(country => country.id === world.military.playerCountryId).name,
     branches: branchOptions(world, context),

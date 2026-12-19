@@ -1,3 +1,5 @@
+import { commandRealmCouncil, quoteRealmCouncil } from './realm-councils.js';
+import { hasWestminster, activeWestminsterGrant, spendWestminsterGrant } from './westminster.js';
 import { enactCabinetPolicy, quoteCabinetPolicy } from './cabinet-policy.js';
 import { commandPersonalOrder, quotePersonalOrder } from './people.js';
 import { commandOperation, quoteOperation } from './operations.js';
@@ -25,6 +27,8 @@ export function canSendNationalAid(world, actor, target) {
   const sender = world.nations.states[actor];
   const recipient = world.nations.states[target];
   const reserve = Math.max(50000, (sender.budget?.spending ?? 0) * 32);
+  if (hasWestminster(world,actor) && (activeWestminsterGrant(world,actor,'subsidy')?.remaining ?? 0) <
+      Math.round(1500 * fiscalPercent(sender, 'aid'))) return false;
   return Boolean(recipient && bilateral(world, actor, target)?.alliance && nationalWar(world, target) &&
     nationalAccount(world, actor).treasury >= reserve + Math.round(1500 * fiscalPercent(sender, 'aid')) && recipient.fatigue >= 16);
 }
@@ -40,6 +44,7 @@ export function executeWorldOrder(world, actor, order) {
   const state = world.nations?.states[actor];
   if (!state || (world.governance?.shared ? world.military.rebelOwners?.has(actor) : actor === world.military.internalEnemyId) || world.time.ended) return { error: '国家はこの命令を実行できません。' };
   switch (order.type) {
+    case 'realm-politics': return commandRealmCouncil(world, actor, order);
     case 'cabinet-policy': return enactCabinetPolicy(world, actor, order.axis, order.choice, true, order.emergency);
     case 'personal-order':
     case 'dynastic-order':
@@ -128,6 +133,7 @@ export function executeWorldOrder(world, actor, order) {
       if (!canSendNationalAid(world, actor, order.target)) return { error: '同盟支援を実行できません。' };
       const amount = Math.round(1500 * fiscalPercent(state, 'aid'));
       account.treasury -= amount;
+      spendWestminsterGrant(world,actor,'subsidy',amount);
       nationalAccount(world, order.target).treasury += amount;
       state.transfers.aidOut = (state.transfers.aidOut ?? 0) + amount;
       recipient.transfers.aidIn = (recipient.transfers.aidIn ?? 0) + amount;
@@ -184,6 +190,10 @@ export function executeWorldOrder(world, actor, order) {
 export function quoteWorldOrder(world, actor, order) {
   return withNationalContext(world, actor, () => {
     switch (order.type) {
+      case 'realm-politics': {
+        const quote=quoteRealmCouncil(world,actor,order);
+        return quote.error ? Infinity : quote.cost;
+      }
       case 'cabinet-policy': {
         const quote = quoteCabinetPolicy(world, actor, order.axis, order.choice, true, order.emergency);
         return quote.error ? Infinity : quote.requiredCash;

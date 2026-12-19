@@ -1,3 +1,4 @@
+import { irishUnionDivision } from './westminster.js';
 import { registerPeopleCourt, syncPersonalGovernment } from './people.js';
 import { HOUR_MS } from './world.js';
 import { grandDefinitions } from './campaign.js';
@@ -422,6 +423,10 @@ export function quoteStatehood(world, actor, order) {
     if (target.account.civilianPopulation > state.account.civilianPopulation * .72) return { error: '対等な規模の国家はこの方式で統合できません。' };
     if (world.nationalContexts[order.target]?.society.civilWar || world.territory.some(area =>
       area.ownerId === order.target && area.controllerId !== order.target)) return { error: '内戦や占領が終結してから統合してください。' };
+    if (actor === 'gb' && order.target === 'ie') {
+      const votes = irishUnionDivision(world);
+      if (votes?.error) return { error:votes.error, votes };
+    }
     const cost = 14000 + Math.round(target.account.civilianPopulation * .06);
     return state.account.treasury < cost ? { error: '行政統合の資金が不足しています。' } : { cost };
   }

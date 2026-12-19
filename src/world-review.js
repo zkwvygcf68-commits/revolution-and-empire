@@ -23,12 +23,12 @@ export const chronicleCategories = {
 };
 const chronicleKinds = {
   war: ['war', 'battle', 'naval-battle', 'field-operation'], treaty: ['peace', 'congress', 'alliance', 'guarantee', 'dynastic-marriage', 'containment', 'non-aggression', 'commercial-agreement'],
-  government: ['country-identity', 'revolution', 'civil-war-start', 'historical-choice', 'constitutional-reform', 'ruler-changed', 'regency', 'succession-dispute', 'election', 'dynasty-changed'],
+  government: ['realm-resolution', 'country-identity', 'revolution', 'civil-war-start', 'historical-choice', 'constitutional-reform', 'ruler-changed', 'regency', 'succession-dispute', 'election', 'dynasty-changed'],
   borders: ['state-founded', 'state-dissolved', 'state-restored', 'state-reorganized', 'border-change', 'capital-changed', 'colonial-independence', 'autonomy-granted'],
   finance: ['bankruptcy', 'fiscal-recovery', 'debt-accord', 'commercial-agreement', 'colonial-policy', 'cabinet-policy'],
   knowledge: ['development', 'technology-rollout', 'law', 'focus-completed'],
 };
-const publicChronicle = new Set(['country-identity', 'war', 'battle', 'naval-battle', 'peace', 'congress', 'revolution', 'civil-war-start', 'colonial-independence', 'state-founded', 'state-dissolved', 'state-restored',
+const publicChronicle = new Set(['realm-resolution', 'country-identity', 'war', 'battle', 'naval-battle', 'peace', 'congress', 'revolution', 'civil-war-start', 'colonial-independence', 'state-founded', 'state-dissolved', 'state-restored',
   'state-reorganized', 'border-change', 'capital-changed', 'constitutional-reform', 'ruler-changed', 'regency', 'law', 'election', 'development', 'bankruptcy', 'commercial-agreement', 'alliance', 'containment', 'non-aggression']);
 const reviewGoals = {
   fr: ['革命後の統治と財政を安定させる', 'institutions'], gb: ['艦隊と世界貿易を維持する', 'maritime'],

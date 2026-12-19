@@ -67,6 +67,14 @@ export function countryIdentity(world, id, frame = {}) {
   else if (id === 'gb' && !change) flag = world.statehood?.transformations['britain-ireland-union'] === id ? 'gb-union-1801' : 'gb-union-1707';
   else if (id === 'nl' && baseName === 'ネーデルラント連邦共和国' && !change) flag = 'nl-tricolour';
   const color = (french ? frenchMapColors[regime] : null) ?? definition?.land ?? '#b6b1a2';
+  if (id === 'hre' && world.realmCouncils?.empire?.dissolved <= at && world.realmCouncils.empire.dissolved !== null) {
+    name = mapName = '旧帝国諸邦';
+    [title,government,forces] = ['諸邦の代表','領邦政府','諸邦軍'];
+  }
+  if (id === 'at' && world.realmCouncils?.diets?.crown <= at && regime === 'empire') {
+    name = mapName = 'オーストリア帝国';
+    [title,government,forces] = ['オーストリア皇帝','世襲領帝国政府','オーストリア帝国軍'];
+  }
   const formation = activeFormation(world, id, at);
   if (formation) {
     const federal = world.statehood.formations[formation.id].route === 'federation';
@@ -75,7 +83,7 @@ export function countryIdentity(world, id, frame = {}) {
       forces: federal ? formation.mapName + 'の共同防衛軍' : formation.mapName + '軍',
       flag: formation.flag, emblem: null, regime, color: formation.color };
   }
-  const short = french && regime !== 'royal' || change ? mapName : baseShort;
+  const short = name !== baseName || change ? mapName : baseShort;
   return { id, name, short, mapName, title, government, forces, flag, emblem: null, regime, color };
 }
 

@@ -15,7 +15,7 @@ const dispatchKinds = {
   'person-appointed': ['人事', 'person'], 'person-departure': ['人物の消息', 'person', true],
   'military-promotion': ['昇進', 'person'], 'dynastic-marriage': ['王家の婚姻', 'person'],
   'constitutional-reform': ['憲政改革', 'policy', true], law: ['法の成立', 'policy'],
-  election: ['選挙結果', 'policy'], development: ['技術の確立', 'policy'], 'focus-completed': ['国家方針の完了', 'policy'],
+  'realm-resolution': ['議会と王侯の決定', 'policy', true], election: ['選挙結果', 'policy'], development: ['技術の確立', 'policy'], 'focus-completed': ['国家方針の完了', 'policy'],
 };
 
 const departures = { dead: '死去', exiled: '亡命', retired: '退位・引退', disgraced: '失脚' };

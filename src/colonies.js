@@ -1,3 +1,4 @@
+import { activeWestminsterGrant } from './westminster.js';
 import { createSuccessorCountry, transferSovereignProvince } from './statehood.js';
 import { fiscalReadiness } from './finance.js';
 import { localPresentation } from './governance.js';
@@ -137,7 +138,9 @@ function charterCargo(world, country, rule, state, routeBetween) {
   const domestic = cabinetStrength(world.nations.states[country], 'overseas', 'domestic');
   const retained = state.local ? Math.max(35, state.local.expense * (state.local.market === 'open' ? 28 : 14 + 14 * domestic)) : 0;
   const fee = Math.ceil(24 + quantity * (.09 + route.hours / 5400));
-  const specie = state.local ? Math.floor(Math.max(0, state.treasury - retained - fee) * (.8 - .25 * domestic)) : 0;
+  const charter = rule.id === 'british-india' && activeWestminsterGrant(world,country,'company');
+  const remittedShare = .8 - .25 * domestic + (charter ? .08 : 0);
+  const specie = state.local ? Math.floor(Math.max(0, state.treasury - retained - fee) * remittedShare) : 0;
   if (quantity < 35 && specie < 50) return { error: '積荷35単位または送金50リーヴルが必要です。' };
   const colonialFreight = state.local ? Math.min(fee, Math.max(0, state.treasury - retained - specie)) : 0;
   const nationalFreight = fee - colonialFreight;

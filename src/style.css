@@ -978,3 +978,8 @@ body { grid-template-rows: 76px auto minmax(0, 1fr) 45px; }
   linear-gradient(transparent 40%, #edd8a4 40% 59%, transparent 59%), #365476; }
 .country-flag[data-flag="danubian-federal-if"] { background: linear-gradient(#435d73 35%, #eee2bd 35% 64%, #668c78 64%); }
 .country-flag[data-flag="brazilian-imperial-if"] { background: radial-gradient(ellipse at center, #d8ac51 0 37%, transparent 38%), #366847; }
+
+.realm-councils > section { border-block-end: 1px solid #826a47; padding-block: .55rem; }
+.realm-council-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
+.realm-council-actions .path-button, #realm-council-sign { min-height: 44px; max-width: 100%; white-space: normal; }
+#realm-council-conditions { overflow-wrap: anywhere; }

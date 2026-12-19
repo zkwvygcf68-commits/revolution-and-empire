@@ -77,6 +77,7 @@ npm run test:browser
 - 全期間キャンペーンの「世界・委任」で部分委任、完全委任、観戦を選べます。観戦中は国を切り替え、世界史年表を確認し、「この国を引き継ぐ」で操作を始められます。[観戦を開始](https://zkwvygcf68-commits.github.io/revolution-and-empire/?scenario=grand&control=spectator)
 - 「通知 → 世界ニュース」で人事、宣戦・講和、革命、史料を閲覧できます。選択が必要な事件は「官報」で扱います。ゲーム内の「設定 → 歴史画・肖像画の出典」で作品の利用条件を確認できます。[Phase 30監査](docs/audit/phase30.md)
 - 「外交 → 国家形成・連合協定」で、必要な州、参加国の支持、第三国の承認を確認できます。[Phase 31監査](docs/audit/phase31.md)
+- 英国・オーストリアなどの「政治 → 固有の統治制度と議会」で、英国議会の議決、帝国議会の三会、ハプスブルクの地方協約を確認できます。[Phase 32監査](docs/audit/phase32.md)
 - [実装・監査・長期試験](docs/audit/phase9.md)
 - [委任権限とAIの記録](docs/ai-design.md)
 - [Phase 10 財政再建の設計](docs/economy-design.md)

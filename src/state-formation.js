@@ -1,3 +1,4 @@
+import { imperialFormationBlock } from './imperial-diet.js';
 import { HOUR_MS } from './world.js';
 import { aiControls, issueAiOrder } from './governance.js';
 import { bilateral, synchronizeRelations, worldCountryName } from './relations.js';
@@ -137,6 +138,10 @@ export function quoteStateFormation(world, actor, { action, formation, route }) 
     !(world.statehood.foundations[id] && rule.seats.includes(world.nations.states[id]?.government.capital))) : [];
   const active = Object.values(records).filter(row => row.endedAt === null);
   const requirements = [];
+  if (formation === 'imperial-reform') {
+    const assent = imperialFormationBlock(world,actor);
+    if (assent) requirements.push(assent);
+  }
   if (prior) requirements.push('この構想はすでに締結済みです。');
   if (active.some(record => parties.some(id => signatory(record, id)))) requirements.push('署名国には別の国家形成・連合が有効です。');
   if (world.time.timestamp < Date.parse(rule.from)) requirements.push(rule.from + '以降に交渉できます。');

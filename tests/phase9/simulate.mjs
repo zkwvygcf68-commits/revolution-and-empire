@@ -224,7 +224,8 @@ function census(snapshot, partial = false) {
       activeBonds: snapshot.people.bonds.filter(row => row.ended === null), deaths: Object.values(snapshot.people.persons).filter(row => row.status === 'dead').length,
     } : undefined,
     counts: snapshot.relations.counts, programmes, colonial, remittances, history: snapshot.history.events, career: snapshot.history.people.napoleon,
-    strategies, field, losses, landSupply, navalLogistics, statehood: statehood ? { foundations: statehood.foundations,
+    strategies, field, losses, landSupply, navalLogistics, realmCouncils: snapshot.realmCouncils,
+    statehood: statehood ? { foundations: statehood.foundations,
       transformations: statehood.transformations, integrationCount: Object.keys(statehood.territories).length } : undefined,
     domestic: { warsStarted: snapshot.governance?.timeline.filter(row => row.kind === 'civil-war-start').length ?? 0,
       warsRemaining: Object.keys(snapshot.nationals).filter(id =>
@@ -310,7 +311,7 @@ if (assessments) for (const [id, review] of Object.entries(assessments)) {
 batches.sort((a, b) => a - b);
 const pick = rows => rows?.filter(row => ['war', 'peace', 'congress', 'historical-choice', 'revolution', 'colonial-independence', 'civil-war-start', 'bankruptcy', 'national-strategy', 'grain-aid', 'colonial-policy', 'debt-accord', 'fiscal-recovery', 'field-operation',
   'cabinet-policy', 'state-founded', 'state-dissolved', 'state-restored', 'capital-changed', 'autonomy-granted', 'state-reorganized', 'dynasty-changed',
-  'ruler-changed', 'regency', 'succession-dispute', 'succession-endorsement', 'dynastic-marriage', 'person-appointed', 'person-departure', 'military-promotion', 'development', 'technology-rollout', 'commercial-agreement', 'convoy-interrupted'].includes(row.kind));
+  'ruler-changed', 'regency', 'succession-dispute', 'succession-endorsement', 'dynastic-marriage', 'person-appointed', 'person-departure', 'military-promotion', 'development', 'technology-rollout', 'commercial-agreement', 'convoy-interrupted', 'realm-resolution'].includes(row.kind));
 await writeFile(out, JSON.stringify({ ai, seed, control, observed: values.nation, fixedObserver: values['fixed-observer'], runtime: process.version,
   platform: platform() + '/' + arch(), threads: availableParallelism(), workerSha256: artifact.workerSha256,
   atlas: save.atlasEdition, provinces: save.territory.length,

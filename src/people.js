@@ -1,3 +1,4 @@
+import { westminsterPremierAllowed } from './westminster.js';
 import { formationCrown } from './state-formation.js';
 import { isMonarchy } from './institutions.js';
 import { aiControls, issueAiOrder } from './governance.js';
@@ -471,6 +472,9 @@ export function quotePersonalOrder(world, country, order) {
   const { action, person, office, target, targetPerson, fleetId } = order;
   const row = world.people.persons[person];
   const definition = Object.hasOwn(world.peopleRules.people, person) ? world.peopleRules.people[person] : null;
+  if (action === 'appoint' && office === 'premier' && !westminsterPremierAllowed(world,country,person)) {
+    return { error:'首相の任命には庶民院の政権側からの指名が必要です。' };
+  }
   if (action === 'appoint' && Object.hasOwn(officeSkills, office) && court.offices[office] !== person &&
       personalCandidates(world, country, office).some(candidate => candidate.id === person)) return { cost: 0 };
   if (action === 'dismiss' && Object.hasOwn(officeSkills, office) && court.offices[office]) return { cost: 0 };

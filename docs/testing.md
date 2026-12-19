@@ -170,3 +170,27 @@ node tests/phase28/matrix.mjs --mode opening --candidate index.html --candidate-
 ```
 
 公開試験は生成したHTMLを固定して実行する。観戦と継続政策介入はPhase 30の同一条件と比較する。[結果と制約](audit/phase31.md)
+
+## Phase 32 英国議会・帝国議会・世襲領
+
+```sh
+git show 65cce25:index.html > /tmp/phase31.html
+npm run build
+PHASE31_ARTIFACT=/tmp/phase31.html npm run test:phase32
+PHASE31_ARTIFACT=/tmp/phase31.html npm test
+CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser
+```
+
+新しい個別・統合試験は英国議会の両院と裁可、軍事歳出と借入の枠、総選挙、アイルランド合同、海外送金と補助金の現金移転を検証する。帝国は選出、各会の議決、非同盟国間の防衛参戦と負担金を検証する。地方議会は二地域での自治・徴税の違い、世襲帝冠の前提、財政と旧セーブの復元を確認する。Chromiumの390×844のタッチ画面で「政治 → 固有の統治制度と議会」から議決を操作する。
+
+```sh
+cp index.html /tmp/phase32.html
+node tests/phase9/simulate.mjs --artifact /tmp/phase32.html --ai historical --seed 1790 --control spectator --metrics --out /tmp/phase32-historical-1790.json
+node tests/phase9/simulate.mjs --artifact /tmp/phase32.html --ai adaptive --seed 1791 --control spectator --metrics --out /tmp/phase32-adaptive-1791.json
+node tests/phase9/simulate.mjs --artifact /tmp/phase32.html --ai adaptive --seed 1792 --nation at --control direct --difficulty assisted --strategy-agent reform --metrics --out /tmp/phase32-austrian-1792.json
+node tests/phase9/simulate.mjs --artifact /tmp/phase32.html --ai historical --seed 1793 --nation gb --control direct --difficulty veteran --strategy-agent maritime --metrics --out /tmp/phase32-british-1793.json
+node tests/phase28/matrix.mjs --mode opening --candidate /tmp/phase32.html --candidate-only --count 9 --hours 2160 --jobs 1 --start 32000 --work /tmp/phase32-opening --out /tmp/phase32-opening.json
+node tests/phase9/simulate.mjs --artifact /tmp/phase32.html --ai historical --seed 1790 --control spectator --hours 52584 --metrics --out /tmp/phase32-councils-1790.json
+```
+
+評価中は公開ビルドを固定し、同じシード・AI・難易度・操作国の結果を比較する。制度の追跡試験では、年次の議会状態と年表の議決を保存する。[Phase 32監査](audit/phase32.md)

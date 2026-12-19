@@ -121,6 +121,8 @@ test('基礎収支に余裕のある戦時政府は資金不足を民間貯蓄�
     state.credit = 74;
     state.fiscal.primaryBalance = state.budget.interest * 2;
     state.budget.net = state.budget.interest;
+    const creditAct = commandWestminster(world, 'gb', 'credit');
+    if (creditAct.error) return creditAct;
     const funds = state.householdFunds + state.businessFunds;
     const debt = state.debt;
     const cash = state.account.treasury;

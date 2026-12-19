@@ -1,0 +1,338 @@
+Phase 32 verification
+Environment: Linux x86_64, Node.js v24.22.3, Chromium 156.0.8078.79, 2 cores, 8 GiB
+Base: 65cce251c48719e31581cd1181359c0f4765f4f8
+Worker SHA-256: 47f9d2726febc597ee4cbc7f43fca8f22e6ec95cc95b3baedae35d9876efa461
+HTML SHA-256: 75777848f5c9d8424534dc2d3d213dc7be67ffab0010ccc25e15d122d1398b7e
+
+$ npm run test:diagnostics
+Phase 0 baseline diagnostic fixtures: 7 passed, 0 failed, 12.283 s.
+
+$ npm run build && cmp index.html /workspace/scratch/phase32/release.html
+The regenerated release artifact is byte-for-byte identical.
+
+Initial Phase 18 regression and targeted rerun
+✖ 主要9か国に別々の進路と、選んだ後に続く固有の節目がある (7230.756998ms)
+✔ 自治は全対象の支配と資金を検証し、失敗した選択は支払いも記録も行わない (2508.58833ms)
+✔ 不利な戦況にあっても日付だけで大陸封鎖は開かず、開いた後も和平で条件を再検証する (4271.223264ms)
+✔ 通商協定は同意を得た相手との実際の輸入価格を変え、会計にも記録される (2583.486053ms)
+✔ アイルランド統合には相手国の同意が必要で、成立後の領土・財政・識別名を保存する (2229.145849ms)
+✔ バタヴィア共和国には国内制度改革とフランスの同意が要る (2389.714158ms)
+✔ 亡命からの帰還には過去の戦果と現在の軍が必要で、成立するとナポレオンが元首になる (1884.426576ms)
+✔ 分野委任を越える通商決定をAIが実行せず、手動を保留した場合の進路は失効する (3053.093256ms)
+✔ v22の公開版セーブを移行し、未選択の進路と旧来の財政や領土を保持する (1939.905626ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28637.404482
+
+✖ failing tests:
+
+test at tests/phase18.test.mjs:61:1
+✖ 主要9か国に別々の進路と、選んだ後に続く固有の節目がある (7230.756998ms)
+  AssertionError [ERR_ASSERTION]: gb: 陸海軍の歳出増額には「ウェストミンスター議会」の国防歳出法が必要です。
+      at TestContext.<anonymous> (file:///workspace/github-pages/tests/phase18.test.mjs:74:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+✔ 主要9か国に別々の進路と、選んだ後に続く固有の節目がある (30241.591251ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30632.975566
+
+$ PHASE31_ARTIFACT=/workspace/scratch/phase32/phase31.html npm run test:phase32
+> revolution-and-empire@0.0.0 test:phase32
+> node --test --test-isolation=none tests/phase32.test.mjs
+
+✔ Westminster requires both houses before authorizing a larger navy budget (5367.489618ms)
+✔ wartime credit consumes voted funds on real borrowing and blocks unapproved borrowing (2184.436304ms)
+✔ dissolution schedules an election without electing the sovereign or the Lords (6227.838106ms)
+✔ an Irish union requires the distinct Dublin vote and adds elected seats only after accession (1171.998794ms)
+✔ an imperial vacancy is filled through electors, independently of the Habsburg court (2019.931287ms)
+✔ three colleges authorize a paid imperial muster and allow member defense without an alliance (1489.38129ms)
+✔ the Hungarian and Bohemian diets govern different territories and fiscal consequences (3494.701709ms)
+✔ the hereditary Austrian crown cannot be declared by date alone (1185.150467ms)
+✔ Phase 31 saves open without changing established ownership, treasury or cabinet (3748.299072ms)
+✔ a foreign power cannot invoke the British or Habsburg procedures (1206.498927ms)
+✔ an allied subsidy needs a real appropriation and debits the same amount it transfers (1341.483979ms)
+✔ the East India charter changes actual remittance in transit and draws it from the same overseas treasury (2216.724966ms)
+✔ autonomous cabinets submit actual parliamentary and imperial orders when conditions permit (1226.293952ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33219.136313
+
+$ node tests/phase28/matrix.mjs --mode opening --candidate /workspace/scratch/phase32/release.html --candidate-only --count 9 --hours 2160 --jobs 1 --start 32000 --work /workspace/scratch/phase32/opening-release-work --out /workspace/scratch/phase32/opening-release.json
+9/9 complete
+opening 9/9 successful cases; pairs 0/0
+
+$ CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (9015.128182ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (5722.582855ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (6284.298061ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (5374.906272ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (13429.181435ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (15929.823715ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (7636.92036ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (8160.194367ms)
+✔ phone portrait previews logistics before ordering a frontline defence (6246.910256ms)
+✔ phone portrait can charter a province and observe the new sovereign country (8133.235398ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (9055.918682ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (7939.342883ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (17018.000794ms)
+✔ a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate (10053.429193ms)
+✔ portrait tutorial, difficulty, statistics and automatic saves use the live worker (9588.251291ms)
+✔ portrait saves independent slots and validates exports before importing (9634.090634ms)
+✔ portrait can find an army, inspect a route and issue a movement order (7125.659719ms)
+✔ portrait spectator can browse a nation and take control without resetting the campaign (10560.644563ms)
+✔ portrait spectator shows distinct national strategies and annual plans (6423.292042ms)
+✔ portrait partial delegation submits only the configured fields and returns to direct control (6085.050104ms)
+✔ portrait fiscal panel previews and applies a funding change and displays fiscal statistics (6104.509152ms)
+✔ phone portrait selects a war aim and displays the conference voting factors (6123.615486ms)
+✔ phone portrait signs reciprocal trade and non-aggression agreements (7378.025621ms)
+✔ phone portrait loads an AI offer in a separate peace conference and signs its territorial treaty (14016.270964ms)
+✔ a short scenario keeps its own treaty controls (4586.408314ms)
+✔ phone portrait shows イギリス軍の勝利 from the current country and dismisses the battle notice (17923.296546ms)
+✔ phone portrait shows 敵軍の勝利 from the current country and dismisses the battle notice (12877.780052ms)
+✔ phone portrait explains why Bonaparte cannot take power and shows the current movement (14293.33479ms)
+✔ phone portrait opens the court roster, reads the line of succession, and dismisses a minister (6764.247448ms)
+✔ phone portrait separates learned technology from local deployment and shows material costs (14317.304253ms)
+✔ phone portrait displays a national route and enacts its historical decision (12519.628276ms)
+✔ phone portrait finds the Cape and operates its colonial market on the expanded atlas (7580.072525ms)
+✔ portrait campaign compares world records, filters the chronicle and enacts a cabinet policy (9125.14822ms)
+✔ portrait displays a multidimensional review in an ended grand campaign (17997.672978ms)
+✔ portrait world statistics show a historical map and open ledger-backed reports (25418.796272ms)
+✔ portrait audio is opt-in and plays local MP3, changes tracks, shows credits and persists settings (9694.647235ms)
+✔ unavailable music files fall back to another local track and normal play continues (7285.546709ms)
+✔ browser audio starts ambience lazily and follows the document visibility setting (5255.228191ms)
+Phase 28 mobile {"viewport":"390x844","cpuThrottle":4,"canvas":{"width":390,"height":673},"jsHeapBytes":11060100,"paintsWhileHidden":0,"resumedTimestamp":-5711385600000,"saveCharacters":984795}
+✔ throttled portrait stops hidden canvas work and restores a save after a connection drop (36943.69054ms)
+✔ phase29 portrait opens a saved dispatch, closes it, then applies the decision once (16695.157839ms)
+✔ phase29 portrait filters colonial construction, sends a batch and suspends a project (6215.874892ms)
+✔ phase30 portrait loads the Estates illustration when the bulletin opens (13978.087219ms)
+✔ phase30 world news filters people and preserves read status with a missing portrait (22507.128732ms)
+✔ phase31 portrait signs and reloads the Iberian federation with separate sovereignty (22204.760879ms)
+✔ phase32 portrait opens Westminster, votes in both houses, and receives a supply act (5301.630555ms)
+✔ phase32 portrait separates the electoral colleges from the Habsburg territorial diets (6189.726148ms)
+ℹ tests 46
+ℹ suites 0
+ℹ pass 46
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 509090.31993
+
+$ npm run test:phase21
+> revolution-and-empire@0.0.0 test:phase21
+> node --test --test-isolation=none tests/phase21.test.mjs
+
+✔ 同じ不満は終戦後も表明できるが、武装再発には持続する新たな悪化が必要 (6.103129ms)
+✔ 戦後条件は地域に記録され、自治を選んだ内戦から保存して再開できる (1801.940389ms)
+✔ ポルトガル向けの小口輸入は支払われた穀物と国庫を両国で同額・同量ずつ移す (316.074418ms)
+✔ 年間台帳は決済した日だけを積み上げ、再開前後で同じ生産と収支になる (2670.119272ms)
+✔ 先行償還は英国の運転資金を使い切らず、元本と各日の支払いが閉じる (1023.602613ms)
+✖ 基礎収支に余裕のある戦時政府は資金不足を民間貯蓄からの公債で補う (901.479333ms)
+﹣ v25の公開セーブは架空の暦年資料を追加せず、次の決済から積算する (0.155675ms) # SKIP
+ℹ tests 7
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 7020.180743
+
+✖ failing tests:
+
+test at tests/phase21.test.mjs:113:1
+✖ 基礎収支に余裕のある戦時政府は資金不足を民間貯蓄からの公債で補う (901.479333ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(issue.bonds > 0, issue.error)
+
+      at TestContext.<anonymous> (file:///workspace/github-pages/tests/phase21.test.mjs:131:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+$ PHASE20_ARTIFACT=/workspace/scratch/phase32/phase20.html npm run test:phase21
+> revolution-and-empire@0.0.0 test:phase21
+> node --test --test-isolation=none tests/phase21.test.mjs
+
+✔ 同じ不満は終戦後も表明できるが、武装再発には持続する新たな悪化が必要 (5.142362ms)
+✔ 戦後条件は地域に記録され、自治を選んだ内戦から保存して再開できる (1997.877731ms)
+✔ ポルトガル向けの小口輸入は支払われた穀物と国庫を両国で同額・同量ずつ移す (378.811084ms)
+✔ 年間台帳は決済した日だけを積み上げ、再開前後で同じ生産と収支になる (3009.087377ms)
+✔ 先行償還は英国の運転資金を使い切らず、元本と各日の支払いが閉じる (719.387365ms)
+✔ 基礎収支に余裕のある戦時政府は資金不足を民間貯蓄からの公債で補う (1312.681703ms)
+✔ v25の公開セーブは架空の暦年資料を追加せず、次の決済から積算する (1845.39919ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9986.748382
+
+$ node tests/phase9/simulate.mjs --artifact /workspace/scratch/phase32/release.html --ai historical --seed 1790 --control spectator --hours 52584 --metrics --out /workspace/scratch/phase32/councils-release.json
+historical 1790 1794-01-05T00:00:00.000Z
+historical 1790 spectator 6 yearly samples
+
+$ PHASE31_ARTIFACT=/workspace/scratch/phase32/phase31.html npm test
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs tests/phase15.test.mjs tests/phase16.test.mjs tests/phase17.test.mjs tests/phase18.test.mjs tests/phase19.test.mjs tests/phase20.test.mjs tests/phase21.test.mjs tests/phase22.test.mjs tests/phase23.test.mjs tests/phase24.test.mjs tests/phase25.test.mjs tests/phase26.test.mjs tests/phase27.test.mjs tests/phase28.test.mjs tests/phase29.test.mjs tests/phase30.test.mjs tests/phase31.test.mjs tests/phase32.test.mjs
+
+✔ tests/phase1.test.mjs (104328.745301ms)
+✔ tests/phase10.test.mjs (54810.8482ms)
+✔ tests/phase11.test.mjs (13341.630658ms)
+✔ tests/phase12.test.mjs (31646.997375ms)
+✔ tests/phase13.test.mjs (9752.547012ms)
+✔ tests/phase14.test.mjs (14322.806547ms)
+✔ tests/phase15.test.mjs (10719.679876ms)
+✔ tests/phase16.test.mjs (34501.892786ms)
+✔ tests/phase17.test.mjs (55908.038012ms)
+✔ tests/phase18.test.mjs (40389.624694ms)
+✔ tests/phase19.test.mjs (13598.776701ms)
+✔ tests/phase2.test.mjs (50379.293703ms)
+✔ tests/phase20.test.mjs (20710.487258ms)
+✖ tests/phase21.test.mjs (5083.529685ms)
+✔ tests/phase22.test.mjs (13646.558469ms)
+✔ tests/phase23.test.mjs (4562.300689ms)
+✔ tests/phase24.test.mjs (38135.111887ms)
+✔ tests/phase25.test.mjs (13858.178203ms)
+✔ tests/phase26.test.mjs (13411.645027ms)
+✔ tests/phase27.test.mjs (3881.083768ms)
+✔ tests/phase28.test.mjs (3698.13594ms)
+✔ tests/phase29.test.mjs (9044.756596ms)
+✔ tests/phase3.test.mjs (97271.65474ms)
+✔ tests/phase30.test.mjs (5798.606297ms)
+✔ tests/phase31.test.mjs (16678.377792ms)
+✔ tests/phase32.test.mjs (23288.543928ms)
+✔ tests/phase4.test.mjs (27452.304136ms)
+✔ tests/phase5.test.mjs (13859.260735ms)
+✔ tests/phase6.test.mjs (34753.500109ms)
+✔ tests/phase7.test.mjs (38681.303346ms)
+✔ tests/phase8.test.mjs (13451.806178ms)
+✔ tests/phase9.test.mjs (39348.809125ms)
+✔ tests/regression.test.mjs (27778.390538ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 32
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 898171.198379
+
+✖ failing tests:
+
+test at tests/phase21.test.mjs:1:1
+✖ tests/phase21.test.mjs (5083.529685ms)
+  'test failed'
+
+$ PHASE20_ARTIFACT=/workspace/scratch/phase32/phase20.html PHASE28_ARTIFACT=/workspace/scratch/phase32/phase28.html PHASE29_ARTIFACT=/workspace/scratch/phase32/phase29.html PHASE30_ARTIFACT=/workspace/scratch/phase32/phase30.html PHASE31_ARTIFACT=/workspace/scratch/phase32/phase31.html npm test
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs tests/phase15.test.mjs tests/phase16.test.mjs tests/phase17.test.mjs tests/phase18.test.mjs tests/phase19.test.mjs tests/phase20.test.mjs tests/phase21.test.mjs tests/phase22.test.mjs tests/phase23.test.mjs tests/phase24.test.mjs tests/phase25.test.mjs tests/phase26.test.mjs tests/phase27.test.mjs tests/phase28.test.mjs tests/phase29.test.mjs tests/phase30.test.mjs tests/phase31.test.mjs tests/phase32.test.mjs
+
+✔ tests/phase1.test.mjs (84321.815487ms)
+✔ tests/phase10.test.mjs (50673.667485ms)
+✔ tests/phase11.test.mjs (11402.676204ms)
+✔ tests/phase12.test.mjs (26980.716299ms)
+✔ tests/phase13.test.mjs (10727.681921ms)
+✔ tests/phase14.test.mjs (8764.819091ms)
+✔ tests/phase15.test.mjs (7097.236721ms)
+✔ tests/phase16.test.mjs (28150.06912ms)
+✔ tests/phase17.test.mjs (44674.720545ms)
+✔ tests/phase18.test.mjs (35389.008264ms)
+✔ tests/phase19.test.mjs (10118.111463ms)
+✔ tests/phase2.test.mjs (37981.256892ms)
+✔ tests/phase20.test.mjs (16425.854077ms)
+✔ tests/phase21.test.mjs (8079.78912ms)
+✔ tests/phase22.test.mjs (5687.987029ms)
+✔ tests/phase23.test.mjs (4123.398102ms)
+✔ tests/phase24.test.mjs (40820.317498ms)
+✔ tests/phase25.test.mjs (9454.198086ms)
+✔ tests/phase26.test.mjs (9433.616219ms)
+✔ tests/phase27.test.mjs (1769.386108ms)
+✔ tests/phase28.test.mjs (1818.065718ms)
+✔ tests/phase29.test.mjs (5584.813347ms)
+✔ tests/phase3.test.mjs (23949.697314ms)
+✔ tests/phase30.test.mjs (3671.561271ms)
+✔ tests/phase31.test.mjs (4110.654885ms)
+✔ tests/phase32.test.mjs (5375.577485ms)
+✔ tests/phase4.test.mjs (6295.336818ms)
+✔ tests/phase5.test.mjs (4407.682459ms)
+✔ tests/phase6.test.mjs (8420.958841ms)
+✔ tests/phase7.test.mjs (9141.739856ms)
+✔ tests/phase8.test.mjs (3114.247316ms)
+✔ tests/phase9.test.mjs (8965.542406ms)
+✔ tests/regression.test.mjs (6066.876673ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 543102.087349
+
+$ node tests/phase9/simulate.mjs --artifact /workspace/scratch/phase32/release.html --ai historical --seed 1790 --control spectator --metrics --out /workspace/scratch/phase32/historical-release.json
+historical 1790 1794-01-05T00:00:00.000Z
+historical 1790 1799-01-09T00:00:00.000Z
+historical 1790 1804-01-04T00:00:00.000Z
+historical 1790 1809-01-07T00:00:00.000Z
+historical 1790 1814-01-01T00:00:00.000Z
+historical 1790 spectator 27 yearly samples
+
+$ node tests/phase9/simulate.mjs --artifact /workspace/scratch/phase32/release.html --ai adaptive --seed 1791 --control spectator --metrics --out /workspace/scratch/phase32/adaptive-release.json
+adaptive 1791 1794-01-05T00:00:00.000Z
+adaptive 1791 1799-01-09T00:00:00.000Z
+adaptive 1791 1804-01-04T00:00:00.000Z
+adaptive 1791 1809-01-07T00:00:00.000Z
+adaptive 1791 1814-01-01T00:00:00.000Z
+adaptive 1791 spectator 27 yearly samples
+
+$ node tests/phase9/simulate.mjs --artifact /workspace/scratch/phase32/release.html --ai adaptive --seed 1792 --nation at --control direct --difficulty assisted --strategy-agent reform --metrics --out /workspace/scratch/phase32/austrian-release.json
+adaptive 1792 1794-01-01T00:00:00.000Z
+adaptive 1792 1799-01-05T00:00:00.000Z
+adaptive 1792 1804-01-10T00:00:00.000Z
+adaptive 1792 1809-01-03T00:00:00.000Z
+adaptive 1792 1814-01-07T00:00:00.000Z
+adaptive 1792 direct 27 yearly samples
+
+$ node tests/phase9/simulate.mjs --artifact /workspace/scratch/phase32/release.html --ai historical --seed 1793 --nation gb --control direct --difficulty veteran --strategy-agent maritime --metrics --out /workspace/scratch/phase32/british-release.json
+historical 1793 1794-01-06T00:00:00.000Z
+historical 1793 1799-01-07T00:00:00.000Z
+historical 1793 1804-01-02T00:00:00.000Z
+historical 1793 1809-01-05T00:00:00.000Z
+historical 1793 1814-01-09T00:00:00.000Z
+historical 1793 direct 27 yearly samples

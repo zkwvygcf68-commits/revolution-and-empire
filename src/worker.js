@@ -1,3 +1,4 @@
+import { advanceRealmCouncils, quoteRealmCouncil, realmCouncilView } from './realm-councils.js';
 import { dispatchHeadlines, dispatchNews } from './dispatch-news.js';
 import { countryIdentityRows } from './country-identity.js';
 import { rolloutView } from './technology-rollout.js';
@@ -145,6 +146,7 @@ function scheduleTick() {
       if (daily) {
         updateGovernments(world);
         advancePeople(world);
+        advanceRealmCouncils(world);
         advanceCabinetPolicies(world);
       }
       if (daily && world.governance?.shared) forNationalContexts(world, id => {
@@ -273,6 +275,19 @@ function dispatchWorkerCommand(command) {
     return;
   }
   switch (command.type) {
+    case 'realm-council-state':
+      self.postMessage({ type:'realm-council-state',view:realmCouncilView(world,world.military.playerCountryId) });
+      return;
+    case 'realm-council-preview':
+    case 'realm-council-order': {
+      const actor=world.military.playerCountryId;
+      const preview=command.type==='realm-council-preview';
+      const order={ ...command,type:'realm-politics' };
+      const result=preview ? quoteRealmCouncil(world,actor,order) : executeWorldOrder(world,actor,order);
+      self.postMessage({ type:'realm-council-result',requestId:command.requestId,preview,result,
+        ...(preview ? {} : { view:realmCouncilView(world,actor), politics:politicsView(world),economy:economyView(world) }) });
+      return;
+    }
     case 'people-state':
       self.postMessage({ type: 'people-state', view: peopleView(world, world.military.playerCountryId, true) });
       return;

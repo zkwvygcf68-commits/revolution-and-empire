@@ -1,3 +1,4 @@
+import { mountRealmCouncils } from './realm-councils-ui.js';
 import { mountStateFormation } from './state-formation-ui.js';
 import { mountHistoricArtCredits, renderHistoricArt } from './historic-art.js';
 import { mountWorldNews } from './news-ui.js';
@@ -403,6 +404,7 @@ async function start() {
   let historyDispatch;
   let worldNews;
   let stateFormation;
+  let realmPanels;
   let maritimePanel;
   let campaignPanel;
   let playTools;
@@ -438,6 +440,7 @@ async function start() {
         historyDispatch = mountHistoryDispatch(data, launch, send);
         worldNews = mountWorldNews(data, launch);
         stateFormation = mountStateFormation(data, send);
+        realmPanels = mountRealmCouncils(data, send);
         strategyPanel = createStrategyPanel(data, send, id => historyDispatch.open(id));
         maritimePanel = createMaritimePanel(data, send);
         const scenario = data.definitions.scenario;
@@ -492,6 +495,8 @@ async function start() {
       constructionPanel?.update(data);
       formationPanel?.update(data);
       diplomacyPanel?.update(data);
+    } else if (data.type === 'realm-council-result' && !data.preview) {
+      economyPanel?.update(data);
     } else if (data.type === 'statehood-result' || data.type === 'territory-update') {
       mapPanel?.update(data);
       diplomacyPanel?.update(data);
@@ -526,6 +531,7 @@ async function start() {
     historyDispatch?.update(data);
     worldNews?.update(data);
     stateFormation?.update(data);
+    realmPanels?.update(data);
     maritimePanel?.update(data);
     campaignPanel?.update(data);
     playTools?.update(data);

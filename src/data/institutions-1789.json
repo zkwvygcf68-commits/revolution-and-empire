@@ -1,4 +1,39 @@
 {
+  "realms": {
+    "westminster": {
+      "firstElection":"1790-06-16", "commons":{"tory":320,"whig":166,"independent":72},
+      "lords":{"court":92,"opposition":53,"bishops":26}, "ireland":100, "termYears":7,
+      "leaders":{"tory":["pitt"],"whig":["fox"]}
+    },
+    "empire": {
+      "incumbent":"at", "figure":"joseph-ii", "candidates":["at","pr"],
+      "electors":[
+        {"id":"mainz","name":"マインツ選帝侯","seat":"cologne","owner":"hre","circle":"rhine"},
+        {"id":"trier","name":"トリーア選帝侯","seat":"cologne","owner":"hre","circle":"rhine"},
+        {"id":"cologne","name":"ケルン選帝侯","seat":"cologne","owner":"hre","circle":"rhine"},
+        {"id":"bohemia","name":"ボヘミア王","seat":"prague","owner":"at","circle":"austria"},
+        {"id":"brandenburg","name":"ブランデンブルク選帝侯","seat":"berlin","owner":"pr","circle":"upper-saxon"},
+        {"id":"saxony","name":"ザクセン選帝侯","seat":"dresden","owner":"hre","circle":"upper-saxon"},
+        {"id":"hanover","name":"ハノーファー選帝侯","seat":"hannover","owner":"hre","crown":"gb","circle":"lower-saxon"},
+        {"id":"bavaria","name":"プファルツ＝バイエルン選帝侯","seat":"munich","owner":"hre","circle":"bavaria"}
+      ],
+      "estates":[
+        {"id":"austria","name":"オーストリア管区","seat":"vienna","owner":"at","college":"princes","weight":3},
+        {"id":"swabia","name":"シュヴァーベン管区","seat":"stuttgart","owner":"hre","college":"princes","weight":3},
+        {"id":"hessen","name":"オーバーラインの諸侯","seat":"kassel","owner":"hre","college":"princes","weight":2},
+        {"id":"bavaria","name":"バイエルン管区","seat":"munich","owner":"hre","college":"princes","weight":2},
+        {"id":"saxony","name":"上ザクセン管区","seat":"dresden","owner":"hre","college":"princes","weight":2},
+        {"id":"lower-saxony","name":"下ザクセン管区","seat":"hannover","owner":"hre","college":"princes","weight":2},
+        {"id":"rhein-cities","name":"ラインの帝国都市代表","seat":"cologne","owner":"hre","college":"cities","weight":2},
+        {"id":"swabian-cities","name":"シュヴァーベンの帝国都市代表","seat":"stuttgart","owner":"hre","college":"cities","weight":2},
+        {"id":"bavarian-cities","name":"バイエルン管区の帝国都市代表","seat":"munich","owner":"hre","college":"cities","weight":1}
+      ]
+    },
+    "habsburg":{"diets":[
+      {"id":"hungary","name":"ハンガリー議会","seat":"budapest","states":["hungary","transylvania"],"privileges":16},
+      {"id":"bohemia","name":"ボヘミア等族議会","seat":"prague","states":["bohemia","moravia"],"privileges":10}
+    ]}
+  },
   "crowns": {
     "fr": "ブルボン家", "gb": "ハノーヴァー家", "es": "スペイン・ブルボン家",
     "at": "ハプスブルク＝ロートリンゲン家", "pr": "ホーエンツォレルン家", "ru": "ロマノフ家",

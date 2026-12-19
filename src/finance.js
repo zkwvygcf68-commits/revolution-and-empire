@@ -1,3 +1,5 @@
+import { nationalWar } from './nations.js';
+import { westminsterBudgetBlock, westminsterCreditBlock, spendWestminsterGrant, quoteWestminster, commandWestminster } from './westminster.js';
 import { developmentEffect } from './development.js';
 import { aiControls } from './governance.js';
 import { bilateral, worldDecision, worldCountryName } from './relations.js';
@@ -264,7 +266,7 @@ function fiscalError(error) {
   return { error };
 }
 
-export function fiscalOrderQuote(world, actor, order) {
+export function fiscalOrderQuote(world, actor, order, { requestSupply = false } = {}) {
   const nation = world.nations?.states[actor];
   if (!nation?.fiscal || world.time.ended || !nation.government.seat) return fiscalError('政策には機能する政府が必要です。');
   const fiscal = nation.fiscal;
@@ -282,10 +284,14 @@ export function fiscalOrderQuote(world, actor, order) {
     }
     const rates = preset ? { ...fiscalPlanPresets[order.action] } :
       { ...fiscal.budgets, ...(packageRates ? order.rates : { [order.category]: order.rate }) };
+    const assent = westminsterBudgetBlock(world,actor,rates);
+    if (assent && !requestSupply) return fiscalError(assent);
+    const supplyBill = assent ? quoteWestminster(world,actor,'supply') : null;
+    if (supplyBill?.error) return fiscalError(supplyBill.error);
     const lastDay = budget?.appropriations ?? {};
     const spendingChange = Object.keys(lastDay).filter(key => key !== 'interest').reduce((delta, key) =>
       delta + lastDay[key] * (cabinetBudgetRate(nation, key, rates) / cabinetBudgetRate(nation, key) - 1), 0);
-    return { cashCost: 0, rates, spendingChange: Math.round(spendingChange) };
+    return { cashCost:supplyBill?.cost ?? 0, rates, spendingChange:Math.round(spendingChange), supplyBill:Boolean(supplyBill) };
   }
   if (order.type === 'fiscal-equity') {
     if (fiscal.taxReformed || !profile.privilege) return fiscalError('見直せる身分別の免税特権がありません。');
@@ -310,6 +316,8 @@ export function fiscalOrderQuote(world, actor, order) {
   const cash = nation.account.treasury;
   if (['domestic', 'foreign', 'support', 'notes', 'redeem', 'sell', 'church'].includes(action) &&
       (!Number.isSafeInteger(amount) || amount < 500 || amount > 500000)) return fiscalError('500〜500,000の金額を指定してください。');
+  const assent = westminsterCreditBlock(world,actor,order);
+  if (assent) return fiscalError(assent);
   if (action === 'domestic') {
     const room = fiscalMarketRoom(nation, profile, tax, developmentEffect(world, actor, 'credit'));
     if (amount > room || nation.credit < 23 || arrears > tax * 2) return fiscalError('公債の引受余力は' + room.toLocaleString('ja-JP') + '。信用と未払いも審査します。');
@@ -375,9 +383,13 @@ export function fiscalOrderQuote(world, actor, order) {
     grace: date + 90, coupon: Math.max(25, Math.round(fiscal.coupons * .70)), capitalized: arrears };
 }
 
-export function executeFiscalPolicy(world, actor, order) {
-  const quote = fiscalOrderQuote(world, actor, order);
+export function executeFiscalPolicy(world, actor, order, options) {
+  const quote = fiscalOrderQuote(world, actor, order, options);
   if (quote.error) return quote;
+  if (quote.supplyBill) {
+    const approval = commandWestminster(world,actor,'supply');
+    if (approval.error) return approval;
+  }
   const nation = world.nations.states[actor];
   const fiscal = nation.fiscal;
   const account = nation.account;
@@ -390,6 +402,9 @@ export function executeFiscalPolicy(world, actor, order) {
     account.treasury -= qty;
     nation.transfers.financeSpent = (nation.transfers.financeSpent ?? 0) + qty;
   };
+  if (order.type==='fiscal-debt' && ['domestic','foreign'].includes(order.action) && nationalWar(world,actor)) {
+    spendWestminsterGrant(world,actor,'credit',quote.amount);
+  }
   let title = quote.title;
   if (order.type === 'budget-plan') {
     const courtDelta = (quote.rates.court ?? 100) - (fiscal.budgets.court ?? 100);

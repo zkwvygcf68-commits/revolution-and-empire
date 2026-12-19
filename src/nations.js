@@ -1,3 +1,5 @@
+import { westminsterAutoCredit, spendWestminsterGrant } from './westminster.js';
+import { habsburgTaxFromDiets } from './habsburg-diets.js';
 import { treatyRecruitmentRoom } from './war-aims.js';
 import { cabinetStrength } from './cabinet-policy.js';
 import { fiscalInterest, fiscalPercent, mergeFiscalObligations, publicFinanceProfile, seedPublicFinance, settlePublicFinance } from './finance.js';
@@ -192,7 +194,9 @@ function prepareNationalDay(world, id, timestamp, indexed = industryByController
   const infrastructure = [...construction.current.values()].filter(project =>
     project.remaining === 0 && world.military.territory.get(project.provinceId)?.controllerId === id).length;
   const reforms = institutionalEffects(world, id);
-  const taxPolicy = reforms.tax * (politics ? rates.taxPerWorker / economy.baseTaxPerWorker *
+  const parliamentaryCredit = westminsterAutoCredit(world,id);
+  const mandatedLimit = governedBorrowingCeiling(world, id);
+  const taxPolicy = reforms.tax * habsburgTaxFromDiets(world,id) * (politics ? rates.taxPerWorker / economy.baseTaxPerWorker *
     (politics.taxEnacted ? politics.rules.taxMultiplier : 1) : 1);
   return { profile, nation, soldiers, employment, atWar, militaryDemand, season: rates.foodSeasonMultipliers[month],
     occupiedPeople, occupiedLabor, autonomyShare: autonomous / Math.max(1, owned),
@@ -201,7 +205,8 @@ function prepareNationalDay(world, id, timestamp, indexed = industryByController
     harvestPolicy: reforms.harvest * (1 + developmentEffect(world, id, 'harvest')),
     executiveFactor: personalExecutiveFactor(world, id), interestDiscount: developmentEffect(world, id, 'interest'), creditBonus: developmentEffect(world, id, 'credit'), fiscalCabinet: cabinetModifier(world, id, 'finance'), navalUpkeep: maritimeUpkeep(world, id), infrastructure,
     landTax: politics ? treatyTax : 0, civilWar: Boolean(social?.civilWar),
-    borrowingCeiling: governedBorrowingCeiling(world, id),
+    parliamentaryCredit, mandatedLimit,
+    borrowingCeiling: parliamentaryCredit === undefined ? mandatedLimit : Math.min(parliamentaryCredit, mandatedLimit ?? Infinity),
     fiscalDate: Math.floor(timestamp / nationDay), financeProfile: publicFinanceProfile(world, id), colonialPeople };
 }
 
@@ -374,6 +379,10 @@ export function nationalForecast(world, account, soldiers, days = 1) {
     }
     result = calculateNationalDay(context, account);
     context.fiscalDate++;
+    if (context.parliamentaryCredit !== undefined) {
+      context.parliamentaryCredit = Math.max(0,context.parliamentaryCredit-result.budget.domesticBorrowing);
+      context.borrowingCeiling = Math.min(context.parliamentaryCredit,context.mandatedLimit ?? Infinity);
+    }
     first ??= result.budget;
     if (Object.values(result.distribution).some((value, index) => index < 2 ? value < 1 : value > 0)) shortageDays++;
     account = result.account;
@@ -402,6 +411,7 @@ export function settleNations(world, timestamp) {
     const context = prepareNationalDay(world, id, timestamp, indexed, regional, logistics);
     const result = calculateNationalDay(context, nationalAccount(world, id));
     const { account, debt, credit, currency, fiscal, suspended, foreignRemittances, inventories, market, budget, distribution, industry, householdFunds, businessFunds, deliveries } = result;
+    if (context.parliamentaryCredit !== undefined) spendWestminsterGrant(world,id,'credit',budget.domesticBorrowing);
     if (context.logistics) dispatchMilitaryShipments(world, id, context.logistics, deliveries);
     const previousStage = nation.fiscal.stage;
     const transfers = nation.transfers;

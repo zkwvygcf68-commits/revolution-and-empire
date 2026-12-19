@@ -1,3 +1,4 @@
+import { imperialDefenseCommitment } from './imperial-diet.js';
 import { advanceTheaters } from './theaters.js';
 import { advanceStateFormations, formationDefense } from './state-formation.js';
 import { advanceHistoricalReorganizations } from './statehood.js';
@@ -45,7 +46,7 @@ function considerAllianceCall(world, war, strength) {
     if (!relation || relation.war || relation.alliance || nationalWar(world, ally)) continue;
     const pact = bilateral(world, ally, defender);
     if (!pact?.alliance && !pact?.guarantees?.includes(ally) && pact?.protector !== ally &&
-        !containmentCommitment(world, ally, defender, aggressor) && !formationDefense(world, ally, defender)) continue;
+        !containmentCommitment(world, ally, defender, aggressor) && !formationDefense(world, ally, defender) && !imperialDefenseCommitment(world, ally, defender, aggressor)) continue;
     issueAiOrder(world, ally, { type: 'join-war', warId: war.id }, { goal: '同盟国の防衛', military: { strength: Math.round(strength[ally]) },
       diplomatic: { defender, aggressor }, reason: '防衛上の約束があり、自軍と信用が参戦基準を満たしています。' });
   }

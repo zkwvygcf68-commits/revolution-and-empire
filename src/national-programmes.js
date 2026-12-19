@@ -1,4 +1,4 @@
-import { fiscalOrderQuote, fiscalPercent } from './finance.js';
+import { executeFiscalPolicy, fiscalOrderQuote, fiscalPercent } from './finance.js';
 import { quoteInstitutionLaw } from './institutions.js';
 import { applyRelationCommand, bilateral, worldCountryName, worldDecision } from './relations.js';
 import { estimateNationalTrade } from './maritime.js';
@@ -155,8 +155,8 @@ export function quoteProgrammeAction(world, id, plan) {
   if (plan.kind === 'budget' || plan.kind === 'equity') {
     const order = plan.kind === 'budget' ? { type: 'budget-plan', category: plan.category, rate: plan.rate } : { type: 'fiscal-equity' };
     if (plan.kind === 'equity' && country.fiscal.taxReformed) return { cost: 0, existing: true };
-    const result = fiscalOrderQuote(world, id, order);
-    return result.error ? result : { cost: result.cashCost, order };
+    const result = fiscalOrderQuote(world, id, order, { requestSupply: plan.kind === 'budget' });
+    return result.error ? result : { cost:result.cashCost, order, supplyBill:result.supplyBill };
   }
   if (plan.kind === 'works') {
     return withNationalContext(world, id, () => {
@@ -282,7 +282,8 @@ export function applyProgrammeAction(world, id, plan) {
   const account = nationalAccount(world, id);
   if (account.treasury < quote.cost) return { error: '政策を実施する国庫資金が不足しています。' };
   if (quote.order) {
-    const result = executeWorldOrder(world, id, quote.order);
+    const result = quote.supplyBill ? executeFiscalPolicy(world,id,quote.order,{ requestSupply:true })
+      : executeWorldOrder(world, id, quote.order);
     if (result.error) return result;
     if (['institution', 'colony'].includes(plan.kind) && quote.cost) {
       const { transfers } = world.nations.states[id];

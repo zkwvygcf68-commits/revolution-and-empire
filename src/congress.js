@@ -1,6 +1,7 @@
 import { aimFulfilled, assessTreatySide, regimeWarTerms, warProvinceValue } from './war-aims.js';
 import { withNationalContext } from './national-contexts.js';
 import { mergeFiscalObligations } from './finance.js';
+import { imperialDefenseCommitment } from './imperial-diet.js';
 import { formationDefense } from './state-formation.js';
 import { createSuccessorCountry, retireStatehoodCountry, transferSovereignProvince } from './statehood.js';
 import { HOUR_MS } from './world.js';
@@ -71,7 +72,7 @@ export function joinWarConference(world, actor, { warId, defender }) {
       group.camps.some(camp => camp.has(actor))) return { error: '参加できる防衛戦争を選んでください。' };
   const tie = bilateral(world, actor, war.defender);
   if (!tie?.alliance && !tie?.guarantees?.includes(actor) && tie?.protector !== actor &&
-      !containmentCommitment(world, actor, war.defender, war.attacker) && !formationDefense(world, actor, war.defender)) {
+      !containmentCommitment(world, actor, war.defender, war.attacker) && !formationDefense(world, actor, war.defender) && !imperialDefenseCommitment(world, actor, war.defender, war.attacker)) {
     return { error: '共同防衛、防衛同盟、独立保障または保護条約が必要です。' };
   }
   if (world.time.timestamp - war.since > 90 * congressDay) return { error: '参戦要請の期限を過ぎています。' };
