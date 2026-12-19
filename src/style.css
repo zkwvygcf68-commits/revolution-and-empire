@@ -887,3 +887,54 @@ body { grid-template-rows: 76px auto minmax(0, 1fr) 45px; }
 #audio-library li > button { text-align: left; margin-bottom: 4px; }
 #audio-library a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 5px; color: var(--gold); }
 #audio-library button[aria-pressed="true"], #audio-library button[aria-current="true"] { border-color: var(--gold); color: var(--gold); }
+
+.country-flag:not([hidden]) {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.12rem;
+  flex: none;
+  margin-inline-end: .35rem;
+  vertical-align: middle;
+  overflow: hidden;
+  border: 1px solid #6b624f;
+  background: var(--country-color, #c1b49a);
+  color: #171a1b;
+  font: 700 .55rem/1 system-ui, sans-serif;
+}
+.country-flag[data-flag="fr-white"] { background: #fff9e7; }
+.country-flag[data-flag="fr-tricolour"] { background: linear-gradient(90deg, #203b77 33.333%, #fff 33.333% 66.666%, #b72735 66.666%); }
+.country-flag[data-flag="nl-tricolour"] { background: linear-gradient(#a72b37 33.333%, #fff 33.333% 66.666%, #244475 66.666%); }
+.country-flag[data-flag="gb-union-1707"] {
+  background:
+    linear-gradient(90deg, transparent 44%, #a62232 44% 56%, transparent 56%),
+    linear-gradient(transparent 40%, #a62232 40% 60%, transparent 60%),
+    linear-gradient(90deg, transparent 39%, #fff 39% 61%, transparent 61%),
+    linear-gradient(transparent 31%, #fff 31% 69%, transparent 69%),
+    linear-gradient(32deg, transparent 45%, #fff 45% 55%, transparent 55%),
+    linear-gradient(148deg, transparent 45%, #fff 45% 55%, transparent 55%), #1e3d72;
+}
+.construction-site-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .5rem .7rem; }
+.construction-site-filters label { display: grid; min-width: 0; gap: .25rem; }
+.construction-site-filters label:has([type="checkbox"]) { display: flex; align-items: center; grid-column: 1/-1; }
+.construction-site-filters input[type="search"], .construction-site-filters select { width: 100%; min-height: 42px; }
+#construction-site-summary { font-size: .83rem; }
+#construction-draft li { margin-block: .4rem; }
+.history-dispatch { background: #f2e3bf; color: #2c241b; border: 1px solid #a28251; width: min(40rem, calc(100% - 1.5rem)); }
+.history-dispatch > header { border-block-end: 3px double #a28251; }
+.history-dispatch h2 { color: #4c3120; }
+.dispatch-masthead { margin: 0 0 .4rem; letter-spacing: .22em; font-weight: 700; }
+#history-dispatch-meta { font-variant-numeric: tabular-nums; color: #69532b; }
+#history-dispatch-options { display: grid; gap: .55rem; }
+#history-dispatch-options section { border-block-start: 1px solid #ae946a; padding-block: .6rem .2rem; }
+#history-dispatch-options p { margin-block: .4rem; }
+#history-dispatch-options button, #history-dispatch-next, #history-dispatch-close { min-height: 44px; }
+.country-flag[data-flag="gb-union-1801"] {
+  background:
+    linear-gradient(90deg, transparent 44%, #a62232 44% 56%, transparent 56%),
+    linear-gradient(transparent 40%, #a62232 40% 60%, transparent 60%),
+    linear-gradient(90deg, transparent 39%, #fff 39% 61%, transparent 61%),
+    linear-gradient(transparent 31%, #fff 31% 69%, transparent 69%),
+    linear-gradient(32deg, transparent 44%, #fff 44% 48%, #a62232 48% 52%, #fff 52% 56%, transparent 56%),
+    linear-gradient(148deg, transparent 44%, #fff 44% 48%, #a62232 48% 52%, #fff 52% 56%, transparent 56%), #1e3d72;
+}

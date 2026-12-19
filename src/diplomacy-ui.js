@@ -1,3 +1,4 @@
+import { showCountryFlag } from './country-presentation-ui.js';
 const byId = id => document.getElementById(id);
 const numerals = new Intl.NumberFormat('ja-JP');
 const count = value => numerals.format(value);
@@ -25,8 +26,9 @@ export function createDiplomacyPanel(initial, send) {
   let worldState = initial.worldRelations;
   let lastWorldState;
   const names = new Map(initial.definitions.countries.map(row => [row.id, row.short]));
+  const identities = new Map(initial.identities?.map(row => [row.id, row]));
   const provinceNames = new Map(initial.definitions.provinces.map(row => [row.id, row.name]));
-  const countryName = id => names.get(id) ?? id;
+  const countryName = id => identities.get(id)?.short ?? names.get(id) ?? id;
   const worldPanel = byId('world-diplomacy');
   const worldActions = byId('world-actions');
   const defenseAccord = byId('containment-accord');
@@ -119,6 +121,7 @@ export function createDiplomacyPanel(initial, send) {
 
   function showDiplomacy() {
     const selected = country();
+    showCountryFlag(byId('diplomacy-country-flag'), identities.get(selected.id));
     const members = state.countries.filter(row => state.members.includes(row.id)).map(row => row.name);
     byId('diplomacy-coalition').textContent = worldState && members.length ? `交戦中　${members.join('、')}` : members.length >= 2
       ? `${state.player === 'fr' ? '対仏大同盟' : '敵対同盟'} ${members.length} か国 · ${members.join('、')}`
@@ -230,7 +233,7 @@ export function createDiplomacyPanel(initial, send) {
       return group ? [{ offer, group }] : [];
     });
     congressOffers.hidden = !offers.length;
-    const key = JSON.stringify([offers.map(({ offer }) => offer), Boolean(congressCommit || time.ended)]);
+    const key = JSON.stringify([offers.map(({ offer }) => [offer, countryName(offer.proposer)]), Boolean(congressCommit || time.ended)]);
     if (congressOffers.dataset.key === key) return;
     congressOffers.dataset.key = key;
     congressOffers.replaceChildren(...offers.map(({ offer, group }) => {
@@ -526,10 +529,11 @@ export function createDiplomacyPanel(initial, send) {
       refreshQuote();
     },
     update(message) {
+      for (const identity of message.identities ?? []) identities.set(identity.id, identity);
       state = message.diplomacy ?? state;
       worldState = message.worldRelations ?? worldState;
       for (const row of message.countries ?? []) names.set(row.id, row.short);
-      populateChoices(countryInput, state.countries);
+      populateChoices(countryInput, state.countries.map(row => ({ ...row, name: identities.get(row.id)?.name ?? row.name })));
       time = message.time ?? time;
       economy = message.economy ?? economy;
       if (message.armies) engagements = battleContacts(message.armies);

@@ -1,3 +1,4 @@
+import { countryIdentity } from './country-identity.js';
 import { nationalProgrammeView } from './national-programmes.js';
 import { nationalDevelopmentSummary } from './development.js';
 import { peopleView } from './people.js';
@@ -18,7 +19,7 @@ export function worldObservation(world, requested, options = {}) {
   const exact = tier === 'exact';
   const plan = nationalPlan(world, country);
   const candidates = Object.keys(states).filter(id => states[id].government.status !== 'inactive').map(id => ({
-    id, name: worldCountryName(world, id), canTake: Boolean(world.nationalContexts?.[id] && states[id].government.seat),
+    id, name: countryIdentity(world, id).name, canTake: Boolean(world.nationalContexts?.[id] && states[id].government.seat),
   }));
   const local = world.nationalContexts?.[country];
   const cabinet = local?.politics ?? (country === governance.actor ? world.politics : null);
@@ -35,6 +36,7 @@ export function worldObservation(world, requested, options = {}) {
     return { country: counterpart, name: worldCountryName(world, counterpart), war: Boolean(row.war),
       alliance: Boolean(row.alliance), truce: row.truce, opinion: row.opinion };
   });
+  const identity = countryIdentity(world, country);
   return {
     timestamp: world.time.timestamp, ended: world.time.ended, actor: governance.actor, mode: governance.mode,
     candidates, domains: governanceDomains, permissions: governance.permissions, approvals: governance.approvals,
@@ -42,7 +44,7 @@ export function worldObservation(world, requested, options = {}) {
     ...worldChronicle(world, options),
     decisions: exact ? governance.decisions.filter(row => row.country === country).slice(-20).reverse() : [],
     recentWorldDecisions: exact && governance.mode === 'spectator' ? governance.highlights.slice(-12).reverse() : [],
-    nation: { id: country, name: worldCountryName(world, country), tier, ...(exact ? { account: state.account, budget: state.budget,
+    nation: { id: country, name: identity.name, identity, tier, ...(exact ? { account: state.account, budget: state.budget,
       programme: nationalProgrammeView(world, country), goal: nationalReviewGoal(world, country)[0], population: state.account.civilianPopulation,
       projects: [...(construction?.current.values() ?? []), ...(world.foreignConstruction.get(country)?.values() ?? [])]
         .filter(row => row.remaining > 0).slice(0, 4).map(row => ({ name: row.name, province: row.provinceId })),

@@ -283,6 +283,8 @@ function restoreSocialContext(society, saved) {
 function restoreConstructionContext(world, construction, saved) {
   restoreFields(construction, saved, constructionFields);
   construction.projects = new Map(saved.projects);
+  if ([...construction.projects.values()].some(project => project.paused !== undefined &&
+      (typeof project.paused !== 'boolean' || project.paused && (!project.remaining || project.private)))) throw invalidSave();
   construction.current = new Map(saved.current.map(([key, id]) => {
     const project = construction.projects.get(id);
     if (!project || project.key !== key) throw invalidSave();
@@ -364,7 +366,8 @@ function restoreNationalState(world, save) {
     const definition = world.historyRules.find(row => row.id === id);
     const selected = definition?.choices.find(choice => choice.id === state.choice);
     if (!definition || state.country !== definition.country || (state.choice !== null && !selected) ||
-        !Number.isSafeInteger(state.opened) || !Number.isSafeInteger(state.expires)) throw invalidSave();
+        !Number.isSafeInteger(state.opened) || !Number.isSafeInteger(state.expires) ||
+        state.countryName !== undefined && (typeof state.countryName !== 'string' || state.countryName.length > 100)) throw invalidSave();
     const evidence = state.programmeEvidence;
     if (evidence && (!selected?.action || evidence.action !== selected.action.kind ||
         !Number.isSafeInteger(evidence.cost) || evidence.cost < 0 || !Array.isArray(evidence.provinces) ||

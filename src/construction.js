@@ -1,8 +1,10 @@
+import { describeTerritory } from './statehood.js';
+import { constructionPortOpen } from './maritime.js';
 import { fiscalReadiness } from './finance.js';
 import { withNationalContext } from './national-contexts.js';
 import { aiControls, issueAiOrder } from './governance.js';
-import { constructionInputs } from './industry.js';
-import { nationalAccount } from './nations.js';
+import { constructionInputs, localMarketAccess } from './industry.js';
+import { nationalAccount, nationalWar } from './nations.js';
 import { HOUR_MS } from './world.js';
 import { fundPublicPolicy, registerIndustry } from './economy.js';
 import { ROAD_FACTORS } from './military.js';
@@ -37,7 +39,7 @@ export function setupConstruction(world, data, industry) {
   world.construction = { ...data, facilities, roads, sites, existingBarracks, nextId: 1, projects: new Map(), current: new Map() };
 }
 
-function grandPlan(world, plan) {
+function grandPlan(world, plan, actor) {
   const rules = world.industryRules?.projects[plan.type];
   if (!rules) return plan;
   const recipe = world.industryRules.recipes[plan.type];
@@ -46,9 +48,19 @@ function grandPlan(world, plan) {
   const site = world.economy.industries.get(siteId);
   const level = recipe ? (site ? (site.level ?? 1) + 1 : 1) : 1;
   const scale = 1 + (level - 1) * .45;
+  const province = world.military.provinces.get(plan.provinceId);
+  const overseas = Boolean(province.overseas);
+  const port = !overseas ? null : province.port ? province.id : world.definitions.provinces.find(row => row.port &&
+    row.stateId === province.stateId && owns(world, row.id, actor))?.id;
+  const materials = Math.ceil(rules.materials * scale);
+  const cost = Math.round(plan.cost * scale);
+  const materialPrice = world.industryRules.goods.materials.price * (world.nations.states[actor].market.materials ?? 100) / 100;
+  // Installation prices already include delivery. Report its share using the merchant freight premium and local roads.
+  const freight = overseas ? Math.min(cost, Math.ceil(materials * materialPrice *
+    (.16 + .25 * (1 - localMarketAccess(world, province.id, actor))))) : 0;
   const hours = Math.ceil(rules.days * scale) * 24;
-  return { ...plan, hours, cost: Math.round(plan.cost * scale), level, siteId, recipeId: recipe ? plan.type : null,
-    goods: { materials: Math.ceil(rules.materials * scale) }, crew: Math.round((recipe?.workers ?? 360) * .55 * scale),
+  return { ...plan, hours, cost, freight, overseas, port, level, siteId, recipeId: recipe ? plan.type : null,
+    goods: { materials }, crew: Math.round((recipe?.workers ?? 360) * .55 * scale),
     inputs: recipe?.input, yields: recipe?.output,
     ...(level > 3 ? { error: 'この施設は第3段階まで拡張済みです。' } : {}) };
 }
@@ -66,7 +78,7 @@ function constructionPlan(world, provinceId, type, destinationId, actor = world.
       key, type, name: '道路改良', provinceId, destinationId, currentQuality: edge.road, nextQuality: upgrade.next,
       fromFactors: ROAD_FACTORS[edge.road], toFactors: ROAD_FACTORS[upgrade.next],
       cost: upgrade.cost, hours: upgrade.hours,
-    });
+    }, actor);
   }
   const facility = construction.facilities.get(type);
   if (!facility) return { error: '施設を選んでください。' };
@@ -84,7 +96,7 @@ function constructionPlan(world, provinceId, type, destinationId, actor = world.
     depot.provinceId === provinceId && depot.countryId === actor && depot.kind !== 'warehouse')) {
     return { ...facility, type, key, error: '既存の補給拠点があります。' };
   }
-  return grandPlan(world, { ...facility, type, key, provinceId });
+  return grandPlan(world, { ...facility, type, key, provinceId }, actor);
 }
 
 function planStatus(world, plan, actor = world.construction.countryId, privately = false) {
@@ -182,7 +194,7 @@ function completeConstruction(world, project, actor) {
 export function advanceConstruction(world) {
   let completed = false;
   for (const project of world.construction.current.values()) {
-    if (project.goods || !project.remaining || !canWork(world, project)) continue;
+    if (project.paused || project.goods || !project.remaining || !canWork(world, project)) continue;
     project.remaining--;
     if (!project.remaining) {
       completeConstruction(world, project, world.construction.countryId);
@@ -202,7 +214,7 @@ function progressConstructionQueue(world, actor, projects) {
   const account = nationalAccount(world, actor);
   const worksFunding = fiscalReadiness(world.nations.states[actor], 'works');
   let slots = Math.min(Math.max(0, Math.round(4 * worksFunding)), 1 + Math.floor(account.civilianWorkers / 85000));
-  const pending = [...projects.values()].filter(project => project.remaining > 0 &&
+  const pending = [...projects.values()].filter(project => !project.paused && project.remaining > 0 &&
     (project.goods || actor !== world.construction.countryId));
   pending.sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
   let completed = false;
@@ -217,9 +229,15 @@ function progressConstructionQueue(world, actor, projects) {
       project.status = '工事枠待ち';
       continue;
     }
+    const overseasFunding = project.overseas && nationalWar(world, actor)
+      ? (world.nations.states[actor].government.administration ?? 1) : 1;
+    if (project.overseas && project.port && !constructionPortOpen(world, actor, project.port)) {
+      project.status = '資材を運ぶ港が占領・封鎖中';
+      continue;
+    }
     const region = world.population?.provinces[project.provinceId];
     const availableLabor = workforce.get(project.provinceId) ?? Math.floor((region?.workers ?? 0) * .12);
-    const hours = Math.min(project.remaining, project.goods ? Math.floor(24 * Math.min(1, availableLabor / project.crew) * (project.private ? 1 : Math.min(1, worksFunding))) : 24);
+    const hours = Math.min(project.remaining, project.goods ? Math.floor(24 * Math.min(1, availableLabor / project.crew) * overseasFunding * (project.private ? 1 : Math.min(1, worksFunding))) : 24);
     if (!hours) {
       project.status = '労働力不足';
       continue;
@@ -246,6 +264,14 @@ function progressConstructionQueue(world, actor, projects) {
   }
   world.nations.states[actor].constructionLabor = constructionLabor;
   return completed;
+}
+
+export function setConstructionPaused(world, id, paused) {
+  const project = world.construction.projects.get(id);
+  if (!project?.remaining || project.private || typeof paused !== 'boolean') return { error: '変更できる公営工事を選んでください。' };
+  project.paused = paused;
+  project.status = paused ? '発注者が中断中' : '工事再開待ち';
+  return { title: project.status };
 }
 
 export function prioritizeConstruction(world, id, direction) {
@@ -300,20 +326,51 @@ export function advancePrivateIndustry(world) {
   }
 }
 
+const provinceContinents = {
+  guianas: 'South America', brazil: 'South America', 'rio-plata': 'South America', 'peru-viceroyalty': 'South America',
+  'west-africa': 'Africa', 'nile-egypt': 'Africa', 'cape-colony': 'Africa',
+  'south-asia': 'Asia', 'straits-settlements': 'Asia', 'dutch-java': 'Asia', 'spanish-philippines': 'Asia',
+};
+
 export function constructionView(world) {
   const { construction, military, time } = world;
   const quote = (provinceId, type, destinationId) => {
     const plan = constructionPlan(world, provinceId, type, destinationId);
     return { ...plan, error: planStatus(world, plan) };
   };
-  const sites = construction.sites.map(id => {
+  const actor = construction.countryId;
+  const capital = world.nations?.states[actor]?.government.capital ?? world.definitions.scenario.defaultProvinceId;
+  const capitalState = military.provinces.get(capital)?.stateId;
+  const states = new Map(world.definitions.states.map(row => [row.id, row.name]));
+  const local = [...military.territory.values()].filter(row => row.ownerId === actor || row.controllerId === actor);
+  const outputs = new Map();
+  for (const industry of world.economy.industries.values()) {
+    const resources = outputs.get(industry.provinceId) ?? new Set();
+    for (const good of Object.keys(world.industryRules?.recipes[industry.recipe]?.output ?? industry.output ?? {})) resources.add(good);
+    outputs.set(industry.provinceId, resources);
+  }
+  const sites = local.map(area => {
+    const id = area.id;
     const province = military.provinces.get(id);
+    const population = world.population?.provinces[id];
+    const sovereignty = world.statehood ? describeTerritory(world, area) : null;
+    const jurisdiction = area.ownerId !== area.controllerId ? 'occupied' :
+      ['colony', 'autonomous'].includes(sovereignty) ? sovereignty : province.overseas ? 'overseas' : 'home';
+    const resources = [...(outputs.get(id) ?? [])];
     return {
-      id, name: province.name, terrain: province.terrain,
-      roads: military.neighbors.get(id).filter(edge => owns(world, edge.to)).map(edge => ({
+      id, name: province.name, latin: province.latin, state: states.get(province.stateId), terrain: province.terrain,
+      jurisdiction, port: Boolean(province.port), capital: province.stateId === capitalState,
+      continent: province.overseas ? provinceContinents[province.stateId] ?? 'North America' : 'Europe',
+      population: population?.cohorts.reduce((sum, group) => sum + group.size, 0) ?? null, workers: population?.workers ?? null,
+      strategic: Number(id === capital) * 5 + Number(Boolean(province.port)) * 2 + (world.land?.forts[id] ?? 0),
+      resources,
+      roads: military.neighbors.get(id).filter(edge => edge.kind !== 'sea' && owns(world, edge.to)).map(edge => ({
         destinationId: edge.to, name: military.provinces.get(edge.to).name, ...quote(id, 'road', edge.to),
       })),
-      facilities: [...construction.facilities.keys()].map(type => quote(id, type)),
+      facilities: [...construction.facilities.keys()].map(type => {
+        const facility = construction.facilities.get(type);
+        return { type, name: facility.name, ...quote(id, type) };
+      }),
     };
   });
   const projects = [...construction.projects.values()].reverse().map(project => ({
@@ -323,7 +380,7 @@ export function constructionView(world) {
       : military.provinces.get(project.provinceId).name,
     suspended: project.remaining > 0 && !canWork(world, project),
     operational: !project.remaining && canWork(world, project),
-    eta: project.remaining > 0 && canWork(world, project) && (!project.goods || project.status === '施工中') ? time.timestamp + project.remaining * HOUR_MS : null,
+    eta: !project.paused && project.remaining > 0 && canWork(world, project) && (!project.goods || project.status === '施工中') ? time.timestamp + project.remaining * HOUR_MS : null,
   }));
   return { sites, projects, goods: world.industryRules?.goods, treasury: world.economy.account.treasury, defaultProvinceId: construction.defaultProvinceId };
 }

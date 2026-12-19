@@ -29,7 +29,7 @@
       {"id": "directory", "name": "総裁政府を設立", "text": "複数の総裁に執行権を分けます。", "regime": "directory", "legitimacy": -10, "unrest": -5, "historical": 10, "adaptive": 4},
       {"id": "representative", "name": "議会共和政を維持", "text": "議会の選挙を通じて権力を立て直します。", "regime": "republic", "legitimacy": 6, "historical": 0, "adaptive": 5}
     ]},
-  {"id": "napoleon", "country": "fr", "from": "1796-03-02", "until": "1801-01-01", "title": "ボナパルトと軍の指揮権", "when": {"regimes": ["constitutional", "republic", "terror", "directory"], "after": ["estates"], "effectiveGovernment": true},
+  {"id": "napoleon", "country": "fr", "from": "1793-12-22", "until": "1801-01-01", "title": "ボナパルトと軍の指揮権", "when": {"regimes": ["constitutional", "republic", "terror", "directory"], "after": ["estates"], "effectiveGovernment": true, "any": [{"war": true, "regimes": ["republic", "terror"]}, {"notBefore": "1796-03-02"}]},
     "choices":[
       {"id": "commission", "name": "ボナパルトを野戦軍に登用", "text": "軍の指揮権を与えます。与えられた権限と会戦の軍功は政治にも影響します。", "commission": true, "historical": 10, "adaptive": 5},
       {"id": "staff", "name": "軍事顧問として迎える", "text": "ボナパルトを顧問とし、士官教育研究を進めながら野戦の指揮権を他の将軍に残します。", "study": {"staff-college": 24}, "historical": 0, "adaptive": 3}

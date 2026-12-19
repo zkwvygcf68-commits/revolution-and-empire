@@ -105,3 +105,22 @@ npm run audit:phase28 -- --mode campaign --baseline /path/to/phase27.html --work
 `opening` は435州で最低30日進めます。観戦、完全・部分委任、無操作の直接操作、史実AI・情勢AI、主要9か国、3難易度を組み合わせます。`agents` は直接操作のテストエージェントが初日と約30日ごとに判断します。既定で約180日を進め、`idle` の対応する試行と介入の影響を比較します。`campaign` は1815年末まで進めます。期間、開始シード、同時実行数は `--hours`、`--start`、`--jobs` で指定できます。`--candidate-only` は単独計測を行います。完走した個別ファイルは、同じ試験コードと条件で再開する場合に再利用できます。
 
 `npm run test:browser` では従来の縦画面・横画面・タッチ操作に加え、ChromiumにCPU 4倍のスロットリングを掛けた端末サイズで、非表示タブの地図描画、通信断での進行、バックグラウンド移行による一時停止、自動セーブの再開を確認します。JavaScriptヒープとCanvasの画素数を記録します。[Phase 28の監査](audit/phase28.md)
+
+## Phase 29
+
+`PHASE28_ARTIFACT=/path/to/phase28.html npm run test:phase29` で旧版の実Workerが作成したv29セーブからの復帰、政体と国名・旗、割譲と占領の地図ラベル、官報の優先順、工事の会計・停止と再開、戦時の早期任命を確認する。旧版HTMLは `git show 1c3cd30:index.html > /tmp/phase28.html` で取得できる。
+
+`CHROMIUM_EXECUTABLE=/usr/bin/chromium node --test-name-pattern=phase29 tests/browser.test.mjs` は390×844の縦画面で官報と植民地の建設管理を操作する。全期間は `node tests/phase9/simulate.mjs --ai historical --seed 1790 --control spectator --metrics --out /tmp/phase29-1790.json` で進める。両AI・難易度・介入条件は[監査記録](audit/phase29.md)を参照。
+
+Phase 29の初回全期間試験では表示の仕上げと輸送運賃の再調整前のWorkerを使った。公開HTMLから同じ試験Workerを再現する場合は次のコマンドを実行する。
+
+```sh
+audit_work=$(mktemp -d)
+node --input-type=module -e 'import { loadArtifact } from "./tests/support/worker-harness.mjs"; process.stdout.write((await loadArtifact()).source)' > "$audit_work/release-worker.js"
+patch -s -R "$audit_work/release-worker.js" -o "$audit_work/campaign-worker.js" < docs/audit/phase29-campaign-worker.diff
+node --input-type=module -e 'import { readFileSync } from "node:fs"; console.log("const workerCode = " + JSON.stringify(readFileSync(process.argv[1], "utf8")) + ";")' "$audit_work/campaign-worker.js" > "$audit_work/campaign.html"
+sha256sum "$audit_work/campaign-worker.js"
+node tests/phase9/simulate.mjs --artifact "$audit_work/campaign.html" --ai historical --seed 1790 --control spectator --metrics --out "$audit_work/historical.json"
+```
+
+試験WorkerのSHA-256は `010408191d23d579899d855e7a6696f6c5ca3c96fe131f66552b3a7a25a85732`。差分は試験版を公開版から再現するための記録。[Workerの差分](audit/phase29-campaign-worker.diff)

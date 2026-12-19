@@ -48,7 +48,7 @@ function peaceTerms(world, pair, winner, loser, outlook) {
   }
   if (decisive && (['defense', 'security', 'independence'].includes(aim?.kind) || capital)) {
     proposal({ kind: 'guarantee', from, to }, aim?.provinceId ? 9 : 13);
-    if (capital && aim.kind !== 'independence') proposal({ kind: 'arms-limit', from, to,
+    if (capital && aim?.kind !== 'independence') proposal({ kind: 'arms-limit', from, to,
       ceiling: Math.max(400, Math.round(Math.max(lost.soldiers, 1600) * .9)) }, 15);
   }
   if (aim?.kind === 'independence' && decisive) proposal({ kind: 'renounce', from, to }, 24);
@@ -110,13 +110,15 @@ export function planWarSettlement(world, group, requiredHost, opponent) {
           ['cession', 'release', 'charter'].includes(row.clause.kind) && item.clause.provinceId === row.clause.provinceId)) continue;
       const entries = [...plan.entries, row];
       const result = quote(entries.map(item => item.clause));
-      if (!result.approvals || !acceptable(entries, result.approvals)) continue;
+      if (!result.approvals) continue;
+      const accepted = acceptable(entries, result.approvals);
+      const deficit = result.approvals.reduce((sum, side) => sum + Math.max(0, side.required - side.pressure), 0);
       const score = plan.score + row.value - depth * 6;
       const tested = { entries, last: i, score, quote: result };
-      next.push(tested);
-      if (!best || score > best.score) best = tested;
+      next.push({ ...tested, rank: score - 2 * deficit });
+      if (accepted && (!best || score > best.score)) best = tested;
     }
-    shortlist = next.sort((a, b) => b.score - a.score).slice(0, 4);
+    shortlist = next.sort((a, b) => b.rank - a.rank).slice(0, 4);
   }
   if (!best) return null;
   if (!best.entries.length && terms.some(({ clause, fulfils }) => fulfils && outlook[clause.to]?.pressure < 33)) return null;

@@ -1,3 +1,4 @@
+import { countryIdentity } from './country-identity.js';
 import { programmeAuthority } from './national-programmes.js';
 import { HOUR_MS } from './world.js';
 import { executeWorldOrder, quoteWorldOrder } from './world-orders.js';
@@ -16,7 +17,7 @@ const highImpact = ['war', 'join-war', 'cession', 'regime', 'borrowing'];
 const dayHours = 24 * HOUR_MS;
 const orderDomains = Object.fromEntries(Object.entries(governanceDomains).flatMap(([domain, types]) => types.map(type => [type, domain])));
 const worldTimelineKinds = new Set(['war', 'peace', 'congress', 'civil-war-start', 'battle', 'naval-battle', 'colonial-independence',
-  'historical-choice', 'commercial-agreement', 'revolution', 'bankruptcy', 'constitutional-reform', 'development', 'law', 'election', 'fiscal-recovery', 'debt-accord', 'technology-rollout', 'national-strategy', 'grain-aid', 'colonial-policy', 'field-operation',
+  'historical-choice', 'commercial-agreement', 'revolution', 'bankruptcy', 'constitutional-reform', 'development', 'law', 'election', 'fiscal-recovery', 'debt-accord', 'technology-rollout', 'national-strategy', 'country-identity', 'grain-aid', 'colonial-policy', 'field-operation',
   'state-founded', 'state-dissolved', 'state-restored', 'capital-changed', 'autonomy-granted', 'state-reorganized', 'dynasty-changed', 'ruler-changed', 'regency', 'succession-dispute', 'succession-endorsement',
   'dynastic-marriage', 'person-appointed', 'person-departure', 'military-promotion', 'alliance', 'guarantee', 'border-change', 'cabinet-policy', 'non-aggression', 'containment']);
 
@@ -43,6 +44,7 @@ export function localPresentation(world, actor = world.military.playerCountryId)
 export function noteWorldTimeline(world, event) {
   const governance = world.governance;
   if (!governance?.shared || !worldTimelineKinds.has(event.kind)) return;
+  event.countryNames = Object.fromEntries(event.countries.map(id => [id, countryIdentity(world, id).name]));
   governance.timeline.push(event);
   if (['war', 'peace', 'congress', 'historical-choice', 'revolution', 'colonial-independence', 'state-founded', 'state-dissolved', 'state-restored', 'ruler-changed', 'regency', 'succession-dispute', 'dynastic-marriage'].includes(event.kind)) {
     governance.highlights.push(event);
@@ -223,6 +225,7 @@ const playerCommandDomains = {
   'political-path': 'politics', 'political-bill': 'politics', 'institution-order': 'politics',
   'world-diplomatic-order': 'diplomacy', 'statehood-order': 'diplomacy', 'revolution-accord': 'politics', 'conclude-treaty': 'diplomacy',
   'land-operation': 'operations', 'issue-formation': 'army', 'construction-priority': 'construction',
+  'construction-pause': 'construction', 'construction-batch': 'construction',
   'start-construction': 'construction', 'issue-levy': 'army', 'social-policy': 'politics',
   'issue-march': 'operations', 'retreat-army': 'operations', 'assign-general': 'army',
 };

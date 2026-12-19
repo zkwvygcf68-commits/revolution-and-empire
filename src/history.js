@@ -1,3 +1,4 @@
+import { countryIdentity } from './country-identity.js';
 import { applyProgrammeAction, programmeAuthority, programmeChoiceScore, programmeConditions, programmeManualBlock, quoteProgrammeAction } from './national-programmes.js';
 import { peopleCanServe, quoteHistoricalExecutive, appointHistoricalExecutive, syncPersonalGovernment } from './people.js';
 import { advanceBonaparteCareer, commissionBonaparteCommand, napoleonPoliticalBasis, newNapoleonCareer } from './political-career.js';
@@ -47,7 +48,8 @@ function historyFacts(world, id) {
 }
 
 function matchesHistory(world, when, facts) {
-  return programmeConditions(world, facts.id, when) && (!when.regimes || when.regimes.includes(facts.regime)) &&
+  return (!when.notBefore || world.time.timestamp >= Date.parse(when.notBefore)) &&
+    programmeConditions(world, facts.id, when) && (!when.regimes || when.regimes.includes(facts.regime)) &&
     (!when.evidence || collectHistoryEvidence(world, facts.id, when.evidence)) &&
     (!when.after || when.after.every(id => world.history.events[id]?.choice)) &&
     (!when.afterChoice || Object.entries(when.afterChoice).every(([id, choices]) => choices.includes(world.history.events[id]?.choice))) &&
@@ -248,7 +250,7 @@ export function advanceHistory(world) {
       const evidence = collectHistoryEvidence(world, definition.country, definition.when.evidence);
       if (evidence) {
         world.history.events[definition.id] = { country: definition.country, opened: stamp, expires: stamp,
-          choice: 'recorded', resolvedAt: stamp, causalEvidence: evidence };
+          choice: 'recorded', resolvedAt: stamp, countryName: countryIdentity(world, definition.country).name, causalEvidence: evidence };
         worldDecision(world, 'historical-choice', [definition.country], definition.title + '。' + definition.text);
         notes.push(logNationalHistory(world, definition.title, definition.text));
       }
@@ -259,9 +261,10 @@ export function advanceHistory(world) {
     const managed = world.governance?.shared && aiControls(world, definition.country, 'politics');
     if (!state && facts.seat && matchesHistory(world, definition.when, facts)) {
       world.history.events[definition.id] = { country: definition.country, opened: stamp,
-        expires: Math.min(definition.end, stamp + (definition.window ?? 14) * historicalDay), choice: null };
+        expires: Math.min(definition.end, stamp + (definition.window ?? 14) * historicalDay), choice: null,
+        countryName: countryIdentity(world, definition.country).name };
       if (isPlayer && !managed) {
-        notifyCampaign(world, 'history', definition.title, '国家方針の「人物・イベント」で決定できます。');
+        notifyCampaign(world, 'history', definition.title, '官報または国家方針の「人物・イベント」で決定できます。');
         const deadline = definition.programme ? '判断を見送ると、この機会は期限後に失効します。' : '保留時は14日以内に政府が判断します。';
         notes.push(logNationalHistory(world, definition.title, '国家方針の「人物・イベント」で決定できます。' + deadline));
         continue;
@@ -321,7 +324,9 @@ export function nationalHistoryView(world) {
     if (!state || state.expired || (!state.choice && state.country !== world.military.playerCountryId)) return [];
     const facts = state.choice ? null : historyFacts(world, state.country);
     const status = state.choice ? '' : historyDecisionBlock(world, definition, state, facts);
-    return [{ id: definition.id, title: definition.title, chronicle: definition.chronicle, text: world.definitions.countries.find(row => row.id === definition.country)?.short ?? worldCountryName(world, definition.country),
+    return [{ id: definition.id, title: definition.title, chronicle: definition.chronicle, countryId: definition.country,
+      manual: definition.country === world.military.playerCountryId && !aiControls(world, definition.country, 'politics'),
+      text: state.countryName ?? countryIdentity(world, definition.country, { at: state.opened }).name,
       detail: definition.text, selected: state.choice, choices: definition.choices.map(choice =>
         {
           const action = !state.choice && choice.action ? quoteProgrammeAction(world, state.country, choice.action) : null;

@@ -1,3 +1,4 @@
+import { countryIdentity } from './country-identity.js';
 import { bilateral, worldCountryName } from './relations.js';
 import { nationalProgrammeView } from './national-programmes.js';
 import { nationalWar } from './nations.js';
@@ -21,12 +22,12 @@ export const chronicleCategories = {
 };
 const chronicleKinds = {
   war: ['war', 'battle', 'naval-battle', 'field-operation'], treaty: ['peace', 'congress', 'alliance', 'guarantee', 'dynastic-marriage', 'containment', 'non-aggression', 'commercial-agreement'],
-  government: ['revolution', 'civil-war-start', 'historical-choice', 'constitutional-reform', 'ruler-changed', 'regency', 'succession-dispute', 'election', 'dynasty-changed'],
+  government: ['country-identity', 'revolution', 'civil-war-start', 'historical-choice', 'constitutional-reform', 'ruler-changed', 'regency', 'succession-dispute', 'election', 'dynasty-changed'],
   borders: ['state-founded', 'state-dissolved', 'state-restored', 'state-reorganized', 'border-change', 'capital-changed', 'colonial-independence', 'autonomy-granted'],
   finance: ['bankruptcy', 'fiscal-recovery', 'debt-accord', 'commercial-agreement', 'colonial-policy', 'cabinet-policy'],
   knowledge: ['development', 'technology-rollout', 'law'],
 };
-const publicChronicle = new Set(['war', 'battle', 'naval-battle', 'peace', 'congress', 'revolution', 'civil-war-start', 'colonial-independence', 'state-founded', 'state-dissolved', 'state-restored',
+const publicChronicle = new Set(['country-identity', 'war', 'battle', 'naval-battle', 'peace', 'congress', 'revolution', 'civil-war-start', 'colonial-independence', 'state-founded', 'state-dissolved', 'state-restored',
   'state-reorganized', 'border-change', 'capital-changed', 'constitutional-reform', 'ruler-changed', 'regency', 'law', 'election', 'development', 'bankruptcy', 'commercial-agreement', 'alliance', 'containment', 'non-aggression']);
 const reviewGoals = {
   fr: ['革命後の統治と財政を安定させる', 'institutions'], gb: ['艦隊と世界貿易を維持する', 'maritime'],
@@ -114,7 +115,7 @@ export function captureWorldIndicators(world) {
       revenue: budget?.revenue, industry: nation.industry?.valueAdded, trade: budget ? budget.imports + budget.exports : null,
       technology: Object.keys(world.development.nations[id]?.completed ?? {}).length, living: budget?.life,
       legitimacy: nation.government.legitimacy, fatigue: nation.fatigue }),
-      regime: nation.regime, status: nation.government.status, independent: Boolean(nation.government.seat && !nation.government.protector),
+      name: countryIdentity(world, id).name, regime: nation.regime, status: nation.government.status, independent: Boolean(nation.government.seat && !nation.government.protector),
       civilWar }];
   }));
 }
@@ -254,7 +255,10 @@ export function worldStatistics(world, options = {}) {
   const candidates = Object.keys(current).map(id => ({ id, name: worldCountryName(world, id) }));
   const rows = Object.entries(data).filter(([, row]) => row.territory || row.independent).map(([id, row]) => {
     const tier = worldIntelligence(world, id);
-    return { id, name: worldCountryName(world, id), tier, value: disclosedValue(row[key], key, tier) };
+    const identity = countryIdentity(world, id, { regime: row.regime, at: frame?.at });
+    const name = row.name ?? identity.name;
+    const displayName = id === 'gb' && name === 'グレートブリテン王国' ? name + '（イギリス）' : name;
+    return { id, name, displayName, tier, value: disclosedValue(row[key], key, tier) };
   });
   const midpoint = row => row.value?.value ?? (row.value ? (row.value.from + row.value.to) / 2 : -Infinity);
   rows.sort((a, b) => midpoint(b) - midpoint(a) || a.id.localeCompare(b.id));

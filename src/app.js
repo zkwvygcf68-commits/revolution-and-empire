@@ -1,3 +1,5 @@
+import { showCountryFlag } from './country-presentation-ui.js';
+import { mountHistoryDispatch } from './event-popup.js';
 import { mountFiscalPanel } from './finance-ui.js';
 import { mountWorldPanel } from './governance-ui.js';
 import { mountPortraitNavigation, mountPlayTools } from './play-ui.js';
@@ -76,10 +78,17 @@ function setExpanded(expanded) {
   byId('detail-body').hidden = !expanded;
 }
 
-function mountMap({ definitions, territory: territoryRows, armies, battles, depots, generals }, send, audio) {
+function mountMap({ definitions, identities, territory: territoryRows, armies, battles, depots, generals }, send, audio, buildAt) {
   byId('map-title').textContent = definitions.scenario.name;
   byId('atlas-year').textContent = definitions.scenario.start.slice(0, 4);
-  const countries = new Map(definitions.countries.map(country => [country.id, country]));
+  const countries = new Map(definitions.countries.map(country => [country.id, { ...country }]));
+  function loadIdentities(rows) {
+    for (const identity of rows ?? []) {
+      const row = countries.get(identity.id);
+      if (row) Object.assign(row, { identity, name: identity.name, land: identity.color });
+    }
+  }
+  loadIdentities(identities);
   const actor = countries.get(definitions.scenario.playerCountryId ?? 'fr');
   const states = new Map(definitions.states.map(state => [state.id, state]));
   const provinces = new Map(definitions.provinces.map(province => [province.id, province]));
@@ -183,14 +192,22 @@ function mountMap({ definitions, territory: territoryRows, armies, battles, depo
   byId('map-mode').addEventListener('change', event => map.showMode(event.target.value));
 
   const legend = byId('legend');
-  for (const country of definitions.countries) {
-    const row = document.createElement('li');
-    const swatch = document.createElement('span');
-    swatch.className = 'swatch';
-    swatch.style.background = country.land;
-    row.append(swatch, country.short);
-    legend.append(row);
+  function showLegend() {
+    legend.replaceChildren();
+    const landowners = new Set([...territory.values()].map(row => row.ownerId));
+    for (const country of countries.values()) {
+      if (!landowners.has(country.id)) continue;
+      const row = document.createElement('li');
+      const swatch = document.createElement('span');
+      swatch.className = 'swatch';
+      swatch.style.background = country.land;
+      row.append(swatch, country.identity?.mapName ?? country.short);
+      legend.append(row);
+    }
+    showCountryFlag(byId('current-country-flag'), actor.identity);
+    byId('map-title').textContent = actor.identity?.name ?? definitions.scenario.name;
   }
+  showLegend();
 
   function refreshProvincePickers() {
     const optionGroups = document.createDocumentFragment();
@@ -268,6 +285,8 @@ function mountMap({ definitions, territory: territoryRows, armies, battles, depo
     const { ownerId, controllerId, sovereignty } = territory.get(id);
     const owner = countries.get(ownerId);
     byId('detail-owner').textContent = owner.name;
+    showCountryFlag(byId('detail-owner-flag'), owner.identity);
+    showCountryFlag(byId('detail-controller-flag'), countries.get(controllerId).identity);
     byId('detail-color').style.background = owner.land;
     byId('detail-control-label').textContent = ownerId === controllerId ? '支配国' : '占領国';
     byId('detail-controller').textContent = countries.get(controllerId).name;
@@ -277,6 +296,7 @@ function mountMap({ definitions, territory: territoryRows, armies, battles, depo
       subject: '属国', sphere: '勢力圏', satellite: '衛星国', protectorate: '保護国' })[sovereignty] ?? '';
   }
 
+  byId('build-at-province').addEventListener('click', () => buildAt(selectedId));
   fold.addEventListener('click', () => setExpanded(fold.getAttribute('aria-expanded') !== 'true'));
   byId('zoom-in').addEventListener('click', () => map.zoom(1.32));
   byId('zoom-out').addEventListener('click', () => map.zoom(1 / 1.32));
@@ -286,32 +306,30 @@ function mountMap({ definitions, territory: territoryRows, armies, battles, depo
     center: portraitLayout.matches,
     expanded: !matchMedia('(max-width: 950px), (max-height: 620px)').matches,
   });
-  return function updateMap(message) {
+  function updateMap(message) {
     let ownershipChanged = false;
     for (const country of message.countries ?? []) {
       const old = countries.get(country.id);
       if (!old) countries.set(country.id, country);
-      else Object.assign(old, country);
+      else Object.assign(old, country, old.identity ? { name: old.identity.name, land: old.identity.color } : {});
     }
     for (const row of message.worldRelations?.statehood?.provinces ?? []) territory.get(row.id).sovereignty = row.status;
-    const player = actor;
-    const countryName = message.politics?.countryName;
-    const renamed = countryName && player.name !== countryName;
-    if (renamed) {
-      definitions.atlas.labels = definitions.atlas.labels.map(([name, ...label]) =>
-        [name === player.name ? countryName : name, ...label]);
-      player.name = countryName;
-    }
+    const renamed = Boolean(message.identities?.length);
+    const recolored = message.identities?.some(row => countries.get(row.id)?.land !== row.color);
+    if (renamed) loadIdentities(message.identities);
     for (const province of message.territory ?? []) {
       if (territory.get(province.id).ownerId !== province.ownerId) ownershipChanged = true;
       territory.set(province.id, province);
     }
     if (ownershipChanged) refreshProvincePickers();
-    if (ownershipChanged || renamed) map.refreshOwnership();
+    if (ownershipChanged || recolored) map.refreshOwnership();
+    else if (renamed) map.refreshIdentity();
+    if (ownershipChanged || renamed) showLegend();
     if ((message.territory?.length || renamed || message.worldRelations?.statehood) && detailPanel.dataset.mode === 'province') updateController(selectedId);
     if (message.armies) mapArmies = message.armies;
     military.update(message);
-  };
+  }
+  return { update: updateMap, openProvince: id => selectProvince(id, { center: true }) };
 }
 
 function mountTabs(actions, showDraft) {
@@ -368,7 +386,8 @@ async function start() {
   const audio = mountCampaignAudio();
   const launch = await campaignLaunch();
   const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
-  let updateMap;
+  let mapPanel;
+  let navigate;
   let economyPanel;
   let fiscalPanel;
   let societyPanel;
@@ -377,32 +396,47 @@ async function start() {
   let diplomacyPanel;
   let politicsPanel;
   let strategyPanel;
+  let historyDispatch;
   let maritimePanel;
   let campaignPanel;
   let playTools;
   let worldPanel;
+  let actorId;
+  function renderGovernment(identities) {
+    const actor = identities?.find(row => row.id === actorId);
+    if (actor) byId('pol-identity').textContent = [actor.name, actor.title, actor.government].join(' · ');
+  }
   worker.addEventListener('message', ({ data }) => {
     if (data.type === 'ready') {
       try {
         const send = command => worker.postMessage(command);
-        updateMap = mountMap(data, send, audio);
+        mapPanel = mountMap(data, send, audio, id => {
+          navigate('construction-tab');
+          constructionPanel.selectSite(id);
+        });
         economyPanel = createEconomyPanel(data, send);
         fiscalPanel = mountFiscalPanel(data, send);
         societyPanel = createSocietyPanel(data.society, send);
-        constructionPanel = createConstructionPanel(data.construction, send);
+        constructionPanel = createConstructionPanel(data.construction, send, id => {
+          navigate('map-tab');
+          mapPanel.openProvince(id);
+        });
         formationPanel = createFormationPanel(data, send);
         diplomacyPanel = createDiplomacyPanel(data, send);
         politicsPanel = createPoliticsPanel(data, send);
-        strategyPanel = createStrategyPanel(data, send);
+        historyDispatch = mountHistoryDispatch(data, launch, send);
+        strategyPanel = createStrategyPanel(data, send, id => historyDispatch.open(id));
         maritimePanel = createMaritimePanel(data, send);
         const scenario = data.definitions.scenario;
+        actorId = scenario.playerCountryId ?? 'fr';
+        renderGovernment(data.identities);
         const country = data.definitions.countries.find(row => row.id === (scenario.playerCountryId ?? 'fr'));
         byId('economy-heading').textContent = country.short + 'の財政と徴兵';
         byId('society-nation').textContent = country.short + 'の内政';
         longSpeed.hidden = !scenario.grand;
         for (const option of portraitSpeed.options) option.hidden = !scenario.grand && Number(option.value) > 4;
         document.body.classList.toggle('grand', Boolean(scenario.grand));
-        const navigate = mountTabs({ 'economy-tab': economyPanel.activate, 'society-tab': societyPanel.activate,
+        navigate = mountTabs({ 'economy-tab': economyPanel.activate, 'society-tab': societyPanel.activate,
           'construction-tab': constructionPanel.activate, 'formation-tab': formationPanel.activate, 'diplomacy-tab': diplomacyPanel.activate,
           'politics-tab': politicsPanel.activate, 'strategy-tab': strategyPanel.activate, 'maritime-tab': maritimePanel.activate,
           'statistics-tab': () => playTools.activate() }, politicsPanel.showDraft);
@@ -417,9 +451,13 @@ async function start() {
         showError(error.message);
         worker.terminate();
       }
+    } else if (data.type === 'country-identities') {
+      mapPanel?.update(data);
+      diplomacyPanel?.update(data);
+      renderGovernment(data.identities);
     } else if (data.type === 'time' || data.type === 'tick') {
       showTime(data.time);
-      if (data.type === 'tick') updateMap?.(data);
+      if (data.type === 'tick') mapPanel?.update(data);
       economyPanel?.update(data);
       societyPanel?.update(data);
       constructionPanel?.update(data);
@@ -427,21 +465,21 @@ async function start() {
       diplomacyPanel?.update(data);
     } else if (data.type === 'march-preview' || data.type === 'military-result' || data.type === 'economy-result' || data.type === 'formation-result' || data.type === 'treaty-result' || data.type === 'maritime-result' || data.type === 'world-diplomatic-result') {
       if (data.time) showTime(data.time);
-      updateMap?.(data);
+      mapPanel?.update(data);
       economyPanel?.update(data);
       societyPanel?.update(data);
       constructionPanel?.update(data);
       formationPanel?.update(data);
       diplomacyPanel?.update(data);
-    } else if (data.type === 'social-result' || data.type === 'construction-result' || data.type === 'politics-result' || data.type === 'strategy-result') {
-      if (data.type === 'politics-result' || data.territory?.length) updateMap?.(data);
+    } else if (data.type === 'governance-denied' || data.type === 'social-result' || data.type === 'construction-result' || data.type === 'politics-result' || data.type === 'strategy-result') {
+      if (data.type === 'politics-result' || data.territory?.length) mapPanel?.update(data);
       economyPanel?.update(data);
       societyPanel?.update(data);
       constructionPanel?.update(data);
       formationPanel?.update(data);
       diplomacyPanel?.update(data);
     } else if (data.type === 'statehood-result' || data.type === 'territory-update') {
-      updateMap?.(data);
+      mapPanel?.update(data);
       diplomacyPanel?.update(data);
       economyPanel?.update(data);
     } else if (data.type === 'treaty-preview' || data.type === 'congress-preview') {
@@ -455,7 +493,7 @@ async function start() {
       showError(data.message);
     }
     if (data.type === 'finance-result') {
-      if (data.armies) updateMap?.(data);
+      if (data.armies) mapPanel?.update(data);
       economyPanel?.update(data);
       formationPanel?.update(data);
     }
@@ -463,6 +501,7 @@ async function start() {
     worldPanel?.update(data);
     politicsPanel?.update(data);
     strategyPanel?.update(data);
+    historyDispatch?.update(data);
     maritimePanel?.update(data);
     campaignPanel?.update(data);
     playTools?.update(data);

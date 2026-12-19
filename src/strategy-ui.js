@@ -11,7 +11,7 @@ function strategyText(tag, words) {
   return node;
 }
 
-export function createStrategyPanel(initial, send) {
+export function createStrategyPanel(initial, send, openDispatch) {
   const panel = strategyNode('strategy-panel');
   const tab = strategyNode('strategy-tab');
   const mode = strategyNode('strategy-ai-mode');
@@ -238,6 +238,12 @@ export function createStrategyPanel(initial, send) {
       const card = document.createElement('article');
       card.append(strategyText('strong', event.title), strategyText('p', event.text));
       if (event.detail) card.append(strategyText('p', event.detail));
+      if (event.manual && !event.selected) {
+        const dispatch = strategyText('button', '官報で読む');
+        dispatch.type = 'button';
+        dispatch.addEventListener('click', () => openDispatch(event.id));
+        card.append(dispatch);
+      }
       const choices = event.selected ? event.choices.filter(choice => choice.id === event.selected) : event.choices;
       for (const choice of choices) {
         if (event.selected) {

@@ -1,3 +1,4 @@
+import { mapCountryComponents } from './map-country-labels.js';
 import { portraitLayout } from './play-ui.js';
 const TAU = Math.PI * 2;
 const POINT_FONT = 'Georgia, "Noto Serif CJK JP", "Yu Mincho", serif';
@@ -163,6 +164,7 @@ export function createMap(canvas, definitions, countries, territory, onSelect, o
   });
   const byId = new Map(geometry.map(province => [province.id, province]));
   let mode = 'political';
+  let countryComponents = mapCountryComponents(provinces, definitions.adjacencies, territory);
   let land = makeLand(definitions, geometry, countries, territory, mode);
   const texture = paperTexture(context);
   const pointers = new Map();
@@ -250,7 +252,7 @@ export function createMap(canvas, definitions, countries, territory, onSelect, o
   function paintLabel(label) {
     const [name, px, py, kind, angle] = label;
     const water = kind === 'water';
-    if (scale < (water ? .35 : .44) && !OVERVIEW_LABELS.has(name)) return;
+    if (kind !== 'country' && scale < (water ? .35 : .44) && !OVERVIEW_LABELS.has(name)) return;
     const fontSize = water
       ? Math.max(11, Math.min(26, scale * (name === '大西洋' ? 25 : 16)))
       : Math.max(10, Math.min(22, scale * 16));
@@ -390,7 +392,18 @@ export function createMap(canvas, definitions, countries, territory, onSelect, o
     if (military.bottleneck) paintRoute([military.bottleneck], '#ccf6e9', [5, 2, 1, 2]);
     paintRoute(military.route, '#ffdb8d', [8, 5], military.progress);
     context.restore();
-    for (const label of atlas.labels) paintLabel(label);
+    for (const label of atlas.labels) if (label[3] !== 'land') paintLabel(label);
+    const labelBoxes = [];
+    for (const { owner, anchor: [px, py], area, overseas } of countryComponents) {
+      const name = countries.get(owner)?.identity?.mapName ?? countries.get(owner)?.short;
+      const sx = x + px * scale, sy = y + py * scale;
+      if (!name || sx < 0 || sx > width || sy < 8 || sy > height - 8) continue;
+      const half = Math.max(22, name.length * Math.max(10, Math.min(22, scale * 16)) * .56);
+      if (Math.sqrt(area) * scale < half * (overseas ? 1.45 : 1.1)) continue;
+      if (labelBoxes.some(box => Math.abs(box.x - sx) < box.half + half && Math.abs(box.y - sy) < 21)) continue;
+      labelBoxes.push({ x: sx, y: sy, half });
+      paintLabel([name, px, py, 'country', 0]);
+    }
     paintCities();
     paintDepots();
     onFrame(projectMarker, width, height, scale / minScale);
@@ -504,7 +517,9 @@ export function createMap(canvas, definitions, countries, territory, onSelect, o
       land = makeLand(definitions, geometry, countries, territory, mode);
       invalidate();
     },
+    refreshIdentity: invalidate,
     refreshOwnership() {
+      countryComponents = mapCountryComponents(provinces, definitions.adjacencies, territory);
       land = makeLand(definitions, geometry, countries, territory, mode);
       invalidate();
     },

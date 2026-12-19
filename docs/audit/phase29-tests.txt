@@ -1,0 +1,272 @@
+Phase 29 test log
+Baseline 1c3cd309bc941d5473a2eb061e4b710a75391bf9
+Initial browser regression HTML SHA-256 66457ac9553f125601304c03e6f5ae07fb6517c23eb6a68e2c2336c2ed9f137e
+
+$ npm run build
+
+> revolution-and-empire@0.0.0 build
+> node src/scripts/build-standalone.mjs index.html
+
+
+$ PHASE28_ARTIFACT=<Phase 28 published HTML> npm test
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs tests/phase15.test.mjs tests/phase16.test.mjs tests/phase17.test.mjs tests/phase18.test.mjs tests/phase19.test.mjs tests/phase20.test.mjs tests/phase21.test.mjs tests/phase22.test.mjs tests/phase23.test.mjs tests/phase24.test.mjs tests/phase25.test.mjs tests/phase26.test.mjs tests/phase27.test.mjs tests/phase28.test.mjs tests/phase29.test.mjs
+
+✔ tests/phase1.test.mjs (105410.232902ms)
+✔ tests/phase10.test.mjs (76825.448386ms)
+✔ tests/phase11.test.mjs (21213.32721ms)
+✔ tests/phase12.test.mjs (54750.638866ms)
+✔ tests/phase13.test.mjs (21091.715016ms)
+✔ tests/phase14.test.mjs (21545.004696ms)
+✔ tests/phase15.test.mjs (19400.297764ms)
+✔ tests/phase16.test.mjs (47982.632091ms)
+✔ tests/phase17.test.mjs (56010.934029ms)
+✔ tests/phase18.test.mjs (53748.662444ms)
+✔ tests/phase19.test.mjs (18897.966338ms)
+✔ tests/phase2.test.mjs (57755.556834ms)
+✔ tests/phase20.test.mjs (22507.797411ms)
+✔ tests/phase21.test.mjs (8965.412535ms)
+✔ tests/phase22.test.mjs (12527.363642ms)
+✔ tests/phase23.test.mjs (4801.053482ms)
+✔ tests/phase24.test.mjs (63441.596543ms)
+✔ tests/phase25.test.mjs (18409.264473ms)
+✔ tests/phase26.test.mjs (13335.180263ms)
+✔ tests/phase27.test.mjs (4909.185335ms)
+✔ tests/phase28.test.mjs (4808.623738ms)
+✔ tests/phase29.test.mjs (12686.545253ms)
+✔ tests/phase3.test.mjs (75179.993155ms)
+✔ tests/phase4.test.mjs (21267.753077ms)
+✔ tests/phase5.test.mjs (13654.334385ms)
+✔ tests/phase6.test.mjs (21809.671146ms)
+✔ tests/phase7.test.mjs (23175.356707ms)
+✔ tests/phase8.test.mjs (9285.40643ms)
+✔ tests/phase9.test.mjs (21991.187ms)
+✔ tests/regression.test.mjs (13581.871476ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 921076.271651
+
+$ PHASE28_ARTIFACT=<Phase 28 published HTML> npm run test:phase29
+
+> revolution-and-empire@0.0.0 test:phase29
+> node --test --test-isolation=none tests/phase29.test.mjs
+
+✔ country presentation changes on a constitutional choice and preserves the initial name in the census and save (8208.34713ms)
+✔ republic, consulate, empire and restored monarchy share France’s ID and the flag follows the established regime (5.691108ms)
+✔ map labels use sovereign land, keep overseas components separate and move when land is ceded (11.780074ms)
+✔ dispatch filter prioritizes actionable local choices and hides acknowledged chronicles (0.43243ms)
+✔ batch construction debits successful projects only, overseas has freight and paused work survives reload (4411.15089ms)
+✔ early appointment requires an actual revolutionary war and still carries no invented military achievement (5429.706047ms)
+✔ published Phase 28 save loads with no identity or construction migration required (3778.031497ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22577.920808
+
+$ CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (8408.240277ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (4916.006024ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (7288.106633ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (6963.749004ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (16397.030397ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (17924.315544ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (7905.210239ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (8087.797508ms)
+✔ phone portrait previews logistics before ordering a frontline defence (6186.041678ms)
+✔ phone portrait can charter a province and observe the new sovereign country (7205.919595ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (6637.379717ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (5087.584409ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (11484.048881ms)
+✔ a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate (6288.680455ms)
+✔ portrait tutorial, difficulty, statistics and automatic saves use the live worker (7220.259797ms)
+✔ portrait saves independent slots and validates exports before importing (8107.818786ms)
+✔ portrait can find an army, inspect a route and issue a movement order (7178.70557ms)
+✔ portrait spectator can browse a nation and take control without resetting the campaign (7415.559217ms)
+✔ portrait spectator shows distinct national strategies and annual plans (5159.30987ms)
+✔ portrait partial delegation submits only the configured fields and returns to direct control (5457.452324ms)
+✔ portrait fiscal panel previews and applies a funding change and displays fiscal statistics (5479.921938ms)
+✔ phone portrait selects a war aim and displays the conference voting factors (6260.067878ms)
+✔ phone portrait signs reciprocal trade and non-aggression agreements (5739.074362ms)
+✔ phone portrait loads an AI offer in a separate peace conference and signs its territorial treaty (13497.624228ms)
+✔ a short scenario keeps its own treaty controls (4395.724534ms)
+✔ phone portrait shows イギリス軍の勝利 from the current country and dismisses the battle notice (15400.734552ms)
+✔ phone portrait shows 敵軍の勝利 from the current country and dismisses the battle notice (13626.962916ms)
+✔ phone portrait explains why Bonaparte cannot take power and shows the current movement (11950.712715ms)
+✔ phone portrait opens the court roster, reads the line of succession, and dismisses a minister (6713.924484ms)
+✔ phone portrait separates learned technology from local deployment and shows material costs (13887.827793ms)
+✔ phone portrait displays a national route and enacts its historical decision (9401.583519ms)
+✔ phone portrait finds the Cape and operates its colonial market on the expanded atlas (4992.996853ms)
+✔ portrait campaign compares world records, filters the chronicle and enacts a cabinet policy (6392.163915ms)
+✔ portrait displays a multidimensional review in an ended grand campaign (10014.002483ms)
+✔ portrait world statistics show a historical map and open ledger-backed reports (15220.902825ms)
+✔ portrait audio is opt-in and plays local MP3, changes tracks, shows credits and persists settings (7082.403127ms)
+✔ unavailable music files fall back to another local track and normal play continues (4039.48108ms)
+✔ browser audio starts ambience lazily and follows the document visibility setting (4472.543365ms)
+Phase 28 mobile {"viewport":"390x844","cpuThrottle":4,"canvas":{"width":390,"height":673},"jsHeapBytes":6612556,"paintsWhileHidden":0,"resumedTimestamp":-5711558400000,"saveCharacters":981978}
+✔ throttled portrait stops hidden canvas work and restores a save after a connection drop (41517.338742ms)
+✔ phase29 portrait opens a saved dispatch, closes it, then applies the decision once (15398.734908ms)
+✔ phase29 portrait filters colonial construction, sends a batch and suspends a project (6210.278948ms)
+ℹ tests 41
+ℹ suites 0
+ℹ pass 41
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 383788.752288
+
+$ PHASE18_ARTIFACT=... PHASE19_ARTIFACT=... PHASE21_ARTIFACT=... PHASE22_ARTIFACT=... PHASE23_ARTIFACT=... PHASE28_ARTIFACT=... node --test --test-concurrency=1 --test-name-pattern="セーブ|復帰|load[s]?|移行" tests/phase19.test.mjs tests/phase20.test.mjs tests/phase22.test.mjs tests/phase23.test.mjs tests/phase24.test.mjs tests/phase29.test.mjs
+✔ tests/phase19.test.mjs (6192.774689ms)
+✔ tests/phase20.test.mjs (3007.532938ms)
+✔ tests/phase22.test.mjs (11907.519905ms)
+✔ tests/phase23.test.mjs (742.878542ms)
+✔ tests/phase24.test.mjs (615.943892ms)
+✔ tests/phase29.test.mjs (5602.886002ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28095.050749
+
+$ npm run test:diagnostics
+
+> revolution-and-empire@0.0.0 test:diagnostics
+> node tests/phase0/diagnostics.test.mjs
+
+✔ P0-1: different countries inherit identical civilian population and productive labor (829.903671ms)
+✔ P0-1/P0-5: occupation leaves British tax unchanged and does not gate elections or survival (795.514895ms)
+✔ P0-2: state contains one complete economy and a player-relative opponent registry (397.376805ms)
+✔ P0-2: imports debit currency and credit goods but the foreign seller has no inventory ledger (1269.123592ms)
+✔ P0-3: grand campaigns load neither national events nor Napoleon succession paths (841.743185ms)
+✔ P0-4: enemy fatigue alone reaches defense, peace, and 100 without casualties or occupation (18603.24613ms)
+✔ phase report matches the externally supplied observations (78.002066ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22877.502963
+
+Campaign-test vs. release Worker gameplay comparison
+historical 2160 simulated hours, projected saves match
+adaptive 2160 simulated hours, projected saves match
+
+Final release HTML SHA-256 4bf3fbdd6704e82b304464400df948522f712a9f1d4c24d786019467c097574e
+
+$ PHASE28_ARTIFACT=<Phase 28 published HTML> npm run test:phase29
+
+> revolution-and-empire@0.0.0 test:phase29
+> node --test --test-isolation=none tests/phase29.test.mjs
+
+✔ country presentation changes on a constitutional choice and preserves the initial name in the census and save (5217.570843ms)
+✔ republic, consulate, empire and restored monarchy share France’s ID and the flag follows the established regime (3.192617ms)
+✔ map labels use sovereign land, keep overseas components separate and move when land is ceded (1.807957ms)
+✔ dispatch filter prioritizes actionable local choices and hides acknowledged chronicles (0.437771ms)
+✔ batch construction debits successful projects only, overseas has freight and paused work survives reload (3394.267529ms)
+✔ early appointment requires an actual revolutionary war and still carries no invented military achievement (6286.357292ms)
+✔ published Phase 28 save loads with no identity or construction migration required (3621.646952ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18836.550413
+
+$ CHROMIUM_EXECUTABLE=/usr/bin/chromium node --test-name-pattern="phase29|staged construction estimate|loads an AI offer" tests/browser.test.mjs
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (10988.747229ms)
+✔ phone portrait loads an AI offer in a separate peace conference and signs its territorial treaty (14293.81214ms)
+✔ phase29 portrait opens a saved dispatch, closes it, then applies the decision once (15764.418541ms)
+✔ phase29 portrait filters colonial construction, sends a batch and suspends a project (7986.809997ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 49425.541481
+
+$ node tests/phase28/matrix.mjs --mode opening --candidate-only --count 9 --hours 2160 --jobs 1 --start 29000 --work <cache> --out <output>
+9/9 complete
+opening 9/9 successful cases; pairs 0/0
+
+$ PHASE28_ARTIFACT=<Phase 28 published HTML> npm test (final release)
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs tests/phase15.test.mjs tests/phase16.test.mjs tests/phase17.test.mjs tests/phase18.test.mjs tests/phase19.test.mjs tests/phase20.test.mjs tests/phase21.test.mjs tests/phase22.test.mjs tests/phase23.test.mjs tests/phase24.test.mjs tests/phase25.test.mjs tests/phase26.test.mjs tests/phase27.test.mjs tests/phase28.test.mjs tests/phase29.test.mjs
+
+✔ tests/phase1.test.mjs (138450.23915ms)
+✔ tests/phase10.test.mjs (56881.822264ms)
+✔ tests/phase11.test.mjs (15028.31603ms)
+✔ tests/phase12.test.mjs (35423.384761ms)
+✔ tests/phase13.test.mjs (13789.222897ms)
+✔ tests/phase14.test.mjs (13707.333238ms)
+✔ tests/phase15.test.mjs (7358.173404ms)
+✔ tests/phase16.test.mjs (25684.285283ms)
+✔ tests/phase17.test.mjs (60663.796837ms)
+✔ tests/phase18.test.mjs (38768.705479ms)
+✔ tests/phase19.test.mjs (21893.514613ms)
+✔ tests/phase2.test.mjs (50165.844137ms)
+✔ tests/phase20.test.mjs (20021.633586ms)
+✔ tests/phase21.test.mjs (5147.771494ms)
+✔ tests/phase22.test.mjs (5499.528033ms)
+✔ tests/phase23.test.mjs (2429.618239ms)
+✔ tests/phase24.test.mjs (26534.033174ms)
+✔ tests/phase25.test.mjs (6380.599809ms)
+✔ tests/phase26.test.mjs (5950.347792ms)
+✔ tests/phase27.test.mjs (1313.476055ms)
+✔ tests/phase28.test.mjs (1522.820973ms)
+✔ tests/phase29.test.mjs (3703.858053ms)
+✔ tests/phase3.test.mjs (23524.714208ms)
+✔ tests/phase4.test.mjs (7023.247235ms)
+✔ tests/phase5.test.mjs (4551.870827ms)
+✔ tests/phase6.test.mjs (9089.8968ms)
+✔ tests/phase7.test.mjs (9961.285479ms)
+✔ tests/phase8.test.mjs (3659.605006ms)
+✔ tests/phase9.test.mjs (9919.925895ms)
+✔ tests/regression.test.mjs (6928.191185ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 631121.515638
+
+$ node tests/phase9/simulate.mjs --ai historical --seed 1790 --control spectator --metrics --out <output>
+historical 1790 1794-01-05T00:00:00.000Z
+historical 1790 1799-01-09T00:00:00.000Z
+historical 1790 1804-01-04T00:00:00.000Z
+historical 1790 1809-01-07T00:00:00.000Z
+historical 1790 1814-01-01T00:00:00.000Z
+historical 1790 spectator 27 yearly samples
+
+$ node tests/phase9/simulate.mjs --ai adaptive --seed 1791 --control spectator --metrics --out <output>
+adaptive 1791 1794-01-05T00:00:00.000Z
+adaptive 1791 1799-01-09T00:00:00.000Z
+adaptive 1791 1804-01-04T00:00:00.000Z
+adaptive 1791 1809-01-07T00:00:00.000Z
+adaptive 1791 1814-01-01T00:00:00.000Z
+adaptive 1791 spectator 27 yearly samples

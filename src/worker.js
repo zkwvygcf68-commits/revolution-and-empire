@@ -1,8 +1,9 @@
+import { countryIdentityRows } from './country-identity.js';
 import { rolloutView } from './technology-rollout.js';
 import { advancePeople, peopleView } from './people.js';
 import { fiscalOrderQuote, publicFinanceView } from './finance.js';
 import { describeTerritory, quoteStatehood, restoreStatehoodIdentities } from './statehood.js';
-import { personalOrderType, configureGovernance, governanceCommandDomain, aiControls, resolveAiApproval, takeWorldCountry } from './governance.js';
+import { noteWorldTimeline, personalOrderType, configureGovernance, governanceCommandDomain, aiControls, resolveAiApproval, takeWorldCountry } from './governance.js';
 import { enableNationalContexts, switchWorldActor, forNationalContexts } from './national-contexts.js';
 import { worldObservation } from './observation.js';
 import { worldReport } from './world-report.js';
@@ -26,7 +27,7 @@ import { advanceHour, HOUR_MS, SPEEDS, TICK_MS } from './world.js';
 import { advanceEconomy, economyView, issueLevy, previewLevy, updateIndustryControl } from './economy.js';
 import { advanceDiplomacy, concludeTreaty, declareNavalWar, diplomacyView, previewTreaty } from './diplomacy.js';
 import { advanceFormation, formationView, issueFormation, previewFormation } from './formation.js';
-import { advancePrivateIndustry, prioritizeConstruction, advanceConstruction, constructionView, refreshConstructionSites, startConstruction } from './construction.js';
+import { setConstructionPaused, advancePrivateIndustry, prioritizeConstruction, advanceConstruction, constructionView, refreshConstructionSites, startConstruction } from './construction.js';
 import { advanceSociety, enactSocialPolicy, reconcileSociety, recordSocialDraft, societyView } from './society.js';
 import { advanceArmies, armyViews, assignGeneral, battleViews, isPlayerArmy, issueMarch, previewMarch, requestRetreat } from './military.js';
 import { campaignView, createCampaign, recordTurningPoint, resolveCampaign } from './campaign.js';
@@ -62,6 +63,25 @@ function territorialViews(rows) {
 
 function liveCountryDefinitions() {
   return world.statehood?.chronicle.length ? world.definitions.countries : undefined;
+}
+
+let publishedIdentities = new Map();
+
+function publishIdentities(announce = true) {
+  const changed = [];
+  for (const identity of countryIdentityRows(world)) {
+    const previous = publishedIdentities.get(identity.id);
+    if (JSON.stringify(previous) === JSON.stringify(identity)) continue;
+    publishedIdentities.set(identity.id, identity);
+    changed.push(identity);
+    if (announce && previous && (previous.name !== identity.name || previous.flag !== identity.flag)) {
+      const detail = previous.name !== identity.name
+        ? previous.name + ' → ' + identity.name
+        : identity.name + 'が旗章を変更した。';
+      noteWorldTimeline(world, { timestamp: world.time.timestamp, kind: 'country-identity', countries: [identity.id], detail });
+    }
+  }
+  return changed.length ? changed : undefined;
 }
 
 function recordBattles() {
@@ -186,6 +206,8 @@ function scheduleTick() {
         resolveCampaign(world);
       }
       if (world.time.timestamp % (24 * HOUR_MS) === 0 || world.time.ended) {
+        const identities = publishIdentities();
+        if (identities) self.postMessage({ type: 'country-identities', identities });
         recordQualityStatistics(world, world.nations ? undefined : economyView(world));
         recordWorldCensus(world, world.time.ended);
       }
@@ -207,6 +229,17 @@ function scheduleTick() {
 }
 
 self.onmessage = ({ data: command }) => {
+  try {
+    dispatchWorkerCommand(command);
+  } finally {
+    if (world && !['start-campaign', 'save-campaign'].includes(command?.type)) {
+      const identities = publishIdentities();
+      if (identities) self.postMessage({ type: 'country-identities', identities });
+    }
+  }
+};
+
+function dispatchWorkerCommand(command) {
   if (!command || typeof command !== 'object') return;
   if (command.type === 'start-campaign' && !world) {
     boot(command);
@@ -478,8 +511,18 @@ self.onmessage = ({ data: command }) => {
         construction: constructionView(world), economy: economyView(world) });
       return;
     }
+    case 'construction-pause':
+    case 'construction-batch':
     case 'start-construction': {
-      const result = world.relations ? executeWorldOrder(world, world.military.playerCountryId, { ...command, type: 'build' }) : startConstruction(world, command);
+      const place = order => world.relations
+        ? executeWorldOrder(world, world.military.playerCountryId, { ...order, type: 'build' })
+        : startConstruction(world, order);
+      const result = command.type === 'construction-pause' ? setConstructionPaused(world, command.projectId, command.paused)
+        : command.type === 'construction-batch'
+          ? Array.isArray(command.orders) && command.orders.length > 0 && command.orders.length <= 12 &&
+            command.orders.every(order => order && typeof order === 'object')
+            ? { orders: command.orders.map(place) } : { error: '工事は1～12件選んでください。' }
+          : place(command);
       self.postMessage({ type: 'construction-result', requestId: command.requestId, result,
         construction: constructionView(world), economy: economyView(world), society: societyView(world), politics: politicsView(world) });
       return;
@@ -583,7 +626,7 @@ self.onmessage = ({ data: command }) => {
   }
   sendTime();
   scheduleTick();
-};
+}
 
 function validateRestoredWorld(candidate) {
   campaignView(candidate);
@@ -678,7 +721,7 @@ async function boot({ mode, save, seed, control, observe, atlas }) {
     const openingEconomy = economyView(world);
     recordQualityStatistics(world, openingEconomy);
     recordWorldCensus(world);
-    self.postMessage({ type: 'ready', quality: qualityView(world), definitions, territory: territorialViews(territory), ...militaryState(),
+    self.postMessage({ type: 'ready', quality: qualityView(world), identities: publishIdentities(false), definitions, territory: territorialViews(territory), ...militaryState(),
       governance: worldObservation(world, observerId), depots: world.military.depots, economy: openingEconomy, society: societyView(world),
       construction: constructionView(world), formation: formationView(world), diplomacy: diplomacyView(world),
       campaign: campaignView(world), politics: politicsView(world), strategy: strategyView(world), worldRelations: worldRelationsView(world), maritime: maritimeView(world), restored: Boolean(save && !restoreError), restoreError });

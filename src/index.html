@@ -46,6 +46,7 @@
   </header>
 
   <section class="national-strip" aria-label="主要指標">
+    <span id="current-country-flag" class="country-flag" hidden></span>
     <button type="button" id="hud-overview" aria-label="主要指標と統計を見る">
       <span>国庫 <strong id="hud-treasury">—</strong></span>
       <span>日次収支 <strong id="hud-balance">—</strong></span>
@@ -53,6 +54,7 @@
       <span>疲弊 <strong id="hud-fatigue">—</strong></span>
     </button>
     <button type="button" id="open-world" aria-haspopup="dialog" hidden>世界・委任</button>
+    <button type="button" id="open-history-dispatch" aria-haspopup="dialog" hidden>官報</button>
     <button type="button" id="open-notifications" aria-label="通知を見る">通知<span id="notification-badge" hidden></span></button>
   </section>
 
@@ -116,11 +118,12 @@
               <p id="detail-description" class="description"></p>
               <dl class="facts">
                 <div><dt>ステート</dt><dd id="detail-state"></dd></div>
-                <div><dt>所有国</dt><dd id="detail-owner"></dd></div>
-                <div><dt id="detail-control-label">支配国</dt><dd id="detail-controller"></dd></div>
+                <div><dt>所有国</dt><dd><span id="detail-owner-flag" class="country-flag" hidden></span><span id="detail-owner"></span></dd></div>
+                <div><dt id="detail-control-label">支配国</dt><dd><span id="detail-controller-flag" class="country-flag" hidden></span><span id="detail-controller"></span></dd></div>
                 <div id="detail-sovereignty-row" hidden><dt>統治区分</dt><dd id="detail-sovereignty"></dd></div>
                 <div><dt>地形</dt><dd id="detail-terrain"></dd></div>
               </dl>
+              <button type="button" class="path-button" id="build-at-province">この州の建設を開く</button>
               <div id="state-provinces" class="connection-section" hidden><h3>ステート内のプロヴィンス</h3><div class="connections" id="state-links"></div></div>
               <div class="connection-section"><h3>隣接プロヴィンス</h3><div class="connections" id="neighbors"></div></div>
             </div>
@@ -349,6 +352,25 @@
       <div class="construction-body">
         <section class="construction-column construction-plan" aria-labelledby="construction-plan-heading">
           <h3 id="construction-plan-heading">工事を選ぶ</h3>
+          <div class="construction-site-filters">
+            <label>名前・資源で検索<input id="construction-search" type="search"></label>
+            <label>地域<select id="construction-continent">
+              <option value="">すべて</option><option value="Europe">ヨーロッパ</option>
+              <option value="North America">北米・カリブ海</option><option value="South America">南米</option>
+              <option value="Africa">アフリカ</option><option value="Asia">アジア</option><option value="Oceania">オセアニア</option>
+            </select></label>
+            <label>区分<select id="construction-jurisdiction">
+              <option value="">すべて</option><option value="home">本国領</option><option value="overseas">海外直轄領</option>
+              <option value="colony">植民地</option><option value="occupied">占領地</option>
+              <option value="autonomous">自治領</option><option value="capital">首都圏</option><option value="port">港湾州</option>
+            </select></label>
+            <label>並べ替え<select id="construction-sort">
+              <option value="name">州名</option><option value="population">人口</option><option value="workers">労働力</option>
+              <option value="level">施設レベル</option><option value="cost">見積費用</option><option value="strategic">戦略上の拠点</option>
+            </select></label>
+            <label><input type="checkbox" id="construction-buildable">選択中の工事を発注できる州</label>
+          </div>
+          <p id="construction-site-summary" role="status"></p>
           <div class="build-controls">
             <label>建設地<select id="construction-province"></select></label>
             <label>工事の種類<select id="construction-kind"></select></label>
@@ -367,10 +389,16 @@
           <label class="construction-filter">表示<select id="construction-filter"><option value="all">すべて</option>
             <option value="queue">施工・待機中</option><option value="finished">完成済み</option></select></label>
           <ul class="construction-projects" id="construction-projects"></ul>
+          <section id="construction-draft" hidden>
+            <h3>発注前の計画</h3><ul id="construction-draft-list"></ul>
+            <button type="button" id="construction-submit-draft">まとめて発注</button>
+          </section>
         </section>
       </div>
       <footer class="construction-footer">
         <p id="construction-feedback" role="status"></p>
+        <button type="button" id="construction-map-location" class="path-button">地図で確認</button>
+        <button type="button" id="construction-stage" class="path-button" disabled>計画に追加</button>
         <button type="button" id="construction-start" disabled>着工する</button>
       </footer>
     </section>
@@ -456,7 +484,7 @@
       <div class="construction-body">
         <section class="construction-column construction-plan" aria-labelledby="diplomacy-countries-heading">
           <div class="progress-heading"><h3 id="diplomacy-countries-heading">各国の判断</h3><span id="diplomacy-status"></span></div>
-          <label><span class="sr-only">外交相手</span><select id="diplomacy-country"></select></label>
+          <label><span id="diplomacy-country-flag" class="country-flag" hidden></span><span class="sr-only">外交相手</span><select id="diplomacy-country"></select></label>
           <div class="diplomacy-scores">
             <div><span id="diplomacy-threat-label">脅威度</span><strong id="diplomacy-threat"></strong></div>
             <div id="diplomacy-score-row"><span>参戦判断</span><strong id="diplomacy-score"></strong></div>
@@ -555,7 +583,7 @@
     </section>
     <section class="construction-panel politics-panel" id="politics-panel" role="tabpanel" aria-labelledby="politics-tab" tabindex="0" hidden>
       <header class="construction-header">
-        <h2>政治・政権</h2><p id="pol-regime"></p>
+        <h2>政治・政権</h2><p id="pol-regime"></p><p id="pol-identity"></p>
         <button id="pol-path-open" class="path-button" type="button" aria-pressed="false" hidden>政体の分岐</button>
       </header>
       <div class="construction-body" id="pol-legislation">
@@ -863,12 +891,12 @@
         <button type="button" data-world-pane="policies" aria-pressed="false">政策を選ぶ</button>
       </nav>
       <div class="world-toolbar">
-        <label>観察する国家<select id="world-country"></select></label>
+        <label>観察する国家<span id="world-observed-flag" class="country-flag" hidden></span><select id="world-country"></select></label>
         <label>AIの判断方針<select id="world-ai-mode"><option value="historical">史実AI</option><option value="adaptive">情勢AI</option></select></label>
         <button type="button" id="world-takeover" hidden>この国を引き継ぐ</button>
       </div>
       <section id="world-nation-panel" aria-labelledby="world-country-heading">
-        <h3 id="world-country-heading"></h3>
+        <h3 id="world-country-heading"></h3><p id="world-country-official" hidden></p>
         <p id="world-intelligence"></p>
         <dl id="world-overview" class="world-overview"></dl>
         <details><summary>陸軍・海軍</summary><ul id="world-forces"></ul></details>
@@ -972,6 +1000,17 @@
     <ul id="notification-list" class="play-items"></ul>
   </dialog>
 
+  <dialog id="history-dispatch" class="play-dialog history-dispatch" aria-labelledby="history-dispatch-title">
+    <header><div><p class="dispatch-masthead">官報</p><h2 id="history-dispatch-title"></h2></div>
+      <button type="button" id="history-dispatch-close" aria-label="官報を閉じる">×</button></header>
+    <div class="play-dialog-body">
+      <p id="history-dispatch-meta"></p><p id="history-dispatch-text"></p>
+      <div id="history-dispatch-options"></div>
+      <p id="history-dispatch-feedback" role="status"></p>
+      <button type="button" id="history-dispatch-next" hidden>次の官報</button>
+    </div>
+  </dialog>
+
   <dialog id="options-dialog" class="play-dialog" aria-labelledby="options-heading">
     <header><h2 id="options-heading">プレイ設定</h2><button type="button" data-close-dialog aria-label="閉じる">×</button></header>
     <div class="play-dialog-body">
@@ -991,6 +1030,10 @@
         <p class="society-meta">研究予算の有無は「技術・制度」で設定します。</p>
       </fieldset>
       <p id="options-feedback" role="status"></p>
+      <label>官報に載せる通知
+        <select id="history-dispatch-filter"><option value="decisions">要決定</option>
+          <option value="national" selected>要決定と自国の史料</option><option value="public">各国の公開史料も含む</option></select>
+      </label>
       <button type="button" data-open-audio>サウンド</button>
     </div>
   </dialog>
@@ -1100,7 +1143,7 @@
       <a id="campaign-directory" href="?scenario=directory">1799年の総裁政府</a>
       <div class="campaign-nations">
         <label for="grand-nation">全期間のプレイ国家</label>
-        <select id="grand-nation"><option value="fr">フランス</option><option value="gb">イギリス</option><option value="es">スペイン</option><option value="at">オーストリア</option><option value="pr">プロイセン</option><option value="ru">ロシア</option><option value="pt">ポルトガル</option><option value="nl">オランダ</option><option value="pl">ポーランド＝リトアニア</option></select>
+        <span id="grand-nation-flag" class="country-flag" hidden></span><select id="grand-nation"><option value="fr">フランス</option><option value="gb">イギリス</option><option value="es">スペイン</option><option value="at">オーストリア</option><option value="pr">プロイセン</option><option value="ru">ロシア</option><option value="pt">ポルトガル</option><option value="nl">オランダ</option><option value="pl">ポーランド＝リトアニア</option></select>
         <a id="grand-link" href="?scenario=grand&amp;nation=fr">1789–1815年を始める</a>
         <a id="spectator-link" href="?scenario=grand&amp;control=spectator">1789–1815年を観戦</a>
       </div>

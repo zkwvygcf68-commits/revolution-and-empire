@@ -1,3 +1,4 @@
+import { showCountryFlag } from './country-presentation-ui.js';
 import { writeBrowserSave } from './save-store.js';
 import { mountWorldDashboard } from './world-dashboard-ui.js';
 
@@ -127,6 +128,7 @@ export function mountWorldPanel(initial, send, navigate) {
 
   function drawObservation() {
     const { nation } = view;
+    showCountryFlag(worldNode('world-observed-flag'), nation.identity);
     const key = view.candidates.map(row => row.id + ':' + row.name).join(',');
     if (key !== candidateKey) {
       picker.replaceChildren(...view.candidates.map(row => new Option(row.name, row.id)));
@@ -135,7 +137,10 @@ export function mountWorldPanel(initial, send, navigate) {
     picker.value = nation.id;
     takeover.hidden = view.mode !== 'spectator';
     takeover.disabled = view.ended || !view.candidates.find(row => row.id === nation.id)?.canTake;
-    worldNode('world-country-heading').textContent = nation.name;
+    worldNode('world-country-heading').textContent = nation.identity?.mapName ?? nation.name;
+    const formal = worldNode('world-country-official');
+    formal.textContent = nation.name;
+    formal.hidden = !nation.identity || nation.identity.mapName === nation.name;
     worldNode('world-intelligence').textContent = nation.tier === 'exact' ? '確認済みの国家資料' :
       nation.tier === 'estimated' ? '公開資料と条約相手からの推定値は世界統計で閲覧できます。' : '公開資料のみ閲覧できます。';
     const provinceName = id => initial.definitions.provinces.find(row => row.id === id)?.name ?? id ?? '—';
@@ -195,7 +200,7 @@ export function mountWorldPanel(initial, send, navigate) {
       `${row.name}　${row.war ? '交戦中' : row.alliance ? '同盟' : '友好度 ' + row.opinion}`);
     worldNode('world-relations').replaceChildren(...(relationRows.length ? relationRows : ['該当する関係なし']).map(label => worldText('li', label)));
     worldNode('world-timeline').replaceChildren(...(view.timeline.length ? view.timeline.map(row => worldText('li',
-      `${governanceDate.format(row.timestamp)}　${row.countries.map(id => view.candidates.find(row => row.id === id)?.name ?? id).join('・')}　${row.detail}`)) :
+      `${governanceDate.format(row.timestamp)}　${row.countries.map(id => row.countryNames?.[id] ?? view.candidates.find(candidate => candidate.id === id)?.name ?? id).join('・')}　${row.detail}`)) :
       [worldText('li', '世界史の記録がまだありません。')]));
     worldNode('world-newer').disabled = !view.offset;
     worldNode('world-older').disabled = view.offset + view.timeline.length >= view.timelineSize;

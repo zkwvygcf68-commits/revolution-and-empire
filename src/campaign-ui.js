@@ -1,3 +1,4 @@
+import { showCountryFlag } from './country-presentation-ui.js';
 import { readBrowserSaves, writeBrowserSave, readCampaignTransfer, campaignAutosaveSetting } from './save-store.js';
 import { renderCampaignAssessment } from './world-dashboard-ui.js';
 const campaignNode = id => document.getElementById(id);
@@ -77,14 +78,21 @@ export function createCampaignPanel(initial, launch, send, onManualSave) {
   const nationPicker = campaignNode('grand-nation');
   const grandLink = campaignNode('grand-link');
   if (scenario.grand) nationPicker.value = scenario.playerCountryId;
+  const identities = new Map(initial.identities?.map(row => [row.id, row]));
   const setGrandLink = () => {
+    showCountryFlag(campaignNode('grand-nation-flag'), identities.get(nationPicker.value));
     grandLink.href = '?scenario=grand&nation=' + nationPicker.value;
     campaignNode('spectator-link').href = '?scenario=grand&control=spectator&nation=' + nationPicker.value;
   };
   nationPicker.addEventListener('change', setGrandLink);
   setGrandLink();
   const country = initial.definitions.countries.find(row => row.id === (scenario.playerCountryId ?? 'fr'));
-  campaignNode('campaign-stat-country').textContent = country.short;
+  function refreshIdentities() {
+    for (const option of nationPicker.options) option.textContent = identities.get(option.value)?.mapName ?? option.textContent;
+    campaignNode('campaign-stat-country').textContent = identities.get(country.id)?.name ?? country.short;
+    setGrandLink();
+  }
+  refreshIdentities();
   let progress = initial.campaign;
   const pickSlot = campaignNode('save-slot');
   const exportSave = campaignNode('save-export');
@@ -295,6 +303,10 @@ export function createCampaignPanel(initial, launch, send, onManualSave) {
     },
     suspend() { maybeAutosave(true); },
     update(data) {
+      if (data.identities) {
+        for (const identity of data.identities) identities.set(identity.id, identity);
+        refreshIdentities();
+      }
       if (data.time) time = data.time;
       if (data.type === 'campaign-save' || data.type === 'campaign-import') void persist(data);
       if (data.campaign) {

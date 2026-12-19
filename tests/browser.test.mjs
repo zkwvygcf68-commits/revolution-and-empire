@@ -1203,3 +1203,66 @@ test('throttled portrait stops hidden canvas work and restores a save after a co
     await page.close();
   }
 });
+
+test('phase29 portrait opens a saved dispatch, closes it, then applies the decision once', async () => {
+  const worker = await openWorker(await loadArtifact(), { mode: 'grand-fr', atlas: 'expanded', control: 'direct' });
+  const save = worker.snapshot();
+  const at = Date.UTC(1789, 4, 5);
+  save.time.timestamp = at;
+  save.population.month = save.development.month = 1789 * 12 + 4;
+  save.history.events.estates = { country: 'fr', opened: at, expires: at + 14 * 86400000, choice: null };
+  const { page, errors } = await open({ width: 390, height: 844 }, true);
+  try {
+    await page.goto(url + '?scenario=grand&nation=fr');
+    await page.evaluate(record => localStorage.setItem('revolution-and-empire:save:grand-fr', JSON.stringify(record)), save);
+    await page.reload();
+    await page.getByRole('button', { name: '保存から再開', exact: true }).tap();
+    const dispatch = page.locator('#history-dispatch');
+    assert.ok(await dispatch.isHidden());
+    const inbox = page.locator('#open-history-dispatch');
+    await inbox.tap();
+    await dispatch.getByRole('heading', { name: '三部会と財政危機' }).waitFor();
+    assert.equal(await page.locator('#current-country-flag').getAttribute('data-flag'), 'fr-white');
+    await dispatch.getByRole('button', { name: '官報を閉じる' }).tap();
+    assert.ok(await dispatch.isHidden());
+    await inbox.tap();
+    await dispatch.getByRole('button', { name: '国民議会と立憲改革', exact: true }).tap();
+    await dispatch.waitFor({ state: 'hidden' });
+    assert.ok(await inbox.isHidden());
+    await page.locator('[data-module-group="country"]').tap();
+    await page.getByRole('tab', { name: '政治', exact: true }).tap();
+    assert.match(await page.locator('#pol-identity').textContent(), /フランス人の王.*立憲王政/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test('phase29 portrait filters colonial construction, sends a batch and suspends a project', async () => {
+  const { page, errors } = await open({ width: 390, height: 844 }, true);
+  try {
+    await page.goto(url + '?scenario=grand&nation=gb');
+    await page.getByRole('button', { name: '作戦を立てる', exact: true }).tap();
+    const fromProvince = page.locator('#build-at-province');
+    if (!await fromProvince.isVisible()) await page.locator('#fold-detail').tap();
+    await fromProvince.tap();
+    await page.locator('#construction-continent').selectOption('North America');
+    await page.locator('#construction-jurisdiction').selectOption('colony');
+    await page.locator('#construction-kind').selectOption('farm');
+    await page.locator('#construction-province').selectOption('halifax');
+    assert.match(await page.locator('#construction-cost').textContent(), /輸送費/);
+    await page.locator('#construction-stage').tap();
+    await page.locator('#construction-province').selectOption('quebec');
+    await page.locator('#construction-stage').tap();
+    await page.locator('#construction-submit-draft').tap();
+    await page.waitForFunction(() => document.querySelector('#construction-feedback').textContent.includes('2件に着工'));
+    const project = page.locator('#construction-projects li').filter({ hasText: 'ハリファクス' });
+    await project.getByRole('button', { name: /を中断/ }).tap();
+    await project.getByRole('button', { name: /を再開/ }).waitFor();
+    assert.match(await project.textContent(), /発注者が中断中/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});

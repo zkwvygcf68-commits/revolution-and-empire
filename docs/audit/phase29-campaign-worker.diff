@@ -1,0 +1,76 @@
+--- campaign-worker.js
++++ release-worker.js
+@@ -4778,0 +4779,2 @@
++const frenchMapColors = { royal: '#9cb7c8', constitutional: '#9cb7c8', empire: '#a6a9cc', socialist: '#bc9799' };
++
+@@ -4789,0 +4792,9 @@
++const alternateRegimes = {
++  republic: ['共和国', '議会の議長', '共和政政府', '共和国軍'],
++  terror: ['共和国', '国民公会議長', '非常政府', '共和国軍'],
++  directory: ['共和国', '総裁', '総裁政府', '共和国軍'],
++  consulate: ['統領政府', '第一統領', '統領政府', '国軍'],
++  empire: ['帝国', '皇帝', '帝国政府', '帝国軍'],
++  socialist: ['社会共和国', '評議会議長', '社会共和政政府', '共和国軍'],
++};
++
+@@ -4798,2 +4809,7 @@
+-  const french = id === 'fr' && frenchPresentation[regime];
+-  const alternate = id === 'nl' && regime === 'republic' && definition?.name !== 'ネーデルラント連邦共和国'
++  const baseName = definition?.name ?? id;
++  const baseShort = definition?.short ?? id;
++  const transformed = Object.values(world.statehood?.transformations ?? {}).includes(id);
++  const founding = world.statehood?.foundations[id];
++  const initialRegime = world.nations?.profiles?.[id]?.regime;
++  const change = !founding && initialRegime && regime !== initialRegime ? alternateRegimes[regime] : null;
++  const alternate = id === 'nl' && regime === 'republic' && baseName !== 'ネーデルラント連邦共和国'
+@@ -4801,3 +4817,12 @@
+-  const [name, mapName, title, government, forces] = french
+-    ? restoration ? ['フランス王国（復古王政）', 'フランス復古王国', 'フランス国王', '復古王政政府', '王国軍'] : french
+-    : [definition?.name ?? id, definition?.short ?? id, ...(alternate ?? (regime === 'empire' ? ['皇帝', '帝国政府', '帝国軍'] : ['国家元首', '政府', '国軍']))];
++  const french = id === 'fr' && frenchPresentation[regime];
++  let name = baseName;
++  let mapName = baseShort;
++  let [title, government, forces] = alternate ?? ['国家元首', '政府', '国軍'];
++  if (french) {
++    [name, mapName, title, government, forces] = restoration
++      ? ['フランス王国（復古王政）', 'フランス復古王国', 'フランス国王', '復古王政政府', '王国軍'] : french;
++  } else if (change) {
++    const [suffix, office, executive, military] = change;
++    if (!transformed) name = mapName = baseShort + suffix;
++    [title, government, forces] = [office, executive, military];
++  }
+@@ -4807,3 +4832,5 @@
+-  else if (id === 'gb') flag = world.statehood?.transformations['britain-ireland-union'] === id ? 'gb-union-1801' : 'gb-union-1707';
+-  else if (id === 'nl' && definition?.name === 'ネーデルラント連邦共和国') flag = 'nl-tricolour';
+-  return { id, name, mapName, title, government, forces, flag, emblem: null, regime, color: definition?.land ?? '#b6b1a2' };
++  else if (id === 'gb' && !change) flag = world.statehood?.transformations['britain-ireland-union'] === id ? 'gb-union-1801' : 'gb-union-1707';
++  else if (id === 'nl' && baseName === 'ネーデルラント連邦共和国' && !change) flag = 'nl-tricolour';
++  const color = (french ? frenchMapColors[regime] : null) ?? definition?.land ?? '#b6b1a2';
++  const short = french && regime !== 'royal' || change ? mapName : baseShort;
++  return { id, name, short, mapName, title, government, forces, flag, emblem: null, regime, color };
+@@ -5662 +5689,4 @@
+-    return { id, name: row.name ?? countryIdentity(world, id, { regime: row.regime, at: frame?.at }).name, tier, value: disclosedValue(row[key], key, tier) };
++    const identity = countryIdentity(world, id, { regime: row.regime, at: frame?.at });
++    const name = row.name ?? identity.name;
++    const displayName = id === 'gb' && name === 'グレートブリテン王国' ? name + '（イギリス）' : name;
++    return { id, name, displayName, tier, value: disclosedValue(row[key], key, tier) };
+@@ -11821 +11851 @@
+-  const port = province.port ? province.id : world.definitions.provinces.find(row => row.port &&
++  const port = !overseas ? null : province.port ? province.id : world.definitions.provinces.find(row => row.port &&
+@@ -11823 +11853,6 @@
+-  const freight = overseas ? Math.ceil(rules.materials * scale * (province.port ? 2 : 4)) : 0;
++  const materials = Math.ceil(rules.materials * scale);
++  const cost = Math.round(plan.cost * scale);
++  const materialPrice = world.industryRules.goods.materials.price * (world.nations.states[actor].market.materials ?? 100) / 100;
++  // Installation prices already include delivery. Report its share using the merchant freight premium and local roads.
++  const freight = overseas ? Math.min(cost, Math.ceil(materials * materialPrice *
++    (.16 + .25 * (1 - localMarketAccess(world, province.id, actor))))) : 0;
+@@ -11825,2 +11860,2 @@
+-  return { ...plan, hours, cost: Math.round(plan.cost * scale) + freight, freight, overseas, port, level, siteId, recipeId: recipe ? plan.type : null,
+-    goods: { materials: Math.ceil(rules.materials * scale) }, crew: Math.round((recipe?.workers ?? 360) * .55 * scale),
++  return { ...plan, hours, cost, freight, overseas, port, level, siteId, recipeId: recipe ? plan.type : null,
++    goods: { materials }, crew: Math.round((recipe?.workers ?? 360) * .55 * scale),
+@@ -11995 +12030,2 @@
+-    const overseasFunding = project.overseas ? (world.nations.states[actor].government.administration ?? 1) : 1;
++    const overseasFunding = project.overseas && nationalWar(world, actor)
++      ? (world.nations.states[actor].government.administration ?? 1) : 1;

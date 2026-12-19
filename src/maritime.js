@@ -789,6 +789,12 @@ function seaSupplyCorridors(world, countryId) {
   return corridors;
 }
 
+export function constructionPortOpen(world, actor, port) {
+  if (world.military.territory.get(port)?.controllerId !== actor) return false;
+  const zones = [...(world.maritime?.zones.values() ?? [])].filter(zone => zone.ports.includes(port));
+  return !zones.length || zones.some(zone => !blockedPort(world, zone.id, port, actor));
+}
+
 export function maritimeSupplyPorts(world, countryId) {
   return [...seaSupplyCorridors(world, countryId).keys()];
 }
