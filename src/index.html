@@ -160,7 +160,7 @@
               </section>
               <section class="military-section" aria-label="将軍と集結">
                 <h3>将軍と集結</h3>
-                <p class="military-summary" id="army-general"></p>
+                <div class="historic-person-line"><figure id="army-general-portrait" hidden></figure><p class="military-summary" id="army-general"></p></div>
                 <label id="general-assignment" hidden>将軍を任命
                   <select id="general-picker"></select>
                 </label>
@@ -485,6 +485,7 @@
         <section class="construction-column construction-plan" aria-labelledby="diplomacy-countries-heading">
           <div class="progress-heading"><h3 id="diplomacy-countries-heading">各国の判断</h3><span id="diplomacy-status"></span></div>
           <label><span id="diplomacy-country-flag" class="country-flag" hidden></span><span class="sr-only">外交相手</span><select id="diplomacy-country"></select></label>
+          <figure id="diplomacy-head-portrait" hidden></figure>
           <div class="diplomacy-scores">
             <div><span id="diplomacy-threat-label">脅威度</span><strong id="diplomacy-threat"></strong></div>
             <div id="diplomacy-score-row"><span>参戦判断</span><strong id="diplomacy-score"></strong></div>
@@ -589,7 +590,7 @@
       <div class="construction-body" id="pol-legislation">
         <section class="construction-column construction-plan" aria-labelledby="pol-government-heading">
           <h3 id="pol-government-heading" class="sr-only">政府</h3>
-          <p class="pol-government" id="pol-government"></p>
+          <div class="historic-person-line"><figure id="pol-head-portrait" hidden></figure><p class="pol-government" id="pol-government"></p></div>
           <p class="society-meta" id="pol-election"></p>
           <p class="society-meta" id="pol-standing"></p>
           <details class="strategy-journal" id="pol-institutions" hidden>
@@ -761,7 +762,7 @@
             <label id="sea-army-row" hidden>乗船する軍<select id="sea-army"></select></label>
           </div>
           <p class="society-meta" id="sea-order"></p>
-          <p class="society-meta" id="sea-manifest" hidden></p>
+          <div class="historic-person-line"><figure id="sea-admiral-portrait" hidden></figure><p class="society-meta" id="sea-manifest" hidden></p></div>
         </section>
         <section class="construction-column construction-progress">
           <h3>制海権と港</h3>
@@ -919,6 +920,7 @@
       <p id="world-status" role="status"></p>
       <section id="world-chronicle-panel" aria-labelledby="world-timeline-heading">
         <h3 id="world-timeline-heading">世界史年表</h3>
+        <button type="button" id="open-chronicle-news" class="path-button" aria-haspopup="dialog" hidden>世界ニュース</button>
         <div class="world-toolbar" id="world-chronicle-filters" hidden>
           <label>種類<select id="world-event-category"><option value="">すべて</option><option value="war">宣戦・戦闘</option><option value="treaty">講和・外交</option><option value="government">政治・革命</option><option value="borders">領土・国家</option><option value="finance">財政・通商</option><option value="knowledge">技術・制度</option></select></label>
           <label>年<select id="world-event-year"><option value="">全期間</option></select></label>
@@ -996,6 +998,7 @@
         <option value="history">歴史イベント</option><option value="election">選挙</option><option value="battle">会戦</option><option value="diplomacy">外交</option>
       </select></label>
       <button type="button" data-open-options>自動停止の設定</button>
+      <button type="button" id="open-world-news" aria-haspopup="dialog" hidden>世界ニュース</button>
     </div>
     <ul id="notification-list" class="play-items"></ul>
   </dialog>
@@ -1004,10 +1007,29 @@
     <header><div><p class="dispatch-masthead">官報</p><h2 id="history-dispatch-title"></h2></div>
       <button type="button" id="history-dispatch-close" aria-label="官報を閉じる">×</button></header>
     <div class="play-dialog-body">
-      <p id="history-dispatch-meta"></p><p id="history-dispatch-text"></p>
+      <p id="history-dispatch-meta"></p><figure id="history-dispatch-art" hidden></figure><p id="history-dispatch-text"></p>
       <div id="history-dispatch-options"></div>
       <p id="history-dispatch-feedback" role="status"></p>
       <button type="button" id="history-dispatch-next" hidden>次の官報</button>
+    </div>
+  </dialog>
+
+  <dialog id="world-news-dialog" class="play-dialog history-dispatch" aria-labelledby="news-heading">
+    <header><h2 id="news-heading">世界ニュース</h2><button type="button" id="world-news-close" aria-label="世界ニュースを閉じる">×</button></header>
+    <div class="play-dialog-body">
+      <div class="statistics-controls news-filters">
+        <label>対象<select id="news-scope"><option value="world">世界</option><option value="local">自国・観察国</option></select></label>
+        <label>種類<select id="news-category"><option value="">すべて</option><option value="world">国際情勢</option>
+          <option value="person">人物</option><option value="crisis">危機</option><option value="policy">制度・技術</option><option value="archive">歴史史料</option></select></label>
+        <label><input type="checkbox" id="news-priority">重要のみ</label>
+      </div>
+      <p id="news-empty" hidden>条件に合う記事はありません。</p>
+      <ul id="news-items" class="play-items"></ul>
+      <article id="news-article" hidden>
+        <button type="button" class="path-button" id="news-list-back">記事一覧へ</button>
+        <h3 id="news-title" tabindex="-1"></h3><p id="news-date"></p>
+        <figure id="news-art" hidden></figure><p id="news-people"></p><p id="news-copy"></p>
+      </article>
     </div>
   </dialog>
 
@@ -1034,6 +1056,7 @@
         <select id="history-dispatch-filter"><option value="decisions">要決定</option>
           <option value="national" selected>要決定と自国の史料</option><option value="public">各国の公開史料も含む</option></select>
       </label>
+      <details id="art-credits"><summary>歴史画・肖像画の出典と利用条件</summary><ul id="art-credits-list"></ul></details>
       <button type="button" data-open-audio>サウンド</button>
     </div>
   </dialog>
@@ -1142,6 +1165,7 @@
       <a id="campaign-republic" href="?scenario=republic">1792年の共和政</a>
       <a id="campaign-directory" href="?scenario=directory">1799年の総裁政府</a>
       <div class="campaign-nations">
+        <figure id="grand-nation-portrait" hidden></figure>
         <label for="grand-nation">全期間のプレイ国家</label>
         <span id="grand-nation-flag" class="country-flag" hidden></span><select id="grand-nation"><option value="fr">フランス</option><option value="gb">イギリス</option><option value="es">スペイン</option><option value="at">オーストリア</option><option value="pr">プロイセン</option><option value="ru">ロシア</option><option value="pt">ポルトガル</option><option value="nl">オランダ</option><option value="pl">ポーランド＝リトアニア</option></select>
         <a id="grand-link" href="?scenario=grand&amp;nation=fr">1789–1815年を始める</a>

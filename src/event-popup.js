@@ -1,3 +1,4 @@
+import { historicArtworkForEvent, renderHistoricArt } from './historic-art.js';
 const eventDate = new Intl.DateTimeFormat('ja-JP', { dateStyle: 'long', timeZone: 'UTC' });
 
 export function historyDispatchQueue(events, actor, filter, hidden = new Set()) {
@@ -52,6 +53,7 @@ export function mountHistoryDispatch(initial, launch, send) {
     node('history-dispatch-meta').textContent = [eventDate.format(event.opened), event.text,
       event.chronicle ? '史料' : '決定期限 ' + eventDate.format(event.expires)].join(' · ');
     node('history-dispatch-text').textContent = event.detail || '取るべき方針を選んでください。';
+    renderHistoricArt(node('history-dispatch-art'), historicArtworkForEvent(event.id), { shape: 'document', label: event.title, credit: true });
     const nextSignature = JSON.stringify([event, Boolean(pending)]);
     if (signature === nextSignature) return;
     signature = nextSignature;

@@ -1,3 +1,4 @@
+import { openingPortrait, renderHistoricArt } from './historic-art.js';
 import { showCountryFlag } from './country-presentation-ui.js';
 import { readBrowserSaves, writeBrowserSave, readCampaignTransfer, campaignAutosaveSetting } from './save-store.js';
 import { renderCampaignAssessment } from './world-dashboard-ui.js';
@@ -80,7 +81,13 @@ export function createCampaignPanel(initial, launch, send, onManualSave) {
   if (scenario.grand) nationPicker.value = scenario.playerCountryId;
   const identities = new Map(initial.identities?.map(row => [row.id, row]));
   const setGrandLink = () => {
-    showCountryFlag(campaignNode('grand-nation-flag'), identities.get(nationPicker.value));
+    const countryId = nationPicker.value;
+    const identity = identities.get(countryId);
+    const portrait = openingPortrait(countryId);
+    showCountryFlag(campaignNode('grand-nation-flag'), identity);
+    renderHistoricArt(campaignNode('grand-nation-portrait'), portrait?.id, {
+      label: portrait?.alt ?? identity?.name, miniature: true,
+    });
     grandLink.href = '?scenario=grand&nation=' + nationPicker.value;
     campaignNode('spectator-link').href = '?scenario=grand&control=spectator&nation=' + nationPicker.value;
   };

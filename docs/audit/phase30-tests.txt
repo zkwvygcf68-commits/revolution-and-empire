@@ -1,0 +1,183 @@
+Phase 30 tests and compatibility
+Baseline 08546868a1eef0ecd1eeafec440ba85c5d3605ba
+Debian Linux x86_64, 2 CPUs, cgroup 8 GiB, Node v24.22.3, Chromium 156.0.8078.79
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs tests/phase15.test.mjs tests/phase16.test.mjs tests/phase17.test.mjs tests/phase18.test.mjs tests/phase19.test.mjs tests/phase20.test.mjs tests/phase21.test.mjs tests/phase22.test.mjs tests/phase23.test.mjs tests/phase24.test.mjs tests/phase25.test.mjs tests/phase26.test.mjs tests/phase27.test.mjs tests/phase28.test.mjs tests/phase29.test.mjs tests/phase30.test.mjs
+
+✔ tests/phase1.test.mjs (43496.508509ms)
+✔ tests/phase10.test.mjs (36909.486112ms)
+✔ tests/phase11.test.mjs (9475.402263ms)
+✔ tests/phase12.test.mjs (24530.717758ms)
+✔ tests/phase13.test.mjs (12790.556116ms)
+✔ tests/phase14.test.mjs (9721.397498ms)
+✔ tests/phase15.test.mjs (6655.294032ms)
+✔ tests/phase16.test.mjs (25050.6895ms)
+✔ tests/phase17.test.mjs (39962.344741ms)
+✔ tests/phase18.test.mjs (32076.348806ms)
+✔ tests/phase19.test.mjs (12221.987925ms)
+✔ tests/phase2.test.mjs (33462.015296ms)
+✔ tests/phase20.test.mjs (15466.360225ms)
+✔ tests/phase21.test.mjs (8377.596937ms)
+✔ tests/phase22.test.mjs (9481.259062ms)
+✔ tests/phase23.test.mjs (5500.257068ms)
+✔ tests/phase24.test.mjs (32516.611303ms)
+✔ tests/phase25.test.mjs (6965.777201ms)
+✔ tests/phase26.test.mjs (8035.395044ms)
+✔ tests/phase27.test.mjs (2180.904455ms)
+✔ tests/phase28.test.mjs (1971.136233ms)
+✔ tests/phase29.test.mjs (5844.10008ms)
+✔ tests/phase3.test.mjs (50681.788547ms)
+✔ tests/phase30.test.mjs (10090.911533ms)
+✔ tests/phase4.test.mjs (20197.409974ms)
+✔ tests/phase5.test.mjs (12343.896439ms)
+✔ tests/phase6.test.mjs (25695.257211ms)
+✔ tests/phase7.test.mjs (36648.227725ms)
+✔ tests/phase8.test.mjs (13261.175906ms)
+✔ tests/phase9.test.mjs (37474.172302ms)
+✔ tests/regression.test.mjs (26364.183334ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 615546.947957
+
+PHASE29_ARTIFACT=/workspace/scratch/phase30/phase29.html npm run test:phase30
+
+> revolution-and-empire@0.0.0 test:phase30
+> node --test --test-isolation=none tests/phase30.test.mjs
+
+✔ the press uses real appointee, replacement and departure IDs, and reloads the same story IDs (1889.017899ms)
+✔ changing the view does not disclose foreign personnel or confidential casualty figures to a player (865.527561ms)
+✔ only completed national focuses generate a headline (698.790482ms)
+✔ the image catalog binds each opening leader and historical event unambiguously (9.847132ms)
+✔ a real Phase 29 save restores with Phase 30 news and unchanged simulation state (6431.726871ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10129.939009
+
+Migration, built with git show <revision>:index.html
+
+PHASE18_ARTIFACT 1c6c304, PHASE19_ARTIFACT a8d00cd, PHASE21_ARTIFACT 97c4436, PHASE22_ARTIFACT fd0c16e, PHASE23_ARTIFACT a66d71a, PHASE28_ARTIFACT 1c3cd30, PHASE29_ARTIFACT 0854686
+
+node --test --test-concurrency=1 tests/phase19.test.mjs tests/phase20.test.mjs tests/phase22.test.mjs tests/phase23.test.mjs tests/phase24.test.mjs tests/phase29.test.mjs tests/phase30.test.mjs
+✔ tests/phase19.test.mjs (12221.052471ms)
+✔ tests/phase20.test.mjs (16457.209166ms)
+✔ tests/phase22.test.mjs (17233.662774ms)
+✔ tests/phase23.test.mjs (5988.372478ms)
+✔ tests/phase24.test.mjs (68297.321168ms)
+✔ tests/phase29.test.mjs (13017.648629ms)
+✔ tests/phase30.test.mjs (13395.594976ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 146640.94457
+
+> revolution-and-empire@0.0.0 test:diagnostics
+> node tests/phase0/diagnostics.test.mjs
+
+✔ P0-1: different countries inherit identical civilian population and productive labor (434.610409ms)
+✔ P0-1/P0-5: occupation leaves British tax unchanged and does not gate elections or survival (252.595896ms)
+✔ P0-2: state contains one complete economy and a player-relative opponent registry (94.428684ms)
+✔ P0-2: imports debit currency and credit goods but the foreign seller has no inventory ledger (373.329561ms)
+✔ P0-3: grand campaigns load neither national events nor Napoleon succession paths (545.457059ms)
+✔ P0-4: enemy fatigue alone reaches defense, peace, and 100 without casualties or occupation (13403.834967ms)
+✔ phase report matches the externally supplied observations (48.75707ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15239.813895
+
+npm run build && npm run art:verify && git diff --check
+
+23 historic artworks, 46 WebP files, 1,388,088 bytes
+
+Final generated Worker SHA-256 caea9262c70e7f80063bbe39e0c2edd60472e60fca11a4b1fe1657513dc18e84
+
+First browser run: the new news test timed out on #open-world-news after tapping resume, before waiting for the new page. Tests now wait for navigation and Worker initialization before opening notifications.
+
+CHROMIUM_EXECUTABLE=/usr/bin/chromium node --test --test-name-pattern=phase30 tests/browser.test.mjs (final generated HTML)
+✔ phase30 portrait loads the Estates illustration when the bulletin opens (14701.774746ms)
+✔ phase30 world news filters people and preserves read status with a missing portrait (19525.63725ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37735.623906
+
+CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser (full suite following the fix to resume synchronization)
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (4522.672811ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (3701.189757ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (3246.966641ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (3730.317643ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (7729.479787ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (8660.157379ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (4091.326223ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (4838.107402ms)
+✔ phone portrait previews logistics before ordering a frontline defence (3803.29378ms)
+✔ phone portrait can charter a province and observe the new sovereign country (4891.864014ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (4283.483305ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (4680.449713ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (9745.675495ms)
+✔ a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate (5245.557855ms)
+✔ portrait tutorial, difficulty, statistics and automatic saves use the live worker (7040.675776ms)
+✔ portrait saves independent slots and validates exports before importing (6381.845041ms)
+✔ portrait can find an army, inspect a route and issue a movement order (4330.541366ms)
+✔ portrait spectator can browse a nation and take control without resetting the campaign (8660.069594ms)
+✔ portrait spectator shows distinct national strategies and annual plans (6435.263197ms)
+✔ portrait partial delegation submits only the configured fields and returns to direct control (5088.750962ms)
+✔ portrait fiscal panel previews and applies a funding change and displays fiscal statistics (4222.6056ms)
+✔ phone portrait selects a war aim and displays the conference voting factors (4698.087854ms)
+✔ phone portrait signs reciprocal trade and non-aggression agreements (5576.958797ms)
+✔ phone portrait loads an AI offer in a separate peace conference and signs its territorial treaty (11699.225855ms)
+✔ a short scenario keeps its own treaty controls (3904.43526ms)
+✔ phone portrait shows イギリス軍の勝利 from the current country and dismisses the battle notice (11979.714566ms)
+✔ phone portrait shows 敵軍の勝利 from the current country and dismisses the battle notice (12203.499555ms)
+✔ phone portrait explains why Bonaparte cannot take power and shows the current movement (10510.638405ms)
+✔ phone portrait opens the court roster, reads the line of succession, and dismisses a minister (6519.041289ms)
+✔ phone portrait separates learned technology from local deployment and shows material costs (14246.731891ms)
+✔ phone portrait displays a national route and enacts its historical decision (15346.851859ms)
+✔ phone portrait finds the Cape and operates its colonial market on the expanded atlas (7904.542282ms)
+✔ portrait campaign compares world records, filters the chronicle and enacts a cabinet policy (7870.512405ms)
+✔ portrait displays a multidimensional review in an ended grand campaign (13504.044455ms)
+✔ portrait world statistics show a historical map and open ledger-backed reports (18027.200386ms)
+✔ portrait audio is opt-in and plays local MP3, changes tracks, shows credits and persists settings (8987.278916ms)
+✔ unavailable music files fall back to another local track and normal play continues (4210.441602ms)
+✔ browser audio starts ambience lazily and follows the document visibility setting (3501.637241ms)
+Phase 28 mobile {"viewport":"390x844","cpuThrottle":4,"canvas":{"width":390,"height":673},"jsHeapBytes":12228336,"paintsWhileHidden":0,"resumedTimestamp":-5711558400000,"saveCharacters":981978}
+✔ throttled portrait stops hidden canvas work and restores a save after a connection drop (20678.595702ms)
+✔ phase29 portrait opens a saved dispatch, closes it, then applies the decision once (8779.780448ms)
+✔ phase29 portrait filters colonial construction, sends a batch and suspends a project (3388.08658ms)
+✔ phase30 portrait loads the Estates illustration when the bulletin opens (7446.049653ms)
+✔ phase30 world news filters people and preserves read status with a missing portrait (9750.821519ms)
+ℹ tests 43
+ℹ suites 0
+ℹ pass 43
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 326267.730255

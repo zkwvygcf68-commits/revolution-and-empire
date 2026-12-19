@@ -105,9 +105,10 @@ export function provisionFlotilla(world, fleet, departure = false) {
 export function flotillaView(world, fleet) {
   if (!world.ocean) return fleet;
   const manifest = fleetManifest(world, fleet);
+  const admiral = personalAdmiral(world, fleet);
   return { ...fleet, capacity: manifest.capacity, crew: manifest.crew, rationDays: (fleet.rations ?? 0) / Math.max(1, flotillaRations(world, fleet)),
     power: Math.round(flotillaPower(world, fleet) * 10) / 10,
-    admiral: personalAdmiral(world, fleet)?.name ?? world.navalRules.admirals[fleet.id]?.name };
+    admiralId: admiral?.id ?? null, admiral: admiral?.name ?? world.navalRules.admirals[fleet.id]?.name };
 }
 
 function navalProjectQuote(world, fleet, command, portIsOpen) {

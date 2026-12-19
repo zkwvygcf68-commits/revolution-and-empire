@@ -1,3 +1,4 @@
+import { renderHistoricArt } from './historic-art.js';
 const seaNode = id => document.getElementById(id);
 const seaNumber = value => Number(value).toLocaleString('ja-JP', { maximumFractionDigits: 1 });
 
@@ -79,6 +80,7 @@ export function createMaritimePanel(initial, send) {
   function renderFleet() {
     seaOptions(fleetInput, state.fleets.map(row => [row.id, row.name + '（' + row.ships + '隻）']));
     const selected = fleet();
+    renderHistoricArt(seaNode('sea-admiral-portrait'), selected?.admiralId, { label: selected?.admiral, miniature: true });
     const mission = missionInput.value;
     const transport = mission === 'transport';
     const refit = mission === 'refit';

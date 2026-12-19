@@ -124,3 +124,26 @@ node tests/phase9/simulate.mjs --artifact "$audit_work/campaign.html" --ai histo
 ```
 
 試験WorkerのSHA-256は `010408191d23d579899d855e7a6696f6c5ca3c96fe131f66552b3a7a25a85732`。差分は試験版を公開版から再現するための記録。[Workerの差分](audit/phase29-campaign-worker.diff)
+
+## Phase 30 歴史画・肖像画とニュース
+
+`npm run build` でマニフェストを公開HTMLへ取り込む。`npm run art:verify` はPython 3とPillowを使い、利用条件、配信ファイルの登録漏れ、画像形式・寸法、ハッシュをオフラインで検証する。画像の再作成は `python3 src/scripts/prepare-art.py --rebuild tennis-court`。取得元のハッシュが保存済みのものと異なる場合は再作成を中止する。
+
+```sh
+git show 0854686:index.html > /tmp/phase29.html
+PHASE29_ARTIFACT=/tmp/phase29.html npm run test:phase30
+PHASE29_ARTIFACT=/tmp/phase29.html npm test
+CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser
+```
+
+Chromiumの390×844タッチ画面では、官報を開いてからWebPが読まれること、出典リンク、世界ニュースの記事の公開範囲、分類、既読状態、セーブ復帰、画像の読み込み失敗を検証する。全期間は既存のシミュレーターを使う。以下の各試行で435州と年次データを取得する。
+
+```sh
+node tests/phase9/simulate.mjs --ai historical --seed 1790 --control spectator --metrics --out /tmp/phase30-historical-1790.json
+node tests/phase9/simulate.mjs --ai adaptive --seed 1791 --control spectator --metrics --out /tmp/phase30-adaptive-1791.json
+node tests/phase9/simulate.mjs --ai adaptive --seed 1792 --nation pl --control direct --difficulty assisted --strategy-agent reform --metrics --out /tmp/phase30-reform-1792.json
+node tests/phase9/simulate.mjs --ai historical --seed 1793 --nation gb --control direct --difficulty veteran --strategy-agent maritime --metrics --out /tmp/phase30-maritime-1793.json
+node tests/phase28/matrix.mjs --mode opening --candidate index.html --candidate-only --count 9 --hours 2160 --jobs 1 --start 30000 --work /tmp/phase30-opening --out /tmp/phase30-opening.json
+```
+
+同一シードの観戦対照では、Phase 29の保存済み結果と `years`、`people`、`settlements`、`metrics`、`outcome`、`assessment`、`assessments`、`statehood`、`installations` を比較する。年表に加えた記事と任意の人物メタデータはセーブ全体のハッシュに反映される。[結果と制約](audit/phase30.md)

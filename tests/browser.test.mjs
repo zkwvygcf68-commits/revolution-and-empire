@@ -17,6 +17,11 @@ const open = async (viewport, touch = false) => {
   page.on('pageerror', error => errors.push(error.message));
   await page.route('http://127.0.0.1:3000/**', async route => {
     const path = new URL(route.request().url()).pathname;
+    if (path.startsWith('/assets/art/')) {
+      if (!/^\/assets\/art\/[a-z0-9-]+\.webp$/.test(path)) return route.fulfill({ status: 404 });
+      return route.fulfill({ body: await readFile(new URL('..' + path, import.meta.url)), contentType: 'image/webp',
+        headers: { 'cache-control': 'public, max-age=600' } });
+    }
     if (!path.startsWith('/assets/audio/')) return route.fulfill({ body: html, contentType: 'text/html; charset=UTF-8' });
     if (!/^\/assets\/audio\/(music|effects|ambience)\/[a-z0-9-]+\.mp3$/.test(path)) return route.fulfill({ status: 404 });
     const data = await readFile(new URL('..' + path, import.meta.url));
@@ -1260,6 +1265,85 @@ test('phase29 portrait filters colonial construction, sends a batch and suspends
     await project.getByRole('button', { name: /を中断/ }).tap();
     await project.getByRole('button', { name: /を再開/ }).waitFor();
     assert.match(await project.textContent(), /発注者が中断中/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test('phase30 portrait loads the Estates illustration when the bulletin opens', async () => {
+  const worker = await openWorker(await loadArtifact(), { mode: 'grand-fr', atlas: 'expanded', control: 'direct' });
+  const save = worker.snapshot();
+  const at = Date.UTC(1789, 4, 5);
+  save.time.timestamp = at;
+  save.population.month = save.development.month = 1789 * 12 + 4;
+  save.history.events.estates = { country: 'fr', opened: at, expires: at + 14 * 86400000, choice: null };
+  const { page, errors } = await open({ width: 390, height: 844 }, true);
+  const art = [];
+  page.on('request', request => {
+    if (request.url().includes('/assets/art/')) art.push(new URL(request.url()).pathname);
+  });
+  try {
+    await page.goto(url + '?scenario=grand&nation=fr');
+    await page.evaluate(value => localStorage.setItem('revolution-and-empire:save:grand-fr', JSON.stringify(value)), save);
+    assert.ok(!art.some(name => name.endsWith('tennis-court.webp')));
+    await page.reload();
+    await page.getByRole('button', { name: '保存から再開', exact: true }).tap();
+    assert.ok(!art.some(name => name.endsWith('tennis-court.webp')));
+    await page.locator('#open-history-dispatch').tap();
+    const frame = page.locator('#history-dispatch-art');
+    await frame.locator('img').evaluate(image => image.decode());
+    assert.match(await frame.textContent(), /球戯場の誓い.*ダヴィッド/s);
+    assert.match(await frame.locator('a').getAttribute('href'), /^https:\/\/commons\.wikimedia\.org\//);
+    assert.ok(art.some(name => name.endsWith('tennis-court.webp')));
+    assert.ok(new Set(art).size < 8);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test('phase30 world news filters people and preserves read status with a missing portrait', async () => {
+  const worker = await openWorker(await loadArtifact(), { mode: 'grand-fr', atlas: 'expanded', control: 'direct' });
+  worker.inspect(`
+    worldDecision(world, 'person-appointed', ['fr'], 'ロベスピエールを任命。', { people: ['robespierre'], action: 'appoint' });
+    worldDecision(world, 'ruler-changed', ['gb'], 'ジョージ3世の即位を公表。', { people: ['george-iii'] });
+    worldDecision(world, 'person-appointed', ['gb'], '閲覧できない内閣人事。', { people: ['pitt'], action: 'appoint' });
+  `);
+  const { page, errors } = await open({ width: 390, height: 844 }, true);
+  const resume = async () => {
+    await Promise.all([
+      page.waitForEvent('domcontentloaded'),
+      page.getByRole('button', { name: '保存から再開', exact: true }).tap(),
+    ]);
+    await page.locator('#load-status').waitFor({ state: 'hidden' });
+  };
+  const useNews = async () => {
+    await page.locator('#open-notifications').tap();
+    await page.locator('#open-world-news').tap();
+    await page.locator('#news-category').selectOption('person');
+  };
+  try {
+    await page.route('**/assets/art/robespierre.webp', route => route.abort());
+    await page.goto(url + '?scenario=grand&nation=fr');
+    await page.evaluate(value => localStorage.setItem('revolution-and-empire:save:grand-fr', JSON.stringify(value)), worker.snapshot());
+    await page.reload();
+    await resume();
+    await useNews();
+    assert.equal(await page.locator('#news-items li').count(), 2);
+    await page.locator('#news-scope').selectOption('local');
+    assert.equal(await page.locator('#news-items li').count(), 1);
+    const article = page.locator('#news-items button');
+    assert.match(await article.textContent(), /未読/);
+    await article.tap();
+    await page.locator('#news-art [role=img]').waitFor();
+    assert.match(await page.locator('#news-copy').textContent(), /ロベスピエールを任命/);
+    await page.reload();
+    await resume();
+    await useNews();
+    assert.equal(await page.locator('#news-items li').count(), 1);
+    assert.doesNotMatch(await article.textContent(), /未読/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors, []);
   } finally {

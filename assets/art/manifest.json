@@ -1,0 +1,704 @@
+{
+  "items": [
+    {
+      "id": "louis-xvi",
+      "title": "ルイ16世の肖像",
+      "artist": "ジョゼフ＝シフレード・デュプレシ",
+      "date": "18世紀後半",
+      "alt": "ルイ16世の肖像",
+      "source": "https://commons.wikimedia.org/wiki/File:Portrait_de_Louis_XVI_-_Duplessis_-_Mus%C3%A9e_Cond%C3%A9.jpg",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Portrait_de_Louis_XVI_-_Duplessis_-_Mus%C3%A9e_Cond%C3%A9.jpg/960px-Portrait_de_Louis_XVI_-_Duplessis_-_Mus%C3%A9e_Cond%C3%A9.jpg",
+      "originalRights": "Public domain",
+      "licenseLabel": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Portrait_de_Louis_XVI_-_Duplessis_-_Mus%C3%A9e_Cond%C3%A9.jpg",
+      "accessed": "2026-12-19",
+      "sourceSha256": "12f9ae561e112455fe5e8a6934ec33953120adf52760fd1f70b60cccad0890f0",
+      "provenance": "This image has been extracted from another file",
+      "openingCountry": "fr",
+      "image": {
+        "path": "louis-xvi.webp",
+        "width": 651,
+        "height": 780,
+        "bytes": 48484,
+        "sha256": "b4572b6da1f01c54ad80cd9b3540335dbcb1e320f9c6549c3bd4964e6050e7d0"
+      },
+      "thumbnail": {
+        "path": "louis-xvi-thumb.webp",
+        "width": 150,
+        "height": 180,
+        "bytes": 3240,
+        "sha256": "1ac1f7a1c749daf918cd03cf1b161655b6353627c8b26ba316386269271dda35"
+      }
+    },
+    {
+      "id": "napoleon",
+      "title": "テュイルリー宮殿の書斎のナポレオン",
+      "artist": "ジャック＝ルイ・ダヴィッド",
+      "date": "1812年",
+      "alt": "書斎に立つナポレオン・ボナパルト",
+      "source": "https://commons.wikimedia.org/wiki/File:Jacques-Louis_David_-_The_Emperor_Napoleon_in_His_Study_at_the_Tuileries_-_Google_Art_Project.jpg",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Jacques-Louis_David_-_The_Emperor_Napoleon_in_His_Study_at_the_Tuileries_-_Google_Art_Project.jpg/960px-Jacques-Louis_David_-_The_Emperor_Napoleon_in_His_Study_at_the_Tuileries_-_Google_Art_Project.jpg",
+      "originalRights": "Public domain",
+      "licenseLabel": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Jacques-Louis_David_-_The_Emperor_Napoleon_in_His_Study_at_the_Tuileries_-_Google_Art_Project.jpg",
+      "accessed": "2026-12-19",
+      "sourceSha256": "07fa9a8dcc7f84841cd3bea9a1d71e7fe0ec03158549ae0b5aaa33b3229a120f",
+      "provenance": "https://www.google.com/culturalinstitute/asset-viewer/zQEbF0AA9NhCXQ",
+      "events": [
+        "napoleon"
+      ],
+      "image": {
+        "path": "napoleon.webp",
+        "width": 468,
+        "height": 780,
+        "bytes": 40832,
+        "sha256": "61e6b0faf25e50e3ca47ba13a6c0be089e733ea572a63e8f2c93c5ae30b3c534"
+      },
+      "thumbnail": {
+        "path": "napoleon-thumb.webp",
+        "width": 108,
+        "height": 180,
+        "bytes": 2652,
+        "sha256": "d1f84f584fd7704680c5658567d556c926974abe1d728327d089edfb17823d25"
+      }
+    },
+    {
+      "id": "george-iii",
+      "title": "ジョージ3世の肖像",
+      "artist": "アラン・ラムゼー",
+      "date": "1761〜1762年頃",
+      "alt": "ジョージ3世の肖像",
+      "source": "https://commons.wikimedia.org/wiki/File:Allan_Ramsay_(1713-84)_-_George_III_(1738-1820)_-_RCIN_405307_-_Royal_Collection.jpg",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Allan_Ramsay_%281713-84%29_-_George_III_%281738-1820%29_-_RCIN_405307_-_Royal_Collection.jpg/960px-Allan_Ramsay_%281713-84%29_-_George_III_%281738-1820%29_-_RCIN_405307_-_Royal_Collection.jpg",
+      "originalRights": "Public domain",
+      "licenseLabel": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Allan_Ramsay_(1713-84)_-_George_III_(1738-1820)_-_RCIN_405307_-_Royal_Collection.jpg",
+      "accessed": "2026-12-19",
+      "sourceSha256": "de6ee6ae464eca44c89cf9842de15e3d7f5042237e43d7334d03f0579f1989f5",
+      "provenance": "https://www.royalcollection.org.uk/collection/405307/george-iii-1738-1820",
+      "openingCountry": "gb",
+      "image": {
+        "path": "george-iii.webp",
+        "width": 511,
+        "height": 780,
+        "bytes": 57652,
+        "sha256": "6af422790c8bb5b40c258cb5f35a98347edd410276381cad9f687310c64cf032"
+      },
+      "thumbnail": {
+        "path": "george-iii-thumb.webp",
+        "width": 118,
+        "height": 180,
+        "bytes": 3900,
+        "sha256": "c96f4654d2858aa730961b220b62a9bd505ddd256aa62721310bd145b8353972"
+      }
+    },
+    {
+      "id": "pitt",
+      "title": "小ピットの肖像",
+      "artist": "ジョン・ホップナー",
+      "date": "1805年",
+      "alt": "ウィリアム・ピット（小ピット）の肖像",
+      "source": "https://commons.wikimedia.org/wiki/File:John_Hoppner_(1758-1810)_-_William_Pitt_(1759%E2%80%931806),_MP_-_WM.1554-1948_-_Apsley_House.jpg",
+      "download": "https://upload.wikimedia.org/wikipedia/commons/8/80/John_Hoppner_%281758-1810%29_-_William_Pitt_%281759%E2%80%931806%29%2C_MP_-_WM.1554-1948_-_Apsley_House.jpg",
+      "originalRights": "Public domain",
+      "licenseLabel": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:John_Hoppner_(1758-1810)_-_William_Pitt_(1759%E2%80%931806),_MP_-_WM.1554-1948_-_Apsley_House.jpg",
+      "accessed": "2026-12-19",
+      "sourceSha256": "c7bdf921f9433a8e5c8e992f27f27d589d57033716724e8714586d3d4fc22efd",
+      "provenance": "https://artuk.org/discover/artworks/william-pitt-17591806-mp-144219",
+      "image": {
+        "path": "pitt.webp",
+        "width": 614,
+        "height": 780,
+        "bytes": 33734,
+        "sha256": "6371cbf3ef1ee4ded75fb9741c32b960478e44d370fa65c29935907cde5e301a"
+      },
+      "thumbnail": {
+        "path": "pitt-thumb.webp",
+        "width": 142,
+        "height": 180,
+        "bytes": 2242,
+        "sha256": "545bd60105eb437f7e59fcc3ffc6d75a18d8c3c2393737d9f4404b975ee9a368"
+      }
+    },
+    {
+      "id": "nelson",
+      "title": "ホレーショ・ネルソンの肖像",
+      "artist": "ウィリアム・ビーチー",
+      "date": "1801年",
+      "alt": "ネルソン提督の肖像",
+      "source": "https://commons.wikimedia.org/wiki/File:William_Beechey_(1753-1839)_-_Horatio_Nelson_(1758%E2%80%931805),_Viscount_Nelson_-_62_-_Guildhall_Art_Gallery.jpg",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/William_Beechey_%281753-1839%29_-_Horatio_Nelson_%281758%E2%80%931805%29%2C_Viscount_Nelson_-_62_-_Guildhall_Art_Gallery.jpg/960px-William_Beechey_%281753-1839%29_-_Horatio_Nelson_%281758%E2%80%931805%29%2C_Viscount_Nelson_-_62_-_Guildhall_Art_Gallery.jpg",
+      "originalRights": "Public domain",
+      "licenseLabel": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:William_Beechey_(1753-1839)_-_Horatio_Nelson_(1758%E2%80%931805),_Viscount_Nelson_-_62_-_Guildhall_Art_Gallery.jpg",
+      "accessed": "2026-12-19",
+      "sourceSha256": "4989286a048ef7629e7c15120cdcdddfe38673252761dddd3aef05d07ecaaf57",
+      "provenance": "https://artuk.org/discover/artworks/horatio-nelson-17581805-viscount-nelson-50914",
+      "image": {
+        "path": "nelson.webp",
+        "width": 634,
+        "height": 780,
+        "bytes": 39596,
+        "sha256": "0a342c6623081e2f524b233a1df4ca5e744b9d602414c71e390a3730242c1d55"
+      },
+      "thumbnail": {
+        "path": "nelson-thumb.webp",
+        "width": 146,
+        "height": 180,
+        "bytes": 3468,
+        "sha256": "d6341b8295eed218fb5f4f9adcbfce07d415fd9893eaaa691bdbd49c543ed7f2"
+      }
+    },
+    {
+      "id": "catherine-ii",
+      "title": "立法者エカチェリーナ2世",
+      "artist": "ドミトリー・レヴィツキー",
+      "date": "1783年",
+      "alt": "エカチェリーナ2世の肖像",
+      "source": "https://commons.wikimedia.org/wiki/File:Dmitry_Levitsky_-_Portrait_of_Catherine_II_the_Legislatress_in_the_Temple_of_the_Goddess_of_Justice_-_Google_Art_Project.jpg",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Dmitry_Levitsky_-_Portrait_of_Catherine_II_the_Legislatress_in_the_Temple_of_the_Goddess_of_Justice_-_Google_Art_Project.jpg/960px-Dmitry_Levitsky_-_Portrait_of_Catherine_II_the_Legislatress_in_the_Temple_of_the_Goddess_of_Justice_-_Google_Art_Project.jpg",
+      "originalRights": "Public domain",
+      "licenseLabel": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Dmitry_Levitsky_-_Portrait_of_Catherine_II_the_Legislatress_in_the_Temple_of_the_Goddess_of_Justice_-_Google_Art_Project.jpg",
+      "accessed": "2026-12-19",
+      "sourceSha256": "4108e56d2ea5884d3c2fcea6d4ab79254b0d8d506eb42386509b1d4de3b4be17",
+      "provenance": "https://www.google.com/culturalinstitute/asset-viewer/KAEWOCj1APkfpQ",
+      "openingCountry": "ru",
+      "image": {
+        "path": "catherine-ii.webp",
+        "width": 594,
+        "height": 780,
+        "bytes": 54188,
+        "sha256": "f75001821a1fa1820d98a2a7423d0db76e7ccc74a4c0a91894d1aceb84ff7989"
+      },
+      "thumbnail": {
+        "path": "catherine-ii-thumb.webp",
+        "width": 137,
+        "height": 180,
+        "bytes": 3658,
+        "sha256": "f6bd516a5a56ebf5e2be4351e6d23ea57727ed3e3e626797fbb3e6e361e1da18"
+      }
+    },
+    {
+      "id": "leopold-ii",
+      "title": "トスカーナ大公時代のレオポルト2世",
+      "artist": "ヨーゼフ・ヒッケル",
+      "date": "1769年頃",
+      "alt": "レオポルト2世の肖像",
+      "source": "https://commons.wikimedia.org/wiki/File:Leopold_II_as_Grand_Duke_of_Tuscany_by_Joseph_Hickel_1769.jpg",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Leopold_II_as_Grand_Duke_of_Tuscany_by_Joseph_Hickel_1769.jpg/960px-Leopold_II_as_Grand_Duke_of_Tuscany_by_Joseph_Hickel_1769.jpg",
+      "originalRights": "Public domain",
+      "licenseLabel": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Leopold_II_as_Grand_Duke_of_Tuscany_by_Joseph_Hickel_1769.jpg",
+      "accessed": "2026-12-19",
+      "sourceSha256": "2b2b039990382eba81e2fab26268c164e594ef3b2f2c73426a22d6c40a3538c9",
+      "provenance": "https://www.mutualart.com/Artwork/Peter-Leopold/FA7B862443D68EDB5A3349201E58201A",
+      "image": {
+        "path": "leopold-ii.webp",
+        "width": 572,
+        "height": 780,
+        "bytes": 59094,
+        "sha256": "4053d8da807943fe0ed1286d01d6514f2c8cff23996d21ad6f872086b043ad97"
+      },
+      "thumbnail": {
+        "path": "leopold-ii-thumb.webp",
+        "width": 132,
+        "height": 180,
+        "bytes": 3112,
+        "sha256": "b58146952694af5f03656197936ca7c15de661e52d08bd5c493456163c57a642"
+      }
+    },
+    {
+      "id": "charles-iv",
+      "title": "カルロス4世の肖像",
+      "artist": "フランシスコ・デ・ゴヤ",
+      "date": "1789年",
+      "alt": "カルロス4世の肖像",
+      "source": "https://commons.wikimedia.org/wiki/File:Carlos_IV_por_Goya_(Academia_de_la_Historia).jpg",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Carlos_IV_por_Goya_%28Academia_de_la_Historia%29.jpg/960px-Carlos_IV_por_Goya_%28Academia_de_la_Historia%29.jpg",
+      "originalRights": "Public domain",
+      "licenseLabel": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Carlos_IV_por_Goya_(Academia_de_la_Historia).jpg",
+      "accessed": "2026-12-19",
+      "sourceSha256": "52df7370ae6ba0f6fbc9c3753bf0bd8b5a3a00a8de7201622daaaa7ce1dc973e",
+      "provenance": "https://www.rah.es/retrato-de-carlos-iv/",
+      "openingCountry": "es",
+      "image": {
+        "path": "charles-iv.webp",
+        "width": 563,
+        "height": 780,
+        "bytes": 47228,
+        "sha256": "c90d9ba0500b392658988185684b5d16d839d5ec17da6c1217013364f532f7ca"
+      },
+      "thumbnail": {
+        "path": "charles-iv-thumb.webp",
+        "width": 130,
+        "height": 180,
+        "bytes": 2660,
+        "sha256": "e68f2ad2c706ea2213df7e521319c43536af6079d18ae2dd3008cc7a634a9c0e"
+      }
+    },
+    {
+      "id": "maria-i",
+      "title": "ポルトガル女王マリア1世",
+      "artist": "ジュゼッペ・トローニの可能性",
+      "date": "18世紀",
+      "alt": "マリア1世の肖像",
+      "source": "https://commons.wikimedia.org/wiki/File:Maria_I_of_Portugal.jpg",
+      "download": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Maria_I_of_Portugal.jpg",
+      "originalRights": "Public domain",
+      "licenseLabel": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Maria_I_of_Portugal.jpg",
+      "accessed": "2026-12-19",
+      "sourceSha256": "8de3ae5cf3680e3272dc0c344e0139849cd6c7e5a667af0380ca64a8f838fc4b",
+      "provenance": "http://history.howstuffworks.com/historical-figures/10-mad-royals.htm#page=4",
+      "openingCountry": "pt",
+      "image": {
+        "path": "maria-i.webp",
+        "width": 622,
+        "height": 415,
+        "bytes": 30612,
+        "sha256": "68e5c998be754ecbe672b35a233852175d72ff447c6c634325f1865ce42072e1"
+      },
+      "thumbnail": {
+        "path": "maria-i-thumb.webp",
+        "width": 180,
+        "height": 120,
+        "bytes": 3340,
+        "sha256": "9d8dda8e75b640cefb44285eaed224e2ae2d8983769066679542fab4293020d2"
+      }
+    },
+    {
+      "id": "marie-antoinette",
+      "title": "マリー・アントワネットの肖像",
+      "artist": "エリザベト・ヴィジェ・ルブラン",
+      "date": "1778年",
+      "alt": "マリー・アントワネットの肖像",
+      "source": "https://commons.wikimedia.org/wiki/File:Marie_Antoinette_Adult.jpg",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Marie_Antoinette_Adult.jpg/960px-Marie_Antoinette_Adult.jpg",
+      "originalRights": "Public domain",
+      "licenseLabel": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Marie_Antoinette_Adult.jpg",
+      "accessed": "2026-12-19",
+      "sourceSha256": "4f60681b65368eb62aa7dc27801893a9eb17d17b943e46497e746d69181a4b30",
+      "provenance": "http://www.khm.at/objektdb/detail/2423/",
+      "events": [
+        "varennes"
+      ],
+      "image": {
+        "path": "marie-antoinette.webp",
+        "width": 547,
+        "height": 780,
+        "bytes": 48200,
+        "sha256": "6a69d4c8179aa97bc6b0bf92dc87ef005b46dca5f63c5ecfdc583e8a94c1527d"
+      },
+      "thumbnail": {
+        "path": "marie-antoinette-thumb.webp",
+        "width": 126,
+        "height": 180,
+        "bytes": 3308,
+        "sha256": "d1e728e17e5bc8827001c50c4081131967f6afc4d7fd09fdbebc06e17606bf15"
+      }
+    },
+    {
+      "id": "robespierre",
+      "title": "マクシミリアン・ロベスピエールの肖像",
+      "artist": "作者不詳",
+      "date": "1790年頃",
+      "alt": "ロベスピエールの肖像",
+      "source": "https://commons.wikimedia.org/wiki/File:Robespierre.jpg",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Robespierre.jpg/960px-Robespierre.jpg",
+      "originalRights": "Public domain",
+      "licenseLabel": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "accessed": "2026-12-19",
+      "sourceSha256": "4067433cfe21189cd98912bcc0e11adde9a6501bd62fae7850b6c830bbc14c93",
+      "provenance": "https://www.parismuseescollections.paris.fr/fr/musee-carnavalet/oeuvres/portrait-de-maximilien-de-robespierre-1758-1794-homme-politique#infos-principales",
+      "events": [
+        "terror",
+        "thermidor"
+      ],
+      "image": {
+        "path": "robespierre.webp",
+        "width": 631,
+        "height": 780,
+        "bytes": 48210,
+        "sha256": "1e6eaa05c510ba52f4ddecc7aeb88a6245805ac5bc7e8dbe1dabca64ec9fc3b4"
+      },
+      "thumbnail": {
+        "path": "robespierre-thumb.webp",
+        "width": 146,
+        "height": 180,
+        "bytes": 1798,
+        "sha256": "ff1995a5b63c921dd955270549ade57afdf3d07d996ca07205037691b453d981"
+      }
+    },
+    {
+      "id": "stanislaw-august",
+      "title": "スタニスワフ・アウグストの肖像",
+      "artist": "マルチェロ・バッチャレッリ",
+      "date": "1768年",
+      "alt": "スタニスワフ・アウグストの肖像",
+      "source": "https://commons.wikimedia.org/wiki/File:Stanis%C5%82aw_August_Poniatowski.PNG",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Stanis%C5%82aw_August_Poniatowski.PNG/960px-Stanis%C5%82aw_August_Poniatowski.PNG",
+      "originalRights": "Public domain",
+      "licenseLabel": "CC BY 2.5",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+      "accessed": "2026-12-19",
+      "sourceSha256": "1ee2bcc152a34ba925cbd045cc3b0228453d9fe629b692a9bb78ef29ee1b9f3b",
+      "provenance": "https://commons.wikimedia.org/wiki/User:Mathiasrex",
+      "openingCountry": "pl",
+      "attribution": "Mathiasrex / Maciej Szczepańczyk",
+      "alterations": "WebPへの縮小変換",
+      "image": {
+        "path": "stanislaw-august.webp",
+        "width": 458,
+        "height": 780,
+        "bytes": 43870,
+        "sha256": "6175bfda750901c8c7cf5090403b19db2ab4a32a0db2ecd16aafec4abf4f0613"
+      },
+      "thumbnail": {
+        "path": "stanislaw-august-thumb.webp",
+        "width": 106,
+        "height": 180,
+        "bytes": 3506,
+        "sha256": "477290072078ee3ec3b0184f4731428f08fd6f996ff31076f1bb272b229ab7c2"
+      }
+    },
+    {
+      "id": "tennis-court",
+      "title": "球戯場の誓い",
+      "artist": "ジャック＝ルイ・ダヴィッド",
+      "date": "1791年",
+      "alt": "球戯場に集まった国民議会の歴史画",
+      "source": "https://commons.wikimedia.org/wiki/File:Le_Serment_du_Jeu_de_paume.jpg",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Le_Serment_du_Jeu_de_paume.jpg/960px-Le_Serment_du_Jeu_de_paume.jpg",
+      "originalRights": "Public domain",
+      "licenseLabel": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Le_Serment_du_Jeu_de_paume.jpg",
+      "accessed": "2026-12-19",
+      "sourceSha256": "19299f8a3d6537ffd45f26b05067a19e719ad4e237a355b87ee31b17779fcd21",
+      "provenance": "http://collections.chateauversailles.fr/#ab1256a3-7143-43d9-b317-3bb58e03a1d2",
+      "events": [
+        "estates"
+      ],
+      "image": {
+        "path": "tennis-court.webp",
+        "width": 780,
+        "height": 509,
+        "bytes": 114192,
+        "sha256": "b967d8ac4ce9b6f18c0a2363342f50a9bd356017e197ec951cfa381e8690b9d8"
+      },
+      "thumbnail": {
+        "path": "tennis-court-thumb.webp",
+        "width": 180,
+        "height": 118,
+        "bytes": 3906,
+        "sha256": "dcd37051b6f1ee0ad37903bc75def97fc611d41a225339a3086c853de2b4a3f9"
+      }
+    },
+    {
+      "id": "bastille",
+      "title": "バスティーユ襲撃",
+      "artist": "ジャン＝ピエール・ウエル",
+      "date": "1789年",
+      "alt": "バスティーユ襲撃の水彩画",
+      "source": "https://commons.wikimedia.org/wiki/File:Prise_de_la_Bastille.jpg",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Prise_de_la_Bastille.jpg/960px-Prise_de_la_Bastille.jpg",
+      "originalRights": "Public domain",
+      "licenseLabel": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Prise_de_la_Bastille.jpg",
+      "accessed": "2026-12-19",
+      "sourceSha256": "7245ece41f3dee6560a8ee4b8292ae4376d112c39fdeee78c6990a7d9ecbe677",
+      "provenance": "https://gallica.bnf.fr/",
+      "image": {
+        "path": "bastille.webp",
+        "width": 780,
+        "height": 593,
+        "bytes": 84444,
+        "sha256": "8fa45689ba25f35657dd23770d87d0fc68dc5d4a1a8dee7465f76af71216bf06"
+      },
+      "thumbnail": {
+        "path": "bastille-thumb.webp",
+        "width": 180,
+        "height": 137,
+        "bytes": 3882,
+        "sha256": "8385e837287fcd5ac09b7e7f00e2252364cda03ec2f01de2d484fd8b9afd1804"
+      }
+    },
+    {
+      "id": "coronation",
+      "title": "ナポレオンの戴冠式",
+      "artist": "ジャック＝ルイ・ダヴィッド",
+      "date": "1806〜1807年",
+      "alt": "ノートルダム大聖堂での戴冠式の歴史画",
+      "source": "https://commons.wikimedia.org/wiki/File:Jacques-Louis_David,_The_Coronation_of_Napoleon.jpg",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Jacques-Louis_David%2C_The_Coronation_of_Napoleon.jpg/960px-Jacques-Louis_David%2C_The_Coronation_of_Napoleon.jpg",
+      "originalRights": "Public domain",
+      "licenseLabel": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Jacques-Louis_David,_The_Coronation_of_Napoleon.jpg",
+      "accessed": "2026-12-19",
+      "sourceSha256": "435e946fe0abdbdaed058718ccc0d5ecf00214225e97effc5a91c320c93074c9",
+      "provenance": "http://faculty.wartburg.edu/wilson/arthistory/images/28/28-23.jpg",
+      "events": [
+        "empire"
+      ],
+      "image": {
+        "path": "coronation.webp",
+        "width": 780,
+        "height": 488,
+        "bytes": 120726,
+        "sha256": "631223e27d7c709a530e861f3811ed06adcf8b4bf186d1e030a3ea2d2998294d"
+      },
+      "thumbnail": {
+        "path": "coronation-thumb.webp",
+        "width": 180,
+        "height": 113,
+        "bytes": 4876,
+        "sha256": "d0c116456bab55440f1c9a3f84e41dc0266bfeb0cad3ef39bd17a2688461daf0"
+      }
+    },
+    {
+      "id": "joseph-ii",
+      "title": "皇帝ヨーゼフ2世の肖像",
+      "artist": "アントン・フォン・マロン",
+      "date": "1775年",
+      "alt": "ヨーゼフ2世の肖像",
+      "source": "https://commons.wikimedia.org/wiki/File:Anton_von_Maron_006.png",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Anton_von_Maron_006.png/960px-Anton_von_Maron_006.png",
+      "originalRights": "Public domain",
+      "licenseLabel": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Anton_von_Maron_006.png",
+      "accessed": "2026-12-19",
+      "sourceSha256": "2cd289abd477569f217747abddedc535c0d6bb36709d15cf1614ab9c2ebadd64",
+      "provenance": "https://www.khm.at/objektdb/detail/2418",
+      "openingCountry": "at",
+      "image": {
+        "path": "joseph-ii.webp",
+        "width": 552,
+        "height": 780,
+        "bytes": 56988,
+        "sha256": "6b05dd40676cbb145debe71c225d91781785055a1a00a6446be3b005802d7da3"
+      },
+      "thumbnail": {
+        "path": "joseph-ii-thumb.webp",
+        "width": 127,
+        "height": 180,
+        "bytes": 3862,
+        "sha256": "cc60367f80e85390cd98f93bf73c705bf9727d8d98d41496824451037acbc994"
+      }
+    },
+    {
+      "id": "frederick-william-ii",
+      "title": "フリードリヒ・ヴィルヘルム2世の肖像",
+      "artist": "アントン・グラーフ",
+      "date": "18世紀後半",
+      "alt": "フリードリヒ・ヴィルヘルム2世の肖像",
+      "source": "https://commons.wikimedia.org/wiki/File:Anton_Graff_-_Frederick_William_II_of_Prussia.png",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Anton_Graff_-_Frederick_William_II_of_Prussia.png/960px-Anton_Graff_-_Frederick_William_II_of_Prussia.png",
+      "originalRights": "Public domain",
+      "licenseLabel": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Anton_Graff_-_Frederick_William_II_of_Prussia.png",
+      "accessed": "2026-12-19",
+      "sourceSha256": "dea7779793da08248b2b30f66acf63eb76aad9d5938f405867aad75b3ba4dbcf",
+      "provenance": "https://www.mutualart.com/Artwork/-Portrait-of-Friedrich-Wilhelm-II/F92A894F048F5C33",
+      "openingCountry": "pr",
+      "image": {
+        "path": "frederick-william-ii.webp",
+        "width": 644,
+        "height": 780,
+        "bytes": 36208,
+        "sha256": "2ee2dcaf1293b0118ac8f314322f33aea59b764aa55b6cf35fb50df5f9f8f90b"
+      },
+      "thumbnail": {
+        "path": "frederick-william-ii-thumb.webp",
+        "width": 149,
+        "height": 180,
+        "bytes": 1930,
+        "sha256": "9afd577cdcb1938ee5e04cf87735c28611a8f108af6f5a2b9926ac2dc2f30dee"
+      }
+    },
+    {
+      "id": "stadtholder-william-v",
+      "title": "オラニエ公ヴィレム5世の肖像",
+      "artist": "ヘンリー・ボーン（ジョン・ホップナー原画）",
+      "date": "1801年",
+      "alt": "ヴィレム5世の肖像",
+      "source": "https://commons.wikimedia.org/wiki/File:William_V,_Prince_of_Orange_-_Bone_1801.jpg",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/William_V%2C_Prince_of_Orange_-_Bone_1801.jpg/960px-William_V%2C_Prince_of_Orange_-_Bone_1801.jpg",
+      "originalRights": "Public domain",
+      "licenseLabel": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:William_V,_Prince_of_Orange_-_Bone_1801.jpg",
+      "accessed": "2026-12-19",
+      "sourceSha256": "b80e7187e9821626068cd602d1233d11509004839b89f6327bd15f6fd55a6a54",
+      "provenance": "https://www.rct.uk/collection/404274/",
+      "openingCountry": "nl",
+      "image": {
+        "path": "stadtholder-william-v.webp",
+        "width": 609,
+        "height": 780,
+        "bytes": 66584,
+        "sha256": "dcd00ab204e25595f0baeb85aef4c8dbbcbaadb71ceb07081e743e9fda643053"
+      },
+      "thumbnail": {
+        "path": "stadtholder-william-v-thumb.webp",
+        "width": 141,
+        "height": 180,
+        "bytes": 3044,
+        "sha256": "7d10c9878749df9263a6d71adb48fbaa706845155bed35c739ccac05e0f7ac57"
+      }
+    },
+    {
+      "id": "danton",
+      "title": "ジョルジュ・ダントンの肖像",
+      "artist": "作者不詳",
+      "date": "1790年",
+      "alt": "ジョルジュ・ダントンの肖像",
+      "source": "https://commons.wikimedia.org/wiki/File:Anonyme_-_Portrait_de_Georges_Danton_(1759-1794),_orateur_et_homme_politique_-_P712_-_mus%C3%A9e_Carnavalet.jpg",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Anonyme_-_Portrait_de_Georges_Danton_%281759-1794%29%2C_orateur_et_homme_politique_-_P712_-_mus%C3%A9e_Carnavalet.jpg/960px-Anonyme_-_Portrait_de_Georges_Danton_%281759-1794%29%2C_orateur_et_homme_politique_-_P712_-_mus%C3%A9e_Carnavalet.jpg",
+      "originalRights": "Public domain",
+      "licenseLabel": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "accessed": "2026-12-19",
+      "sourceSha256": "83d8527be38baea7754efd6c20986fb32bf1b63b4fbba359a645fcfeba70cf43",
+      "provenance": "https://commons.wikimedia.org/wiki/File:Anonyme_-_Portrait_de_Georges_Danton_(1759-1794),_orateur_et_homme_politique_-_P712_-_mus%C3%A9e_Carnavalet.jpg",
+      "image": {
+        "path": "danton.webp",
+        "width": 631,
+        "height": 780,
+        "bytes": 25406,
+        "sha256": "6a23d93e7b85203159e91ded57184e09d80d4b12924f5a1e9139927162324324"
+      },
+      "thumbnail": {
+        "path": "danton-thumb.webp",
+        "width": 146,
+        "height": 180,
+        "bytes": 1372,
+        "sha256": "ae3d3ad238325905c8860cd81ddea01b42fab2ff5805fb881fc8e5c5207cd26d"
+      }
+    },
+    {
+      "id": "lafayette",
+      "title": "ラファイエットの肖像",
+      "artist": "ジョゼフ＝デジレ・クール",
+      "date": "1834年",
+      "alt": "ラファイエットの肖像",
+      "source": "https://commons.wikimedia.org/wiki/File:Gilbert_du_Motier_Marquis_de_Lafayette.PNG",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Gilbert_du_Motier_Marquis_de_Lafayette.PNG/960px-Gilbert_du_Motier_Marquis_de_Lafayette.PNG",
+      "originalRights": "Public domain",
+      "licenseLabel": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Gilbert_du_Motier_Marquis_de_Lafayette.PNG",
+      "accessed": "2026-12-19",
+      "sourceSha256": "9a473639a450d9af7ebd072f5d62753a2ab09565b6ef148b8dc8b0477b09eaba",
+      "provenance": "https://histoire-image.org/de/etudes/general-fayette",
+      "image": {
+        "path": "lafayette.webp",
+        "width": 568,
+        "height": 780,
+        "bytes": 40314,
+        "sha256": "be30733cee82c521a0aa42366ed27e40cc357381396dcbc2e271240845b80253"
+      },
+      "thumbnail": {
+        "path": "lafayette-thumb.webp",
+        "width": 131,
+        "height": 180,
+        "bytes": 3044,
+        "sha256": "06a7c97e3268d72e80bb16b4c4030d72e0ae71540a4623f3dd4acb51ae1328e9"
+      }
+    },
+    {
+      "id": "metternich",
+      "title": "メッテルニヒの肖像",
+      "artist": "トマス・ローレンス",
+      "date": "1815年",
+      "alt": "メッテルニヒの肖像",
+      "source": "https://commons.wikimedia.org/wiki/File:Prince_Metternich_by_Lawrence.jpeg",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Prince_Metternich_by_Lawrence.jpeg/960px-Prince_Metternich_by_Lawrence.jpeg",
+      "originalRights": "Public domain",
+      "licenseLabel": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Prince_Metternich_by_Lawrence.jpeg",
+      "accessed": "2026-12-19",
+      "sourceSha256": "eef2929a26a311e2448656443c66c1a35dc29e7a50492a428532338d8c308e8e",
+      "provenance": "https://www.rct.uk/collection/404948/",
+      "image": {
+        "path": "metternich.webp",
+        "width": 612,
+        "height": 780,
+        "bytes": 41698,
+        "sha256": "3880ff0daa00cd628b8ca7f6712095e5047e7def383b023f823348cbdfe4d910"
+      },
+      "thumbnail": {
+        "path": "metternich-thumb.webp",
+        "width": 141,
+        "height": 180,
+        "bytes": 2562,
+        "sha256": "d2f6d4b54efef111fa4762860711c8940b9c5ad78cc3318f7a6c03c6d16804a1"
+      }
+    },
+    {
+      "id": "brumaire-council",
+      "title": "五百人会議に現れたボナパルト",
+      "artist": "フランソワ・ブショ",
+      "date": "1840年",
+      "alt": "ブリュメールの政変を描いた歴史画",
+      "source": "https://commons.wikimedia.org/wiki/File:Bouchot_-_Le_general_Bonaparte_au_Conseil_des_Cinq-Cents.jpg",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Bouchot_-_Le_general_Bonaparte_au_Conseil_des_Cinq-Cents.jpg/960px-Bouchot_-_Le_general_Bonaparte_au_Conseil_des_Cinq-Cents.jpg",
+      "originalRights": "Public domain",
+      "licenseLabel": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Bouchot_-_Le_general_Bonaparte_au_Conseil_des_Cinq-Cents.jpg",
+      "accessed": "2026-12-19",
+      "sourceSha256": "456a5f8d335835f7504b4392427b6d97eb75fda90c2b0d3f77e99286499f86b4",
+      "provenance": "http://www.histoire-image.org/site/oeuvre/analyse.php?i=206",
+      "events": [
+        "brumaire"
+      ],
+      "image": {
+        "path": "brumaire-council.webp",
+        "width": 732,
+        "height": 780,
+        "bytes": 76658,
+        "sha256": "e1d82c8ff8cb857457b492b930807696d37b163e04d3e4c1d11a8cd9bcd79c95"
+      },
+      "thumbnail": {
+        "path": "brumaire-council-thumb.webp",
+        "width": 169,
+        "height": 180,
+        "bytes": 4230,
+        "sha256": "224ef91b1dd4ec8415249dcdc4db0899f552f0f18f0a2649202404dcfb67a490"
+      }
+    },
+    {
+      "id": "pyramids",
+      "title": "ピラミッドの戦い",
+      "artist": "フランソワ＝ルイ＝ジョゼフ・ヴァトー",
+      "date": "1798〜1799年",
+      "alt": "エジプト遠征の戦闘を描いた歴史画",
+      "source": "https://commons.wikimedia.org/wiki/File:Francois-Louis-Joseph_Watteau_001.jpg",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Francois-Louis-Joseph_Watteau_001.jpg/960px-Francois-Louis-Joseph_Watteau_001.jpg",
+      "originalRights": "Public domain",
+      "licenseLabel": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Francois-Louis-Joseph_Watteau_001.jpg",
+      "accessed": "2026-12-19",
+      "sourceSha256": "47f69fb808c1f9fed3bf41735de9b3b167e735cd406f4e833dac125a8bc898c2",
+      "provenance": "https://commons.wikimedia.org/wiki/Commons:10,000_paintings_from_Directmedia",
+      "events": [
+        "egyptian-campaign"
+      ],
+      "image": {
+        "path": "pyramids.webp",
+        "width": 780,
+        "height": 604,
+        "bytes": 99746,
+        "sha256": "840034ea3571d45489530364ce5e74d4a352e959f6708102fb7932b226ab1965"
+      },
+      "thumbnail": {
+        "path": "pyramids-thumb.webp",
+        "width": 180,
+        "height": 139,
+        "bytes": 3832,
+        "sha256": "8f8d86d3c4b89379dc3094dce8f6ee24bc529e6a34a39503a885f02124ce8e77"
+      }
+    }
+  ]
+}

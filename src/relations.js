@@ -90,9 +90,9 @@ export function synchronizeRelations(world, refreshTreasury = true) {
   world.maritime?.supplyCache.clear();
 }
 
-export function worldDecision(world, kind, countries, detail) {
+export function worldDecision(world, kind, countries, detail, press) {
   const state = world.relations;
-  const event = { kind, countries, detail, timestamp: world.time.timestamp };
+  const event = { kind, countries, detail, timestamp: world.time.timestamp, ...(press ? { press } : {}) };
   noteWorldTimeline(world, event);
   state.counts[kind] = (state.counts[kind] ?? 0) + 1;
   state.events.unshift(event);

@@ -25,7 +25,7 @@ const chronicleKinds = {
   government: ['country-identity', 'revolution', 'civil-war-start', 'historical-choice', 'constitutional-reform', 'ruler-changed', 'regency', 'succession-dispute', 'election', 'dynasty-changed'],
   borders: ['state-founded', 'state-dissolved', 'state-restored', 'state-reorganized', 'border-change', 'capital-changed', 'colonial-independence', 'autonomy-granted'],
   finance: ['bankruptcy', 'fiscal-recovery', 'debt-accord', 'commercial-agreement', 'colonial-policy', 'cabinet-policy'],
-  knowledge: ['development', 'technology-rollout', 'law'],
+  knowledge: ['development', 'technology-rollout', 'law', 'focus-completed'],
 };
 const publicChronicle = new Set(['country-identity', 'war', 'battle', 'naval-battle', 'peace', 'congress', 'revolution', 'civil-war-start', 'colonial-independence', 'state-founded', 'state-dissolved', 'state-restored',
   'state-reorganized', 'border-change', 'capital-changed', 'constitutional-reform', 'ruler-changed', 'regency', 'law', 'election', 'development', 'bankruptcy', 'commercial-agreement', 'alliance', 'containment', 'non-aggression']);
@@ -230,19 +230,28 @@ function disclosedValue(value, key, tier) {
   return { from: signedReviewMetrics.has(key) ? rounded - uncertainty : Math.max(0, rounded - uncertainty), to: rounded + uncertainty };
 }
 
+export function canReadChronicleEvent(world, event) {
+  const { actor, mode } = world.governance;
+  return mode === 'spectator' || publicChronicle.has(event.kind) || event.countries.includes(actor) ||
+    (event.kind === 'person-departure' && event.press?.public === true);
+}
+
+export function disclosedChronicleEvent(world, event) {
+  const { actor, mode } = world.governance;
+  return mode !== 'spectator' && ['battle', 'naval-battle'].includes(event.kind) && !event.countries.includes(actor)
+    ? { ...event, press: undefined, detail: event.kind === 'battle' ? '会戦の報告。' : '海戦の報告。' } : event;
+}
+
 export function worldChronicle(world, options = {}) {
   const category = Object.hasOwn(chronicleKinds, options.category) ? options.category : '';
   const year = Number.isInteger(options.year) ? options.year : null;
   const nation = Object.hasOwn(world.nations.states, options.eventCountry) ? options.eventCountry : '';
   const recorded = world.governance.timeline;
-  const visible = recorded.filter(event => (world.governance.mode === 'spectator' || publicChronicle.has(event.kind) ||
-    event.countries.includes(world.governance.actor)) && (!category || chronicleKinds[category].includes(event.kind)) &&
+  const visible = recorded.filter(event => canReadChronicleEvent(world, event) && (!category || chronicleKinds[category].includes(event.kind)) &&
     (!nation || event.countries.includes(nation)) && (!year || new Date(event.timestamp).getUTCFullYear() === year));
   const offset = Number.isSafeInteger(options.offset) ? Math.min(Math.max(0, options.offset), Math.max(0, visible.length - 1)) : 0;
-  const exact = world.governance.mode === 'spectator';
-  const timeline = visible.slice(Math.max(0, visible.length - offset - 40), visible.length - offset).reverse().map(event =>
-    !exact && ['battle', 'naval-battle'].includes(event.kind) && !event.countries.includes(world.governance.actor) ?
-      { ...event, detail: event.kind === 'battle' ? '会戦の報告。' : '海戦の報告。' } : event);
+  const timeline = visible.slice(Math.max(0, visible.length - offset - 40), visible.length - offset).reverse()
+    .map(event => disclosedChronicleEvent(world, event));
   return { timelineSize: visible.length, offset, timeline };
 }
 

@@ -1,3 +1,4 @@
+import { noteWorldTimeline } from './governance.js';
 import { nationalProgrammeView } from './national-programmes.js';
 import { napoleonPoliticalBasis } from './political-career.js';
 import { developmentExpense, developmentView, supportDevelopment } from './development.js';
@@ -145,6 +146,8 @@ export function advanceStrategy(world) {
       if (focus.effect.study) supportDevelopment(world, world.military.playerCountryId, focus.effect.study, focus.effect.studyAmount ?? 28);
       applyStrategyEffect(world, focus.effect, focus.name, focus.text);
       notes.push(strategyLog(world, `方針を完了　${focus.name}`, focus.text));
+      noteWorldTimeline(world, { timestamp: time.timestamp, kind: 'focus-completed',
+        countries: [world.military.playerCountryId], detail: focus.name + '。' + focus.text });
     }
   }
   const hours = nationalScenarioHour(world);

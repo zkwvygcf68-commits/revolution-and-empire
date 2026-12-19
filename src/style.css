@@ -938,3 +938,26 @@ body { grid-template-rows: 76px auto minmax(0, 1fr) 45px; }
     linear-gradient(32deg, transparent 44%, #fff 44% 48%, #a62232 48% 52%, #fff 52% 56%, transparent 56%),
     linear-gradient(148deg, transparent 44%, #fff 44% 48%, #a62232 48% 52%, #fff 52% 56%, transparent 56%), #1e3d72;
 }
+
+.historic-art:not([hidden]) { display: grid; justify-items: start; gap: .3rem; margin: .55rem 0; }
+.historic-art img { display: block; max-width: 100%; height: auto; border: 1px solid #ac9066; color: inherit; }
+.historic-art-portrait img, .historic-art-portrait .historic-art-placeholder { max-height: 15rem; width: auto; }
+.historic-art-document img { max-height: min(15rem, 32dvh); object-fit: contain; width: auto; }
+.historic-art figcaption { max-width: 42ch; color: inherit; font-size: .76rem; line-height: 1.45; }
+.historic-art a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
+.historic-art-small { flex: none; }
+.historic-art-small img, .historic-art-small .historic-art-placeholder { width: 3.6rem; height: 4.45rem; object-fit: cover; object-position: 50% 25%; }
+.historic-art-placeholder {
+  display: block; min-width: 3rem; min-height: 4rem; border: 1px solid #9f865d;
+  background: radial-gradient(ellipse at 50% 32%, #866f4f 0 17%, transparent 18%),
+    radial-gradient(ellipse at 50% 100%, #866f4f 0 33%, transparent 34%), #dfccaa;
+}
+.historic-art-document .historic-art-placeholder {
+  width: min(8rem, 100%); min-height: 2.5rem;
+  background: repeating-linear-gradient(#dfccaa 0 7px, #b4997266 7px 8px);
+}
+.historic-person-line { display: flex; align-items: center; gap: .6rem; }
+.news-filters { margin-block-end: .5rem; }
+#news-items li button { width: 100%; min-height: 44px; text-align: start; }
+#news-items small { display: block; margin-block-start: .2rem; }
+#news-copy { line-height: 1.65; overflow-wrap: anywhere; }

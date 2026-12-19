@@ -1,3 +1,4 @@
+import { renderHistoricArt } from './historic-art.js';
 const byId = id => document.getElementById(id);
 const percent = value => `${Math.round(value * 100)}%`;
 const points = value => Math.round(value) ? `−${Math.round(value)}pt` : '0pt';
@@ -272,6 +273,7 @@ export function createArmyPanel({ rows, initialBattles, depots, generals, provin
         : land.fort ? `要塞レベル ${land.fort}` : '';
     }
     const general = generalById.get(army.generalId);
+    renderHistoricArt(byId('army-general-portrait'), general?.id, { label: general?.name, miniature: true });
     byId('army-general').textContent = general
       ? `${general.name} · 指揮 ${general.command}/5（戦力 ${factor(.9 + .05 * general.command)}）`
       : '将軍未任命（戦力 ×0.90）';

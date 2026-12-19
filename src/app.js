@@ -1,3 +1,5 @@
+import { mountHistoricArtCredits, renderHistoricArt } from './historic-art.js';
+import { mountWorldNews } from './news-ui.js';
 import { showCountryFlag } from './country-presentation-ui.js';
 import { mountHistoryDispatch } from './event-popup.js';
 import { mountFiscalPanel } from './finance-ui.js';
@@ -383,6 +385,7 @@ function mountTabs(actions, showDraft) {
 }
 
 async function start() {
+  mountHistoricArtCredits();
   const audio = mountCampaignAudio();
   const launch = await campaignLaunch();
   const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
@@ -397,11 +400,17 @@ async function start() {
   let politicsPanel;
   let strategyPanel;
   let historyDispatch;
+  let worldNews;
   let maritimePanel;
   let campaignPanel;
   let playTools;
   let worldPanel;
   let actorId;
+  function showGovernmentPortrait(press) {
+    if (!press) return;
+    const head = press.leaders[actorId];
+    renderHistoricArt(byId('pol-head-portrait'), head?.id, { label: head?.name, miniature: true });
+  }
   function renderGovernment(identities) {
     const actor = identities?.find(row => row.id === actorId);
     if (actor) byId('pol-identity').textContent = [actor.name, actor.title, actor.government].join(' · ');
@@ -425,11 +434,13 @@ async function start() {
         diplomacyPanel = createDiplomacyPanel(data, send);
         politicsPanel = createPoliticsPanel(data, send);
         historyDispatch = mountHistoryDispatch(data, launch, send);
+        worldNews = mountWorldNews(data, launch);
         strategyPanel = createStrategyPanel(data, send, id => historyDispatch.open(id));
         maritimePanel = createMaritimePanel(data, send);
         const scenario = data.definitions.scenario;
         actorId = scenario.playerCountryId ?? 'fr';
         renderGovernment(data.identities);
+        showGovernmentPortrait(data.press);
         const country = data.definitions.countries.find(row => row.id === (scenario.playerCountryId ?? 'fr'));
         byId('economy-heading').textContent = country.short + 'の財政と徴兵';
         byId('society-nation').textContent = country.short + 'の内政';
@@ -492,6 +503,10 @@ async function start() {
     } else if (data.type === 'error') {
       showError(data.message);
     }
+    if (data.type === 'dispatch-news') {
+      showGovernmentPortrait(data.press);
+      diplomacyPanel?.update(data);
+    }
     if (data.type === 'finance-result') {
       if (data.armies) mapPanel?.update(data);
       economyPanel?.update(data);
@@ -502,6 +517,7 @@ async function start() {
     politicsPanel?.update(data);
     strategyPanel?.update(data);
     historyDispatch?.update(data);
+    worldNews?.update(data);
     maritimePanel?.update(data);
     campaignPanel?.update(data);
     playTools?.update(data);

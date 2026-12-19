@@ -1,3 +1,4 @@
+import { renderHistoricArt } from './historic-art.js';
 const strategyNode = id => document.getElementById(id);
 const strategyNumber = value => value.toLocaleString('ja-JP');
 const strategyDate = timestamp => {
@@ -105,9 +106,22 @@ export function createStrategyPanel(initial, send, openDispatch) {
       model.regent && '摂政　' + model.regent, model.claimant && '旧体制の請求者　' + model.claimant,
       model.heirs.length && '継承順位　' + model.heirs.map(heir => heir.name + '（' + heir.age + '歳）').join(' → '),
       model.dispute && '継承会議　' + strategyDate(model.dispute.expires) + 'まで。' + model.dispute.options.map(option =>
-        option.name + ' ' + option.score + '点' + (option.supporters.length ? '・支持 ' + option.supporters.join('、') : '')).join('／'),
-      ...model.offices.map(row => row.office + '　' + row.name)];
-    strategyNode('strategy-court').replaceChildren(...details.filter(Boolean).map(line => strategyText('p', line)));
+        option.name + ' ' + option.score + '点' + (option.supporters.length ? '・支持 ' + option.supporters.join('、') : '')).join('／')];
+    const court = strategyNode('strategy-court');
+    const head = document.createElement('figure');
+    renderHistoricArt(head, model.headId, { label: model.head, miniature: true });
+    const offices = model.offices.map(row => {
+      const office = document.createElement('figure');
+      renderHistoricArt(office, row.id, { label: row.name, miniature: true });
+      return office;
+    });
+    court.replaceChildren(head, ...details.filter(Boolean).map(line => strategyText('p', line)),
+      ...offices.map((portrait, index) => {
+        const row = document.createElement('div');
+        row.className = 'historic-person-line';
+        row.append(portrait, strategyText('p', model.offices[index].office + '　' + model.offices[index].name));
+        return row;
+      }));
     const jobs = { head: '元首', heir: '王位継承者', consort: '王族', premier: '首相', finance: '財務', diplomacy: '外務',
       interior: '内務', army: '陸軍行政', navy: '海軍行政', general: '将軍', admiral: '提督', revolutionary: '革命家',
       legislator: '議会代表', diplomat: '外交官', governor: '総督', bureaucrat: '官僚', 'party-leader': '政党指導者' };
@@ -116,6 +130,9 @@ export function createStrategyPanel(initial, send, openDispatch) {
     const ideas = { royalist: '王党派', liberal: '自由主義', moderate: '穏健派', radical: '急進派', bonapartist: 'ボナパルト派' };
     strategyNode('strategy-person-dossiers').replaceChildren(...model.persons.map(person => {
       const card = document.createElement('article');
+      const portrait = document.createElement('figure');
+      renderHistoricArt(portrait, person.id, { label: person.name, credit: true });
+      card.append(portrait);
       const status = person.status === 'living' && !person.available ? '登用前・療養中' : states[person.status];
       card.append(strategyText('strong', person.name), strategyText('p', [
         person.age + '歳', status, groups[person.class], ideas[person.ideology], person.roles.map(role => jobs[role]).join('・')].join('／')),

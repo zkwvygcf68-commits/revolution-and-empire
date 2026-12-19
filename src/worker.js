@@ -1,3 +1,4 @@
+import { dispatchHeadlines, dispatchNews } from './dispatch-news.js';
 import { countryIdentityRows } from './country-identity.js';
 import { rolloutView } from './technology-rollout.js';
 import { advancePeople, peopleView } from './people.js';
@@ -82,6 +83,20 @@ function publishIdentities(announce = true) {
     }
   }
   return changed.length ? changed : undefined;
+}
+
+let lastPressRevision = '';
+
+function publishDispatch(force = false) {
+  const governance = world.governance;
+  if (!governance) return;
+  const observed = world.nations.states[observerId]?.government;
+  const focus = governance.mode === 'spectator' && observed && observed.status !== 'inactive' ? observerId : governance.actor;
+  const leaders = dispatchHeadlines(world);
+  const revision = JSON.stringify([governance.timeline.length, governance.mode, focus, leaders]);
+  if (!force && revision === lastPressRevision) return;
+  lastPressRevision = revision;
+  return { leaders, news: dispatchNews(world), localNews: dispatchNews(world, focus), focus };
 }
 
 function recordBattles() {
@@ -224,6 +239,8 @@ function scheduleTick() {
       countries: territory.length || statehoodRevision !== world.statehood?.chronicle.length ? liveCountryDefinitions() : undefined,
       society, construction, diplomacy, campaign: campaignView(world), politics: politicsView(world), strategy: strategyView(world), worldRelations: worldRelationsView(world), maritime: maritimeView(world),
       depots: depotsChanged ? world.military.depots : undefined, economy: economyView(world), formation: formationView(world) });
+    const press = publishDispatch();
+    if (press) self.postMessage({ type: 'dispatch-news', press });
     scheduleTick();
   }, TICK_MS * batch / world.time.speed);
 }
@@ -235,6 +252,8 @@ self.onmessage = ({ data: command }) => {
     if (world && !['start-campaign', 'save-campaign'].includes(command?.type)) {
       const identities = publishIdentities();
       if (identities) self.postMessage({ type: 'country-identities', identities });
+      const press = publishDispatch();
+      if (press) self.postMessage({ type: 'dispatch-news', press });
     }
   }
 };
@@ -721,7 +740,7 @@ async function boot({ mode, save, seed, control, observe, atlas }) {
     const openingEconomy = economyView(world);
     recordQualityStatistics(world, openingEconomy);
     recordWorldCensus(world);
-    self.postMessage({ type: 'ready', quality: qualityView(world), identities: publishIdentities(false), definitions, territory: territorialViews(territory), ...militaryState(),
+    self.postMessage({ type: 'ready', press: publishDispatch(true), quality: qualityView(world), identities: publishIdentities(false), definitions, territory: territorialViews(territory), ...militaryState(),
       governance: worldObservation(world, observerId), depots: world.military.depots, economy: openingEconomy, society: societyView(world),
       construction: constructionView(world), formation: formationView(world), diplomacy: diplomacyView(world),
       campaign: campaignView(world), politics: politicsView(world), strategy: strategyView(world), worldRelations: worldRelationsView(world), maritime: maritimeView(world), restored: Boolean(save && !restoreError), restoreError });

@@ -1,3 +1,4 @@
+import { renderHistoricArt } from './historic-art.js';
 import { showCountryFlag } from './country-presentation-ui.js';
 const byId = id => document.getElementById(id);
 const numerals = new Intl.NumberFormat('ja-JP');
@@ -24,6 +25,7 @@ export function createDiplomacyPanel(initial, send) {
   const useOffer = byId('treaty-use-offer');
   let state = initial.diplomacy;
   let worldState = initial.worldRelations;
+  let leaders = initial.press?.leaders ?? {};
   let lastWorldState;
   const names = new Map(initial.definitions.countries.map(row => [row.id, row.short]));
   const identities = new Map(initial.identities?.map(row => [row.id, row]));
@@ -122,6 +124,8 @@ export function createDiplomacyPanel(initial, send) {
   function showDiplomacy() {
     const selected = country();
     showCountryFlag(byId('diplomacy-country-flag'), identities.get(selected.id));
+    const head = leaders[selected.id];
+    renderHistoricArt(byId('diplomacy-head-portrait'), head?.id, { label: head?.name, miniature: true });
     const members = state.countries.filter(row => state.members.includes(row.id)).map(row => row.name);
     byId('diplomacy-coalition').textContent = worldState && members.length ? `交戦中　${members.join('、')}` : members.length >= 2
       ? `${state.player === 'fr' ? '対仏大同盟' : '敵対同盟'} ${members.length} か国 · ${members.join('、')}`
@@ -529,6 +533,7 @@ export function createDiplomacyPanel(initial, send) {
       refreshQuote();
     },
     update(message) {
+      if (message.press) leaders = message.press.leaders;
       for (const identity of message.identities ?? []) identities.set(identity.id, identity);
       state = message.diplomacy ?? state;
       worldState = message.worldRelations ?? worldState;
