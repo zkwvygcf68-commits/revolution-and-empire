@@ -1,3 +1,4 @@
+import { mountStateFormation } from './state-formation-ui.js';
 import { mountHistoricArtCredits, renderHistoricArt } from './historic-art.js';
 import { mountWorldNews } from './news-ui.js';
 import { showCountryFlag } from './country-presentation-ui.js';
@@ -295,7 +296,7 @@ function mountMap({ definitions, identities, territory: territoryRows, armies, b
     byId('detail-sovereignty-row').hidden = !sovereignty;
     byId('detail-sovereignty').textContent = ({ sovereign: '主権領土', integrating: '統合中', integrated: '統合済み',
       occupied: '軍事占領地', disputed: '係争地', autonomous: '自治領', colony: '植民地',
-      subject: '属国', sphere: '勢力圏', satellite: '衛星国', protectorate: '保護国' })[sovereignty] ?? '';
+      subject: '属国', sphere: '勢力圏', satellite: '衛星国', protectorate: '保護国', 'dynastic-union': '同君連合' })[sovereignty] ?? '';
   }
 
   byId('build-at-province').addEventListener('click', () => buildAt(selectedId));
@@ -401,6 +402,7 @@ async function start() {
   let strategyPanel;
   let historyDispatch;
   let worldNews;
+  let stateFormation;
   let maritimePanel;
   let campaignPanel;
   let playTools;
@@ -435,6 +437,7 @@ async function start() {
         politicsPanel = createPoliticsPanel(data, send);
         historyDispatch = mountHistoryDispatch(data, launch, send);
         worldNews = mountWorldNews(data, launch);
+        stateFormation = mountStateFormation(data, send);
         strategyPanel = createStrategyPanel(data, send, id => historyDispatch.open(id));
         maritimePanel = createMaritimePanel(data, send);
         const scenario = data.definitions.scenario;
@@ -493,6 +496,10 @@ async function start() {
       mapPanel?.update(data);
       diplomacyPanel?.update(data);
       economyPanel?.update(data);
+      if (data.formations) {
+        constructionPanel?.update(data);
+        formationPanel?.update(data);
+      }
     } else if (data.type === 'treaty-preview' || data.type === 'congress-preview') {
       diplomacyPanel?.update(data);
     } else if (data.type === 'formation-preview' || data.type === 'operation-preview') {
@@ -518,6 +525,7 @@ async function start() {
     strategyPanel?.update(data);
     historyDispatch?.update(data);
     worldNews?.update(data);
+    stateFormation?.update(data);
     maritimePanel?.update(data);
     campaignPanel?.update(data);
     playTools?.update(data);

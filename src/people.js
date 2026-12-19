@@ -1,3 +1,4 @@
+import { formationCrown } from './state-formation.js';
 import { isMonarchy } from './institutions.js';
 import { aiControls, issueAiOrder } from './governance.js';
 import { assignGeneral } from './military.js';
@@ -473,6 +474,7 @@ export function quotePersonalOrder(world, country, order) {
   if (action === 'appoint' && Object.hasOwn(officeSkills, office) && court.offices[office] !== person &&
       personalCandidates(world, country, office).some(candidate => candidate.id === person)) return { cost: 0 };
   if (action === 'dismiss' && Object.hasOwn(officeSkills, office) && court.offices[office]) return { cost: 0 };
+  if (['abdicate', 'settle'].includes(action) && formationCrown(world, country)) return { error: '連合君主の継承は盟主の宮廷が扱います。' };
   if (action === 'abdicate' && court.head && !court.dispute && hasCrown(world, country) && eligibleHeirs(world, country).length &&
       (world.people.persons[court.head].health < 50 || state.government.legitimacy < 52 || state.government.lostAt !== null)) return { cost: 0 };
   if (action === 'settle' && court.dispute?.options.some(option => option.id === person) && peopleCanServe(world, person, country)) return { cost: 0 };
@@ -746,8 +748,9 @@ export function peopleView(world, country, full = false) {
   if (!court) return null;
   const person = id => world.peopleRules.people[id]?.name ?? (id === 'council' ? '評議会' : null);
   const delegatedExecutive = !isMonarchy(world.nations.states[country].regime) && !hasCrown(world, country);
-  const headId = court.head ?? (delegatedExecutive ? court.offices.premier : null);
-  const info = { head: person(headId), headId, house: world.peopleRules.houses[country]?.id === court.house ?
+  const crown = formationCrown(world, country);
+  const headId = crown ? crown.id : court.head ?? (delegatedExecutive ? court.offices.premier : null);
+  const info = { head: person(headId), headId, sharedCrown: crown ? { leader: crown.leader, localCourt: person(court.head) } : null, house: world.peopleRules.houses[country]?.id === court.house ?
       world.peopleRules.houses[country].name : court.house === 'bonaparte' ? 'ボナパルト家' : court.house,
     regent: person(court.regent), claimant: person(court.claim),
     offices: Object.entries(court.offices).map(([key, id]) => ({ id, office: personalOfficeNames[key], name: person(id), key })),

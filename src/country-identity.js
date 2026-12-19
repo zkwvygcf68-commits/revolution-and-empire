@@ -1,3 +1,5 @@
+import { activeFormation } from './state-formation.js';
+
 const frenchPresentation = {
   royal: ['フランス王国', 'フランス王国', 'フランス国王', '王国政府', '王国軍'],
   constitutional: ['フランス王国', 'フランス王国', 'フランス人の王', '立憲王政', 'フランス軍'],
@@ -65,6 +67,14 @@ export function countryIdentity(world, id, frame = {}) {
   else if (id === 'gb' && !change) flag = world.statehood?.transformations['britain-ireland-union'] === id ? 'gb-union-1801' : 'gb-union-1707';
   else if (id === 'nl' && baseName === 'ネーデルラント連邦共和国' && !change) flag = 'nl-tricolour';
   const color = (french ? frenchMapColors[regime] : null) ?? definition?.land ?? '#b6b1a2';
+  const formation = activeFormation(world, id, at);
+  if (formation) {
+    const federal = world.statehood.formations[formation.id].route === 'federation';
+    return { id, name: formation.name, short: formation.mapName, mapName: formation.mapName,
+      title: federal ? '連邦協議会議長' : title, government: federal ? '連邦協議会' : government,
+      forces: federal ? formation.mapName + 'の共同防衛軍' : formation.mapName + '軍',
+      flag: formation.flag, emblem: null, regime, color: formation.color };
+  }
   const short = french && regime !== 'royal' || change ? mapName : baseShort;
   return { id, name, short, mapName, title, government, forces, flag, emblem: null, regime, color };
 }

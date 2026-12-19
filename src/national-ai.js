@@ -1,3 +1,4 @@
+import { activeFormation } from './state-formation.js';
 import { nationalProgramme } from './national-programmes.js';
 import { HOUR_MS } from './world.js';
 import { currentlyBlockades } from './maritime.js';
@@ -152,7 +153,9 @@ function crisisReport(world, id, map, previous) {
     fiscalStage: nation.fiscal.stage };
 }
 
-function pickStrategy(world, id, map, facts, traits, previous) {
+const formedStrategy = { defense: 'balance', balance: 'balance', institutions: 'industry', overseas: 'overseas', maritime: 'overseas' };
+
+function pickStrategy(world, id, map, facts, traits, previous, formation) {
   const c = facts.crises;
   const state = world.nations.states[id];
   const port = map.portIds[id].size;
@@ -174,6 +177,7 @@ function pickStrategy(world, id, map, facts, traits, previous) {
   const emergency = c.capital >= 80 || c.revolution >= 77 || c.food >= 76 || c.bankruptcy >= 78;
   const programme = nationalProgramme(world, id);
   if (programme) strengths[programme.goal] += emergency ? 3 : 17;
+  if (formation) strengths[formedStrategy[formation.priority]] += emergency ? 3 : 14;
   if (!emergency && previous?.horizon?.until > day) strengths[previous.horizon.goal] += 8;
   if (emergency) strengths.survival += 40;
   const sorted = Object.entries(strengths).map(([goal, score]) => ({ goal, score: Math.round(score) })).sort((a, b) => b.score - a.score);
@@ -224,8 +228,10 @@ export function refreshNationalAi(world) {
     const prior = ai.plans[id];
     const traits = nationalTraits(world, id);
     const facts = crisisReport(world, id, map, prior);
-    const selected = pickStrategy(world, id, map, facts, traits, prior);
-    const commitment = nationalProgramme(world, id)?.id ?? null;
+    const formation = activeFormation(world, id);
+    const commitment = formation?.id ?? nationalProgramme(world, id)?.id ?? null;
+    const selected = pickStrategy(world, id, map, facts, traits,
+      formation && prior?.commitment !== commitment ? null : prior, formation);
     const changed = !prior || selected.goal !== prior.goal || (prior.commitment ?? null) !== commitment;
     const since = changed ? day : prior.since;
     const policy = changed || prior.policy.until <= day ? annualProgramme(selected.goal, facts, traits, nation, map.strength[id], day) : prior.policy;

@@ -6,6 +6,7 @@ import { HOUR_MS } from './world.js';
 import { mobilizeNationalArmy, nationalAccount } from './nations.js';
 import { cabinetModifier, isMonarchy } from './institutions.js';
 import { concludeCongress, congressView } from './congress.js';
+import { activeFormation, formationDefense } from './state-formation.js';
 import { describeTerritory } from './statehood.js';
 
 const relationDay = 24 * HOUR_MS;
@@ -76,7 +77,13 @@ export function synchronizeRelations(world, refreshTreasury = true) {
       military.alliances.get(a).add(b);
       military.alliances.get(b).add(a);
     }
-    if (!row.war && row.access) for (const holder of row.access) military.passage.get(holder).add(holder === a ? b : a);
+    if (!row.war) {
+      for (const holder of row.access ?? []) military.passage.get(holder).add(holder === a ? b : a);
+      if (formationDefense(world, a, b)) {
+        military.passage.get(a).add(b);
+        military.passage.get(b).add(a);
+      }
+    }
   }
   const player = military.playerCountryId;
   military.enemies = new Set([...(military.independentRevolution ? [] : [military.internalEnemyId]), ...military.hostilities.get(player)]);
@@ -109,7 +116,7 @@ export function worldDecision(world, kind, countries, detail, press) {
 }
 
 export function worldCountryName(world, country) {
-  return world.definitions.countries.find(row => row.id === country)?.short ?? country;
+  return activeFormation(world, country)?.mapName ?? world.definitions.countries.find(row => row.id === country)?.short ?? country;
 }
 
 export function worldRelationsView(world) {
@@ -117,6 +124,7 @@ export function worldRelationsView(world) {
   const { pairs, events, counts, seed } = world.relations;
   const statehood = world.governance?.shared && world.statehood ? {
     chronicle: world.statehood.chronicle.slice(-12),
+    formationRevision: world.statehood.chronicle.length,
     templates: world.statehoodRules.filter(row => !['union','republic','dynasty','colonial'].includes(row.path) &&
       Date.parse(row.from) <= world.time.timestamp && !world.statehood.transformations[row.id]),
     provinces: world.territory.filter(row => row.ownerId === world.military.playerCountryId).map(row => ({
@@ -216,6 +224,7 @@ export function applyRelationCommand(world, actor, order) {
   const a = worldCountryName(world, actor);
   const b = worldCountryName(world, target);
   if (type === 'war') {
+    if (formationDefense(world, actor, target)) return { error: '連合内の加盟国と交戦するには、先に協定の離脱が必要です。' };
     if (row.nonAggressionUntil > day) return { error: '不可侵協定の有効期間中は宣戦できません。' };
     const protector = world.nations.states[actor].government.protector;
     if (protector && !(protector === target && order.aim?.kind === 'independence') && !order.conflictId && !bilateral(world, protector, target)?.war) return { error: '保護国の承認なしに宣戦できません。' };

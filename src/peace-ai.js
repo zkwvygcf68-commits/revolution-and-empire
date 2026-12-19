@@ -1,6 +1,6 @@
 import { HOUR_MS } from './world.js';
 import { aimFulfilled, warProvinceValue } from './war-aims.js';
-import { conferenceForPair, evaluateConference, previewCongress } from './congress.js';
+import { conferenceForPair, conferenceSphereBasis, evaluateConference, previewCongress } from './congress.js';
 import { bilateral } from './relations.js';
 import { nationalAccount } from './nations.js';
 
@@ -53,7 +53,8 @@ function peaceTerms(world, pair, winner, loser, outlook) {
   }
   if (aim?.kind === 'independence' && decisive) proposal({ kind: 'renounce', from, to }, 24);
   if (aim?.kind === 'commerce' && (decisive || lost.blockaded >= 1)) proposal({ kind: 'commerce', from, to }, 16);
-  if (capital && ['sphere', 'subject', 'regime', 'revolution', 'counterrevolution', 'restore', 'succession'].includes(aim?.kind)) {
+  const sphere = aim?.kind === 'sphere' && conferenceSphereBasis(world, loser, winner, lost);
+  if (sphere || capital && ['subject', 'regime', 'revolution', 'counterrevolution', 'restore', 'succession'].includes(aim?.kind)) {
     const clause = { kind: ['revolution', 'counterrevolution'].includes(aim.kind) ? 'regime' : aim.kind, from, to };
     if (aim.regime) clause.regime = aim.regime;
     proposal(clause, 23 - opposition);

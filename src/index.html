@@ -530,6 +530,19 @@
             <button type="button" class="path-button" id="containment-order">共同防衛を提案</button>
           </details>
           <p class="society-meta" id="treaty-agreements" hidden></p>
+          <details class="strategy-journal" id="state-formation-panel" hidden>
+            <summary>国家形成・連合協定</summary>
+            <div class="build-controls">
+              <label>国家構想<select id="state-formation-plan"></select></label>
+              <label>形成手段<select id="state-formation-route"></select></label>
+            </div>
+            <p id="state-formation-plan-note" class="society-meta"></p>
+            <button type="button" class="path-button" id="state-formation-check" disabled>署名条件を確認</button>
+            <button type="button" class="path-button" id="state-formation-sign" disabled>協定を確定</button>
+            <p id="state-formation-feedback" class="society-meta" role="status"></p>
+            <ul id="state-formation-conditions" class="society-events" aria-label="署名条件"></ul>
+            <ul id="state-formation-agreements" class="society-events" aria-label="成立した協定"></ul>
+          </details>
           <details class="strategy-journal" id="statehood-panel" hidden>
             <summary>国家再編・領土統治</summary>
             <div class="build-controls">

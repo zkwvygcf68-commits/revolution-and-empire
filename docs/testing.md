@@ -147,3 +147,26 @@ node tests/phase28/matrix.mjs --mode opening --candidate index.html --candidate-
 ```
 
 同一シードの観戦対照では、Phase 29の保存済み結果と `years`、`people`、`settlements`、`metrics`、`outcome`、`assessment`、`assessments`、`statehood`、`installations` を比較する。年表に加えた記事と任意の人物メタデータはセーブ全体のハッシュに反映される。[結果と制約](audit/phase30.md)
+
+## Phase 31 国家形成と連合
+
+```sh
+git show 3c7fff1:index.html > /tmp/phase30.html
+npm run build
+PHASE30_ARTIFACT=/tmp/phase30.html npm run test:phase31
+PHASE30_ARTIFACT=/tmp/phase30.html npm test
+CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser
+node tests/phase31/iberia.mjs --out /tmp/phase31-iberia-1790.json
+```
+
+国家形成の試験は同意、正統性、第三国の承認、中核州の支配を確認し、同じ命令を送っても二重実行されないことを検証する。連邦の防衛協定と通行権、加盟国の離脱、同君連合の共同の国家元首、統合による台帳・艦隊・軍・債務・工事・外交の継承、講和条約を根拠にした国家形成、勢力圏条項、旧版の実セーブを試す。Chromiumの390×844画面では「外交 → 国家形成・連合協定」からイベリア連合を締結し、保存・再開・離脱まで操作する。
+
+```sh
+node tests/phase9/simulate.mjs --ai historical --seed 1790 --control spectator --metrics --out /tmp/phase31-historical-1790.json
+node tests/phase9/simulate.mjs --ai adaptive --seed 1791 --control spectator --metrics --out /tmp/phase31-adaptive-1791.json
+node tests/phase9/simulate.mjs --ai adaptive --seed 1792 --nation pl --control direct --difficulty assisted --strategy-agent reform --metrics --out /tmp/phase31-reform-1792.json
+node tests/phase9/simulate.mjs --ai historical --seed 1793 --nation gb --control direct --difficulty veteran --strategy-agent maritime --metrics --out /tmp/phase31-maritime-1793.json
+node tests/phase28/matrix.mjs --mode opening --candidate index.html --candidate-only --count 9 --hours 2160 --jobs 1 --start 31000 --work /tmp/phase31-opening --out /tmp/phase31-opening.json
+```
+
+公開試験は生成したHTMLを固定して実行する。観戦と継続政策介入はPhase 30の同一条件と比較する。[結果と制約](audit/phase31.md)

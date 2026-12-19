@@ -3,6 +3,7 @@ import { countryIdentityRows } from './country-identity.js';
 import { rolloutView } from './technology-rollout.js';
 import { advancePeople, peopleView } from './people.js';
 import { fiscalOrderQuote, publicFinanceView } from './finance.js';
+import { quoteStateFormation, stateFormationView } from './state-formation.js';
 import { describeTerritory, quoteStatehood, restoreStatehoodIdentities } from './statehood.js';
 import { noteWorldTimeline, personalOrderType, configureGovernance, governanceCommandDomain, aiControls, resolveAiApproval, takeWorldCountry } from './governance.js';
 import { enableNationalContexts, switchWorldActor, forNationalContexts } from './national-contexts.js';
@@ -282,10 +283,13 @@ function dispatchWorkerCommand(command) {
         view: peopleView(world, world.military.playerCountryId, true), politics: politicsView(world), maritime: maritimeView(world) });
       return;
     }
+    case 'state-formation-list':
+      self.postMessage({ type: 'state-formation-list', view: stateFormationView(world, world.military.playerCountryId) });
+      return;
     case 'statehood-preview':
     case 'statehood-order': {
       const preview = command.type === 'statehood-preview';
-      const result = preview ? quoteStatehood(world, world.military.playerCountryId, command) :
+      const result = preview ? (command.formation ? quoteStateFormation : quoteStatehood)(world, world.military.playerCountryId, command) :
         executeWorldOrder(world, world.military.playerCountryId, { ...command, type: 'statehood' });
       if (result.territory?.length && !preview) {
         updateGovernments(world);
@@ -294,6 +298,8 @@ function dispatchWorkerCommand(command) {
       }
       self.postMessage({ type: 'statehood-result', requestId: command.requestId, preview, result,
         territory: preview ? [] : territorialViews(result.territory ?? []), countries: liveCountryDefinitions(),
+        ...(!preview && command.formation ? { formations: stateFormationView(world, world.military.playerCountryId), ...militaryState(),
+          construction: constructionView(world), formation: formationView(world), maritime: maritimeView(world) } : {}),
         worldRelations: worldRelationsView(world), diplomacy: diplomacyView(world), economy: economyView(world) });
       return;
     }

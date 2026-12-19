@@ -69,7 +69,7 @@ export function recordAiDecision(world, country, domain, proposal, adopted, resu
 }
 
 function governanceOrderKey(actor, order) {
-  return [actor, order.type, order.event, order.choice, order.target, order.warId, order.summit, order.opponent, order.limit, order.action, order.amount, order.person, order.office, order.targetPerson, order.fleetId].join(':');
+  return [actor, order.type, order.event, order.choice, order.target, order.warId, order.summit, order.opponent, order.limit, order.action, order.amount, order.person, order.office, order.targetPerson, order.fleetId, order.formation, order.route].join(':');
 }
 
 function approvalKind(order) {
@@ -81,6 +81,7 @@ function approvalKind(order) {
   if (order.type === 'history-choice' && order.rivals?.length) return 'war';
   if ((order.type === 'debt-policy' && order.limit >= 30000) ||
       (order.type === 'fiscal-debt' && ['domestic', 'foreign', 'notes'].includes(order.action) && order.amount >= 30000)) return 'borrowing';
+  if (order.type === 'statehood' && order.formation && order.action === 'form') return order.route === 'integration' ? 'cession' : 'regime';
   if (order.type === 'statehood' && ['charter','union','protectorate'].includes(order.action) ||
     order.type === 'peace' && order.provinceId || order.type === 'congress' &&
     order.clauses?.some(row => ['cession', 'annex', 'release', 'charter'].includes(row.kind))) return 'cession';

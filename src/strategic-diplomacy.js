@@ -1,3 +1,4 @@
+import { formationDefense } from './state-formation.js';
 import { bilateral, pairKey, worldCountryName } from './relations.js';
 import { estimateWarDeclaration, nationalWarAim } from './war-aims.js';
 import { nationalPlan } from './national-ai.js';
@@ -148,7 +149,7 @@ export function directStrategicDiplomacy(world, map, onDeclare) {
     }
     const last = memory.decisions[id];
     if (last && day < last.next || nationalWar(world, id) || !plan) continue;
-    const candidates = options.filter(row => row.interests.reachable && !row.pair.war && !row.pair.alliance &&
+    const candidates = options.filter(row => row.interests.reachable && !row.pair.war && !row.pair.alliance && !formationDefense(world, id, row.target) &&
       !row.pair.protector && (row.priority?.earliest || row.interests.tension >= 22 || row.interests.claim))
       .map(row => proposalFor(world, map, id, row, mode)).sort((a, b) => Math.max(b.score, b.threat) - Math.max(a.score, a.threat));
     const canFight = row => {

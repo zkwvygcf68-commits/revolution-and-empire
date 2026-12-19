@@ -1,5 +1,6 @@
 import { countryIdentity } from './country-identity.js';
 import { bilateral, worldCountryName } from './relations.js';
+import { activeFormation } from './state-formation.js';
 import { nationalProgrammeView } from './national-programmes.js';
 import { nationalWar } from './nations.js';
 import { aiControls } from './governance.js';
@@ -37,6 +38,8 @@ const reviewGoals = {
   pl: ['独立と政府の実効支配を維持する', 'institutions'],
 };
 export function nationalReviewGoal(world, id) {
+  const formed = activeFormation(world, id);
+  if (formed) return [formed.goal, formed.priority];
   return reviewGoals[world.statehood?.foundations[id]?.origin ?? id] ?? ['政府の独立と領土を維持する', 'institutions'];
 }
 const reviewFields = [...Object.keys(worldMetrics), 'treasury', 'arrears', 'net', 'legitimacy', 'occupied', 'fatigue', 'activeWars',

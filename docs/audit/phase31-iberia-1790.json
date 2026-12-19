@@ -1,0 +1,162 @@
+{
+  "hours": 26640,
+  "date": "1792-01-16T00:00:00.000Z",
+  "orders": [
+    {
+      "date": "1789-01-01T00:00:00.000Z",
+      "action": "improve",
+      "countryId": "pt",
+      "result": {
+        "title": "使節を派遣",
+        "detail": "スペインがポルトガルへ使節を派遣。友好度は14。"
+      }
+    },
+    {
+      "date": "1789-01-01T00:00:00.000Z",
+      "action": "improve",
+      "countryId": "gb",
+      "result": {
+        "title": "使節を派遣",
+        "detail": "スペインがイギリスへ使節を派遣。友好度は14。"
+      }
+    },
+    {
+      "date": "1789-04-11T00:00:00.000Z",
+      "action": "improve",
+      "countryId": "pt",
+      "result": {
+        "title": "使節を派遣",
+        "detail": "スペインがポルトガルへ使節を派遣。友好度は28。"
+      }
+    },
+    {
+      "date": "1789-04-11T00:00:00.000Z",
+      "action": "improve",
+      "countryId": "gb",
+      "result": {
+        "title": "使節を派遣",
+        "detail": "スペインがイギリスへ使節を派遣。友好度は28。"
+      }
+    },
+    {
+      "date": "1789-07-20T00:00:00.000Z",
+      "action": "improve",
+      "countryId": "pt",
+      "result": {
+        "title": "使節を派遣",
+        "detail": "スペインがポルトガルへ使節を派遣。友好度は42。"
+      }
+    },
+    {
+      "date": "1789-07-20T00:00:00.000Z",
+      "action": "improve",
+      "countryId": "gb",
+      "result": {
+        "title": "使節を派遣",
+        "detail": "スペインがイギリスへ使節を派遣。友好度は42。"
+      }
+    },
+    {
+      "date": "1789-07-20T00:00:00.000Z",
+      "action": "dynasty",
+      "countryId": "pt",
+      "result": {
+        "title": "王朝協定を締結",
+        "detail": "スペインとポルトガル。王朝協定を締結。"
+      }
+    },
+    {
+      "date": "1789-07-20T00:00:00.000Z",
+      "action": "alliance",
+      "countryId": "pt",
+      "result": {
+        "title": "防衛同盟を締結",
+        "detail": "スペインとポルトガルが防衛同盟を締結。"
+      }
+    },
+    {
+      "date": "1789-07-20T00:00:00.000Z",
+      "action": "commercial-agreement",
+      "countryId": "pt",
+      "result": {
+        "title": "通商協定を締結",
+        "detail": "スペインとポルトガルが4年間の通商協定を締結。"
+      }
+    },
+    {
+      "date": "1789-07-20T00:00:00.000Z",
+      "action": "dynasty",
+      "countryId": "gb",
+      "result": {
+        "title": "王朝協定を締結",
+        "detail": "スペインとイギリス。王朝協定を締結。"
+      }
+    },
+    {
+      "date": "1789-07-20T00:00:00.000Z",
+      "action": "alliance",
+      "countryId": "gb",
+      "result": {
+        "title": "防衛同盟を締結",
+        "detail": "スペインとイギリスが防衛同盟を締結。"
+      }
+    },
+    {
+      "date": "1789-07-20T00:00:00.000Z",
+      "action": "commercial-agreement",
+      "countryId": "gb",
+      "result": {
+        "title": "通商協定を締結",
+        "detail": "スペインとイギリスが4年間の通商協定を締結。"
+      }
+    }
+  ],
+  "preview": {
+    "name": "イベリア連合",
+    "route": "federation",
+    "cost": 13250,
+    "seats": [
+      {
+        "id": "madrid",
+        "name": "マドリード",
+        "owner": "es",
+        "controlled": true
+      },
+      {
+        "id": "lisbon",
+        "name": "リスボン",
+        "owner": "pt",
+        "controlled": true
+      },
+      {
+        "id": "porto",
+        "name": "ポルト",
+        "owner": "pt",
+        "controlled": true
+      }
+    ],
+    "partners": [
+      {
+        "id": "pt",
+        "name": "ポルトガル"
+      }
+    ],
+    "recognition": [
+      "gb"
+    ],
+    "minimum": 1,
+    "votes": [
+      {
+        "id": "pt",
+        "score": 75,
+        "required": 48
+      }
+    ],
+    "transfer": 0,
+    "requirements": []
+  },
+  "result": {
+    "title": "イベリア連合が成立しました。",
+    "territory": []
+  }
+}

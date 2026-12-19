@@ -117,7 +117,7 @@ export function createCampaign(definitions, mode, seed, edition = 'expanded') {
     setupNaval(world, definitions.navy);
     setupColonies(world, definitions.colonies);
     setupDevelopment(world, definitions.development);
-    setupStatehood(world, definitions.relations.reorganizations ?? []);
+    setupStatehood(world, definitions.relations.reorganizations ?? [], definitions.relations.formations);
     setupPeople(world, definitions.people);
     setupNationalProgrammes(world, definitions.nationalProgrammes);
   }

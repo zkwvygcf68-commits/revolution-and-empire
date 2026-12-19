@@ -961,3 +961,20 @@ body { grid-template-rows: 76px auto minmax(0, 1fr) 45px; }
 #news-items li button { width: 100%; min-height: 44px; text-align: start; }
 #news-items small { display: block; margin-block-start: .2rem; }
 #news-copy { line-height: 1.65; overflow-wrap: anywhere; }
+
+#state-formation-panel select { max-width: 100%; min-height: 42px; }
+#state-formation-panel .path-button { min-height: 44px; }
+#state-formation-panel li { overflow-wrap: anywhere; }
+.country-flag[data-flag="german-imperial-if"] { background: linear-gradient(#242321 33%, #f0e6d2 33% 66%, #953a30 66%); }
+.country-flag[data-flag="german-federal-if"] { background: linear-gradient(#2e2925 33%, #942e32 33% 66%, #ddab53 66%); }
+.country-flag[data-flag="imperial-federal-if"] { background: radial-gradient(ellipse at center, #2b2825 0 24%, transparent 25%), #d8aa53; }
+.country-flag[data-flag="rhine-federal-if"] { background: linear-gradient(135deg, #593d68 44%, #eedec5 44% 55%, #9a563e 55%); }
+.country-flag[data-flag="italian-kingdom-if"] { background: linear-gradient(90deg, #367653 33%, #f3eee2 33% 66%, #a73c42 66%); }
+.country-flag[data-flag="italian-republic-if"] { background: linear-gradient(#367653 33%, #f3eee2 33% 66%, #a73c42 66%); }
+.country-flag[data-flag="polish-commonwealth-if"] { background: linear-gradient(#a63445 29%, #f3eee2 29% 71%, #a63445 71%); }
+.country-flag[data-flag="iberian-federal-if"] { background: linear-gradient(90deg, #983538 38%, #e4b558 38% 63%, #49725c 63%); }
+.country-flag[data-flag="nordic-federal-if"] { background:
+  linear-gradient(90deg, transparent 29%, #edd8a4 29% 42%, transparent 42%),
+  linear-gradient(transparent 40%, #edd8a4 40% 59%, transparent 59%), #365476; }
+.country-flag[data-flag="danubian-federal-if"] { background: linear-gradient(#435d73 35%, #eee2bd 35% 64%, #668c78 64%); }
+.country-flag[data-flag="brazilian-imperial-if"] { background: radial-gradient(ellipse at center, #d8ac51 0 37%, transparent 38%), #366847; }

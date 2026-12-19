@@ -1,3 +1,4 @@
+import { formationCrown } from './state-formation.js';
 import { countryIdentity } from './country-identity.js';
 import { canReadChronicleEvent, disclosedChronicleEvent } from './world-review.js';
 
@@ -23,7 +24,8 @@ export function dispatchHeadlines(world) {
   if (!world.people) return {};
   const heads = {};
   for (const [id, court] of Object.entries(world.people.courts)) {
-    const person = world.peopleRules.people[court.head];
+    const crown = formationCrown(world, id);
+    const person = world.peopleRules.people[crown ? crown.id : court.head];
     if (person) heads[id] = { id: person.id, name: person.name };
   }
   return heads;

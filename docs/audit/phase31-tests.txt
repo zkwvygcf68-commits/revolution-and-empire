@@ -1,0 +1,165 @@
+Phase 31 tests and compatibility
+Phase 30 baseline 3c7fff1597a3b5cd9b030337c8fda7d5095841ba
+Linux x86_64 / Node.js v24.22.3 / Chromium 156.0.8078.79 / 2 CPU / cgroup 8 GiB
+Worker SHA-256 37531cb585a0c92c2595895e8d0e002b779c2ed35c01f18cdee3af64726dc89f
+
+PHASE30_ARTIFACT=/workspace/scratch/phase31/phase30.html npm run test:phase31 (published Phase 30 HTML extracted through git show)
+
+> revolution-and-empire@0.0.0 test:phase31
+> node --test --test-isolation=none tests/phase31.test.mjs
+
+✔ formation preview describes date, recognition, partner consent and uncontested seats without spending (2145.424172ms)
+✔ federation leaves both treasuries and territories separate and creates a usable external defense pact (3758.426962ms)
+✔ diplomatic integration transfers assets, army and fleets once, renews consenting treaties and round-trips (5817.696665ms)
+✔ the dynastic route checks a living royal bond and preserves the subordinate court (2373.328329ms)
+✔ a peace-backed formation requires an enacted congress clause for a core province (1350.637865ms)
+✔ AI uses the same formation order and never takes a directly controlled partner (3559.263876ms)
+✔ a sphere treaty can replace a white peace only with a decisive occupation and the real war aim (1507.31973ms)
+✔ a save generated with the published Phase 30 Worker restores unchanged (4502.895425ms)
+✔ a third member can leave an active federation and loses the treaty passage immediately (2268.573137ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27972.851439
+
+CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (7599.216216ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (6662.294616ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (6741.988417ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (6292.602611ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (18476.898574ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (16733.68245ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (8384.565768ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (7690.000001ms)
+✔ phone portrait previews logistics before ordering a frontline defence (7795.087637ms)
+✔ phone portrait can charter a province and observe the new sovereign country (15913.237155ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (9688.946129ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (10077.060435ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (20429.572282ms)
+✔ a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate (9409.780277ms)
+✔ portrait tutorial, difficulty, statistics and automatic saves use the live worker (9274.856941ms)
+✔ portrait saves independent slots and validates exports before importing (12610.511059ms)
+✔ portrait can find an army, inspect a route and issue a movement order (5814.796932ms)
+✔ portrait spectator can browse a nation and take control without resetting the campaign (8887.856162ms)
+✔ portrait spectator shows distinct national strategies and annual plans (8515.434621ms)
+✔ portrait partial delegation submits only the configured fields and returns to direct control (6677.480319ms)
+✔ portrait fiscal panel previews and applies a funding change and displays fiscal statistics (5409.253759ms)
+✔ phone portrait selects a war aim and displays the conference voting factors (7367.522537ms)
+✔ phone portrait signs reciprocal trade and non-aggression agreements (6612.559169ms)
+✔ phone portrait loads an AI offer in a separate peace conference and signs its territorial treaty (14022.557737ms)
+✔ a short scenario keeps its own treaty controls (2684.071365ms)
+✔ phone portrait shows イギリス軍の勝利 from the current country and dismisses the battle notice (15411.752551ms)
+✔ phone portrait shows 敵軍の勝利 from the current country and dismisses the battle notice (12923.011206ms)
+✔ phone portrait explains why Bonaparte cannot take power and shows the current movement (11942.533138ms)
+✔ phone portrait opens the court roster, reads the line of succession, and dismisses a minister (5941.98833ms)
+✔ phone portrait separates learned technology from local deployment and shows material costs (13198.922682ms)
+✔ phone portrait displays a national route and enacts its historical decision (11297.901673ms)
+✔ phone portrait finds the Cape and operates its colonial market on the expanded atlas (5090.967114ms)
+✔ portrait campaign compares world records, filters the chronicle and enacts a cabinet policy (6689.781363ms)
+✔ portrait displays a multidimensional review in an ended grand campaign (13182.941889ms)
+✔ portrait world statistics show a historical map and open ledger-backed reports (20397.354676ms)
+✔ portrait audio is opt-in and plays local MP3, changes tracks, shows credits and persists settings (10509.59091ms)
+✔ unavailable music files fall back to another local track and normal play continues (5838.335675ms)
+✔ browser audio starts ambience lazily and follows the document visibility setting (4800.844082ms)
+Phase 28 mobile {"viewport":"390x844","cpuThrottle":4,"canvas":{"width":390,"height":673},"jsHeapBytes":6777544,"paintsWhileHidden":0,"resumedTimestamp":-5711472000000,"saveCharacters":983730}
+✔ throttled portrait stops hidden canvas work and restores a save after a connection drop (31465.99117ms)
+✔ phase29 portrait opens a saved dispatch, closes it, then applies the decision once (13490.17925ms)
+✔ phase29 portrait filters colonial construction, sends a batch and suspends a project (5600.905921ms)
+✔ phase30 portrait loads the Estates illustration when the bulletin opens (12815.970462ms)
+✔ phase30 world news filters people and preserves read status with a missing portrait (19891.605944ms)
+✔ phase31 portrait signs and reloads the Iberian federation with separate sovereignty (22883.335858ms)
+ℹ tests 44
+ℹ suites 0
+ℹ pass 44
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 483503.407414
+
+Campaign runs (immutable public HTML)
+historical 1790 1794-01-05T00:00:00.000Z
+historical 1790 1799-01-09T00:00:00.000Z
+historical 1790 1804-01-04T00:00:00.000Z
+historical 1790 1809-01-07T00:00:00.000Z
+historical 1790 1814-01-01T00:00:00.000Z
+historical 1790 spectator 27 yearly samples
+adaptive 1791 1794-01-05T00:00:00.000Z
+adaptive 1791 1799-01-09T00:00:00.000Z
+adaptive 1791 1804-01-04T00:00:00.000Z
+adaptive 1791 1809-01-07T00:00:00.000Z
+adaptive 1791 1814-01-01T00:00:00.000Z
+adaptive 1791 spectator 27 yearly samples
+adaptive 1792 1794-01-04T00:00:00.000Z
+adaptive 1792 1799-01-08T00:00:00.000Z
+adaptive 1792 1804-01-03T00:00:00.000Z
+adaptive 1792 1809-01-06T00:00:00.000Z
+adaptive 1792 1814-01-03T09:00:00.000Z
+adaptive 1792 direct 27 yearly samples
+historical 1793 1794-01-10T00:00:00.000Z
+historical 1793 1799-01-04T00:00:00.000Z
+historical 1793 1804-01-09T00:00:00.000Z
+historical 1793 1809-01-02T00:00:00.000Z
+historical 1793 1814-01-06T00:00:00.000Z
+historical 1793 direct 27 yearly samples
+9/9 complete
+opening 9/9 successful cases; pairs 0/0
+
+First browser fixture selected the hidden desktop save button; after selecting the portrait menu it needed to accept the existing overwrite prompt. The full suite then passed.
+
+node tests/phase31/iberia.mjs --artifact /workspace/scratch/phase31/public.html --out /workspace/scratch/phase31/iberia-verified.json
+1792-01-16T00:00:00.000Z イベリア連合が成立しました。
+
+PHASE30_ARTIFACT=/workspace/scratch/phase31/phase30.html npm test (final published HTML)
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs tests/phase15.test.mjs tests/phase16.test.mjs tests/phase17.test.mjs tests/phase18.test.mjs tests/phase19.test.mjs tests/phase20.test.mjs tests/phase21.test.mjs tests/phase22.test.mjs tests/phase23.test.mjs tests/phase24.test.mjs tests/phase25.test.mjs tests/phase26.test.mjs tests/phase27.test.mjs tests/phase28.test.mjs tests/phase29.test.mjs tests/phase30.test.mjs tests/phase31.test.mjs
+
+✔ tests/phase1.test.mjs (16284.676885ms)
+✔ tests/phase10.test.mjs (11208.191778ms)
+✔ tests/phase11.test.mjs (2391.398347ms)
+✔ tests/phase12.test.mjs (5539.181547ms)
+✔ tests/phase13.test.mjs (2381.737935ms)
+✔ tests/phase14.test.mjs (2519.285935ms)
+✔ tests/phase15.test.mjs (1624.427417ms)
+✔ tests/phase16.test.mjs (6110.126518ms)
+✔ tests/phase17.test.mjs (11870.764227ms)
+✔ tests/phase18.test.mjs (7292.553388ms)
+✔ tests/phase19.test.mjs (2518.236736ms)
+✔ tests/phase2.test.mjs (9271.492498ms)
+✔ tests/phase20.test.mjs (3873.387165ms)
+✔ tests/phase21.test.mjs (1491.804427ms)
+✔ tests/phase22.test.mjs (2241.624193ms)
+✔ tests/phase23.test.mjs (1764.571881ms)
+✔ tests/phase24.test.mjs (20091.413755ms)
+✔ tests/phase25.test.mjs (4557.982507ms)
+✔ tests/phase26.test.mjs (4390.591118ms)
+✔ tests/phase27.test.mjs (931.969515ms)
+✔ tests/phase28.test.mjs (1174.325537ms)
+✔ tests/phase29.test.mjs (2309.548821ms)
+✔ tests/phase3.test.mjs (18149.844217ms)
+✔ tests/phase30.test.mjs (1139.531568ms)
+✔ tests/phase31.test.mjs (3951.532643ms)
+✔ tests/phase4.test.mjs (5937.087629ms)
+✔ tests/phase5.test.mjs (3862.93297ms)
+✔ tests/phase6.test.mjs (7273.007335ms)
+✔ tests/phase7.test.mjs (9101.086457ms)
+✔ tests/phase8.test.mjs (3247.657439ms)
+✔ tests/phase9.test.mjs (8098.618586ms)
+✔ tests/regression.test.mjs (5504.971606ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 188133.953767

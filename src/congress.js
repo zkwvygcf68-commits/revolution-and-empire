@@ -1,6 +1,7 @@
 import { aimFulfilled, assessTreatySide, regimeWarTerms, warProvinceValue } from './war-aims.js';
 import { withNationalContext } from './national-contexts.js';
 import { mergeFiscalObligations } from './finance.js';
+import { formationDefense } from './state-formation.js';
 import { createSuccessorCountry, retireStatehoodCountry, transferSovereignProvince } from './statehood.js';
 import { HOUR_MS } from './world.js';
 import { bilateral, bilateralBattle, clearBilateralMarches, settleWarPair, synchronizeRelations, worldCountryName, worldDecision } from './relations.js';
@@ -70,7 +71,7 @@ export function joinWarConference(world, actor, { warId, defender }) {
       group.camps.some(camp => camp.has(actor))) return { error: '参加できる防衛戦争を選んでください。' };
   const tie = bilateral(world, actor, war.defender);
   if (!tie?.alliance && !tie?.guarantees?.includes(actor) && tie?.protector !== actor &&
-      !containmentCommitment(world, actor, war.defender, war.attacker)) {
+      !containmentCommitment(world, actor, war.defender, war.attacker) && !formationDefense(world, actor, war.defender)) {
     return { error: '共同防衛、防衛同盟、独立保障または保護条約が必要です。' };
   }
   if (world.time.timestamp - war.since > 90 * congressDay) return { error: '参戦要請の期限を過ぎています。' };
@@ -140,7 +141,20 @@ export function conferenceForPair(pair) {
   return { id: war.id, since: war.since, camps: [new Set([war.attacker]), new Set([war.defender])], pairs: [pair] };
 }
 
-function aggregateTerms(world, group, clauses) {
+export function conferenceSphereBasis(world, from, to, position, owned) {
+  const loser = world.nations.states[from];
+  const capital = loser.government.capital;
+  const territory = owned ?? world.territory.filter(area => area.ownerId === from);
+  if (territory.some(area => area.id === capital && area.controllerId === to)) return true;
+  if (!world.governance?.shared || bilateral(world, from, to)?.war?.aims?.[to]?.kind !== 'sphere' ||
+      !position || position.fatigue < 66 || position.support > 40 || position.pressure < 66) return false;
+  const population = territory.reduce((sum, area) => sum + world.nations.provinces[area.id].population, 0);
+  const occupied = territory.reduce((sum, area) => sum +
+    (area.controllerId === to ? world.nations.provinces[area.id].population : 0), 0);
+  return population > 0 && occupied / population >= .48;
+}
+
+function aggregateTerms(world, group, clauses, outlook) {
   const countries = new Set(group.camps.flatMap(camp => [...camp]));
   const holdings = new Map();
   const money = new Map();
@@ -217,7 +231,10 @@ function aggregateTerms(world, group, clauses) {
     } else if (['subject', 'sphere', 'annex', 'restore', 'regime'].includes(kind)) {
       const owned = world.territory.filter(area => area.ownerId === from);
       const capital = world.nations.states[from].government.capital;
-      if (!owned.length || !owned.some(area => area.id === capital && area.controllerId === to) ||
+      const hasBasis = kind === 'sphere' ? conferenceSphereBasis(world, from, to, outlook[from], owned)
+        : owned.some(area => area.id === capital && area.controllerId === to);
+      if (kind === 'sphere' && !hasBasis) return reject('勢力圏には首都占領、または大規模な占領と継戦不能の裏付けが必要です。');
+      if (!owned.length || !hasBasis ||
           (kind === 'annex' && (owned.some(area => area.controllerId !== to || holdings.has(area.id)) ||
             [...world.military.hostilities.get(from)].some(id => !opposed(from, id))))) return reject('首都の占領が必要です。併合には全領制圧と他戦争の終結も必要です。');
       if (annexed.has(from) || subjects.has(from) || regimes.has(from)) return reject('同じ国に複数の体制条項を指定できません。');
@@ -266,9 +283,9 @@ export function previewCongress(world, actor, { warId, opponent, summit, clauses
     (summit ? settlementSummits(world) : congressWars(world)).get(warId));
   if (!group?.camps.some(camp => camp.has(actor))) return { error: '参加している戦争を選んでください。' };
   if (group.pairs.some(pair => bilateralBattle(world, ...pair.countries))) return { error: '会議参加国同士の会戦が継続中です。' };
-  const terms = aggregateTerms(world, group, clauses);
-  if (terms.error) return terms;
   const outlook = evaluation ?? evaluateConference(world, group);
+  const terms = aggregateTerms(world, group, clauses, outlook);
+  if (terms.error) return terms;
   const approvals = Object.entries(terms.score).map(([id, threshold]) => {
     const position = outlook[id];
     const unmet = group.pairs.reduce((value, pair) => {

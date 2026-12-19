@@ -1350,3 +1350,63 @@ test('phase30 world news filters people and preserves read status with a missing
     await page.close();
   }
 });
+
+test('phase31 portrait signs and reloads the Iberian federation with separate sovereignty', async () => {
+  const worker = await openWorker(await loadArtifact(), { mode: 'grand-es', atlas: 'expanded', control: 'direct' });
+  worker.inspect(`
+    world.time.timestamp = Date.UTC(1793, 0, 1);
+    world.development.month = developmentMonth(world.time.timestamp);
+    world.population.month = populationMonth(world.time.timestamp);
+    world.relations.day = worldDay(world.time.timestamp);
+    Object.assign(bilateral(world,'es','pt'), { alliance: true, opinion: 95 });
+    Object.assign(bilateral(world,'es','gb'), { opinion: 85 });
+    synchronizeRelations(world);
+  `);
+  const { page, errors } = await open({ width: 390, height: 844 }, true);
+  const openFormation = async () => {
+    await page.locator('[data-dock-tab="diplomacy-tab"]').tap();
+    await page.locator('#state-formation-panel summary').tap();
+    await page.locator('#state-formation-plan option[value="iberian-union"]').waitFor({ state: 'attached' });
+  };
+  const resume = async () => {
+    await Promise.all([page.waitForEvent('domcontentloaded'),
+      page.getByRole('button', { name: '保存から再開', exact: true }).tap()]);
+    await page.locator('#load-status').waitFor({ state: 'hidden' });
+  };
+  try {
+    await page.goto(url + '?scenario=grand&nation=es');
+    await page.evaluate(save => localStorage.setItem('revolution-and-empire:save:grand-es', JSON.stringify(save)), worker.snapshot());
+    await page.reload();
+    await resume();
+    await openFormation();
+    await page.locator('#state-formation-check').tap();
+    const feedback = page.locator('#state-formation-feedback');
+    await page.waitForFunction(() => document.querySelector('#state-formation-feedback').textContent.includes('13,250'));
+    assert.match(await page.locator('#state-formation-conditions').textContent(), /リスボン.*ポルトガル.*第三国承認/s);
+    page.once('dialog', dialog => dialog.accept());
+    await page.locator('#state-formation-sign').tap();
+    await page.waitForFunction(() => document.querySelector('#current-country-flag').dataset.flag === 'iberian-federal-if');
+    assert.match(await feedback.textContent(), /イベリア連合が成立/);
+    assert.match(await page.locator('#state-formation-agreements').textContent(), /ポルトガル.*承認/s);
+
+    await page.locator('[data-module-group="menu"]').tap();
+    await page.locator('#portrait-campaign').tap();
+    page.once('dialog', dialog => dialog.accept());
+    await page.locator('#campaign-save').tap();
+    await page.waitForFunction(() => document.querySelector('#campaign-message').textContent.includes('保存しました'));
+    await page.reload();
+    await resume();
+    assert.equal(await page.locator('#current-country-flag').getAttribute('data-flag'), 'iberian-federal-if');
+    await openFormation();
+    await page.locator('#state-formation-agreements').getByRole('button', { name: '協定を離脱' }).tap();
+    await page.waitForFunction(() => !document.querySelector('#state-formation-sign').disabled);
+    page.once('dialog', dialog => dialog.accept());
+    await page.locator('#state-formation-sign').tap();
+    await page.waitForFunction(() => document.querySelector('#current-country-flag').dataset.flag === 'monogram');
+    assert.match(await feedback.textContent(), /協定を終了/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});

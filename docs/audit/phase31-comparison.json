@@ -1,0 +1,3057 @@
+{
+  "baseline": "3c7fff1597a3b5cd9b030337c8fda7d5095841ba",
+  "worker": "37531cb585a0c92c2595895e8d0e002b779c2ed35c01f18cdee3af64726dc89f",
+  "campaigns": [
+    {
+      "phase30": {
+        "ai": "historical",
+        "seed": 1790,
+        "control": "spectator",
+        "difficulty": "standard",
+        "observed": "fr",
+        "hours": 236639,
+        "years": 27,
+        "seconds": 259.558200771,
+        "batchP95ms": 406.515161000003,
+        "maxRssKiB": 616500,
+        "maxSaveBytes": 6257183,
+        "metrics": {
+          "wars": 18,
+          "peace": 16,
+          "white": 12,
+          "whitePeaceRate": 0.75,
+          "goals": 4,
+          "territorialChanges": 8,
+          "civilWars": 10,
+          "bankruptcies": 9,
+          "recoveries": 0,
+          "historicalResolved": 28
+        },
+        "transformations": {},
+        "formations": {},
+        "interventions": {
+          "attempts": 0,
+          "accepted": 0,
+          "byDomain": {},
+          "failures": {}
+        },
+        "sphereSettlements": [],
+        "end": {
+          "fr": {
+            "population": 348599,
+            "food": 2299090,
+            "treasury": 559486,
+            "debt": 6326466,
+            "soldiers": 27510,
+            "territory": 61,
+            "regime": "directory",
+            "government": "stable"
+          },
+          "gb": {
+            "population": 109877,
+            "food": 269620,
+            "treasury": 800740,
+            "debt": 929511,
+            "soldiers": 12600,
+            "territory": 47,
+            "regime": "westminster",
+            "government": "stable"
+          },
+          "es": {
+            "population": 126240,
+            "food": 1084963,
+            "treasury": 630357,
+            "debt": 0,
+            "soldiers": 13400,
+            "territory": 67,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "ie": {
+            "population": 52577,
+            "food": 370885,
+            "treasury": 4303169,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 3,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "pt": {
+            "population": 35875,
+            "food": 493783,
+            "treasury": 50676,
+            "debt": 580216,
+            "soldiers": 2900,
+            "territory": 28,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "nl": {
+            "population": 19913,
+            "food": 217526,
+            "treasury": 55586,
+            "debt": 1035141,
+            "soldiers": 2200,
+            "territory": 21,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "at": {
+            "population": 279251,
+            "food": 2514255,
+            "treasury": 14105648,
+            "debt": 0,
+            "soldiers": 18200,
+            "territory": 25,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "hre": {
+            "population": 175355,
+            "food": 477458,
+            "treasury": 10112813,
+            "debt": 0,
+            "soldiers": 3400,
+            "territory": 19,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "pr": {
+            "population": 69887,
+            "food": 294571,
+            "treasury": 5581519,
+            "debt": 0,
+            "soldiers": 10364,
+            "territory": 9,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "ch": {
+            "population": 20041,
+            "food": 180591,
+            "treasury": 825628,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 2,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "sa": {
+            "population": 27396,
+            "food": 268980,
+            "treasury": 63709,
+            "debt": 179162,
+            "soldiers": 0,
+            "territory": 3,
+            "regime": "royal",
+            "government": "relocated"
+          },
+          "it": {
+            "population": 81191,
+            "food": 367106,
+            "treasury": 1180584,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 13,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "nap": {
+            "population": 64857,
+            "food": 636285,
+            "treasury": 28437,
+            "debt": 670747,
+            "soldiers": 0,
+            "territory": 9,
+            "regime": "royal",
+            "government": "relocated"
+          },
+          "dk": {
+            "population": 28582,
+            "food": 382910,
+            "treasury": 997678,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 7,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "se": {
+            "population": 39860,
+            "food": 192964,
+            "treasury": 49413,
+            "debt": 754989,
+            "soldiers": 5874,
+            "territory": 14,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "pl": {
+            "population": 70085,
+            "food": 300749,
+            "treasury": 0,
+            "debt": 462995,
+            "soldiers": 7143,
+            "territory": 14,
+            "regime": "constitutional",
+            "government": "relocated"
+          },
+          "ru": {
+            "population": 442239,
+            "food": 2738455,
+            "treasury": 572976,
+            "debt": 5652612,
+            "soldiers": 17926,
+            "territory": 28,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "cu": {
+            "population": 6884,
+            "food": 21830,
+            "treasury": 16717,
+            "debt": 10681,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "md": {
+            "population": 8769,
+            "food": 26302,
+            "treasury": 15950,
+            "debt": 33596,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "wa": {
+            "population": 18745,
+            "food": 100782,
+            "treasury": 949091,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "ot": {
+            "population": 245559,
+            "food": 1292433,
+            "treasury": 1974713,
+            "debt": 0,
+            "soldiers": 12000,
+            "territory": 16,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "us": {
+            "population": 55387,
+            "food": 504935,
+            "treasury": 135005,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 20,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "ht": {
+            "population": 0,
+            "food": 0,
+            "treasury": 0,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 0,
+            "regime": "republic",
+            "government": "annexed"
+          },
+          "my": {
+            "population": 55686,
+            "food": 362430,
+            "treasury": 2074574,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 6,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "ma": {
+            "population": 78755,
+            "food": 525775,
+            "treasury": 2812213,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 9,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "hy": {
+            "population": 26306,
+            "food": 179530,
+            "treasury": 667841,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 3,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "lk": {
+            "population": 7506,
+            "food": 37530,
+            "treasury": 25128,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "state-1": {
+            "population": 4894,
+            "food": 2552,
+            "treasury": 0,
+            "debt": 26006,
+            "soldiers": 1884,
+            "territory": 1,
+            "regime": "republic",
+            "government": "relocated"
+          },
+          "state-2": {
+            "population": 7221,
+            "food": 8210,
+            "treasury": 0,
+            "debt": 20781,
+            "soldiers": 1266,
+            "territory": 2,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "state-3": {
+            "population": 5872,
+            "food": 65360,
+            "treasury": 118473,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "state-4": {
+            "population": 35597,
+            "food": 237985,
+            "treasury": 2471799,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 3,
+            "regime": "republic",
+            "government": "stable"
+          }
+        }
+      },
+      "phase31": {
+        "ai": "historical",
+        "seed": 1790,
+        "control": "spectator",
+        "difficulty": "standard",
+        "observed": "fr",
+        "hours": 236639,
+        "years": 27,
+        "seconds": 827.144241794,
+        "batchP95ms": 1612.0675190000038,
+        "maxRssKiB": 583904,
+        "maxSaveBytes": 6275790,
+        "metrics": {
+          "wars": 20,
+          "peace": 19,
+          "white": 14,
+          "whitePeaceRate": 0.7368421052631579,
+          "goals": 8,
+          "territorialChanges": 8,
+          "civilWars": 10,
+          "bankruptcies": 9,
+          "recoveries": 0,
+          "historicalResolved": 28
+        },
+        "transformations": {},
+        "formations": {},
+        "interventions": {
+          "attempts": 0,
+          "accepted": 0,
+          "byDomain": {},
+          "failures": {}
+        },
+        "sphereSettlements": [
+          {
+            "kind": "sphere",
+            "from": "pl",
+            "to": "ru",
+            "at": "1792-08-02T00:00:00.000Z",
+            "conference": [
+              {
+                "id": "ru",
+                "pressure": -1,
+                "fatigue": 0,
+                "occupied": 0,
+                "capitalLost": false,
+                "age": 182,
+                "occupation": 0,
+                "controlled": 20,
+                "blockaded": 0,
+                "battles": 1,
+                "losses": 356,
+                "navalLosses": 0,
+                "expenditure": 1139954,
+                "soldiers": 24885,
+                "fiscal": 3.1748070883524964,
+                "support": 73,
+                "contribution": 26.424,
+                "required": -7,
+                "accepts": true
+              },
+              {
+                "id": "pl",
+                "pressure": 119,
+                "fatigue": 69,
+                "occupied": 21,
+                "capitalLost": false,
+                "age": 182,
+                "occupation": 20,
+                "controlled": 0,
+                "blockaded": 0,
+                "battles": -1,
+                "losses": 567,
+                "navalLosses": 0,
+                "expenditure": 110126,
+                "soldiers": 7143,
+                "fiscal": 30,
+                "support": 9,
+                "contribution": 2.268,
+                "required": 58,
+                "accepts": true
+              }
+            ]
+          }
+        ],
+        "end": {
+          "fr": {
+            "population": 348634,
+            "food": 2261150,
+            "treasury": 558336,
+            "debt": 6268044,
+            "soldiers": 27510,
+            "territory": 61,
+            "regime": "directory",
+            "government": "stable"
+          },
+          "gb": {
+            "population": 109634,
+            "food": 246999,
+            "treasury": 839778,
+            "debt": 577462,
+            "soldiers": 12600,
+            "territory": 47,
+            "regime": "westminster",
+            "government": "stable"
+          },
+          "es": {
+            "population": 126240,
+            "food": 1269200,
+            "treasury": 347245,
+            "debt": 81579,
+            "soldiers": 13400,
+            "territory": 67,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "ie": {
+            "population": 52577,
+            "food": 370885,
+            "treasury": 4194223,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 3,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "pt": {
+            "population": 34473,
+            "food": 185406,
+            "treasury": 117830,
+            "debt": 597634,
+            "soldiers": 2900,
+            "territory": 28,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "nl": {
+            "population": 19193,
+            "food": 200917,
+            "treasury": 51199,
+            "debt": 630615,
+            "soldiers": 2200,
+            "territory": 21,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "at": {
+            "population": 279251,
+            "food": 2514255,
+            "treasury": 14917793,
+            "debt": 0,
+            "soldiers": 18200,
+            "territory": 25,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "hre": {
+            "population": 175366,
+            "food": 474360,
+            "treasury": 9821154,
+            "debt": 0,
+            "soldiers": 3400,
+            "territory": 19,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "pr": {
+            "population": 69632,
+            "food": 212493,
+            "treasury": 960633,
+            "debt": 0,
+            "soldiers": 10386,
+            "territory": 9,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "ch": {
+            "population": 20052,
+            "food": 76806,
+            "treasury": 826617,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 2,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "sa": {
+            "population": 27396,
+            "food": 268980,
+            "treasury": 61605,
+            "debt": 187928,
+            "soldiers": 0,
+            "territory": 3,
+            "regime": "royal",
+            "government": "relocated"
+          },
+          "it": {
+            "population": 81187,
+            "food": 495596,
+            "treasury": 1384198,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 13,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "nap": {
+            "population": 64857,
+            "food": 624285,
+            "treasury": 32264,
+            "debt": 597449,
+            "soldiers": 0,
+            "territory": 9,
+            "regime": "royal",
+            "government": "relocated"
+          },
+          "dk": {
+            "population": 28582,
+            "food": 382910,
+            "treasury": 607152,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 7,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "se": {
+            "population": 39860,
+            "food": 186021,
+            "treasury": 49911,
+            "debt": 756489,
+            "soldiers": 5874,
+            "territory": 14,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "pl": {
+            "population": 71887,
+            "food": 606043,
+            "treasury": 44859,
+            "debt": 736643,
+            "soldiers": 7143,
+            "territory": 14,
+            "regime": "constitutional",
+            "government": "relocated"
+          },
+          "ru": {
+            "population": 440522,
+            "food": 2546556,
+            "treasury": 21817,
+            "debt": 6609713,
+            "soldiers": 28400,
+            "territory": 28,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "cu": {
+            "population": 6884,
+            "food": 21830,
+            "treasury": 14307,
+            "debt": 10483,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "md": {
+            "population": 8769,
+            "food": 26302,
+            "treasury": 21455,
+            "debt": 2079,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "wa": {
+            "population": 18745,
+            "food": 100782,
+            "treasury": 1476103,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "ot": {
+            "population": 243140,
+            "food": 536527,
+            "treasury": 1123411,
+            "debt": 0,
+            "soldiers": 14400,
+            "territory": 16,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "us": {
+            "population": 55387,
+            "food": 498723,
+            "treasury": 136818,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 20,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "ht": {
+            "population": 0,
+            "food": 0,
+            "treasury": 0,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 0,
+            "regime": "republic",
+            "government": "annexed"
+          },
+          "my": {
+            "population": 55686,
+            "food": 362430,
+            "treasury": 2082885,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 6,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "ma": {
+            "population": 78757,
+            "food": 525785,
+            "treasury": 2064509,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 9,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "hy": {
+            "population": 26306,
+            "food": 179530,
+            "treasury": 721541,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 3,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "lk": {
+            "population": 7506,
+            "food": 37530,
+            "treasury": 24661,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "state-1": {
+            "population": 4893,
+            "food": 2546,
+            "treasury": 0,
+            "debt": 26006,
+            "soldiers": 1884,
+            "territory": 1,
+            "regime": "republic",
+            "government": "relocated"
+          },
+          "state-2": {
+            "population": 7221,
+            "food": 8210,
+            "treasury": 0,
+            "debt": 20781,
+            "soldiers": 1266,
+            "territory": 2,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "state-3": {
+            "population": 5872,
+            "food": 65360,
+            "treasury": 118471,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "state-4": {
+            "population": 35598,
+            "food": 237990,
+            "treasury": 5625281,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 3,
+            "regime": "republic",
+            "government": "stable"
+          }
+        }
+      },
+      "equality": {
+        "years": false,
+        "people": true,
+        "settlements": false,
+        "statehood": true,
+        "metrics": false
+      }
+    },
+    {
+      "phase30": {
+        "ai": "adaptive",
+        "seed": 1791,
+        "control": "spectator",
+        "difficulty": "standard",
+        "observed": "fr",
+        "hours": 236639,
+        "years": 27,
+        "seconds": 241.682292323,
+        "batchP95ms": 350.006179,
+        "maxRssKiB": 592988,
+        "maxSaveBytes": 5865940,
+        "metrics": {
+          "wars": 5,
+          "peace": 5,
+          "white": 3,
+          "whitePeaceRate": 0.6,
+          "goals": 1,
+          "territorialChanges": 6,
+          "civilWars": 13,
+          "bankruptcies": 12,
+          "recoveries": 1,
+          "historicalResolved": 26
+        },
+        "transformations": {},
+        "formations": {},
+        "interventions": {
+          "attempts": 0,
+          "accepted": 0,
+          "byDomain": {},
+          "failures": {}
+        },
+        "sphereSettlements": [],
+        "end": {
+          "fr": {
+            "population": 348739,
+            "food": 2170022,
+            "treasury": 680103,
+            "debt": 4621467,
+            "soldiers": 28800,
+            "territory": 61,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "gb": {
+            "population": 109870,
+            "food": 277085,
+            "treasury": 4660396,
+            "debt": 0,
+            "soldiers": 12600,
+            "territory": 47,
+            "regime": "westminster",
+            "government": "stable"
+          },
+          "es": {
+            "population": 126240,
+            "food": 798141,
+            "treasury": 2977701,
+            "debt": 0,
+            "soldiers": 13400,
+            "territory": 67,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "ie": {
+            "population": 52570,
+            "food": 370850,
+            "treasury": 3719664,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 3,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "pt": {
+            "population": 35875,
+            "food": 227643,
+            "treasury": 111306,
+            "debt": 723021,
+            "soldiers": 2900,
+            "territory": 28,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "nl": {
+            "population": 24001,
+            "food": 223978,
+            "treasury": 2424942,
+            "debt": 0,
+            "soldiers": 2200,
+            "territory": 21,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "at": {
+            "population": 287973,
+            "food": 2157443,
+            "treasury": 2809201,
+            "debt": 0,
+            "soldiers": 21000,
+            "territory": 25,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "hre": {
+            "population": 168676,
+            "food": 1340413,
+            "treasury": 2926704,
+            "debt": 0,
+            "soldiers": 5602,
+            "territory": 19,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "pr": {
+            "population": 64170,
+            "food": 324758,
+            "treasury": 4975535,
+            "debt": 0,
+            "soldiers": 4600,
+            "territory": 9,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "ch": {
+            "population": 20007,
+            "food": 180353,
+            "treasury": 830146,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 2,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "sa": {
+            "population": 27396,
+            "food": 280980,
+            "treasury": 23937,
+            "debt": 281103,
+            "soldiers": 0,
+            "territory": 3,
+            "regime": "royal",
+            "government": "relocated"
+          },
+          "it": {
+            "population": 81189,
+            "food": 354581,
+            "treasury": 1742524,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 13,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "nap": {
+            "population": 64857,
+            "food": 648285,
+            "treasury": 30869,
+            "debt": 574173,
+            "soldiers": 0,
+            "territory": 9,
+            "regime": "royal",
+            "government": "relocated"
+          },
+          "dk": {
+            "population": 24522,
+            "food": 362610,
+            "treasury": 478629,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 6,
+            "regime": "royal",
+            "government": "relocated"
+          },
+          "se": {
+            "population": 36902,
+            "food": 126200,
+            "treasury": 41527,
+            "debt": 1123096,
+            "soldiers": 6457,
+            "territory": 13,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "pl": {
+            "population": 107740,
+            "food": 1017003,
+            "treasury": 2259731,
+            "debt": 0,
+            "soldiers": 6346,
+            "territory": 17,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "ru": {
+            "population": 404585,
+            "food": 2701345,
+            "treasury": 685646,
+            "debt": 3039879,
+            "soldiers": 23442,
+            "territory": 28,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "cu": {
+            "population": 6884,
+            "food": 21830,
+            "treasury": 23827,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "md": {
+            "population": 7423,
+            "food": 6634,
+            "treasury": 4770,
+            "debt": 14811,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "wa": {
+            "population": 17464,
+            "food": 108183,
+            "treasury": 324470,
+            "debt": 0,
+            "soldiers": 1200,
+            "territory": 1,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "ot": {
+            "population": 273963,
+            "food": 2230815,
+            "treasury": 1341391,
+            "debt": 0,
+            "soldiers": 11700,
+            "territory": 17,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "us": {
+            "population": 55387,
+            "food": 501368,
+            "treasury": 149330,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 20,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "ht": {
+            "population": 0,
+            "food": 0,
+            "treasury": 0,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 0,
+            "regime": "republic",
+            "government": "annexed"
+          },
+          "my": {
+            "population": 55689,
+            "food": 362445,
+            "treasury": 1555182,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 6,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "ma": {
+            "population": 78755,
+            "food": 525775,
+            "treasury": 1923580,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 9,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "hy": {
+            "population": 26305,
+            "food": 179525,
+            "treasury": 671915,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 3,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "lk": {
+            "population": 7506,
+            "food": 37530,
+            "treasury": 112078,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "state-1": {
+            "population": 4895,
+            "food": 2558,
+            "treasury": 0,
+            "debt": 26007,
+            "soldiers": 1884,
+            "territory": 1,
+            "regime": "republic",
+            "government": "relocated"
+          },
+          "state-2": {
+            "population": 7223,
+            "food": 8340,
+            "treasury": 0,
+            "debt": 110838,
+            "soldiers": 1266,
+            "territory": 2,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "state-3": {
+            "population": 5881,
+            "food": 65405,
+            "treasury": 27458,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "state-4": {
+            "population": 3559,
+            "food": 29795,
+            "treasury": 441933,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "republic",
+            "government": "stable"
+          }
+        }
+      },
+      "phase31": {
+        "ai": "adaptive",
+        "seed": 1791,
+        "control": "spectator",
+        "difficulty": "standard",
+        "observed": "fr",
+        "hours": 236639,
+        "years": 27,
+        "seconds": 834.122448387,
+        "batchP95ms": 1488.5307990000001,
+        "maxRssKiB": 585256,
+        "maxSaveBytes": 5865940,
+        "metrics": {
+          "wars": 5,
+          "peace": 5,
+          "white": 3,
+          "whitePeaceRate": 0.6,
+          "goals": 1,
+          "territorialChanges": 6,
+          "civilWars": 13,
+          "bankruptcies": 12,
+          "recoveries": 1,
+          "historicalResolved": 26
+        },
+        "transformations": {},
+        "formations": {},
+        "interventions": {
+          "attempts": 0,
+          "accepted": 0,
+          "byDomain": {},
+          "failures": {}
+        },
+        "sphereSettlements": [],
+        "end": {
+          "fr": {
+            "population": 348739,
+            "food": 2170022,
+            "treasury": 680103,
+            "debt": 4621467,
+            "soldiers": 28800,
+            "territory": 61,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "gb": {
+            "population": 109870,
+            "food": 277085,
+            "treasury": 4660396,
+            "debt": 0,
+            "soldiers": 12600,
+            "territory": 47,
+            "regime": "westminster",
+            "government": "stable"
+          },
+          "es": {
+            "population": 126240,
+            "food": 798141,
+            "treasury": 2977701,
+            "debt": 0,
+            "soldiers": 13400,
+            "territory": 67,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "ie": {
+            "population": 52570,
+            "food": 370850,
+            "treasury": 3719664,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 3,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "pt": {
+            "population": 35875,
+            "food": 227643,
+            "treasury": 111306,
+            "debt": 723021,
+            "soldiers": 2900,
+            "territory": 28,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "nl": {
+            "population": 24001,
+            "food": 223978,
+            "treasury": 2424942,
+            "debt": 0,
+            "soldiers": 2200,
+            "territory": 21,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "at": {
+            "population": 287973,
+            "food": 2157443,
+            "treasury": 2809201,
+            "debt": 0,
+            "soldiers": 21000,
+            "territory": 25,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "hre": {
+            "population": 168676,
+            "food": 1340413,
+            "treasury": 2926704,
+            "debt": 0,
+            "soldiers": 5602,
+            "territory": 19,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "pr": {
+            "population": 64170,
+            "food": 324758,
+            "treasury": 4975535,
+            "debt": 0,
+            "soldiers": 4600,
+            "territory": 9,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "ch": {
+            "population": 20007,
+            "food": 180353,
+            "treasury": 830146,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 2,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "sa": {
+            "population": 27396,
+            "food": 280980,
+            "treasury": 23937,
+            "debt": 281103,
+            "soldiers": 0,
+            "territory": 3,
+            "regime": "royal",
+            "government": "relocated"
+          },
+          "it": {
+            "population": 81189,
+            "food": 354581,
+            "treasury": 1742524,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 13,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "nap": {
+            "population": 64857,
+            "food": 648285,
+            "treasury": 30869,
+            "debt": 574173,
+            "soldiers": 0,
+            "territory": 9,
+            "regime": "royal",
+            "government": "relocated"
+          },
+          "dk": {
+            "population": 24522,
+            "food": 362610,
+            "treasury": 478629,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 6,
+            "regime": "royal",
+            "government": "relocated"
+          },
+          "se": {
+            "population": 36902,
+            "food": 126200,
+            "treasury": 41527,
+            "debt": 1123096,
+            "soldiers": 6457,
+            "territory": 13,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "pl": {
+            "population": 107740,
+            "food": 1017003,
+            "treasury": 2259731,
+            "debt": 0,
+            "soldiers": 6346,
+            "territory": 17,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "ru": {
+            "population": 404585,
+            "food": 2701345,
+            "treasury": 685646,
+            "debt": 3039879,
+            "soldiers": 23442,
+            "territory": 28,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "cu": {
+            "population": 6884,
+            "food": 21830,
+            "treasury": 23827,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "md": {
+            "population": 7423,
+            "food": 6634,
+            "treasury": 4770,
+            "debt": 14811,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "wa": {
+            "population": 17464,
+            "food": 108183,
+            "treasury": 324470,
+            "debt": 0,
+            "soldiers": 1200,
+            "territory": 1,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "ot": {
+            "population": 273963,
+            "food": 2230815,
+            "treasury": 1341391,
+            "debt": 0,
+            "soldiers": 11700,
+            "territory": 17,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "us": {
+            "population": 55387,
+            "food": 501368,
+            "treasury": 149330,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 20,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "ht": {
+            "population": 0,
+            "food": 0,
+            "treasury": 0,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 0,
+            "regime": "republic",
+            "government": "annexed"
+          },
+          "my": {
+            "population": 55689,
+            "food": 362445,
+            "treasury": 1555182,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 6,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "ma": {
+            "population": 78755,
+            "food": 525775,
+            "treasury": 1923580,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 9,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "hy": {
+            "population": 26305,
+            "food": 179525,
+            "treasury": 671915,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 3,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "lk": {
+            "population": 7506,
+            "food": 37530,
+            "treasury": 112078,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "state-1": {
+            "population": 4895,
+            "food": 2558,
+            "treasury": 0,
+            "debt": 26007,
+            "soldiers": 1884,
+            "territory": 1,
+            "regime": "republic",
+            "government": "relocated"
+          },
+          "state-2": {
+            "population": 7223,
+            "food": 8340,
+            "treasury": 0,
+            "debt": 110838,
+            "soldiers": 1266,
+            "territory": 2,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "state-3": {
+            "population": 5881,
+            "food": 65405,
+            "treasury": 27458,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "state-4": {
+            "population": 3559,
+            "food": 29795,
+            "treasury": 441933,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "republic",
+            "government": "stable"
+          }
+        }
+      },
+      "equality": {
+        "years": true,
+        "people": true,
+        "settlements": true,
+        "statehood": true,
+        "metrics": true
+      }
+    },
+    {
+      "phase30": {
+        "ai": "adaptive",
+        "seed": 1792,
+        "control": "direct",
+        "difficulty": "assisted",
+        "observed": "pl",
+        "hours": 236639,
+        "years": 27,
+        "seconds": 751.6955503229999,
+        "batchP95ms": 1696.459921999951,
+        "maxRssKiB": 568048,
+        "maxSaveBytes": 5747330,
+        "metrics": {
+          "wars": 5,
+          "peace": 3,
+          "white": 2,
+          "whitePeaceRate": 0.6666666666666666,
+          "goals": 1,
+          "territorialChanges": 6,
+          "civilWars": 11,
+          "bankruptcies": 12,
+          "recoveries": 1,
+          "historicalResolved": 24
+        },
+        "transformations": {},
+        "formations": {},
+        "interventions": {
+          "attempts": 66,
+          "accepted": 4,
+          "byDomain": {
+            "reform": 1,
+            "research": 2,
+            "policy": 1
+          },
+          "failures": {
+            "国庫または食料備蓄が不足しています。": 62
+          }
+        },
+        "sphereSettlements": [],
+        "end": {
+          "fr": {
+            "population": 348788,
+            "food": 1457501,
+            "treasury": 837450,
+            "debt": 5159523,
+            "soldiers": 28800,
+            "territory": 61,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "gb": {
+            "population": 109883,
+            "food": 363371,
+            "treasury": 3628319,
+            "debt": 0,
+            "soldiers": 12600,
+            "territory": 47,
+            "regime": "westminster",
+            "government": "stable"
+          },
+          "es": {
+            "population": 126240,
+            "food": 577098,
+            "treasury": 559673,
+            "debt": 0,
+            "soldiers": 13400,
+            "territory": 67,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "ie": {
+            "population": 52524,
+            "food": 370620,
+            "treasury": 3708298,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 3,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "pt": {
+            "population": 35875,
+            "food": 357952,
+            "treasury": 99332,
+            "debt": 585006,
+            "soldiers": 2900,
+            "territory": 28,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "nl": {
+            "population": 24001,
+            "food": 248598,
+            "treasury": 1813597,
+            "debt": 0,
+            "soldiers": 2200,
+            "territory": 21,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "at": {
+            "population": 287922,
+            "food": 2184597,
+            "treasury": 4418081,
+            "debt": 0,
+            "soldiers": 21000,
+            "territory": 25,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "hre": {
+            "population": 175320,
+            "food": 520219,
+            "treasury": 2273006,
+            "debt": 0,
+            "soldiers": 3400,
+            "territory": 19,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "pr": {
+            "population": 69987,
+            "food": 594059,
+            "treasury": 181555,
+            "debt": 378145,
+            "soldiers": 9237,
+            "territory": 9,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "ch": {
+            "population": 20022,
+            "food": 184110,
+            "treasury": 1025493,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 2,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "sa": {
+            "population": 27504,
+            "food": 209520,
+            "treasury": 23605,
+            "debt": 46022,
+            "soldiers": 0,
+            "territory": 3,
+            "regime": "royal",
+            "government": "relocated"
+          },
+          "it": {
+            "population": 81186,
+            "food": 353858,
+            "treasury": 1401821,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 13,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "nap": {
+            "population": 64884,
+            "food": 648420,
+            "treasury": 35390,
+            "debt": 379268,
+            "soldiers": 0,
+            "territory": 9,
+            "regime": "royal",
+            "government": "relocated"
+          },
+          "dk": {
+            "population": 24524,
+            "food": 362620,
+            "treasury": 423516,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 6,
+            "regime": "royal",
+            "government": "relocated"
+          },
+          "se": {
+            "population": 36922,
+            "food": 133897,
+            "treasury": 27117,
+            "debt": 1103138,
+            "soldiers": 6459,
+            "territory": 13,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "pl": {
+            "population": 65018,
+            "food": 0,
+            "treasury": 0,
+            "debt": 476863,
+            "soldiers": 7859,
+            "territory": 17,
+            "regime": "royal",
+            "government": "relocated"
+          },
+          "ru": {
+            "population": 398744,
+            "food": 2593640,
+            "treasury": 549322,
+            "debt": 2683532,
+            "soldiers": 20392,
+            "territory": 28,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "cu": {
+            "population": 6884,
+            "food": 21830,
+            "treasury": 23088,
+            "debt": 19493,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "md": {
+            "population": 7421,
+            "food": 6802,
+            "treasury": 3476,
+            "debt": 32338,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "wa": {
+            "population": 17452,
+            "food": 118007,
+            "treasury": 314527,
+            "debt": 0,
+            "soldiers": 1200,
+            "territory": 1,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "ot": {
+            "population": 271535,
+            "food": 2204675,
+            "treasury": 2595854,
+            "debt": 0,
+            "soldiers": 11500,
+            "territory": 17,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "us": {
+            "population": 55387,
+            "food": 480336,
+            "treasury": 131883,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 20,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "ht": {
+            "population": 0,
+            "food": 0,
+            "treasury": 0,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 0,
+            "regime": "republic",
+            "government": "annexed"
+          },
+          "my": {
+            "population": 55688,
+            "food": 362440,
+            "treasury": 1587778,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 6,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "ma": {
+            "population": 78756,
+            "food": 525780,
+            "treasury": 2771797,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 9,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "hy": {
+            "population": 26311,
+            "food": 179555,
+            "treasury": 681412,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 3,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "lk": {
+            "population": 7506,
+            "food": 37530,
+            "treasury": 102123,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "rev": {
+            "population": 9241,
+            "food": 0,
+            "treasury": 0,
+            "debt": 99035,
+            "soldiers": 6144,
+            "territory": 0,
+            "regime": "republic",
+            "government": "revolution"
+          },
+          "state-1": {
+            "population": 12672,
+            "food": 63471,
+            "treasury": 0,
+            "debt": 370206,
+            "soldiers": 1863,
+            "territory": 2,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "state-2": {
+            "population": 7223,
+            "food": 8193,
+            "treasury": 0,
+            "debt": 100264,
+            "soldiers": 1267,
+            "territory": 2,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "state-3": {
+            "population": 3559,
+            "food": 41795,
+            "treasury": 240327,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "republic",
+            "government": "stable"
+          }
+        }
+      },
+      "phase31": {
+        "ai": "adaptive",
+        "seed": 1792,
+        "control": "direct",
+        "difficulty": "assisted",
+        "observed": "pl",
+        "hours": 236639,
+        "years": 27,
+        "seconds": 865.028772405,
+        "batchP95ms": 1623.5513660000288,
+        "maxRssKiB": 601552,
+        "maxSaveBytes": 5747330,
+        "metrics": {
+          "wars": 5,
+          "peace": 3,
+          "white": 2,
+          "whitePeaceRate": 0.6666666666666666,
+          "goals": 1,
+          "territorialChanges": 6,
+          "civilWars": 11,
+          "bankruptcies": 12,
+          "recoveries": 1,
+          "historicalResolved": 24
+        },
+        "transformations": {},
+        "formations": {},
+        "interventions": {
+          "attempts": 66,
+          "accepted": 4,
+          "byDomain": {
+            "reform": 1,
+            "research": 2,
+            "policy": 1
+          },
+          "failures": {
+            "国庫または食料備蓄が不足しています。": 62
+          }
+        },
+        "sphereSettlements": [],
+        "end": {
+          "fr": {
+            "population": 348788,
+            "food": 1457501,
+            "treasury": 837450,
+            "debt": 5159523,
+            "soldiers": 28800,
+            "territory": 61,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "gb": {
+            "population": 109883,
+            "food": 363371,
+            "treasury": 3628319,
+            "debt": 0,
+            "soldiers": 12600,
+            "territory": 47,
+            "regime": "westminster",
+            "government": "stable"
+          },
+          "es": {
+            "population": 126240,
+            "food": 577098,
+            "treasury": 559673,
+            "debt": 0,
+            "soldiers": 13400,
+            "territory": 67,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "ie": {
+            "population": 52524,
+            "food": 370620,
+            "treasury": 3708298,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 3,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "pt": {
+            "population": 35875,
+            "food": 357952,
+            "treasury": 99332,
+            "debt": 585006,
+            "soldiers": 2900,
+            "territory": 28,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "nl": {
+            "population": 24001,
+            "food": 248598,
+            "treasury": 1813597,
+            "debt": 0,
+            "soldiers": 2200,
+            "territory": 21,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "at": {
+            "population": 287922,
+            "food": 2184597,
+            "treasury": 4418081,
+            "debt": 0,
+            "soldiers": 21000,
+            "territory": 25,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "hre": {
+            "population": 175320,
+            "food": 520219,
+            "treasury": 2273006,
+            "debt": 0,
+            "soldiers": 3400,
+            "territory": 19,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "pr": {
+            "population": 69987,
+            "food": 594059,
+            "treasury": 181555,
+            "debt": 378145,
+            "soldiers": 9237,
+            "territory": 9,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "ch": {
+            "population": 20022,
+            "food": 184110,
+            "treasury": 1025493,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 2,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "sa": {
+            "population": 27504,
+            "food": 209520,
+            "treasury": 23605,
+            "debt": 46022,
+            "soldiers": 0,
+            "territory": 3,
+            "regime": "royal",
+            "government": "relocated"
+          },
+          "it": {
+            "population": 81186,
+            "food": 353858,
+            "treasury": 1401821,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 13,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "nap": {
+            "population": 64884,
+            "food": 648420,
+            "treasury": 35390,
+            "debt": 379268,
+            "soldiers": 0,
+            "territory": 9,
+            "regime": "royal",
+            "government": "relocated"
+          },
+          "dk": {
+            "population": 24524,
+            "food": 362620,
+            "treasury": 423516,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 6,
+            "regime": "royal",
+            "government": "relocated"
+          },
+          "se": {
+            "population": 36922,
+            "food": 133897,
+            "treasury": 27117,
+            "debt": 1103138,
+            "soldiers": 6459,
+            "territory": 13,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "pl": {
+            "population": 65018,
+            "food": 0,
+            "treasury": 0,
+            "debt": 476863,
+            "soldiers": 7859,
+            "territory": 17,
+            "regime": "royal",
+            "government": "relocated"
+          },
+          "ru": {
+            "population": 398744,
+            "food": 2593640,
+            "treasury": 549322,
+            "debt": 2683532,
+            "soldiers": 20392,
+            "territory": 28,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "cu": {
+            "population": 6884,
+            "food": 21830,
+            "treasury": 23088,
+            "debt": 19493,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "md": {
+            "population": 7421,
+            "food": 6802,
+            "treasury": 3476,
+            "debt": 32338,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "wa": {
+            "population": 17452,
+            "food": 118007,
+            "treasury": 314527,
+            "debt": 0,
+            "soldiers": 1200,
+            "territory": 1,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "ot": {
+            "population": 271535,
+            "food": 2204675,
+            "treasury": 2595854,
+            "debt": 0,
+            "soldiers": 11500,
+            "territory": 17,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "us": {
+            "population": 55387,
+            "food": 480336,
+            "treasury": 131883,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 20,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "ht": {
+            "population": 0,
+            "food": 0,
+            "treasury": 0,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 0,
+            "regime": "republic",
+            "government": "annexed"
+          },
+          "my": {
+            "population": 55688,
+            "food": 362440,
+            "treasury": 1587778,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 6,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "ma": {
+            "population": 78756,
+            "food": 525780,
+            "treasury": 2771797,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 9,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "hy": {
+            "population": 26311,
+            "food": 179555,
+            "treasury": 681412,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 3,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "lk": {
+            "population": 7506,
+            "food": 37530,
+            "treasury": 102123,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "rev": {
+            "population": 9241,
+            "food": 0,
+            "treasury": 0,
+            "debt": 99035,
+            "soldiers": 6144,
+            "territory": 0,
+            "regime": "republic",
+            "government": "revolution"
+          },
+          "state-1": {
+            "population": 12672,
+            "food": 63471,
+            "treasury": 0,
+            "debt": 370206,
+            "soldiers": 1863,
+            "territory": 2,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "state-2": {
+            "population": 7223,
+            "food": 8193,
+            "treasury": 0,
+            "debt": 100264,
+            "soldiers": 1267,
+            "territory": 2,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "state-3": {
+            "population": 3559,
+            "food": 41795,
+            "treasury": 240327,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "republic",
+            "government": "stable"
+          }
+        }
+      },
+      "equality": {
+        "years": true,
+        "people": true,
+        "settlements": true,
+        "statehood": true,
+        "metrics": true
+      }
+    },
+    {
+      "phase30": {
+        "ai": "historical",
+        "seed": 1793,
+        "control": "direct",
+        "difficulty": "veteran",
+        "observed": "gb",
+        "hours": 236639,
+        "years": 27,
+        "seconds": 723.9522191829999,
+        "batchP95ms": 1586.6835790000623,
+        "maxRssKiB": 602896,
+        "maxSaveBytes": 7078537,
+        "metrics": {
+          "wars": 17,
+          "peace": 15,
+          "white": 8,
+          "whitePeaceRate": 0.5333333333333333,
+          "goals": 7,
+          "territorialChanges": 12,
+          "civilWars": 13,
+          "bankruptcies": 11,
+          "recoveries": 0,
+          "historicalResolved": 31
+        },
+        "transformations": {},
+        "formations": {},
+        "interventions": {
+          "attempts": 105,
+          "accepted": 24,
+          "byDomain": {
+            "fleet": 1,
+            "shipyard": 3,
+            "trade": 6,
+            "research": 13,
+            "policy": 1
+          },
+          "failures": {
+            "国庫、資材、または乗員が不足しています。": 81
+          }
+        },
+        "sphereSettlements": [],
+        "end": {
+          "fr": {
+            "population": 348614,
+            "food": 2028323,
+            "treasury": 489426,
+            "debt": 8727707,
+            "soldiers": 27555,
+            "territory": 61,
+            "regime": "directory",
+            "government": "stable"
+          },
+          "gb": {
+            "population": 118642,
+            "food": 631459,
+            "treasury": 1952026,
+            "debt": 0,
+            "soldiers": 12600,
+            "territory": 47,
+            "regime": "westminster",
+            "government": "stable"
+          },
+          "es": {
+            "population": 126240,
+            "food": 1269200,
+            "treasury": 5601366,
+            "debt": 0,
+            "soldiers": 13400,
+            "territory": 67,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "ie": {
+            "population": 52497,
+            "food": 358485,
+            "treasury": 7482807,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 3,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "pt": {
+            "population": 35186,
+            "food": 486310,
+            "treasury": 51923,
+            "debt": 1795554,
+            "soldiers": 2900,
+            "territory": 28,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "nl": {
+            "population": 19200,
+            "food": 179969,
+            "treasury": 74279,
+            "debt": 523660,
+            "soldiers": 2200,
+            "territory": 21,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "at": {
+            "population": 273429,
+            "food": 2499825,
+            "treasury": 14106106,
+            "debt": 0,
+            "soldiers": 19668,
+            "territory": 25,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "hre": {
+            "population": 175357,
+            "food": 279073,
+            "treasury": 7296484,
+            "debt": 0,
+            "soldiers": 3400,
+            "territory": 19,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "pr": {
+            "population": 67053,
+            "food": 917743,
+            "treasury": 1611683,
+            "debt": 0,
+            "soldiers": 4744,
+            "territory": 9,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "ch": {
+            "population": 20009,
+            "food": 180369,
+            "treasury": 823115,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 2,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "sa": {
+            "population": 27392,
+            "food": 268960,
+            "treasury": 74381,
+            "debt": 185300,
+            "soldiers": 0,
+            "territory": 3,
+            "regime": "royal",
+            "government": "relocated"
+          },
+          "it": {
+            "population": 81150,
+            "food": 765478,
+            "treasury": 1989965,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 13,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "nap": {
+            "population": 64858,
+            "food": 636290,
+            "treasury": 29784,
+            "debt": 624229,
+            "soldiers": 0,
+            "territory": 9,
+            "regime": "royal",
+            "government": "relocated"
+          },
+          "dk": {
+            "population": 28583,
+            "food": 382915,
+            "treasury": 920654,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 7,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "se": {
+            "population": 39860,
+            "food": 169770,
+            "treasury": 79117,
+            "debt": 839398,
+            "soldiers": 6070,
+            "territory": 14,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "pl": {
+            "population": 22746,
+            "food": 20290,
+            "treasury": 0,
+            "debt": 385446,
+            "soldiers": 7353,
+            "territory": 10,
+            "regime": "constitutional",
+            "government": "relocated"
+          },
+          "ru": {
+            "population": 444266,
+            "food": 2683839,
+            "treasury": 763862,
+            "debt": 5622895,
+            "soldiers": 24744,
+            "territory": 28,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "cu": {
+            "population": 6884,
+            "food": 21830,
+            "treasury": 16082,
+            "debt": 12055,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "md": {
+            "population": 8769,
+            "food": 26302,
+            "treasury": 21214,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "wa": {
+            "population": 18745,
+            "food": 100782,
+            "treasury": 795440,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "ot": {
+            "population": 245624,
+            "food": 723205,
+            "treasury": 984336,
+            "debt": 0,
+            "soldiers": 12000,
+            "territory": 16,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "us": {
+            "population": 55387,
+            "food": 492935,
+            "treasury": 124190,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 20,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "ht": {
+            "population": 0,
+            "food": 0,
+            "treasury": 0,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 0,
+            "regime": "republic",
+            "government": "annexed"
+          },
+          "my": {
+            "population": 55691,
+            "food": 362455,
+            "treasury": 2068715,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 6,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "ma": {
+            "population": 78754,
+            "food": 525770,
+            "treasury": 2106708,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 9,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "hy": {
+            "population": 26306,
+            "food": 179530,
+            "treasury": 781080,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 3,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "lk": {
+            "population": 7506,
+            "food": 37530,
+            "treasury": 74804,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "state-1": {
+            "population": 4921,
+            "food": 2558,
+            "treasury": 0,
+            "debt": 75833,
+            "soldiers": 1884,
+            "territory": 1,
+            "regime": "republic",
+            "government": "relocated"
+          },
+          "state-2": {
+            "population": 7248,
+            "food": 8272,
+            "treasury": 0,
+            "debt": 20781,
+            "soldiers": 1266,
+            "territory": 2,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "state-3": {
+            "population": 5876,
+            "food": 65380,
+            "treasury": 96182,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "state-4": {
+            "population": 16122,
+            "food": 23600,
+            "treasury": 0,
+            "debt": 593045,
+            "soldiers": 3200,
+            "territory": 2,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "state-5": {
+            "population": 59408,
+            "food": 315956,
+            "treasury": 3322267,
+            "debt": 0,
+            "soldiers": 2372,
+            "territory": 5,
+            "regime": "republic",
+            "government": "stable"
+          }
+        }
+      },
+      "phase31": {
+        "ai": "historical",
+        "seed": 1793,
+        "control": "direct",
+        "difficulty": "veteran",
+        "observed": "gb",
+        "hours": 236639,
+        "years": 27,
+        "seconds": 821.0012944089999,
+        "batchP95ms": 1605.986284000006,
+        "maxRssKiB": 589156,
+        "maxSaveBytes": 6404995,
+        "metrics": {
+          "wars": 12,
+          "peace": 11,
+          "white": 6,
+          "whitePeaceRate": 0.5454545454545454,
+          "goals": 4,
+          "territorialChanges": 7,
+          "civilWars": 13,
+          "bankruptcies": 10,
+          "recoveries": 1,
+          "historicalResolved": 30
+        },
+        "transformations": {},
+        "formations": {},
+        "interventions": {
+          "attempts": 105,
+          "accepted": 24,
+          "byDomain": {
+            "fleet": 1,
+            "shipyard": 3,
+            "trade": 6,
+            "research": 13,
+            "policy": 1
+          },
+          "failures": {
+            "国庫、資材、または乗員が不足しています。": 81
+          }
+        },
+        "sphereSettlements": [
+          {
+            "kind": "sphere",
+            "from": "pl",
+            "to": "ru",
+            "at": "1792-09-13T00:00:00.000Z",
+            "conference": [
+              {
+                "id": "ru",
+                "pressure": -3,
+                "fatigue": 0,
+                "occupied": 0,
+                "capitalLost": false,
+                "age": 224,
+                "occupation": 0,
+                "controlled": 20,
+                "blockaded": 0,
+                "battles": 1,
+                "losses": 106,
+                "navalLosses": 0,
+                "expenditure": 948139,
+                "soldiers": 25118,
+                "fiscal": 1.1424859035430392,
+                "support": 73,
+                "contribution": 25.424,
+                "required": -7,
+                "accepts": true
+              },
+              {
+                "id": "pl",
+                "pressure": 139,
+                "fatigue": 80,
+                "occupied": 30,
+                "capitalLost": false,
+                "age": 224,
+                "occupation": 20,
+                "controlled": 0,
+                "blockaded": 1,
+                "battles": -1,
+                "losses": 198,
+                "navalLosses": 0,
+                "expenditure": 172824,
+                "soldiers": 7353,
+                "fiscal": 30,
+                "support": 0,
+                "contribution": 0.792,
+                "required": 58,
+                "accepts": true
+              }
+            ]
+          }
+        ],
+        "end": {
+          "fr": {
+            "population": 348614,
+            "food": 2183276,
+            "treasury": 493866,
+            "debt": 10800707,
+            "soldiers": 27555,
+            "territory": 61,
+            "regime": "directory",
+            "government": "stable"
+          },
+          "gb": {
+            "population": 118642,
+            "food": 627107,
+            "treasury": 2089488,
+            "debt": 0,
+            "soldiers": 12600,
+            "territory": 47,
+            "regime": "westminster",
+            "government": "stable"
+          },
+          "es": {
+            "population": 126240,
+            "food": 1269200,
+            "treasury": 5814995,
+            "debt": 0,
+            "soldiers": 13400,
+            "territory": 67,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "ie": {
+            "population": 52497,
+            "food": 358485,
+            "treasury": 7410637,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 3,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "pt": {
+            "population": 35446,
+            "food": 506230,
+            "treasury": 68844,
+            "debt": 1083514,
+            "soldiers": 2900,
+            "territory": 28,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "nl": {
+            "population": 19218,
+            "food": 90106,
+            "treasury": 76137,
+            "debt": 336803,
+            "soldiers": 2200,
+            "territory": 21,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "at": {
+            "population": 279251,
+            "food": 2514255,
+            "treasury": 15099629,
+            "debt": 0,
+            "soldiers": 18200,
+            "territory": 25,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "hre": {
+            "population": 175352,
+            "food": 483520,
+            "treasury": 9654661,
+            "debt": 0,
+            "soldiers": 3400,
+            "territory": 19,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "pr": {
+            "population": 69840,
+            "food": 728562,
+            "treasury": 7033309,
+            "debt": 0,
+            "soldiers": 9948,
+            "territory": 9,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "ch": {
+            "population": 20009,
+            "food": 180369,
+            "treasury": 837860,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 2,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "sa": {
+            "population": 27392,
+            "food": 268960,
+            "treasury": 69864,
+            "debt": 186638,
+            "soldiers": 0,
+            "territory": 3,
+            "regime": "royal",
+            "government": "relocated"
+          },
+          "it": {
+            "population": 81150,
+            "food": 765478,
+            "treasury": 2179249,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 13,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "nap": {
+            "population": 64850,
+            "food": 648250,
+            "treasury": 28543,
+            "debt": 618929,
+            "soldiers": 0,
+            "territory": 9,
+            "regime": "royal",
+            "government": "relocated"
+          },
+          "dk": {
+            "population": 28583,
+            "food": 382915,
+            "treasury": 1357377,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 7,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "se": {
+            "population": 39860,
+            "food": 59332,
+            "treasury": 72609,
+            "debt": 840567,
+            "soldiers": 6070,
+            "territory": 14,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "pl": {
+            "population": 87136,
+            "food": 749210,
+            "treasury": 9,
+            "debt": 2544226,
+            "soldiers": 7353,
+            "territory": 15,
+            "regime": "constitutional",
+            "government": "relocated"
+          },
+          "ru": {
+            "population": 439504,
+            "food": 3107080,
+            "treasury": 647668,
+            "debt": 4394000,
+            "soldiers": 29756,
+            "territory": 28,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "cu": {
+            "population": 6884,
+            "food": 21830,
+            "treasury": 18061,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "md": {
+            "population": 8769,
+            "food": 26302,
+            "treasury": 22253,
+            "debt": 5165,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "wa": {
+            "population": 18745,
+            "food": 100782,
+            "treasury": 895649,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "ot": {
+            "population": 246496,
+            "food": 2094590,
+            "treasury": 2465217,
+            "debt": 0,
+            "soldiers": 10611,
+            "territory": 16,
+            "regime": "constitutional",
+            "government": "stable"
+          },
+          "us": {
+            "population": 55387,
+            "food": 492935,
+            "treasury": 155092,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 20,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "ht": {
+            "population": 0,
+            "food": 0,
+            "treasury": 0,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 0,
+            "regime": "republic",
+            "government": "annexed"
+          },
+          "my": {
+            "population": 55691,
+            "food": 362455,
+            "treasury": 2100721,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 6,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "ma": {
+            "population": 78754,
+            "food": 525770,
+            "treasury": 2132161,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 9,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "hy": {
+            "population": 26305,
+            "food": 179525,
+            "treasury": 697953,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 3,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "lk": {
+            "population": 7506,
+            "food": 37530,
+            "treasury": 65359,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "royal",
+            "government": "stable"
+          },
+          "state-1": {
+            "population": 4921,
+            "food": 2558,
+            "treasury": 0,
+            "debt": 75833,
+            "soldiers": 1884,
+            "territory": 1,
+            "regime": "republic",
+            "government": "relocated"
+          },
+          "state-2": {
+            "population": 7248,
+            "food": 8272,
+            "treasury": 0,
+            "debt": 20781,
+            "soldiers": 1266,
+            "territory": 2,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "state-3": {
+            "population": 5876,
+            "food": 65380,
+            "treasury": 96182,
+            "debt": 0,
+            "soldiers": 0,
+            "territory": 1,
+            "regime": "republic",
+            "government": "stable"
+          },
+          "state-4": {
+            "population": 16104,
+            "food": 17085,
+            "treasury": 0,
+            "debt": 74353,
+            "soldiers": 3200,
+            "territory": 2,
+            "regime": "republic",
+            "government": "stable"
+          }
+        }
+      },
+      "equality": {
+        "years": false,
+        "people": false,
+        "settlements": false,
+        "statehood": false,
+        "metrics": false
+      }
+    }
+  ],
+  "opening": {
+    "historical": {
+      "samples": 5,
+      "seconds": {
+        "n": 5,
+        "min": 12.290469339,
+        "max": 15.459640166000002,
+        "mean": 14.171787564799999,
+        "median": 14.637452074,
+        "p05": 12.4391579844,
+        "p25": 13.033912566,
+        "p75": 15.437463679,
+        "p95": 15.455204868600001,
+        "outliers": []
+      },
+      "batchP95ms": {
+        "n": 5,
+        "min": 1422.472952,
+        "max": 2172.016054999999,
+        "mean": 1765.3348028,
+        "median": 1768.7190229999997,
+        "p05": 1448.9887472,
+        "p25": 1555.0519280000003,
+        "p75": 1908.4140560000014,
+        "p95": 2119.2956551999996,
+        "outliers": []
+      },
+      "maxRssKiB": {
+        "n": 5,
+        "min": 206300,
+        "max": 231124,
+        "mean": 221437.6,
+        "median": 220360,
+        "p05": 208976,
+        "p25": 219680,
+        "p75": 229724,
+        "p95": 230844,
+        "outliers": []
+      },
+      "maxSaveBytes": {
+        "n": 5,
+        "min": 1446199,
+        "max": 1458190,
+        "mean": 1451827,
+        "median": 1451729,
+        "p05": 1447216.8,
+        "p25": 1451288,
+        "p75": 1451729,
+        "p95": 1456897.8,
+        "outliers": [
+          1446199,
+          1458190
+        ]
+      }
+    },
+    "adaptive": {
+      "samples": 4,
+      "seconds": {
+        "n": 4,
+        "min": 13.581118901,
+        "max": 23.341088358,
+        "mean": 17.365053979000002,
+        "median": 16.2690043285,
+        "p05": 13.7573077892,
+        "p25": 14.462063342,
+        "p75": 19.171994965499998,
+        "p95": 22.5072696795,
+        "outliers": []
+      },
+      "batchP95ms": {
+        "n": 4,
+        "min": 1937.766388,
+        "max": 3898.4821560000005,
+        "mean": 2622.928375,
+        "median": 2327.7324779999994,
+        "p05": 1973.2069823499999,
+        "p25": 2114.96935975,
+        "p75": 2835.6914932499994,
+        "p95": 3685.92402345,
+        "outliers": []
+      },
+      "maxRssKiB": {
+        "n": 4,
+        "min": 215696,
+        "max": 232716,
+        "mean": 225738,
+        "median": 227270,
+        "p05": 217202,
+        "p25": 223226,
+        "p75": 229782,
+        "p95": 232129.2,
+        "outliers": []
+      },
+      "maxSaveBytes": {
+        "n": 4,
+        "min": 1444312,
+        "max": 1452017,
+        "mean": 1448990.75,
+        "median": 1449817,
+        "p05": 1444870,
+        "p25": 1447102,
+        "p75": 1451705.75,
+        "p95": 1451954.75,
+        "outliers": []
+      }
+    }
+  }
+}

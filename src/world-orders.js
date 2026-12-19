@@ -1,6 +1,7 @@
 import { enactCabinetPolicy, quoteCabinetPolicy } from './cabinet-policy.js';
 import { commandPersonalOrder, quotePersonalOrder } from './people.js';
 import { commandOperation, quoteOperation } from './operations.js';
+import { commandStateFormation, quoteStateFormation } from './state-formation.js';
 import { commandStatehood, quoteStatehood } from './statehood.js';
 import { executeFiscalPolicy, fiscalOrderQuote, fiscalPercent } from './finance.js';
 import { withNationalContext } from './national-contexts.js';
@@ -46,7 +47,7 @@ export function executeWorldOrder(world, actor, order) {
     case 'admiral-order':
       return commandPersonalOrder(world, actor, order);
     case 'statehood':
-      return commandStatehood(world, actor, order);
+      return order.formation ? commandStateFormation(world, actor, order) : commandStatehood(world, actor, order);
     case 'land-operation':
       return commandOperation(world, actor, order);
     case 'grain-aid':
@@ -194,8 +195,10 @@ export function quoteWorldOrder(world, actor, order) {
         return quotePersonalOrder(world, actor, order).cost ?? Infinity;
       case 'strategy-development':
         return quoteDevelopmentOrder(world, actor, order);
-      case 'statehood':
-        return quoteStatehood(world, actor, order).cost ?? Infinity;
+      case 'statehood': {
+        const quote = order.formation ? quoteStateFormation(world, actor, order) : quoteStatehood(world, actor, order);
+        return quote.error ? Infinity : quote.cost;
+      }
       case 'land-operation': {
         if (order.action === 'cancel-operation') return 0;
         const quote = quoteOperation(world, actor, order);

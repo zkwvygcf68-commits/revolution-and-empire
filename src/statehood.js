@@ -18,6 +18,7 @@ import { reconcilePopulation, shiftProvincePopulation } from './population.js';
 import { refreshDevelopmentEffects } from './development.js';
 import { withNationalContext } from './national-contexts.js';
 import { updatePopulationPolitics } from './population.js';
+import { releaseFormationCountry } from './state-formation.js';
 import { writeLogisticsTotal } from './landforces.js';
 
 const statehoodDay = 24 * HOUR_MS;
@@ -26,8 +27,9 @@ const foundationColors = ['#b197a7', '#a0a70c', '#8d9083', '#c59562', '#79949e',
 const governmentAssets = ['privateCapital', 'householdFunds', 'businessFunds'];
 const populationFields = new Set(['civilianPopulation', 'civilianWorkers']);
 
-export function setupStatehood(world, rules) {
+export function setupStatehood(world, rules, formations) {
   world.statehoodRules = rules;
+  world.formationRules = formations ?? [];
   world.statehood = { next: 1, foundations: {}, territories: {}, transformations: {}, chronicle: [] };
 }
 
@@ -113,6 +115,20 @@ export function restoreStatehoodIdentities(world, payload) {
   if (payload.next !== entries.length + 1 || Object.entries(payload.territories).some(([id, row]) =>
     !world.military.provinces.has(id) || !world.nations.states[row?.from] || !world.nations.states[row?.to] ||
     !Number.isSafeInteger(row.at) || !Number.isSafeInteger(row.until) || row.at > row.until)) throw Error('領土の移管記録が無効です。');
+  if (payload.formations !== undefined && (!payload.formations || Array.isArray(payload.formations) ||
+      typeof payload.formations !== 'object' || Object.entries(payload.formations).some(([id, row]) => {
+        const rule = world.formationRules.find(entry => entry.id === id);
+        return !rule || row?.id !== id || !rule.routes.includes(row.route) || !world.nations.profiles[row.leader] ||
+          !Number.isSafeInteger(row.at) || (row.endedAt !== null && (!Number.isSafeInteger(row.endedAt) || row.endedAt < row.at)) ||
+          !Array.isArray(row.partners) || !Array.isArray(row.recognition) ||
+          new Set([row.leader, ...row.partners, ...row.recognition]).size !== 1 + row.partners.length + row.recognition.length ||
+          ![...row.partners, ...row.recognition].every(member => Object.hasOwn(world.nations.profiles, member)) ||
+          (row.departures !== undefined && (!row.departures || Array.isArray(row.departures) || typeof row.departures !== 'object' ||
+            row.route !== 'federation' || Object.entries(row.departures).some(([id, at]) =>
+              !row.partners.includes(id) || !Number.isSafeInteger(at) || at < row.at || row.endedAt !== null && at > row.endedAt))) ||
+          !Array.isArray(row.provinces) || row.provinces.length !== rule.seats.length ||
+          row.provinces.some((id, index) => id !== rule.seats[index] || !world.military.provinces.has(id));
+      }))) throw Error('国家形成の協定記録が無効です。');
   world.statehood = payload;
   for (const rule of world.statehoodRules) if (['republic', 'union'].includes(rule.path) && payload.transformations[rule.id] === rule.origin) {
     adoptStatehoodIdentity(world, rule.origin, rule.name);
@@ -230,6 +246,7 @@ function reassignLandArmies(world, from, to, provinces, demobilize) {
 }
 
 export function retireStatehoodCountry(world, from, to, mode = 'union') {
+  releaseFormationCountry(world, from);
   const loser = world.nations.states[from];
   const winner = world.nations.states[to];
   const recipient = nationalAccount(world, to);
@@ -237,8 +254,17 @@ export function retireStatehoodCountry(world, from, to, mode = 'union') {
   moneyAndGoods(world, from, to, 1, true);
   for (const key of populationFields) { recipient[key] += old[key]; old[key] = 0; }
   reassignLandArmies(world, from, to, null, mode === 'annex');
+  if (mode === 'formation') {
+    for (const [id, corps] of Object.entries(world.land.corps)) if (corps.countryId === from) delete world.land.corps[id];
+    for (const [id, order] of Object.entries(world.land.orders)) if (order.countryId === from) delete world.land.orders[id];
+    delete world.land.strategy.countries[from];
+  }
   world.land.shipments = world.land.shipments.filter(row => {
     if (row.country !== from) return true;
+    if (mode === 'formation') {
+      row.country = to;
+      return true;
+    }
     const depot = row.relay === 'outbound' ? row.route.warehouseId : row.route.sourceId;
     const returned = world.military.territory.get(depot)?.controllerId === to;
     for (const [good, amount] of Object.entries(row.goods)) {
@@ -249,9 +275,28 @@ export function retireStatehoodCountry(world, from, to, mode = 'union') {
   });
   const context = world.nationalContexts?.[from];
   for (const job of context?.formation.jobs.values() ?? []) if (job.completedAt === null) {
+    if (mode === 'formation') {
+      const jobs = world.nationalContexts[to].formation;
+      const inherited = { ...job, id: jobs.nextJob++ };
+      jobs.jobs.set(inherited.id, inherited);
+      context.formation.jobs.delete(job.id);
+      continue;
+    }
     recipient.civilianPopulation += job.amount;
     recipient.civilianWorkers += job.amount;
     Object.assign(job, { remaining: 0, completedAt: world.time.timestamp, result: '国家再編に伴い訓練兵は復員。' });
+  }
+  if (mode === 'formation') {
+    for (const [key, project] of context?.construction.current ?? []) {
+      if (project.completedAt !== null) continue;
+      const queue = world.nationalContexts[to].construction;
+      const inherited = { ...project, id: queue.nextId++ };
+      queue.projects.set(inherited.id, inherited);
+      queue.current.set(key, inherited);
+      context.construction.projects.delete(project.id);
+      context.construction.current.delete(key);
+    }
+    for (const shipment of world.ocean?.convoys ?? []) if (shipment.country === from) shipment.country = to;
   }
   for (const fleet of world.maritime.fleets) if (fleet.countryId === from) {
     if (fleet.order?.kind === 'transport') {
@@ -262,6 +307,10 @@ export function retireStatehoodCountry(world, from, to, mode = 'union') {
   }
   for (const project of world.ocean?.projects ?? []) {
     if (project.actor !== from || project.completedAt !== null) continue;
+    if (mode === 'formation') {
+      project.actor = to;
+      continue;
+    }
     recipient.civilianPopulation += project.crew;
     recipient.civilianWorkers += project.crew;
     Object.assign(project, { remaining: 0, completedAt: world.time.timestamp, blocked: false, cancelled: true });

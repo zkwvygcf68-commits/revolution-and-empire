@@ -103,6 +103,7 @@ export function createStrategyPanel(initial, send, openDispatch) {
     strategyNode('strategy-dynasty').hidden = !model;
     if (!model) return;
     const details = [model.head && '元首　' + model.head, model.house && '王朝　' + model.house,
+      model.sharedCrown?.localCourt && '国内宮廷　' + model.sharedCrown.localCourt,
       model.regent && '摂政　' + model.regent, model.claimant && '旧体制の請求者　' + model.claimant,
       model.heirs.length && '継承順位　' + model.heirs.map(heir => heir.name + '（' + heir.age + '歳）').join(' → '),
       model.dispute && '継承会議　' + strategyDate(model.dispute.expires) + 'まで。' + model.dispute.options.map(option =>

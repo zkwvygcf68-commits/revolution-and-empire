@@ -1,3 +1,4 @@
+import { formationClaimsProvince, formationDefense } from './state-formation.js';
 import { currentlyBlockades } from './maritime.js';
 import { HOUR_MS } from './world.js';
 import { containmentPact } from './diplomatic-accords.js';
@@ -39,7 +40,10 @@ export function warAimOptions(world, actor, target) {
   }
   for (const area of holdings) {
     const origin = world.nations.provinces[area.id].origin;
-    if (origin === actor) options.push({ kind: 'reconquest', provinceId: area.id }, { kind: 'unification', provinceId: area.id });
+    if (origin === actor) options.push({ kind: 'reconquest', provinceId: area.id });
+    if (origin === actor || area.id !== capital && border(area) && formationClaimsProvince(world, actor, area.id)) {
+      options.push({ kind: 'unification', provinceId: area.id });
+    }
     if (origin !== actor && origin !== target && world.nations.states[origin]) {
       options.push({ kind: 'release', provinceId: area.id, beneficiary: origin });
     }
@@ -98,6 +102,9 @@ export function estimateWarDeclaration(world, actor, target, aim, ownStrength, o
   const treaty = warPair(world, actor, target);
   const pact = containmentPact(world, actor);
   const allies = new Set(world.military.alliances.get(target) ?? []);
+  if (world.statehood?.formations) {
+    for (const id of Object.keys(world.nations.profiles)) if (formationDefense(world, id, target)) allies.add(id);
+  }
   if (pact?.members.includes(target)) for (const member of pact.members) if (member !== target) allies.add(member);
   const opposition = Math.min(31, (treaty.balanceAlarm ?? 0) * .36 +
     (['sphere', 'subject', 'charter', 'revolution', 'counterrevolution', 'regime', 'restore', 'succession'].includes(aim.kind) ? 8 : 2) + allies.size * 4);
