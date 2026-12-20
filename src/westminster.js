@@ -1,6 +1,7 @@
 import { apportion, nationalWar } from './nations.js';
 import { bilateral } from './relations.js';
 import { politicalParties } from './politics.js';
+import { institutionalEffects } from './institutions.js';
 import { commandPersonalOrder, peopleCanServe } from './people.js';
 import { withNationalContext } from './national-contexts.js';
 import { realmDay, realmGovernment, realmLedger, realmYear, recordRealmResolution } from './realm-ledger.js';
@@ -51,7 +52,7 @@ export function westminsterPremierAllowed(world,actor,person) {
     world.institutionRules.realms.westminster.leaders[westminsterModel(world).party].includes(person);
 }
 
-export function westminsterDivision(world, action) {
+export function westminsterDivision(world, action, statute) {
   const model = westminsterModel(world);
   const law = parliamentaryActs[action];
   const nation = world.nations.states.gb;
@@ -60,9 +61,14 @@ export function westminsterDivision(world, action) {
   const burden = Math.max(0, nation.fatigue - 32) * .2 + Math.max(0, 55 - (nation.budget?.life ?? 70)) * .22;
   const majority = liveCommons(world, model);
   const bias = [model.party === 'tory' ? 8 : -4, model.party === 'whig' ? 9 : -3, 0];
-  const commons = divideChamber(majority, commonsNames, law.sides.map((value,i) => value + need + bias[i] - burden));
+  const offsets = { liberal: [[-9, 17, 1], [-14, 11, -6]], court: [[11, -13, -4], [9, -8, 5]],
+    commercial: [[5, 9, 9], [5, 8, -1]], military: [[13, -2, 0], [11, 0, 5]] };
+  const [lower, upper] = offsets[statute?.profile] ?? [[0, 0, 0], [0, 0, 0]];
+  const direction = statute?.repeal ? -1 : 1;
+  const commons = divideChamber(majority, commonsNames, law.sides.map((value,i) =>
+    value + lower[i] * direction + (statute?.petition ? 4 : 0) + need + bias[i] - burden));
   const lords = divideChamber(world.institutionRules.realms.westminster.lords, lordsNames,
-    law.peers.map(value => value + need - burden - (action === 'draft' ? 5 : 0)));
+    law.peers.map((value,i) => value + upper[i] * direction + need - burden - (action === 'draft' ? 5 : 0)));
   const assent = Boolean(world.people?.courts.gb?.head || world.people?.courts.gb?.regent) && nation.government.legitimacy >= 37;
   const error = !realmGovernment(world, 'gb') ? '議会の会期には支配下の政府所在地が必要です。'
     : model.dissolvedAt !== undefined ? '議会は解散中です。総選挙まで採決できません。'
@@ -186,11 +192,27 @@ export function westminsterElection(world) {
   const facts = withNationalContext(world, 'gb', () => politicalParties(world));
   const support = id => facts.find(row => row.id === id)?.approval ?? 55;
   const wartime = nationalWar(world, 'gb');
-  const votes = apportion(558, [
+  const seatWeights = [
     296 + support('aristocrats') * 1.08 + (wartime ? 20 : 0) - nation.fatigue * .8 - Math.max(0,62-(nation.budget?.life ?? 70)) * 3,
     210 + support('constitutional') * 1.35 + 40 - (wartime ? 14 : 0) + nation.fatigue * .66,
     65 + support('rural') * .46,
-  ]);
+  ];
+  const rights = institutionalEffects(world, 'gb');
+  if (rights.franchise > 0 || rights.franchiseCeiling < 1) {
+    const electorate = Object.fromEntries(facts.map(row => [row.id, row.votes]));
+    const ballots = [
+      electorate.aristocrats + electorate.rural * .53,
+      electorate.constitutional + electorate.popular * .74,
+      electorate.rural * .47 + electorate.popular * .26,
+    ];
+    const eligibleVotes = ballots.reduce((sum, ballot) => sum + ballot, 0);
+    const existingWeight = seatWeights.reduce((sum, weight) => sum + weight, 0);
+    // Preserve the established constituency blocs while letting the revised electorate contest a share of seats.
+    if (eligibleVotes > 0) ballots.forEach((ballot, index) => {
+      seatWeights[index] = seatWeights[index] * .72 + existingWeight * .28 * ballot / eligibleVotes;
+    });
+  }
+  const votes = apportion(558, seatWeights);
   next.commons = Object.fromEntries(Object.keys(commonsNames).map((id,index) => [id,votes[index]]));
   const former = next.party;
   next.party = votes[0] >= votes[1] ? 'tory' : 'whig';

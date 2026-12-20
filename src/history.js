@@ -1,3 +1,4 @@
+import { applyHistoricalStatute } from './statutes.js';
 import { countryIdentity } from './country-identity.js';
 import { applyProgrammeAction, programmeAuthority, programmeChoiceScore, programmeConditions, programmeManualBlock, quoteProgrammeAction } from './national-programmes.js';
 import { peopleCanServe, quoteHistoricalExecutive, appointHistoricalExecutive, syncPersonalGovernment } from './people.js';
@@ -181,7 +182,7 @@ function applyHistoryChoice(world, definition, choice) {
   Object.assign(state, { choice: choice.id, resolvedAt: world.time.timestamp });
   if (choice.cost) developmentExpense(world, country, choice.cost);
   for (const [key, points] of Object.entries(choice.study ?? {})) supportDevelopment(world, country, key, points);
-  if (choice.law) world.institutions[country].laws[choice.law] ??= world.time.timestamp;
+  if (choice.law) applyHistoricalStatute(world, country, choice.law);
   if (choice.credit) nation.credit = historyLimit(nation.credit + choice.credit);
   if (choice.currency) nation.currency = Math.max(.5, Math.min(1, nation.currency + choice.currency));
   for (const [other, change] of Object.entries(choice.opinion ?? {})) {

@@ -1,3 +1,4 @@
+import { commandStatuteOrder, quoteStatuteOrder } from './statutes.js';
 import { commandRealmCouncil, quoteRealmCouncil } from './realm-councils.js';
 import { hasWestminster, activeWestminsterGrant, spendWestminsterGrant } from './westminster.js';
 import { enactCabinetPolicy, quoteCabinetPolicy } from './cabinet-policy.js';
@@ -63,7 +64,9 @@ export function executeWorldOrder(world, actor, order) {
     case 'history-choice':
       return orderNationalHistoryChoice(world, actor, order);
     case 'institution':
-      return withNationalContext(world, actor, () => commandInstitution(world, actor, order));
+      return withNationalContext(world, actor, () => world.governance?.shared && order.action !== 'appoint' ?
+        commandStatuteOrder(world, actor, { ...order, action: order.action === 'enact' ? 'file' : order.action }) :
+        commandInstitution(world, actor, order));
     case 'revolution-accord':
       return withNationalContext(world, actor, () => settleRevolutionAccord(world, order.action));
     case 'social-policy':
@@ -236,7 +239,11 @@ export function quoteWorldOrder(world, actor, order) {
       case 'yard': return maritimeYardCommand(world, { ...order, preview: true }).cash ?? Infinity;
       case 'revolution-accord': return quoteRevolutionAccord(world, order.action).cost ?? Infinity;
       case 'social-policy': return quoteSocialPolicy(world, order)?.cost ?? Infinity;
-      case 'institution': return quoteInstitutionLaw(world, actor, order.law)?.cost ?? Infinity;
+      case 'institution': {
+        if (order.action === 'appoint') return 0;
+        const quote = world.governance?.shared ? quoteStatuteOrder(world, actor, order) : quoteInstitutionLaw(world, actor, order.law);
+        return quote.error ? Infinity : quote.cost;
+      }
       case 'history-choice': return quoteHistoricalOrder(world, actor, order);
       case 'congress': return (order.clauses ?? []).reduce((total, row) =>
         total + (row.kind === 'indemnity' && row.from === actor ? row.amount : 0), 0);

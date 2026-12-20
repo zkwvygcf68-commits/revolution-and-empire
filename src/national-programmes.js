@@ -1,3 +1,4 @@
+import { isStatuteEnacted, quoteStatuteOrder } from './statutes.js';
 import { executeFiscalPolicy, fiscalOrderQuote, fiscalPercent } from './finance.js';
 import { quoteInstitutionLaw } from './institutions.js';
 import { applyRelationCommand, bilateral, worldCountryName, worldDecision } from './relations.js';
@@ -30,7 +31,7 @@ export function setupNationalProgrammes(world, data) {
         new Set(profile.tracks.map(track => track.id)).size !== profile.tracks.length ||
         profile.tracks.some(track => !signed.choices.some(choice => choice.id === track.id) ||
           events.get(track.followup)?.country !== id || track.works.some(type => !world.industryRules.projects[type]) ||
-          track.law && !world.institutionRules.laws[track.law] ||
+          track.law && !world.statuteCatalogue.has(track.law) ||
           track.regions.some(province => !world.military.provinces.has(province)))) throw Error('国家の進路データが無効です。');
   }
   for (const event of events.values()) {
@@ -42,7 +43,7 @@ export function setupNationalProgrammes(world, data) {
       (action.partners ?? [action.target].filter(Boolean)).some(id => id === event.country || !world.nations.states[id]) ||
       (action.provinces ?? [action.province].filter(Boolean)).some(id => !world.military.provinces.has(id)) ||
       action.colony && !Object.hasOwn(world.colonyRules, action.colony) ||
-      action.law && !Object.hasOwn(world.institutionRules.laws, action.law) ||
+      action.law && !world.statuteCatalogue.has(action.law) ||
       action.kind === 'works' && (!action.provinces?.length || !world.industryRules.projects[action.project]) ||
       ['bond', 'grain'].includes(action.kind) && (!Number.isSafeInteger(action.amount) || action.amount <= 0)) {
       throw Error('国家の進路に無効な効果があります。');
@@ -210,9 +211,10 @@ export function quoteProgrammeAction(world, id, plan) {
     return result.error ? result : { cost: result.cost, order };
   }
   if (plan.kind === 'institution') {
-    if (Object.hasOwn(world.institutions[id].laws, plan.law)) return { cost: 0, existing: true };
-    const result = withNationalContext(world, id, () => quoteInstitutionLaw(world, id, plan.law));
-    return result.error ? result : { cost: result.cost, order: { type: 'institution', action: 'enact', law: plan.law } };
+    if (isStatuteEnacted(world, id, plan.law)) return { cost: 0, existing: true };
+    const order = { type: 'institution', action: world.governance?.shared ? 'file' : 'enact', law: plan.law };
+    const result = withNationalContext(world, id, () => world.governance?.shared ? quoteStatuteOrder(world, id, order) : quoteInstitutionLaw(world, id, plan.law));
+    return result.error ? result : { cost: result.cost, order };
   }
   if (plan.kind === 'colony') {
     const rule = world.colonyRules[plan.colony];

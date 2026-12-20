@@ -1,3 +1,4 @@
+import { statuteEffect } from './statutes.js';
 import { activeWestminsterGrant } from './westminster.js';
 import { createSuccessorCountry, transferSovereignProvince } from './statehood.js';
 import { fiscalReadiness } from './finance.js';
@@ -139,7 +140,8 @@ function charterCargo(world, country, rule, state, routeBetween) {
   const retained = state.local ? Math.max(35, state.local.expense * (state.local.market === 'open' ? 28 : 14 + 14 * domestic)) : 0;
   const fee = Math.ceil(24 + quantity * (.09 + route.hours / 5400));
   const charter = rule.id === 'british-india' && activeWestminsterGrant(world,country,'company');
-  const remittedShare = .8 - .25 * domestic + (charter ? .08 : 0);
+  const remittedShare = Math.max(0, Math.min(.95, .8 - .25 * domestic + (charter ? .08 : 0) +
+    statuteEffect(world, country, 'colonialRemittance')));
   const specie = state.local ? Math.floor(Math.max(0, state.treasury - retained - fee) * remittedShare) : 0;
   if (quantity < 35 && specie < 50) return { error: '積荷35単位または送金50リーヴルが必要です。' };
   const colonialFreight = state.local ? Math.min(fee, Math.max(0, state.treasury - retained - specie)) : 0;
@@ -197,13 +199,12 @@ export function colonyCommand(world, actor, command, routeBetween) {
     state.autonomy += 19;
     state.unrest = limitColony(state.unrest - 13);
   } else if (command.action === 'abolish') {
+    if (statuteEffect(world, actor, 'bondageProtection')) return { error: '宗主国の所有権保護法を廃止してから実行してください。' };
     if (!state.bondage) return { error: '奴隷制は廃止されています。' };
     const account = nationalAccount(world, actor);
     if (account.treasury < 4500) return { error: '法施行と移行支援に4,500リーヴルが必要です。' };
     account.treasury -= 4500;
-    state.bondage = false;
-    state.unrest = limitColony(state.unrest - 23);
-    state.transitionUntil = world.time.timestamp + 120 * colonyDay;
+    emancipateColony(world, state);
     world.economy.revision++;
   } else return { error: '海外領の政策が無効です。' };
   const title = command.action === 'autonomy' ? '現地自治を拡大' : '奴隷制廃止を施行';
@@ -317,6 +318,27 @@ function colonialLocalEconomy(world, rule, state, administered, garrison, factor
   return { foodCargo, openMarket };
 }
 
+function emancipateColony(world, state) {
+  state.bondage = false;
+  state.unrest = limitColony(state.unrest - 23);
+  state.transitionUntil = world.time.timestamp + 120 * colonyDay;
+}
+
+export function nationalColonyAuthority(world, actor) {
+  return Object.values(world.colonyRules ?? {}).filter(rule => {
+    const port = colonyAuthority(world, rule);
+    return port.ownerId === actor && port.controllerId === actor && !world.colonies[rule.id].independent;
+  }).map(rule => rule.id);
+}
+
+export function applyColonialStatute(world, actor, effects) {
+  for (const id of nationalColonyAuthority(world, actor)) {
+    const state = world.colonies[id];
+    if (effects.emancipation && state.bondage) emancipateColony(world, state);
+    if (effects.colonialAutonomy) state.autonomy = Math.max(state.autonomy, 48);
+  }
+}
+
 export function advanceColonies(world, routeBetween, riskAt) {
   if (!world.colonies) return [];
   advanceConvoys(world, riskAt);
@@ -347,7 +369,7 @@ export function advanceColonies(world, routeBetween, riskAt) {
     const open = authority.ownerId === authority.controllerId;
     const impact = local ? Math.max(0, local.price - 105) * .26 - (local.market === 'open' ? 7 : 0) -
       Math.min(9, garrison / 150) : 0;
-    const pressure = 31 + distress + impact + (state.bondage ? 26 : -12) - state.autonomy * .29 +
+    const pressure = 31 + distress + impact + statuteEffect(world, country, 'colonialStrain') + (state.bondage ? 26 : -12) - state.autonomy * .29 +
       (authority.ownerId === authority.controllerId ? 0 : 25) +
       (rule.successor && world.time.timestamp >= Date.UTC(1791, 7, 22) && state.bondage ? 31 : 0);
     state.unrest = limitColony(state.unrest + (pressure - state.unrest) * .055);

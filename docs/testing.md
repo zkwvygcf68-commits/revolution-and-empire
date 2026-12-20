@@ -194,3 +194,27 @@ node tests/phase9/simulate.mjs --artifact /tmp/phase32.html --ai historical --se
 ```
 
 評価中は公開ビルドを固定し、同じシード・AI・難易度・操作国の結果を比較する。制度の追跡試験では、年次の議会状態と年表の議決を保存する。[Phase 32監査](audit/phase32.md)
+
+## Phase 33 法律の審議・施行
+
+```sh
+git show 501ef55:index.html > /tmp/phase32.html
+npm run build
+PHASE32_ARTIFACT=/tmp/phase32.html npm run test:phase33
+PHASE32_ARTIFACT=/tmp/phase32.html npm test
+CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser
+```
+
+英国で付議費を支払い、審議中にセーブして、議決・施行準備・税収の対応を再生する。廃止・撤回・政体交代・議会解散・停止と再開、植民地と兵舎への効果、観戦国の切り替えも確認する。Chromiumの縦画面では「政治 → 内閣と制度改革 → 法律の審議と施行」で分野と現行法を確認し、付議と撤回を操作する。
+
+```sh
+cp index.html /tmp/phase33.html
+node tests/phase33/eligibility.mjs /tmp/phase33.html /tmp/phase33-eligibility.json
+node tests/phase9/simulate.mjs --artifact /tmp/phase33.html --ai historical --seed 1790 --control spectator --metrics --out /tmp/phase33-historical-1790.json
+node tests/phase9/simulate.mjs --artifact /tmp/phase33.html --ai adaptive --seed 1791 --control spectator --metrics --out /tmp/phase33-adaptive-1791.json
+node tests/phase9/simulate.mjs --artifact /tmp/phase33.html --ai adaptive --seed 1792 --nation at --control direct --difficulty assisted --strategy-agent reform --metrics --out /tmp/phase33-austrian-1792.json
+node tests/phase9/simulate.mjs --artifact /tmp/phase33.html --ai historical --seed 1793 --nation gb --control direct --difficulty veteran --strategy-agent maritime --metrics --out /tmp/phase33-british-1793.json
+node tests/phase28/matrix.mjs --mode opening --candidate /tmp/phase33.html --candidate-only --count 9 --hours 2160 --jobs 1 --start 33000 --work /tmp/phase33-opening --out /tmp/phase33-opening.json
+```
+
+監査用の年次資料に、各国の現行法と議事・直近の法案記録、世界年表の法律イベントを保存する。[Phase 33監査](audit/phase33.md)

@@ -1,3 +1,4 @@
+import { statuteEffect } from './statutes.js';
 import { treatyRecruitmentRoom } from './war-aims.js';
 import { regionalDevelopmentEffect } from './technology-rollout.js';
 import { addCorps, applyLandRefit, demobilizeLandArmy, initializeLandArmy, landArmyMerge, landArmyMix, landArmySplit, landOrganizationView, landRefitQuote } from './landforces.js';
@@ -90,8 +91,9 @@ export function previewFormation(world, command) {
   if (action === 'raise' && amount < rules.minimumArmySize) {
     return { error: `新軍には最低 ${rules.minimumArmySize} 人が必要です。` };
   }
-  if (amount > rules.maximumPerTraining) {
-    return { error: `一度に訓練できる上限は ${rules.maximumPerTraining} 人です。` };
+  const trainingCap = Math.floor(rules.maximumPerTraining * (1 + statuteEffect(world, playerCountryId, 'recruit')));
+  if (amount > trainingCap) {
+    return { error: `一度に訓練できる上限は ${trainingCap} 人です。` };
   }
   const recruitment = action === 'raise' && world.land ? (command.recruitment ?? 'volunteer') : 'volunteer';
   if (!['volunteer', 'reserve', 'emergency'].includes(recruitment)) return { error: '動員区分を選んでください。' };
@@ -117,6 +119,7 @@ export function previewFormation(world, command) {
   const mobilization = recruitment === 'reserve' ? .52 : recruitment === 'emergency' ? .72 : 1;
   const hours = recruitHours(rules, action, amount) * mobilization *
     (1 - regionalDevelopmentEffect(world, playerCountryId, provinceId, 'training')) *
+    (1 + statuteEffect(world, playerCountryId, 'training')) *
     (world.land ? ({ siege: 1.45, guard: 1.5, mobile: 1.35, reserve: .78 }[template] ?? 1) : 1);
   const duration = Math.ceil(hours);
   if (world.time.timestamp + hours * HOUR_MS > world.end) {

@@ -1,3 +1,4 @@
+import { advanceStatutes, statutePanelState } from './statutes.js';
 import { advanceRealmCouncils, quoteRealmCouncil, realmCouncilView } from './realm-councils.js';
 import { dispatchHeadlines, dispatchNews } from './dispatch-news.js';
 import { countryIdentityRows } from './country-identity.js';
@@ -155,6 +156,7 @@ function scheduleTick() {
           if (event.title.includes('選挙')) worldDecision(world, 'election', [id], event.title + '。' + event.detail);
           recordTurningPoint(world, event.title, event.detail);
         }
+        advanceStatutes(world, id);
       });
       else for (const event of advancePolitics(world)) recordTurningPoint(world, event.title, event.detail);
       const previousSocialEvent = world.society.events[0];
@@ -472,8 +474,15 @@ function dispatchWorkerCommand(command) {
         economy: economyView(world), society: societyView(world), construction: constructionView(world), campaign: campaignView(world), strategy: strategyView(world) });
       return;
     }
+    case 'statutes-state': {
+      const actor = world.governance?.mode === 'spectator' ? observerId : world.military.playerCountryId;
+      self.postMessage({ type: 'statutes-state', view: statutePanelState(world, actor, command.family) });
+      return;
+    }
     case 'institution-order': {
-      const result = commandInstitution(world, world.military.playerCountryId, command, politicalParties(world));
+      const actor = world.military.playerCountryId;
+      const result = world.governance?.shared ? executeWorldOrder(world, actor, { ...command, type: 'institution' })
+        : commandInstitution(world, actor, command, politicalParties(world));
       self.postMessage({ type: 'politics-result', requestId: command.requestId, result, politics: politicsView(world),
         economy: economyView(world), society: societyView(world), campaign: campaignView(world) });
       return;

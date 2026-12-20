@@ -1,3 +1,4 @@
+import { statuteEffect } from './statutes.js';
 import { recordDemographicYear } from './economic-accounts.js';
 import { refreshDevelopmentEffects } from './development.js';
 import { fiscalReadiness } from './finance.js';
@@ -201,7 +202,7 @@ export function advancePopulation(world) {
       const conversions = Math.min(jobseekers.size, Math.floor(Math.max(0, demand - crafts.workers) * .045));
       if (conversions) transferCohort(jobseekers, crafts, conversions);
       if (!occupied && !shortage && month % 12 === 0) {
-        const schooling = regionalDevelopmentEffect(world, id, region.id, 'literacy') * fiscalReadiness(state, 'education');
+        const schooling = (regionalDevelopmentEffect(world, id, region.id, 'literacy') + statuteEffect(world, id, 'education') * 2) * fiscalReadiness(state, 'education');
         for (const cohort of region.cohorts) cohort.literacy = Math.min(100, cohort.literacy + (cohort.workers ? 1 + schooling : 0));
       }
     }

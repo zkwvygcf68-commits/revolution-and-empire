@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "node src/scripts/build-standalone.mjs index.html",
-    "test": "node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs tests/phase15.test.mjs tests/phase16.test.mjs tests/phase17.test.mjs tests/phase18.test.mjs tests/phase19.test.mjs tests/phase20.test.mjs tests/phase21.test.mjs tests/phase22.test.mjs tests/phase23.test.mjs tests/phase24.test.mjs tests/phase25.test.mjs tests/phase26.test.mjs tests/phase27.test.mjs tests/phase28.test.mjs tests/phase29.test.mjs tests/phase30.test.mjs tests/phase31.test.mjs tests/phase32.test.mjs",
+    "test": "node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs tests/phase15.test.mjs tests/phase16.test.mjs tests/phase17.test.mjs tests/phase18.test.mjs tests/phase19.test.mjs tests/phase20.test.mjs tests/phase21.test.mjs tests/phase22.test.mjs tests/phase23.test.mjs tests/phase24.test.mjs tests/phase25.test.mjs tests/phase26.test.mjs tests/phase27.test.mjs tests/phase28.test.mjs tests/phase29.test.mjs tests/phase30.test.mjs tests/phase31.test.mjs tests/phase32.test.mjs tests/phase33.test.mjs",
     "test:diagnostics": "node tests/phase0/diagnostics.test.mjs",
     "test:browser": "node tests/browser.test.mjs",
     "audit": "node tests/phase0/simulate.mjs",
@@ -66,7 +66,8 @@
     "test:phase30": "node --test --test-isolation=none tests/phase30.test.mjs",
     "art:verify": "python3 src/scripts/prepare-art.py",
     "test:phase31": "node --test --test-isolation=none tests/phase31.test.mjs",
-    "test:phase32": "node --test --test-isolation=none tests/phase32.test.mjs"
+    "test:phase32": "node --test --test-isolation=none tests/phase32.test.mjs",
+    "test:phase33": "node --test --test-isolation=none tests/phase33.test.mjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"

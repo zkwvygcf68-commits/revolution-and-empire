@@ -1,3 +1,4 @@
+import { setupStatuteCatalogue, statuteDissent, statuteEffect, validateStatuteSave } from './statutes.js';
 import { westminsterBillBlock } from './westminster.js';
 import { personalOfficeModifier } from './people.js';
 import { politicalParties } from './politics.js';
@@ -15,6 +16,7 @@ export function isMonarchy(regime) {
 
 export function setupInstitutions(world, rules) {
   world.institutionRules = rules;
+  setupStatuteCatalogue(world, rules.statutes);
   world.institutions = Object.fromEntries(Object.keys(world.nations.states).map(id => [id, {
     regime: null, cabinet: {}, laws: {}, seats: {}, coalition: [], approval: {}, nextElection: null, lastElection: null,
   }]));
@@ -82,7 +84,8 @@ export function refreshInstitutions(world, elections = true) {
         const weight = group.members[occupation] ?? 0;
         total += pop.people * weight;
         dissent += pop.dissent * weight;
-        const franchise = Math.max(definition.franchise[occupation] ?? 0, institutionalEffects(world, id).franchise);
+        const rights = institutionalEffects(world, id);
+        const franchise = Math.min(rights.franchiseCeiling ?? 1, Math.max(definition.franchise[occupation] ?? 0, rights.franchise));
         base += Math.max(0, pop.people - pop.dissent * .005) * weight * franchise;
       }
       civic.approval[party.id] = total ? Math.round(institutionLimit(100 - dissent / total)) : 50;
@@ -122,16 +125,17 @@ export function institutionalEffects(world, country) {
   const laws = world.institutions?.[country]?.laws;
   if (!laws) return { tax: 1, harvest: 1, franchise: 0 };
   const definitions = world.institutionRules.laws;
-  return { tax: laws['equal-tax'] ? definitions['equal-tax'].tax : 1,
-    harvest: laws['land-tenure'] ? definitions['land-tenure'].harvest : 1,
-    franchise: laws.franchise ? definitions.franchise.franchise : 0 };
+  return { tax: (laws['equal-tax'] ? definitions['equal-tax'].tax : 1) * (1 + statuteEffect(world, country, 'tax')),
+    harvest: (laws['land-tenure'] ? definitions['land-tenure'].harvest : 1) * (1 + statuteEffect(world, country, 'harvest')),
+    franchise: Math.max(laws.franchise ? definitions.franchise.franchise : 0, statuteEffect(world, country, 'franchise')),
+    franchiseCeiling: statuteEffect(world, country, 'franchiseCeiling') || 1 };
 }
 
 export function institutionalUnrest(world, country, group) {
   let result = 0;
   const civic = world.institutions?.[country];
   if (civic) for (const id of Object.keys(civic.laws)) result += world.institutionRules.laws[id].unrest[group] ?? 0;
-  return result;
+  return result + statuteDissent(world, country, group);
 }
 
 export function cabinetModifier(world, country, office) {
@@ -149,7 +153,7 @@ export function restoreInstitutions(world, saved) {
     const row = saved[id];
     if (!row || !world.politics.rules.regimes[row.regime] || !row.laws || !row.seats || !row.approval ||
         !Array.isArray(row.coalition) || row.coalition.some(faction => !parties.has(faction)) ||
-        !time(row.nextElection) || !time(row.lastElection) || !row.cabinet ||
+        !time(row.nextElection) || !time(row.lastElection) || !row.cabinet || !validateStatuteSave(world, row, world.time.timestamp) ||
         Object.entries(row.laws).some(([law, at]) => !Object.hasOwn(world.institutionRules.laws, law) || !Number.isSafeInteger(at)) ||
         world.institutionRules.offices.some(role => !parties.has(row.cabinet[role.id]))) throw Error('政府セーブが無効です。');
   }
@@ -213,6 +217,6 @@ export function institutionsView(world, parties) {
   const civic = world.institutions[id];
   const head = regime === 'empire' && id === 'fr' ? '皇帝ナポレオン1世' : regime === 'consulate' ? '第一統領' :
     isMonarchy(regime) ? world.institutionRules.crowns[id] ?? '王室' : world.politics.regime.executive;
-  return { head, offices: world.institutionRules.offices.map(role => ({ ...role, faction: civic.cabinet[role.id] })),
+  return { head, legislation: world.governance?.shared ? { day: Math.floor(world.time.timestamp / (24 * HOUR_MS)), actor: id, agenda: civic.bill?.law } : null, offices: world.institutionRules.offices.map(role => ({ ...role, faction: civic.cabinet[role.id] })),
     laws: Object.keys(world.institutionRules.laws).map(law => quoteInstitutionLaw(world, id, law, parties)) };
 }

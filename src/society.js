@@ -1,3 +1,4 @@
+import { statuteEffect } from './statutes.js';
 import { nationalPlan } from './national-ai.js';
 import { advanceCivicMovement, civicMovement, coolCivicMovement, movementNames, postwarMandate } from './civic-movements.js';
 import { aiControls, issueAiOrder, noteWorldTimeline } from './governance.js';
@@ -569,6 +570,7 @@ function policyCost(world, region, action, lawKey) {
     if (laws[lawKey] === 'reformed') return { error: 'この改革は施行済みです。' };
     return { cost: law.cost, description: law.description, law };
   }
+  if (action === 'repression' && statuteEffect(world, definition.countryId, 'policeReview')) return { error: '司法の警察監督により、行政命令による弾圧はできません。' };
   if (action !== 'concession' && action !== 'repression') return { error: '政策が見つかりません。' };
   if (world.military.territory.get(region.definition.seat).controllerId !== definition.countryId) {
     return { error: '地域の中心を支配していないため実施できません。' };

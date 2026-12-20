@@ -1,3 +1,4 @@
+import { planStatutes } from './statutes.js';
 import { quoteCabinetPolicy } from './cabinet-policy.js';
 import { nationalPlan, strategicReserve } from './national-ai.js';
 import { nationalProgramme } from './national-programmes.js';
@@ -8,7 +9,6 @@ import { previewFormation } from './formation.js';
 import { fiscalReformEligible, quoteWorldOrder } from './world-orders.js';
 import { nationalWar } from './nations.js';
 import { bilateral } from './relations.js';
-import { quoteInstitutionLaw } from './institutions.js';
 
 function planDevelopmentWorks(world, id, plan, sites, agenda) {
   const nation = world.nations.states[id];
@@ -165,20 +165,7 @@ export function runNationalPolicies(world, map, elapsed) {
     if (aiControls(world, id, 'tax') && (nation.budget.net <= 0 || plan.goal === 'survival') &&
         fiscalReformEligible(world, id)) issueAiOrder(world, id, { type: 'fiscal-reform' },
       { goal: '再建期間に安定した徴税を回復', reason: '徴税能力を回復できる正統性と政府所在地を確認。' });
-    if (aiControls(world, id, 'politics') && (plan.traits.reform >= .56 || plan.rebuilt || agenda?.law) && nation.credit >= 30) {
-      const priority = plan.crises.revolution >= 44 || nation.budget.life < 66 ? 'land-tenure' :
-        plan.crises.bankruptcy >= 40 ? 'equal-tax' :
-          ['constitutional', 'directory', 'republic'].includes(nation.regime) ? 'franchise' : null;
-      const urgent = plan.crises.revolution >= 44 || plan.crises.bankruptcy >= 40 || nation.budget.life < 66;
-      const law = withNationalContext(world, id, () => [!urgent && agenda?.law, priority]
-        .find(key => key && !world.institutions[id].laws[key] && !quoteInstitutionLaw(world, id, key).error));
-      if (law) {
-        issueAiOrder(world, id, { type: 'institution', action: 'enact', law }, {
-          goal: !urgent && agenda?.law === law ? agenda.name : '社会階層の要求に応じた改革',
-          reason: '議会の支持と施行費を確認して法案を選択。',
-        });
-      }
-    }
+    planStatutes(world, id, plan, agenda);
     planDevelopmentWorks(world, id, plan, sites, agenda);
     adjustNationalForces(world, id, plan, sites);
   }

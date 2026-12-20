@@ -1,3 +1,4 @@
+import { statuteEffect } from './statutes.js';
 import { nationalPlan } from './national-ai.js';
 import { bilateral } from './relations.js';
 import { aiControls, issueAiOrder } from './governance.js';
@@ -397,6 +398,11 @@ function tradeRoute(world, countryId, routes, player = world.military.playerCoun
   for (const route of routes ?? []) {
     if (controlledBy(world, route.from) !== countryId || controlledBy(world, route.to) !== player) continue;
     if (route.mode === 'sea') {
+      const accord = bilateral(world, player, countryId);
+      if (statuteEffect(world, player, 'navigation') && !accord?.alliance && !(accord?.tradeAccordUntil > world.relations.day)) {
+        reason = '航海法により、海路の供給元には同盟か通商協定が必要です。';
+        continue;
+      }
       if (charted.has(route.zone)) continue;
       if (blockedPort(world, route.zone, route.from) || blockedPort(world, route.zone, route.to)) {
         reason = '港が封鎖され、船団が入港できません。';
@@ -431,8 +437,9 @@ function tradeUnitPrice(world, country, good, freight, buyer = world.military.pl
   const seller = world.nations?.states[country];
   const relationship = bilateral(world, country, buyer);
   const treaty = relationship?.privilegedTrade;
+  const accord = relationship?.tradeAccordUntil > world.relations?.day;
   const concession = treaty?.buyer === buyer && treaty.until > world.time.timestamp ? .85 :
-    relationship?.tradeAccordUntil > world.relations?.day ? .92 : 1;
+    accord ? .92 - statuteEffect(world, buyer, 'reciprocalDuties') : 1;
   return price * freight * concession * (seller ? seller.market[good] / 100 / world.nations.states[buyer].currency : 1);
 }
 
@@ -602,7 +609,8 @@ function settleImports(world, buyer, contracts, previous) {
       continue;
     }
     const verdict = tradeRoute(world, countryId, connections.get(countryId), buyer);
-    const units = Math.floor(allowed * (verdict.passage ?? 1));
+    const grain = good === 'food' ? statuteEffect(world, buyer, 'grainTrade') : 0;
+    const units = Math.floor(allowed * Math.min(1, (verdict.passage ?? 1) * (1 + grain)));
     const cost = verdict.route ? Math.ceil(tradeUnitPrice(world, countryId, good, verdict.freight, buyer) * units) : 0;
     const hasStock = !world.nations || nationalAccount(world, countryId)[good] >= units;
     const paid = Boolean(verdict.route && units && cost <= account.treasury && hasStock && cost <= remainingBudget);

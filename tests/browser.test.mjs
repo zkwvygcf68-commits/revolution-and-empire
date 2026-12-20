@@ -242,11 +242,12 @@ test('phone landscape can appoint a minister, arrange passage and preview a peac
     await page.goto(url + '?scenario=grand&nation=gb');
     await page.getByRole('button', { name: '作戦を立てる', exact: true }).click();
     await page.getByRole('tab', { name: '政治', exact: true }).click();
-    await page.locator('#pol-institutions summary').click();
+    await page.locator('#pol-institutions > summary').click();
     assert.match(await page.locator('#pol-head').textContent(), /ハノーヴァー家/);
     await page.locator('#pol-cabinet label').filter({ hasText: '財務大臣' }).locator('select').selectOption('aristocrats');
     await page.waitForFunction(() => document.querySelector('#pol-institution-feedback').textContent.includes('閣僚を任命'));
-    assert.ok(await page.locator('#pol-laws').getByText('施行費', { exact: false }).count() > 0);
+    await page.locator('#pol-statutes summary').tap();
+    await page.locator('#pol-statute-laws').getByText('施行費', { exact: false }).first().waitFor();
     await page.getByRole('tab', { name: '外交', exact: true }).click();
     await page.locator('#diplomacy-country').selectOption('pt');
     await page.getByRole('button', { name: '軍事通行権', exact: true }).click();
@@ -1453,4 +1454,32 @@ test('phase32 portrait separates the electoral colleges from the Habsburg territ
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     assert.deepEqual(errors,[]);
   } finally { await page.close(); }
+});
+
+test('phase33 phone portrait files and withdraws a statute from the legislative agenda', async () => {
+  const { page, errors } = await open({ width: 390, height: 844 }, true);
+  try {
+    await page.goto(url + '?scenario=grand&nation=gb');
+    await page.locator('#campaign-start').tap();
+    await page.locator('[data-module-group="country"]').tap();
+    await page.locator('#politics-tab').tap();
+    await page.locator('#pol-institutions summary').first().tap();
+    await page.locator('#pol-statutes summary').tap();
+    const filter = page.locator('#pol-statute-family');
+    await page.waitForFunction(() => document.querySelector('#pol-statute-family').options.length === 22);
+    await filter.selectOption('army');
+    await page.locator('#pol-statute-laws').getByText('常設参謀部', { exact: true }).waitFor();
+    assert.equal(await page.locator('#pol-statute-laws').getByRole('button', { name:'提出 · 常設参謀部' }).isDisabled(), true);
+    await filter.selectOption('tax');
+    const section = page.locator('#pol-statute-laws');
+    assert.match(await section.textContent(), /庶民院.*貴族院/s);
+    await section.getByRole('button', { name: '提出 · 身分別の免税特権を縮小' }).tap();
+    await page.waitForFunction(() => document.querySelector('#pol-statute-agenda').textContent.includes('審議中'));
+    await page.getByRole('button', { name:'法案を取り下げる' }).tap();
+    await page.waitForFunction(() => document.querySelector('#pol-statute-archive').textContent.includes('撤回'));
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
 });

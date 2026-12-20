@@ -983,3 +983,8 @@ body { grid-template-rows: 76px auto minmax(0, 1fr) 45px; }
 .realm-council-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
 .realm-council-actions .path-button, #realm-council-sign { min-height: 44px; max-width: 100%; white-space: normal; }
 #realm-council-conditions { overflow-wrap: anywhere; }
+
+.statute-filter { display: grid; gap: .3rem; margin: .65rem 0; }
+.statute-filter select, #pol-statutes button { min-height: 44px; max-width: 100%; }
+#pol-statute-agenda:empty { display: none; }
+#pol-statutes p { overflow-wrap: anywhere; }

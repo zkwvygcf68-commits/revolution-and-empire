@@ -69,7 +69,7 @@ export function recordAiDecision(world, country, domain, proposal, adopted, resu
 }
 
 function governanceOrderKey(actor, order) {
-  return [actor, order.type, order.event, order.choice, order.target, order.warId, order.summit, order.opponent, order.limit, order.action, order.amount, order.person, order.office, order.targetPerson, order.fleetId, order.formation, order.route, order.council, order.district].join(':');
+  return [actor, order.type, order.event, order.choice, order.target, order.warId, order.summit, order.opponent, order.limit, order.action, order.amount, order.person, order.office, order.targetPerson, order.fleetId, order.formation, order.route, order.council, order.district, order.law, order.faction].join(':');
 }
 
 function approvalKind(order) {

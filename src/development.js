@@ -1,3 +1,4 @@
+import { statuteEffect } from './statutes.js';
 import { nationalProgramme } from './national-programmes.js';
 import { nationalPlan } from './national-ai.js';
 import { fiscalReadiness } from './finance.js';
@@ -194,7 +195,10 @@ function developmentInputs(world, id, plan, pool, funded, casualties) {
     exchange: Math.min(7, exchange.length * 3 + Math.min(2, pool.routes.size)),
     funding: funded ? Math.round(Math.min(plan.diffusion.complexity >= 4 ? 10 : 12,
       (plan.diffusion.complexity < 4 ? 12 : 3 + skill + pool.academies)) * fiscalReadiness(state, 'research')) : 0 };
-  const total = Object.values(inputs).reduce((sum, value) => sum + value, 0);
+  const beforeStatutes = Object.values(inputs).reduce((sum, value) => sum + value, 0);
+  const statuteInput = Math.round(beforeStatutes * statuteEffect(world, id, 'research'));
+  if (statuteInput) inputs.institutions = statuteInput;
+  const total = beforeStatutes + statuteInput;
   const brake = Math.min(.86, gap * .15 + (plan.diffusion.complexity >= 5 && !funded ? .25 : 0));
   const penalty = Math.floor(total * brake);
   return { inputs, points: Math.max(0, total - penalty), penalty, skill, gap, exchange };

@@ -1,3 +1,4 @@
+import { mountStatutes } from './statutes-ui.js';
 const policyNode = id => document.getElementById(id);
 const policyNumber = value => value.toLocaleString('ja-JP');
 const policySigned = value => `${value >= 0 ? '+' : ''}${value}`;
@@ -24,6 +25,8 @@ export function createPoliticsPanel(initial, send) {
   let previousPaths = '';
   let institutionPending = false;
   let institutionSignature;
+  const statutes = mountStatutes(send, submitInstitution);
+  statutes.update(initial);
   pathToggle.hidden = !state.branches;
 
   function populateDeals() {
@@ -160,7 +163,8 @@ export function createPoliticsPanel(initial, send) {
       row.append(office.name, select);
       return row;
     }));
-    policyNode('pol-laws').replaceChildren(...civic.laws.map(law => {
+    policyNode('pol-laws').hidden = Boolean(civic.legislation);
+    policyNode('pol-laws').replaceChildren(...(civic.legislation ? [] : civic.laws).map(law => {
       const row = document.createElement('li');
       const title = document.createElement('strong');
       title.textContent = law.name;
@@ -185,6 +189,7 @@ export function createPoliticsPanel(initial, send) {
     institutionPending = true;
     pending = ++sequence;
     policyNode('pol-institution-feedback').textContent = '';
+    policyNode('pol-statute-feedback').textContent = '';
     send({ type: 'institution-order', requestId: pending, ...order });
     renderInstitutions();
   }
@@ -275,6 +280,13 @@ export function createPoliticsPanel(initial, send) {
       feedback.textContent = '';
     },
     update(data) {
+      statutes.update(data);
+      if (data.type === 'governance-denied' && data.requestId === pending) {
+        pending = 0;
+        institutionPending = false;
+        policyNode('pol-statute-feedback').textContent = data.result.error;
+        renderPolitics();
+      }
       if (!data.politics) return;
       if (panel.hidden && (data.politics.lastElection !== state.lastElection ||
           data.politics.branches?.arrived !== state.branches?.arrived ||
@@ -286,6 +298,7 @@ export function createPoliticsPanel(initial, send) {
         if (institutionPending) {
           institutionPending = false;
           policyNode('pol-institution-feedback').textContent = feedback.textContent;
+          policyNode('pol-statute-feedback').textContent = feedback.textContent;
         }
         if (showingPaths) pathFeedback.textContent = feedback.textContent;
         if (!data.result.error) dealInput.value = '';

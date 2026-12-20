@@ -1,3 +1,4 @@
+import { statuteEffect } from './statutes.js';
 import { westminsterAutoCredit, spendWestminsterGrant } from './westminster.js';
 import { habsburgTaxFromDiets } from './habsburg-diets.js';
 import { treatyRecruitmentRoom } from './war-aims.js';
@@ -207,6 +208,8 @@ function prepareNationalDay(world, id, timestamp, indexed = industryByController
     landTax: politics ? treatyTax : 0, civilWar: Boolean(social?.civilWar),
     parliamentaryCredit, mandatedLimit,
     borrowingCeiling: parliamentaryCredit === undefined ? mandatedLimit : Math.min(parliamentaryCredit, mandatedLimit ?? Infinity),
+    statuteBudget: { administration: statuteEffect(world, id, 'administration'), upkeep: statuteEffect(world, id, 'upkeep'),
+      education: statuteEffect(world, id, 'education'), spoilage: statuteEffect(world, id, 'spoilage') },
     fiscalDate: Math.floor(timestamp / nationDay), financeProfile: publicFinanceProfile(world, id), colonialPeople };
 }
 
@@ -225,7 +228,7 @@ export function calculateNationalDay(context, account) {
   const administration = fiscalPercent(nation, 'administration');
   const central = cabinetStrength(nation, 'administration', 'central');
   const local = cabinetStrength(nation, 'administration', 'local');
-  const collection = nation.government.administration * context.executiveFactor * (.45 + .55 * administration) *
+  const collection = nation.government.administration * (1 + (context.statuteBudget?.administration ?? 0)) * context.executiveFactor * (.45 + .55 * administration) *
     (1 + .08 * (central - local)) *
     (1 - .18 * (context.autonomyShare ?? 0) - .22 * (context.integrationShare ?? 0));
   const privilege = nation.fiscal.taxReformed ? 0 : context.financeProfile.privilege ?? 0;
@@ -236,11 +239,11 @@ export function calculateNationalDay(context, account) {
   const upkeep = Math.round(militaryDemand * .165 * (context.upkeepFactor ?? 1) * fiscalPercent(nation, 'army'));
   const navalUpkeep = Math.round(context.navalUpkeep * fiscalPercent(nation, 'navy'));
   const administrative = Math.round(account.civilianPopulation * (.0308 + .014 * (context.integrationShare ?? 0)) *
-    nation.government.administration * administration);
+    nation.government.administration * administration * (1 + (context.statuteBudget?.upkeep ?? 0)));
   const court = Math.round(administrative * (nation.regime === 'royal' ? .13 : .03) * fiscalPercent(nation, 'court'));
   const publicWorks = Math.floor((output * .014 + context.infrastructure * 5) * nation.government.administration * fiscalPercent(nation, 'works'));
   const storage = Math.round((account.food + account.equipment * 4 + account.ore) * .00027 * fiscalPercent(nation, 'storage'));
-  const education = Math.round(account.civilianPopulation * .0008 * collection * fiscalPercent(nation, 'education'));
+  const education = Math.round(account.civilianPopulation * .0008 * collection * fiscalPercent(nation, 'education') * (1 + (context.statuteBudget?.education ?? 0)));
   const researchSupport = Math.round(account.civilianPopulation * .00035 * collection * fiscalPercent(nation, 'research'));
   const welfare = Math.round(output * Math.max(0, fiscalPercent(nation, 'relief') - .75) * .006 * collection);
   const colonialAdministration = Math.round(context.colonialPeople * .0018 * fiscalPercent(nation, 'colonial') * nation.government.administration);
@@ -310,7 +313,7 @@ export function calculateNationalDay(context, account) {
     militaryWants[good] = shipment?.wanted ?? 0;
     const used = bought + industryUsed + dispatched;
     const wanted = (demand[good] ?? 0) + (industry?.desired[good] ?? 0) + construction + technology + militaryWants[good] + fleetRations + requisition;
-    const spoilage = Math.floor((stock - used) * (goods?.[good].decay ?? (good === 'food' ? .006 : .0007)) / fiscalPercent(nation, 'storage'));
+    const spoilage = Math.floor((stock - used) * (goods?.[good].decay ?? (good === 'food' ? .006 : .0007)) / fiscalPercent(nation, 'storage') * (good === 'food' ? 1 + (context.statuteBudget?.spoilage ?? 0) : 1));
     const limit = capacity[good] ?? Math.max(50, Math.round(account.civilianWorkers * .16 + wanted * goods[good].reserve));
     const discarded = Math.max(0, stock - used - spoilage - limit);
     next[good] = stock - used - spoilage - discarded;

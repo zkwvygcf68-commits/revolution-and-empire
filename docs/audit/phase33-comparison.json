@@ -1,0 +1,4205 @@
+{
+  "baselineCommit": "501ef5569b1e8fd03a0af5f15cca76c813c06636",
+  "baseline": "47f9d2726febc597ee4cbc7f43fca8f22e6ec95cc95b3baedae35d9876efa461",
+  "worker": "a2a34ee4e70ea9269317ac8ff5f2819f6917de6c5ce53bfde2d9043e4b789577",
+  "runs": [
+    {
+      "title": "史実・標準・観戦1790",
+      "phase33": {
+        "hours": 236639,
+        "years": 27,
+        "provinces": 435,
+        "seed": 1790,
+        "ai": "historical",
+        "control": "spectator",
+        "observed": "fr",
+        "difficulty": "standard",
+        "seconds": 919.761396093,
+        "batchP95ms": 1557.7949099999387,
+        "maxRssKiB": 634664,
+        "maxSaveBytes": 6512265,
+        "countries": {
+          "fr": {
+            "population": 348611,
+            "territory": 61,
+            "treasury": 486383,
+            "debt": 15345610,
+            "regime": "directory",
+            "government": "stable",
+            "soldiers": 27497,
+            "food": 2236589,
+            "technologies": 8
+          },
+          "gb": {
+            "population": 109882,
+            "territory": 47,
+            "treasury": 4496611,
+            "debt": 0,
+            "regime": "westminster",
+            "government": "stable",
+            "soldiers": 12600,
+            "food": 280513,
+            "technologies": 6
+          },
+          "es": {
+            "population": 126240,
+            "territory": 67,
+            "treasury": 4321806,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 13400,
+            "food": 1077912,
+            "technologies": 6
+          },
+          "ie": {
+            "population": 52506,
+            "territory": 3,
+            "treasury": 4683440,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 358530,
+            "technologies": 4
+          },
+          "pt": {
+            "population": 35875,
+            "territory": 28,
+            "treasury": 41068,
+            "debt": 733558,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 2900,
+            "food": 556375,
+            "technologies": 6
+          },
+          "nl": {
+            "population": 5337,
+            "territory": 20,
+            "treasury": 0,
+            "debt": 440134,
+            "regime": "republic",
+            "government": "relocated",
+            "soldiers": 1687,
+            "food": 0,
+            "technologies": 6
+          },
+          "at": {
+            "population": 279259,
+            "territory": 25,
+            "treasury": 14450997,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 18200,
+            "food": 2514295,
+            "technologies": 8
+          },
+          "hre": {
+            "population": 175370,
+            "territory": 19,
+            "treasury": 8078627,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 3400,
+            "food": 444043,
+            "technologies": 6
+          },
+          "pr": {
+            "population": 69876,
+            "territory": 9,
+            "treasury": 2914410,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 10438,
+            "food": 332012,
+            "technologies": 8
+          },
+          "ch": {
+            "population": 20044,
+            "territory": 2,
+            "treasury": 710289,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 178328,
+            "technologies": 4
+          },
+          "sa": {
+            "population": 27392,
+            "territory": 3,
+            "treasury": 53623,
+            "debt": 303308,
+            "regime": "royal",
+            "government": "relocated",
+            "soldiers": 0,
+            "food": 268960,
+            "technologies": 4
+          },
+          "it": {
+            "population": 64773,
+            "territory": 11,
+            "treasury": 65019,
+            "debt": 243822,
+            "regime": "royal",
+            "government": "relocated",
+            "soldiers": 0,
+            "food": 707865,
+            "technologies": 4
+          },
+          "nap": {
+            "population": 64884,
+            "territory": 9,
+            "treasury": 28191,
+            "debt": 813676,
+            "regime": "royal",
+            "government": "relocated",
+            "soldiers": 0,
+            "food": 648420,
+            "technologies": 4
+          },
+          "dk": {
+            "population": 28595,
+            "territory": 7,
+            "treasury": 731221,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 382975,
+            "technologies": 5
+          },
+          "se": {
+            "population": 39860,
+            "territory": 14,
+            "treasury": 49763,
+            "debt": 771489,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 5874,
+            "food": 184884,
+            "technologies": 2
+          },
+          "pl": {
+            "population": 106884,
+            "territory": 17,
+            "treasury": 173141,
+            "debt": 1064128,
+            "regime": "constitutional",
+            "government": "stable",
+            "soldiers": 6944,
+            "food": 1045594,
+            "technologies": 7
+          },
+          "ru": {
+            "population": 444192,
+            "territory": 28,
+            "treasury": 868385,
+            "debt": 4149731,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 24036,
+            "food": 2271788,
+            "technologies": 6
+          },
+          "cu": {
+            "population": 6884,
+            "territory": 1,
+            "treasury": 17624,
+            "debt": 30321,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 21830,
+            "technologies": 3
+          },
+          "md": {
+            "population": 8769,
+            "territory": 1,
+            "treasury": 27255,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 26302,
+            "technologies": 2
+          },
+          "wa": {
+            "population": 18745,
+            "territory": 1,
+            "treasury": 975292,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 100782,
+            "technologies": 4
+          },
+          "ot": {
+            "population": 245625,
+            "territory": 16,
+            "treasury": 1417744,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 12000,
+            "food": 720219,
+            "technologies": 5
+          },
+          "us": {
+            "population": 55387,
+            "territory": 20,
+            "treasury": 124947,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 501368,
+            "technologies": 2
+          },
+          "ht": {
+            "population": 0,
+            "territory": 0,
+            "treasury": 0,
+            "debt": 0,
+            "regime": "republic",
+            "government": "annexed",
+            "soldiers": 0,
+            "food": 0,
+            "technologies": 0
+          },
+          "my": {
+            "population": 55686,
+            "territory": 6,
+            "treasury": 1096882,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 362430,
+            "technologies": 2
+          },
+          "ma": {
+            "population": 78753,
+            "territory": 9,
+            "treasury": 2904922,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 525765,
+            "technologies": 2
+          },
+          "hy": {
+            "population": 26313,
+            "territory": 3,
+            "treasury": 712489,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 179565,
+            "technologies": 2
+          },
+          "lk": {
+            "population": 7506,
+            "territory": 1,
+            "treasury": 122829,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 37530,
+            "technologies": 1
+          },
+          "state-1": {
+            "population": 4919,
+            "territory": 1,
+            "treasury": 0,
+            "debt": 26106,
+            "regime": "republic",
+            "government": "relocated",
+            "soldiers": 1884,
+            "food": 2558,
+            "technologies": 3
+          },
+          "state-2": {
+            "population": 7220,
+            "territory": 2,
+            "treasury": 0,
+            "debt": 311061,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 1266,
+            "food": 9706,
+            "technologies": 3
+          },
+          "state-3": {
+            "population": 5892,
+            "territory": 1,
+            "treasury": 98498,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 65460,
+            "technologies": 4
+          },
+          "state-4": {
+            "population": 13720,
+            "territory": 2,
+            "treasury": 241506,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 2148,
+            "food": 110169,
+            "technologies": 5
+          },
+          "state-5": {
+            "population": 753,
+            "territory": 1,
+            "treasury": 8285,
+            "debt": 105967,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 1165,
+            "technologies": 6
+          }
+        },
+        "metrics": {
+          "wars": 9,
+          "peace": 9,
+          "white": 5,
+          "whitePeaceRate": 0.5555555555555556,
+          "goals": 4,
+          "territorialChanges": 8,
+          "civilWars": 12,
+          "bankruptcies": 11,
+          "recoveries": 0,
+          "historicalResolved": 31
+        },
+        "interventions": {
+          "attempts": 0,
+          "accepted": 0,
+          "byDomain": {},
+          "failures": {}
+        }
+      },
+      "phase32": {
+        "hours": 236639,
+        "years": 27,
+        "provinces": 435,
+        "seed": 1790,
+        "ai": "historical",
+        "control": "spectator",
+        "observed": "fr",
+        "difficulty": "standard",
+        "seconds": 1023.421423094,
+        "batchP95ms": 1598.7372050000122,
+        "maxRssKiB": 617804,
+        "maxSaveBytes": 6330852,
+        "countries": {
+          "fr": {
+            "population": 348595,
+            "territory": 61,
+            "treasury": 589944,
+            "debt": 6269073,
+            "regime": "directory",
+            "government": "stable",
+            "soldiers": 27555,
+            "food": 2262597,
+            "technologies": 8
+          },
+          "gb": {
+            "population": 109902,
+            "territory": 47,
+            "treasury": 3848911,
+            "debt": 0,
+            "regime": "westminster",
+            "government": "stable",
+            "soldiers": 12600,
+            "food": 275322,
+            "technologies": 7
+          },
+          "es": {
+            "population": 126240,
+            "territory": 67,
+            "treasury": 765501,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 13400,
+            "food": 1079587,
+            "technologies": 5
+          },
+          "ie": {
+            "population": 52571,
+            "territory": 3,
+            "treasury": 4264442,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 370855,
+            "technologies": 5
+          },
+          "pt": {
+            "population": 35875,
+            "territory": 28,
+            "treasury": 100784,
+            "debt": 629956,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 2900,
+            "food": 504433,
+            "technologies": 6
+          },
+          "nl": {
+            "population": 19222,
+            "territory": 21,
+            "treasury": 78791,
+            "debt": 675869,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 2200,
+            "food": 166071,
+            "technologies": 6
+          },
+          "at": {
+            "population": 279259,
+            "territory": 25,
+            "treasury": 12740275,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 18200,
+            "food": 2526295,
+            "technologies": 8
+          },
+          "hre": {
+            "population": 175334,
+            "territory": 19,
+            "treasury": 9219206,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 3400,
+            "food": 418107,
+            "technologies": 5
+          },
+          "pr": {
+            "population": 69881,
+            "territory": 9,
+            "treasury": 1886836,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 10412,
+            "food": 620604,
+            "technologies": 8
+          },
+          "ch": {
+            "population": 20052,
+            "territory": 2,
+            "treasury": 804030,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 75951,
+            "technologies": 4
+          },
+          "sa": {
+            "population": 27396,
+            "territory": 3,
+            "treasury": 190995,
+            "debt": 0,
+            "regime": "royal",
+            "government": "relocated",
+            "soldiers": 0,
+            "food": 256980,
+            "technologies": 4
+          },
+          "it": {
+            "population": 81172,
+            "territory": 13,
+            "treasury": 1621796,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 186664,
+            "technologies": 4
+          },
+          "nap": {
+            "population": 64876,
+            "territory": 9,
+            "treasury": 29211,
+            "debt": 762251,
+            "regime": "royal",
+            "government": "relocated",
+            "soldiers": 0,
+            "food": 648380,
+            "technologies": 4
+          },
+          "dk": {
+            "population": 24521,
+            "territory": 6,
+            "treasury": 406380,
+            "debt": 0,
+            "regime": "royal",
+            "government": "relocated",
+            "soldiers": 0,
+            "food": 362605,
+            "technologies": 4
+          },
+          "se": {
+            "population": 39860,
+            "territory": 14,
+            "treasury": 49691,
+            "debt": 752989,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 5874,
+            "food": 185960,
+            "technologies": 2
+          },
+          "pl": {
+            "population": 71947,
+            "territory": 14,
+            "treasury": 0,
+            "debt": 472522,
+            "regime": "constitutional",
+            "government": "relocated",
+            "soldiers": 7300,
+            "food": 306348,
+            "technologies": 6
+          },
+          "ru": {
+            "population": 444266,
+            "territory": 28,
+            "treasury": 784666,
+            "debt": 6003948,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 24918,
+            "food": 2770510,
+            "technologies": 6
+          },
+          "cu": {
+            "population": 6884,
+            "territory": 1,
+            "treasury": 15029,
+            "debt": 18178,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 21830,
+            "technologies": 3
+          },
+          "md": {
+            "population": 8769,
+            "territory": 1,
+            "treasury": 23076,
+            "debt": 13498,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 26302,
+            "technologies": 2
+          },
+          "wa": {
+            "population": 18745,
+            "territory": 1,
+            "treasury": 712890,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 122157,
+            "technologies": 3
+          },
+          "ot": {
+            "population": 245596,
+            "territory": 16,
+            "treasury": 1474382,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 12000,
+            "food": 719517,
+            "technologies": 5
+          },
+          "us": {
+            "population": 55387,
+            "territory": 20,
+            "treasury": 125904,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 491452,
+            "technologies": 2
+          },
+          "ht": {
+            "population": 0,
+            "territory": 0,
+            "treasury": 0,
+            "debt": 0,
+            "regime": "republic",
+            "government": "annexed",
+            "soldiers": 0,
+            "food": 0,
+            "technologies": 0
+          },
+          "my": {
+            "population": 55690,
+            "territory": 6,
+            "treasury": 1587192,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 362450,
+            "technologies": 2
+          },
+          "ma": {
+            "population": 78755,
+            "territory": 9,
+            "treasury": 2105001,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 525775,
+            "technologies": 2
+          },
+          "hy": {
+            "population": 26306,
+            "territory": 3,
+            "treasury": 718601,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 179530,
+            "technologies": 3
+          },
+          "lk": {
+            "population": 7506,
+            "territory": 1,
+            "treasury": 24332,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 37530,
+            "technologies": 1
+          },
+          "state-1": {
+            "population": 4896,
+            "territory": 1,
+            "treasury": 0,
+            "debt": 26005,
+            "regime": "republic",
+            "government": "relocated",
+            "soldiers": 1884,
+            "food": 3605,
+            "technologies": 3
+          },
+          "state-2": {
+            "population": 7214,
+            "territory": 2,
+            "treasury": 0,
+            "debt": 111024,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 1266,
+            "food": 7868,
+            "technologies": 3
+          },
+          "state-3": {
+            "population": 5877,
+            "territory": 1,
+            "treasury": 23451,
+            "debt": 3864,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 65385,
+            "technologies": 4
+          },
+          "state-4": {
+            "population": 3558,
+            "territory": 1,
+            "treasury": 232369,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 29790,
+            "technologies": 3
+          },
+          "state-5": {
+            "population": 35564,
+            "territory": 3,
+            "treasury": 2017866,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 237820,
+            "technologies": 5
+          }
+        },
+        "metrics": {
+          "wars": 13,
+          "peace": 13,
+          "white": 9,
+          "whitePeaceRate": 0.6923076923076923,
+          "goals": 5,
+          "territorialChanges": 9,
+          "civilWars": 11,
+          "bankruptcies": 11,
+          "recoveries": 0,
+          "historicalResolved": 29
+        },
+        "interventions": {
+          "attempts": 0,
+          "accepted": 0,
+          "byDomain": {},
+          "failures": {}
+        }
+      },
+      "beforeCorrections": {
+        "worker": "ed1623459421e6080a07999714d740c258845b74594fc47d52e2f1880a404694",
+        "snapshotEqual": false,
+        "metrics": {
+          "wars": 9,
+          "peace": 9,
+          "white": 5,
+          "whitePeaceRate": 0.5555555555555556,
+          "goals": 4,
+          "territorialChanges": 8,
+          "civilWars": 12,
+          "bankruptcies": 11,
+          "recoveries": 0,
+          "historicalResolved": 31
+        }
+      },
+      "stages": {
+        "filed": 29,
+        "passed": 26,
+        "enacted": 26,
+        "rejected": 3,
+        "withdrawn": 0
+      },
+      "reforms": [
+        {
+          "id": "fr",
+          "active": [
+            "franchise"
+          ]
+        },
+        {
+          "id": "gb",
+          "active": [
+            "franchise"
+          ]
+        },
+        {
+          "id": "ie",
+          "active": [
+            "land-tenure",
+            "franchise",
+            "common-schools"
+          ]
+        },
+        {
+          "id": "nl",
+          "active": [
+            "franchise",
+            "equal-tax",
+            "grain-market-patrol"
+          ]
+        },
+        {
+          "id": "ch",
+          "active": [
+            "common-schools",
+            "franchise",
+            "grain-market-patrol"
+          ]
+        },
+        {
+          "id": "sa",
+          "active": [
+            "grain-market-patrol"
+          ]
+        },
+        {
+          "id": "it",
+          "active": [
+            "grain-market-patrol"
+          ]
+        },
+        {
+          "id": "dk",
+          "active": [
+            "land-tenure",
+            "franchise",
+            "common-schools"
+          ]
+        },
+        {
+          "id": "pl",
+          "active": []
+        },
+        {
+          "id": "wa",
+          "active": [
+            "land-tenure",
+            "common-schools",
+            "franchise"
+          ]
+        },
+        {
+          "id": "us",
+          "active": [
+            "common-schools",
+            "franchise"
+          ]
+        },
+        {
+          "id": "state-3",
+          "active": [
+            "common-schools",
+            "equal-tax",
+            "franchise"
+          ]
+        },
+        {
+          "id": "state-4",
+          "active": [
+            "common-schools",
+            "franchise"
+          ]
+        }
+      ],
+      "enacted": [
+        {
+          "country": "gb",
+          "at": "1789-04-09T00:00:00.000Z",
+          "detail": "イギリス・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "nl",
+          "at": "1789-04-09T00:00:00.000Z",
+          "detail": "オランダ・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "ch",
+          "at": "1789-05-01T00:00:00.000Z",
+          "detail": "スイス・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "us",
+          "at": "1789-05-01T00:00:00.000Z",
+          "detail": "アメリカ・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "sa",
+          "at": "1789-05-29T00:00:00.000Z",
+          "detail": "サルデーニャ・法律を施行 · 穀物流通の監督。買い占め監視と流通事務を実施し、沿道の廃棄を抑える。"
+        },
+        {
+          "country": "it",
+          "at": "1789-05-29T00:00:00.000Z",
+          "detail": "イタリア諸邦・法律を施行 · 穀物流通の監督。買い占め監視と流通事務を実施し、沿道の廃棄を抑える。"
+        },
+        {
+          "country": "ch",
+          "at": "1789-07-30T00:00:00.000Z",
+          "detail": "スイス・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "us",
+          "at": "1789-07-30T00:00:00.000Z",
+          "detail": "アメリカ・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "wa",
+          "at": "1790-11-11T00:00:00.000Z",
+          "detail": "ワラキア・法律を施行 · 農民の身分的負担を廃止。身分に由来する負担を廃止し、農村の収穫を改善する。"
+        },
+        {
+          "country": "wa",
+          "at": "1791-06-24T00:00:00.000Z",
+          "detail": "ワラキア・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "ie",
+          "at": "1791-10-13T00:00:00.000Z",
+          "detail": "アイルランド・法律を施行 · 農民の身分的負担を廃止。身分に由来する負担を廃止し、農村の収穫を改善する。"
+        },
+        {
+          "country": "dk",
+          "at": "1791-11-10T00:00:00.000Z",
+          "detail": "デンマーク＝ノルウェー・法律を施行 · 農民の身分的負担を廃止。身分に由来する負担を廃止し、農村の収穫を改善する。"
+        },
+        {
+          "country": "ie",
+          "at": "1792-01-12T00:00:00.000Z",
+          "detail": "アイルランド・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "dk",
+          "at": "1792-02-09T00:00:00.000Z",
+          "detail": "デンマーク＝ノルウェー・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "wa",
+          "at": "1792-02-09T00:00:00.000Z",
+          "detail": "ワラキア・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "ie",
+          "at": "1793-03-01T00:00:00.000Z",
+          "detail": "アイルランド・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "dk",
+          "at": "1793-06-21T00:00:00.000Z",
+          "detail": "デンマーク＝ノルウェー・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "nl",
+          "at": "1794-04-10T00:00:00.000Z",
+          "detail": "オランダ・法律を施行 · 身分別の免税特権を縮小。課税の身分差を縮め、貴族層の反発を招く。"
+        },
+        {
+          "country": "state-3",
+          "at": "1794-08-15T00:00:00.000Z",
+          "detail": "サルデーニャ革命共和国革命共和国・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "state-3",
+          "at": "1795-12-17T00:00:00.000Z",
+          "detail": "サルデーニャ革命共和国革命共和国・法律を施行 · 身分別の免税特権を縮小。課税の身分差を縮め、貴族層の反発を招く。"
+        },
+        {
+          "country": "state-3",
+          "at": "1796-03-03T00:00:00.000Z",
+          "detail": "サルデーニャ革命共和国革命共和国・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "fr",
+          "at": "1796-12-08T00:00:00.000Z",
+          "detail": "フランス・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "ch",
+          "at": "1801-06-12T00:00:00.000Z",
+          "detail": "スイス・法律を施行 · 穀物流通の監督。買い占め監視と流通事務を実施し、沿道の廃棄を抑える。"
+        },
+        {
+          "country": "nl",
+          "at": "1801-08-07T00:00:00.000Z",
+          "detail": "オランダ・法律を施行 · 穀物流通の監督。買い占め監視と流通事務を実施し、沿道の廃棄を抑える。"
+        },
+        {
+          "country": "state-4",
+          "at": "1802-10-29T00:00:00.000Z",
+          "detail": "イタリア諸邦革命共和国・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "state-4",
+          "at": "1803-03-24T00:00:00.000Z",
+          "detail": "イタリア諸邦革命共和国・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        }
+      ]
+    },
+    {
+      "title": "情勢・標準・観戦1791",
+      "phase33": {
+        "hours": 236639,
+        "years": 27,
+        "provinces": 435,
+        "seed": 1791,
+        "ai": "adaptive",
+        "control": "spectator",
+        "observed": "fr",
+        "difficulty": "standard",
+        "seconds": 937.6300354570001,
+        "batchP95ms": 1562.4553159999778,
+        "maxRssKiB": 564768,
+        "maxSaveBytes": 6122742,
+        "countries": {
+          "fr": {
+            "population": 348783,
+            "territory": 61,
+            "treasury": 718040,
+            "debt": 5496173,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 28800,
+            "food": 1681196,
+            "technologies": 9
+          },
+          "gb": {
+            "population": 109864,
+            "territory": 47,
+            "treasury": 5912971,
+            "debt": 0,
+            "regime": "westminster",
+            "government": "stable",
+            "soldiers": 12600,
+            "food": 280973,
+            "technologies": 6
+          },
+          "es": {
+            "population": 78814,
+            "territory": 63,
+            "treasury": 18568,
+            "debt": 1861444,
+            "regime": "royal",
+            "government": "relocated",
+            "soldiers": 5514,
+            "food": 0,
+            "technologies": 6
+          },
+          "ie": {
+            "population": 52506,
+            "territory": 3,
+            "treasury": 3362981,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 358530,
+            "technologies": 3
+          },
+          "pt": {
+            "population": 34850,
+            "territory": 28,
+            "treasury": 107362,
+            "debt": 576264,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 2900,
+            "food": 215829,
+            "technologies": 6
+          },
+          "nl": {
+            "population": 24001,
+            "territory": 21,
+            "treasury": 2301905,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 2200,
+            "food": 224004,
+            "technologies": 4
+          },
+          "at": {
+            "population": 287972,
+            "territory": 25,
+            "treasury": 1203541,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 21000,
+            "food": 2002304,
+            "technologies": 8
+          },
+          "hre": {
+            "population": 171519,
+            "territory": 19,
+            "treasury": 5087936,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 3226,
+            "food": 1513855,
+            "technologies": 5
+          },
+          "pr": {
+            "population": 69935,
+            "territory": 9,
+            "treasury": 602886,
+            "debt": 90411,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 12000,
+            "food": 329208,
+            "technologies": 8
+          },
+          "ch": {
+            "population": 20037,
+            "territory": 2,
+            "treasury": 564989,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 193544,
+            "technologies": 6
+          },
+          "sa": {
+            "population": 27392,
+            "territory": 3,
+            "treasury": 23682,
+            "debt": 234203,
+            "regime": "royal",
+            "government": "relocated",
+            "soldiers": 0,
+            "food": 268960,
+            "technologies": 4
+          },
+          "it": {
+            "population": 81121,
+            "territory": 13,
+            "treasury": 2026266,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 789605,
+            "technologies": 5
+          },
+          "nap": {
+            "population": 64882,
+            "territory": 9,
+            "treasury": 28830,
+            "debt": 823431,
+            "regime": "royal",
+            "government": "relocated",
+            "soldiers": 0,
+            "food": 648410,
+            "technologies": 4
+          },
+          "dk": {
+            "population": 28649,
+            "territory": 7,
+            "treasury": 2429672,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 149047,
+            "technologies": 5
+          },
+          "se": {
+            "population": 36902,
+            "territory": 13,
+            "treasury": 21471,
+            "debt": 983286,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 6457,
+            "food": 425895,
+            "technologies": 6
+          },
+          "pl": {
+            "population": 102686,
+            "territory": 17,
+            "treasury": 350032,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 5678,
+            "food": 981459,
+            "technologies": 8
+          },
+          "ru": {
+            "population": 387114,
+            "territory": 28,
+            "treasury": 315951,
+            "debt": 3972368,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 20652,
+            "food": 2850090,
+            "technologies": 6
+          },
+          "cu": {
+            "population": 6884,
+            "territory": 1,
+            "treasury": 26712,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 21830,
+            "technologies": 3
+          },
+          "md": {
+            "population": 8769,
+            "territory": 1,
+            "treasury": 27620,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 26302,
+            "technologies": 2
+          },
+          "wa": {
+            "population": 18745,
+            "territory": 1,
+            "treasury": 322650,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 125747,
+            "technologies": 4
+          },
+          "ot": {
+            "population": 285082,
+            "territory": 17,
+            "treasury": 7254265,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 12000,
+            "food": 576025,
+            "technologies": 5
+          },
+          "us": {
+            "population": 53379,
+            "territory": 20,
+            "treasury": 56777,
+            "debt": 168771,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 2400,
+            "food": 524363,
+            "technologies": 2
+          },
+          "ht": {
+            "population": 0,
+            "territory": 0,
+            "treasury": 0,
+            "debt": 0,
+            "regime": "republic",
+            "government": "annexed",
+            "soldiers": 0,
+            "food": 0,
+            "technologies": 0
+          },
+          "my": {
+            "population": 55686,
+            "territory": 6,
+            "treasury": 1001467,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 362430,
+            "technologies": 3
+          },
+          "ma": {
+            "population": 78755,
+            "territory": 9,
+            "treasury": 2701009,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 525775,
+            "technologies": 2
+          },
+          "hy": {
+            "population": 26308,
+            "territory": 3,
+            "treasury": 701670,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 179540,
+            "technologies": 2
+          },
+          "lk": {
+            "population": 7506,
+            "territory": 1,
+            "treasury": 78961,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 37530,
+            "technologies": 1
+          },
+          "state-1": {
+            "population": 4929,
+            "territory": 1,
+            "treasury": 0,
+            "debt": 26106,
+            "regime": "republic",
+            "government": "relocated",
+            "soldiers": 1884,
+            "food": 2546,
+            "technologies": 3
+          },
+          "state-2": {
+            "population": 7218,
+            "territory": 2,
+            "treasury": 0,
+            "debt": 103740,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 1266,
+            "food": 8053,
+            "technologies": 3
+          },
+          "state-3": {
+            "population": 5892,
+            "territory": 1,
+            "treasury": 23791,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 65460,
+            "technologies": 4
+          },
+          "state-4": {
+            "population": 40973,
+            "territory": 4,
+            "treasury": 789815,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 4599,
+            "food": 304274,
+            "technologies": 7
+          }
+        },
+        "metrics": {
+          "wars": 7,
+          "peace": 7,
+          "white": 2,
+          "whitePeaceRate": 0.2857142857142857,
+          "goals": 1,
+          "territorialChanges": 9,
+          "civilWars": 12,
+          "bankruptcies": 10,
+          "recoveries": 1,
+          "historicalResolved": 26
+        },
+        "interventions": {
+          "attempts": 0,
+          "accepted": 0,
+          "byDomain": {},
+          "failures": {}
+        }
+      },
+      "phase32": {
+        "hours": 236639,
+        "years": 27,
+        "provinces": 435,
+        "seed": 1791,
+        "ai": "adaptive",
+        "control": "spectator",
+        "observed": "fr",
+        "difficulty": "standard",
+        "seconds": 1077.1805179570001,
+        "batchP95ms": 1691.3932729999651,
+        "maxRssKiB": 599808,
+        "maxSaveBytes": 5954610,
+        "countries": {
+          "fr": {
+            "population": 348729,
+            "territory": 61,
+            "treasury": 705857,
+            "debt": 5159346,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 28800,
+            "food": 1094152,
+            "technologies": 9
+          },
+          "gb": {
+            "population": 109921,
+            "territory": 47,
+            "treasury": 7420882,
+            "debt": 0,
+            "regime": "westminster",
+            "government": "stable",
+            "soldiers": 12600,
+            "food": 284985,
+            "technologies": 5
+          },
+          "es": {
+            "population": 133419,
+            "territory": 67,
+            "treasury": 3233070,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 6200,
+            "food": 1126575,
+            "technologies": 6
+          },
+          "ie": {
+            "population": 52578,
+            "territory": 3,
+            "treasury": 3021660,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 370890,
+            "technologies": 4
+          },
+          "pt": {
+            "population": 35875,
+            "territory": 28,
+            "treasury": 113925,
+            "debt": 488652,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 2900,
+            "food": 279142,
+            "technologies": 5
+          },
+          "nl": {
+            "population": 24001,
+            "territory": 21,
+            "treasury": 2965538,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 2200,
+            "food": 205051,
+            "technologies": 4
+          },
+          "at": {
+            "population": 285547,
+            "territory": 25,
+            "treasury": 907345,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 23400,
+            "food": 2073291,
+            "technologies": 9
+          },
+          "hre": {
+            "population": 175370,
+            "territory": 19,
+            "treasury": 3215414,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 3400,
+            "food": 508145,
+            "technologies": 5
+          },
+          "pr": {
+            "population": 60915,
+            "territory": 9,
+            "treasury": 77169,
+            "debt": 937631,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 16136,
+            "food": 836577,
+            "technologies": 9
+          },
+          "ch": {
+            "population": 20018,
+            "territory": 2,
+            "treasury": 717090,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 180784,
+            "technologies": 5
+          },
+          "sa": {
+            "population": 27396,
+            "territory": 3,
+            "treasury": 18995,
+            "debt": 264329,
+            "regime": "royal",
+            "government": "relocated",
+            "soldiers": 0,
+            "food": 268980,
+            "technologies": 4
+          },
+          "it": {
+            "population": 78303,
+            "territory": 13,
+            "treasury": 1012004,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 1985,
+            "food": 765696,
+            "technologies": 4
+          },
+          "nap": {
+            "population": 64855,
+            "territory": 9,
+            "treasury": 29888,
+            "debt": 814395,
+            "regime": "royal",
+            "government": "relocated",
+            "soldiers": 0,
+            "food": 648275,
+            "technologies": 4
+          },
+          "dk": {
+            "population": 24523,
+            "territory": 6,
+            "treasury": 482504,
+            "debt": 0,
+            "regime": "royal",
+            "government": "relocated",
+            "soldiers": 0,
+            "food": 362615,
+            "technologies": 5
+          },
+          "se": {
+            "population": 36902,
+            "territory": 13,
+            "treasury": 47733,
+            "debt": 1059009,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 6457,
+            "food": 207798,
+            "technologies": 4
+          },
+          "pl": {
+            "population": 89837,
+            "territory": 17,
+            "treasury": 398478,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 4740,
+            "food": 820585,
+            "technologies": 7
+          },
+          "ru": {
+            "population": 382308,
+            "territory": 28,
+            "treasury": 667825,
+            "debt": 5102732,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 25770,
+            "food": 2877240,
+            "technologies": 9
+          },
+          "cu": {
+            "population": 6884,
+            "territory": 1,
+            "treasury": 14990,
+            "debt": 27330,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 21830,
+            "technologies": 4
+          },
+          "md": {
+            "population": 7228,
+            "territory": 1,
+            "treasury": 319,
+            "debt": 157845,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 9004,
+            "technologies": 3
+          },
+          "wa": {
+            "population": 18745,
+            "territory": 1,
+            "treasury": 503957,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 118194,
+            "technologies": 4
+          },
+          "ot": {
+            "population": 285077,
+            "territory": 17,
+            "treasury": 7561690,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 12000,
+            "food": 1374682,
+            "technologies": 6
+          },
+          "us": {
+            "population": 53377,
+            "territory": 20,
+            "treasury": 106774,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 2400,
+            "food": 496577,
+            "technologies": 2
+          },
+          "ht": {
+            "population": 0,
+            "territory": 0,
+            "treasury": 0,
+            "debt": 0,
+            "regime": "republic",
+            "government": "annexed",
+            "soldiers": 0,
+            "food": 0,
+            "technologies": 0
+          },
+          "my": {
+            "population": 55690,
+            "territory": 6,
+            "treasury": 1526468,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 362450,
+            "technologies": 3
+          },
+          "ma": {
+            "population": 78758,
+            "territory": 9,
+            "treasury": 1929295,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 525790,
+            "technologies": 2
+          },
+          "hy": {
+            "population": 26305,
+            "territory": 3,
+            "treasury": 652288,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 179525,
+            "technologies": 2
+          },
+          "lk": {
+            "population": 7506,
+            "territory": 1,
+            "treasury": 62755,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 37530,
+            "technologies": 1
+          },
+          "state-1": {
+            "population": 4896,
+            "territory": 1,
+            "treasury": 0,
+            "debt": 26007,
+            "regime": "republic",
+            "government": "relocated",
+            "soldiers": 1884,
+            "food": 2558,
+            "technologies": 3
+          },
+          "state-2": {
+            "population": 7221,
+            "territory": 2,
+            "treasury": 0,
+            "debt": 108755,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 1266,
+            "food": 8300,
+            "technologies": 3
+          },
+          "state-3": {
+            "population": 5872,
+            "territory": 1,
+            "treasury": 28279,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 65360,
+            "technologies": 4
+          },
+          "state-4": {
+            "population": 3559,
+            "territory": 1,
+            "treasury": 311766,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 29795,
+            "technologies": 3
+          }
+        },
+        "metrics": {
+          "wars": 6,
+          "peace": 6,
+          "white": 3,
+          "whitePeaceRate": 0.5,
+          "goals": 1,
+          "territorialChanges": 6,
+          "civilWars": 15,
+          "bankruptcies": 12,
+          "recoveries": 1,
+          "historicalResolved": 26
+        },
+        "interventions": {
+          "attempts": 0,
+          "accepted": 0,
+          "byDomain": {},
+          "failures": {}
+        }
+      },
+      "beforeCorrections": {
+        "worker": "ed1623459421e6080a07999714d740c258845b74594fc47d52e2f1880a404694",
+        "snapshotEqual": false,
+        "metrics": {
+          "wars": 7,
+          "peace": 7,
+          "white": 2,
+          "whitePeaceRate": 0.2857142857142857,
+          "goals": 1,
+          "territorialChanges": 9,
+          "civilWars": 12,
+          "bankruptcies": 10,
+          "recoveries": 1,
+          "historicalResolved": 26
+        }
+      },
+      "stages": {
+        "filed": 30,
+        "passed": 27,
+        "enacted": 27,
+        "rejected": 3,
+        "withdrawn": 0
+      },
+      "reforms": [
+        {
+          "id": "fr",
+          "active": [
+            "equal-tax",
+            "common-schools",
+            "franchise",
+            "land-tenure"
+          ]
+        },
+        {
+          "id": "gb",
+          "active": [
+            "franchise"
+          ]
+        },
+        {
+          "id": "ie",
+          "active": [
+            "land-tenure",
+            "franchise",
+            "common-schools"
+          ]
+        },
+        {
+          "id": "nl",
+          "active": [
+            "franchise"
+          ]
+        },
+        {
+          "id": "ch",
+          "active": [
+            "common-schools",
+            "franchise",
+            "grain-market-patrol"
+          ]
+        },
+        {
+          "id": "sa",
+          "active": [
+            "grain-market-patrol"
+          ]
+        },
+        {
+          "id": "it",
+          "active": [
+            "grain-market-patrol",
+            "franchise",
+            "land-tenure",
+            "common-schools"
+          ]
+        },
+        {
+          "id": "dk",
+          "active": [
+            "land-tenure"
+          ]
+        },
+        {
+          "id": "se",
+          "active": [
+            "franchise"
+          ]
+        },
+        {
+          "id": "pl",
+          "active": []
+        },
+        {
+          "id": "ru",
+          "active": []
+        },
+        {
+          "id": "wa",
+          "active": [
+            "franchise",
+            "common-schools",
+            "grain-market-patrol"
+          ]
+        },
+        {
+          "id": "us",
+          "active": [
+            "common-schools",
+            "franchise"
+          ]
+        },
+        {
+          "id": "state-3",
+          "active": [
+            "common-schools"
+          ]
+        },
+        {
+          "id": "state-4",
+          "active": [
+            "common-schools",
+            "franchise"
+          ]
+        }
+      ],
+      "enacted": [
+        {
+          "country": "gb",
+          "at": "1789-04-09T00:00:00.000Z",
+          "detail": "イギリス・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "nl",
+          "at": "1789-04-09T00:00:00.000Z",
+          "detail": "オランダ・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "ch",
+          "at": "1789-05-01T00:00:00.000Z",
+          "detail": "スイス・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "us",
+          "at": "1789-05-01T00:00:00.000Z",
+          "detail": "アメリカ・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "sa",
+          "at": "1789-05-29T00:00:00.000Z",
+          "detail": "サルデーニャ・法律を施行 · 穀物流通の監督。買い占め監視と流通事務を実施し、沿道の廃棄を抑える。"
+        },
+        {
+          "country": "it",
+          "at": "1789-05-29T00:00:00.000Z",
+          "detail": "イタリア諸邦・法律を施行 · 穀物流通の監督。買い占め監視と流通事務を実施し、沿道の廃棄を抑える。"
+        },
+        {
+          "country": "ch",
+          "at": "1789-07-30T00:00:00.000Z",
+          "detail": "スイス・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "us",
+          "at": "1789-07-30T00:00:00.000Z",
+          "detail": "アメリカ・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "wa",
+          "at": "1790-09-23T00:00:00.000Z",
+          "detail": "ワラキア・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "wa",
+          "at": "1791-06-24T00:00:00.000Z",
+          "detail": "ワラキア・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "dk",
+          "at": "1791-09-15T00:00:00.000Z",
+          "detail": "デンマーク＝ノルウェー・法律を施行 · 農民の身分的負担を廃止。身分に由来する負担を廃止し、農村の収穫を改善する。"
+        },
+        {
+          "country": "ie",
+          "at": "1791-10-13T00:00:00.000Z",
+          "detail": "アイルランド・法律を施行 · 農民の身分的負担を廃止。身分に由来する負担を廃止し、農村の収穫を改善する。"
+        },
+        {
+          "country": "ie",
+          "at": "1792-01-12T00:00:00.000Z",
+          "detail": "アイルランド・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "ie",
+          "at": "1793-03-01T00:00:00.000Z",
+          "detail": "アイルランド・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "wa",
+          "at": "1793-05-24T00:00:00.000Z",
+          "detail": "ワラキア・法律を施行 · 穀物流通の監督。買い占め監視と流通事務を実施し、沿道の廃棄を抑える。"
+        },
+        {
+          "country": "ch",
+          "at": "1794-08-15T00:00:00.000Z",
+          "detail": "スイス・法律を施行 · 穀物流通の監督。買い占め監視と流通事務を実施し、沿道の廃棄を抑える。"
+        },
+        {
+          "country": "state-3",
+          "at": "1794-08-15T00:00:00.000Z",
+          "detail": "サルデーニャ革命共和国革命共和国・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "fr",
+          "at": "1797-07-27T00:00:00.000Z",
+          "detail": "フランス・法律を施行 · 身分別の免税特権を縮小。課税の身分差を縮め、貴族層の反発を招く。"
+        },
+        {
+          "country": "it",
+          "at": "1797-09-14T00:00:00.000Z",
+          "detail": "イタリア諸邦・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "fr",
+          "at": "1797-11-03T00:00:00.000Z",
+          "detail": "フランス・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "it",
+          "at": "1798-01-25T00:00:00.000Z",
+          "detail": "イタリア諸邦・法律を施行 · 農民の身分的負担を廃止。身分に由来する負担を廃止し、農村の収穫を改善する。"
+        },
+        {
+          "country": "fr",
+          "at": "1798-02-01T00:00:00.000Z",
+          "detail": "フランス・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "it",
+          "at": "1799-03-22T00:00:00.000Z",
+          "detail": "イタリア諸邦・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "fr",
+          "at": "1803-09-29T00:00:00.000Z",
+          "detail": "フランス・法律を施行 · 農民の身分的負担を廃止。身分に由来する負担を廃止し、農村の収穫を改善する。"
+        },
+        {
+          "country": "state-4",
+          "at": "1805-12-20T00:00:00.000Z",
+          "detail": "スペイン革命共和国・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "state-4",
+          "at": "1806-03-20T00:00:00.000Z",
+          "detail": "スペイン革命共和国・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "se",
+          "at": "1813-09-23T00:00:00.000Z",
+          "detail": "スウェーデン・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        }
+      ]
+    },
+    {
+      "title": "情勢・入門・オーストリア改革1792",
+      "phase33": {
+        "hours": 236639,
+        "years": 27,
+        "provinces": 435,
+        "seed": 1792,
+        "ai": "adaptive",
+        "control": "direct",
+        "observed": "at",
+        "difficulty": "assisted",
+        "strategy": "reform",
+        "seconds": 918.762971275,
+        "batchP95ms": 1519.9521539999987,
+        "maxRssKiB": 583508,
+        "maxSaveBytes": 5630859,
+        "countries": {
+          "fr": {
+            "population": 348800,
+            "territory": 61,
+            "treasury": 845598,
+            "debt": 697590,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 28800,
+            "food": 1406591,
+            "technologies": 9
+          },
+          "gb": {
+            "population": 109895,
+            "territory": 47,
+            "treasury": 4011664,
+            "debt": 0,
+            "regime": "westminster",
+            "government": "stable",
+            "soldiers": 12600,
+            "food": 283860,
+            "technologies": 7
+          },
+          "es": {
+            "population": 126771,
+            "territory": 67,
+            "treasury": 278863,
+            "debt": 499134,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 13162,
+            "food": 1183532,
+            "technologies": 7
+          },
+          "ie": {
+            "population": 52565,
+            "territory": 3,
+            "treasury": 2174205,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 406825,
+            "technologies": 5
+          },
+          "pt": {
+            "population": 35875,
+            "territory": 28,
+            "treasury": 111245,
+            "debt": 467403,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 2900,
+            "food": 273462,
+            "technologies": 7
+          },
+          "nl": {
+            "population": 24001,
+            "territory": 21,
+            "treasury": 1283944,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 2200,
+            "food": 212360,
+            "technologies": 4
+          },
+          "at": {
+            "population": 287955,
+            "territory": 25,
+            "treasury": 3467369,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 21000,
+            "food": 2285775,
+            "technologies": 12
+          },
+          "hre": {
+            "population": 171516,
+            "territory": 19,
+            "treasury": 4417556,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 3225,
+            "food": 1513830,
+            "technologies": 4
+          },
+          "pr": {
+            "population": 69912,
+            "territory": 9,
+            "treasury": 141261,
+            "debt": 927000,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 12000,
+            "food": 556576,
+            "technologies": 8
+          },
+          "ch": {
+            "population": 20007,
+            "territory": 2,
+            "treasury": 932464,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 179599,
+            "technologies": 5
+          },
+          "sa": {
+            "population": 27392,
+            "territory": 3,
+            "treasury": 18508,
+            "debt": 363835,
+            "regime": "royal",
+            "government": "relocated",
+            "soldiers": 0,
+            "food": 256960,
+            "technologies": 4
+          },
+          "it": {
+            "population": 81166,
+            "territory": 13,
+            "treasury": 1070831,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 177946,
+            "technologies": 4
+          },
+          "nap": {
+            "population": 64860,
+            "territory": 9,
+            "treasury": 30002,
+            "debt": 704961,
+            "regime": "royal",
+            "government": "relocated",
+            "soldiers": 0,
+            "food": 648300,
+            "technologies": 4
+          },
+          "dk": {
+            "population": 20419,
+            "territory": 5,
+            "treasury": 481598,
+            "debt": 0,
+            "regime": "royal",
+            "government": "relocated",
+            "soldiers": 0,
+            "food": 246095,
+            "technologies": 4
+          },
+          "se": {
+            "population": 31712,
+            "territory": 12,
+            "treasury": 23594,
+            "debt": 945097,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 2100,
+            "food": 275052,
+            "technologies": 6
+          },
+          "pl": {
+            "population": 107752,
+            "territory": 17,
+            "treasury": 1206054,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 6179,
+            "food": 924550,
+            "technologies": 7
+          },
+          "ru": {
+            "population": 406972,
+            "territory": 29,
+            "treasury": 527345,
+            "debt": 3083092,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 22763,
+            "food": 2646490,
+            "technologies": 7
+          },
+          "cu": {
+            "population": 6884,
+            "territory": 1,
+            "treasury": 18455,
+            "debt": 1658,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 21830,
+            "technologies": 3
+          },
+          "md": {
+            "population": 8769,
+            "territory": 1,
+            "treasury": 25969,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 26302,
+            "technologies": 2
+          },
+          "wa": {
+            "population": 18745,
+            "territory": 1,
+            "treasury": 312960,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 125747,
+            "technologies": 4
+          },
+          "ot": {
+            "population": 285011,
+            "territory": 17,
+            "treasury": 3740517,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 12000,
+            "food": 1368719,
+            "technologies": 6
+          },
+          "us": {
+            "population": 55387,
+            "territory": 20,
+            "treasury": 83408,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 488677,
+            "technologies": 3
+          },
+          "ht": {
+            "population": 0,
+            "territory": 0,
+            "treasury": 0,
+            "debt": 0,
+            "regime": "republic",
+            "government": "annexed",
+            "soldiers": 0,
+            "food": 0,
+            "technologies": 0
+          },
+          "my": {
+            "population": 55689,
+            "territory": 6,
+            "treasury": 1492946,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 362445,
+            "technologies": 4
+          },
+          "ma": {
+            "population": 78754,
+            "territory": 9,
+            "treasury": 2666431,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 525770,
+            "technologies": 2
+          },
+          "hy": {
+            "population": 26310,
+            "territory": 3,
+            "treasury": 618146,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 179550,
+            "technologies": 3
+          },
+          "lk": {
+            "population": 7506,
+            "territory": 1,
+            "treasury": 79261,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 37530,
+            "technologies": 1
+          },
+          "state-1": {
+            "population": 4895,
+            "territory": 1,
+            "treasury": 0,
+            "debt": 26108,
+            "regime": "republic",
+            "government": "relocated",
+            "soldiers": 1884,
+            "food": 2555,
+            "technologies": 3
+          },
+          "state-2": {
+            "population": 7202,
+            "territory": 2,
+            "treasury": 0,
+            "debt": 20780,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 1266,
+            "food": 7720,
+            "technologies": 3
+          },
+          "state-3": {
+            "population": 5885,
+            "territory": 1,
+            "treasury": 22957,
+            "debt": 20196,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 65425,
+            "technologies": 4
+          },
+          "state-4": {
+            "population": 7122,
+            "territory": 2,
+            "treasury": 452404,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 429,
+            "food": 87900,
+            "technologies": 5
+          }
+        },
+        "metrics": {
+          "wars": 5,
+          "peace": 5,
+          "white": 2,
+          "whitePeaceRate": 0.4,
+          "goals": 2,
+          "territorialChanges": 8,
+          "civilWars": 12,
+          "bankruptcies": 10,
+          "recoveries": 0,
+          "historicalResolved": 24
+        },
+        "interventions": {
+          "attempts": 93,
+          "accepted": 93,
+          "byDomain": {
+            "reform": 1,
+            "research": 13,
+            "policy": 1,
+            "construction": 78
+          },
+          "failures": {}
+        }
+      },
+      "phase32": {
+        "hours": 236639,
+        "years": 27,
+        "provinces": 435,
+        "seed": 1792,
+        "ai": "adaptive",
+        "control": "direct",
+        "observed": "at",
+        "difficulty": "assisted",
+        "strategy": "reform",
+        "seconds": 1018.3743145880001,
+        "batchP95ms": 1510.1946539999917,
+        "maxRssKiB": 577420,
+        "maxSaveBytes": 5760324,
+        "countries": {
+          "fr": {
+            "population": 348817,
+            "territory": 61,
+            "treasury": 1022844,
+            "debt": 401910,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 28800,
+            "food": 2019146,
+            "technologies": 9
+          },
+          "gb": {
+            "population": 109921,
+            "territory": 47,
+            "treasury": 4005706,
+            "debt": 0,
+            "regime": "westminster",
+            "government": "stable",
+            "soldiers": 12600,
+            "food": 366328,
+            "technologies": 6
+          },
+          "es": {
+            "population": 119951,
+            "territory": 67,
+            "treasury": 584055,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 12822,
+            "food": 1152776,
+            "technologies": 7
+          },
+          "ie": {
+            "population": 52522,
+            "territory": 3,
+            "treasury": 2959422,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 358610,
+            "technologies": 4
+          },
+          "pt": {
+            "population": 34678,
+            "territory": 28,
+            "treasury": 111527,
+            "debt": 464872,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 2900,
+            "food": 192019,
+            "technologies": 6
+          },
+          "nl": {
+            "population": 24001,
+            "territory": 21,
+            "treasury": 1426297,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 2200,
+            "food": 239359,
+            "technologies": 4
+          },
+          "at": {
+            "population": 287955,
+            "territory": 25,
+            "treasury": 4398575,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 21000,
+            "food": 2285775,
+            "technologies": 12
+          },
+          "hre": {
+            "population": 175377,
+            "territory": 19,
+            "treasury": 1522830,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 3400,
+            "food": 634293,
+            "technologies": 4
+          },
+          "pr": {
+            "population": 69972,
+            "territory": 9,
+            "treasury": 56043,
+            "debt": 1019000,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 12000,
+            "food": 411811,
+            "technologies": 8
+          },
+          "ch": {
+            "population": 20019,
+            "territory": 2,
+            "treasury": 950980,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 49203,
+            "technologies": 3
+          },
+          "sa": {
+            "population": 27392,
+            "territory": 3,
+            "treasury": 23198,
+            "debt": 338373,
+            "regime": "royal",
+            "government": "relocated",
+            "soldiers": 0,
+            "food": 268960,
+            "technologies": 4
+          },
+          "it": {
+            "population": 81164,
+            "territory": 13,
+            "treasury": 1204098,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 174339,
+            "technologies": 4
+          },
+          "nap": {
+            "population": 64878,
+            "territory": 9,
+            "treasury": 28403,
+            "debt": 806917,
+            "regime": "royal",
+            "government": "relocated",
+            "soldiers": 0,
+            "food": 648390,
+            "technologies": 4
+          },
+          "dk": {
+            "population": 24523,
+            "territory": 6,
+            "treasury": 333596,
+            "debt": 0,
+            "regime": "royal",
+            "government": "relocated",
+            "soldiers": 0,
+            "food": 362615,
+            "technologies": 4
+          },
+          "se": {
+            "population": 31714,
+            "territory": 12,
+            "treasury": 86202,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 2100,
+            "food": 60961,
+            "technologies": 5
+          },
+          "pl": {
+            "population": 105660,
+            "territory": 17,
+            "treasury": 345660,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 5925,
+            "food": 1027449,
+            "technologies": 8
+          },
+          "ru": {
+            "population": 385680,
+            "territory": 29,
+            "treasury": 734352,
+            "debt": 3518087,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 27565,
+            "food": 2898697,
+            "technologies": 7
+          },
+          "cu": {
+            "population": 6884,
+            "territory": 1,
+            "treasury": 16283,
+            "debt": 6578,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 21830,
+            "technologies": 3
+          },
+          "md": {
+            "population": 8723,
+            "territory": 1,
+            "treasury": 284592,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 67615,
+            "technologies": 4
+          },
+          "wa": {
+            "population": 18745,
+            "territory": 1,
+            "treasury": 520078,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 106751,
+            "technologies": 4
+          },
+          "ot": {
+            "population": 284998,
+            "territory": 17,
+            "treasury": 1575656,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 12000,
+            "food": 884060,
+            "technologies": 5
+          },
+          "us": {
+            "population": 55387,
+            "territory": 20,
+            "treasury": 126522,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 516165,
+            "technologies": 2
+          },
+          "ht": {
+            "population": 0,
+            "territory": 0,
+            "treasury": 0,
+            "debt": 0,
+            "regime": "republic",
+            "government": "annexed",
+            "soldiers": 0,
+            "food": 0,
+            "technologies": 0
+          },
+          "my": {
+            "population": 55693,
+            "territory": 6,
+            "treasury": 1365691,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 362465,
+            "technologies": 3
+          },
+          "ma": {
+            "population": 78749,
+            "territory": 9,
+            "treasury": 2723711,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 525745,
+            "technologies": 2
+          },
+          "hy": {
+            "population": 26306,
+            "territory": 3,
+            "treasury": 635536,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 179530,
+            "technologies": 2
+          },
+          "lk": {
+            "population": 7506,
+            "territory": 1,
+            "treasury": 82215,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 37530,
+            "technologies": 1
+          },
+          "state-1": {
+            "population": 4893,
+            "territory": 1,
+            "treasury": 0,
+            "debt": 26009,
+            "regime": "republic",
+            "government": "relocated",
+            "soldiers": 1884,
+            "food": 3121,
+            "technologies": 3
+          },
+          "state-2": {
+            "population": 7219,
+            "territory": 2,
+            "treasury": 0,
+            "debt": 20781,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 1266,
+            "food": 8050,
+            "technologies": 3
+          },
+          "state-3": {
+            "population": 5880,
+            "territory": 1,
+            "treasury": 110332,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 57093,
+            "technologies": 4
+          },
+          "state-4": {
+            "population": 3559,
+            "territory": 1,
+            "treasury": 311925,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 29795,
+            "technologies": 3
+          }
+        },
+        "metrics": {
+          "wars": 6,
+          "peace": 6,
+          "white": 2,
+          "whitePeaceRate": 0.3333333333333333,
+          "goals": 2,
+          "territorialChanges": 7,
+          "civilWars": 13,
+          "bankruptcies": 12,
+          "recoveries": 0,
+          "historicalResolved": 23
+        },
+        "interventions": {
+          "attempts": 93,
+          "accepted": 93,
+          "byDomain": {
+            "reform": 1,
+            "research": 13,
+            "policy": 1,
+            "construction": 78
+          },
+          "failures": {}
+        }
+      },
+      "beforeCorrections": {
+        "worker": "ed1623459421e6080a07999714d740c258845b74594fc47d52e2f1880a404694",
+        "snapshotEqual": false,
+        "metrics": {
+          "wars": 5,
+          "peace": 5,
+          "white": 2,
+          "whitePeaceRate": 0.4,
+          "goals": 2,
+          "territorialChanges": 8,
+          "civilWars": 12,
+          "bankruptcies": 10,
+          "recoveries": 0,
+          "historicalResolved": 24
+        }
+      },
+      "stages": {
+        "filed": 31,
+        "passed": 27,
+        "enacted": 27,
+        "rejected": 4,
+        "withdrawn": 0
+      },
+      "reforms": [
+        {
+          "id": "fr",
+          "active": [
+            "franchise",
+            "equal-tax",
+            "common-schools",
+            "land-tenure"
+          ]
+        },
+        {
+          "id": "gb",
+          "active": [
+            "franchise"
+          ]
+        },
+        {
+          "id": "ie",
+          "active": [
+            "grain-market-patrol",
+            "land-tenure",
+            "franchise",
+            "common-schools"
+          ]
+        },
+        {
+          "id": "nl",
+          "active": [
+            "franchise"
+          ]
+        },
+        {
+          "id": "ch",
+          "active": [
+            "common-schools",
+            "franchise"
+          ]
+        },
+        {
+          "id": "sa",
+          "active": [
+            "grain-market-patrol"
+          ]
+        },
+        {
+          "id": "it",
+          "active": [
+            "grain-market-patrol"
+          ]
+        },
+        {
+          "id": "dk",
+          "active": []
+        },
+        {
+          "id": "se",
+          "active": [
+            "franchise",
+            "grain-market-patrol"
+          ]
+        },
+        {
+          "id": "pl",
+          "active": []
+        },
+        {
+          "id": "ru",
+          "active": []
+        },
+        {
+          "id": "wa",
+          "active": [
+            "franchise",
+            "common-schools",
+            "grain-market-patrol"
+          ]
+        },
+        {
+          "id": "us",
+          "active": [
+            "common-schools",
+            "franchise"
+          ]
+        },
+        {
+          "id": "state-3",
+          "active": [
+            "common-schools",
+            "franchise"
+          ]
+        },
+        {
+          "id": "state-4",
+          "active": [
+            "grain-market-patrol",
+            "franchise",
+            "land-tenure",
+            "common-schools"
+          ]
+        }
+      ],
+      "enacted": [
+        {
+          "country": "gb",
+          "at": "1789-04-09T00:00:00.000Z",
+          "detail": "イギリス・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "nl",
+          "at": "1789-04-09T00:00:00.000Z",
+          "detail": "オランダ・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "ch",
+          "at": "1789-05-01T00:00:00.000Z",
+          "detail": "スイス・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "us",
+          "at": "1789-05-01T00:00:00.000Z",
+          "detail": "アメリカ・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "sa",
+          "at": "1789-05-29T00:00:00.000Z",
+          "detail": "サルデーニャ・法律を施行 · 穀物流通の監督。買い占め監視と流通事務を実施し、沿道の廃棄を抑える。"
+        },
+        {
+          "country": "it",
+          "at": "1789-05-29T00:00:00.000Z",
+          "detail": "イタリア諸邦・法律を施行 · 穀物流通の監督。買い占め監視と流通事務を実施し、沿道の廃棄を抑える。"
+        },
+        {
+          "country": "ch",
+          "at": "1789-07-30T00:00:00.000Z",
+          "detail": "スイス・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "us",
+          "at": "1789-07-30T00:00:00.000Z",
+          "detail": "アメリカ・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "wa",
+          "at": "1790-09-23T00:00:00.000Z",
+          "detail": "ワラキア・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "ie",
+          "at": "1791-07-22T00:00:00.000Z",
+          "detail": "アイルランド・法律を施行 · 穀物流通の監督。買い占め監視と流通事務を実施し、沿道の廃棄を抑える。"
+        },
+        {
+          "country": "wa",
+          "at": "1791-12-09T00:00:00.000Z",
+          "detail": "ワラキア・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "state-4",
+          "at": "1792-06-22T00:00:00.000Z",
+          "detail": "デンマーク＝ノルウェー革命共和国・法律を施行 · 穀物流通の監督。買い占め監視と流通事務を実施し、沿道の廃棄を抑える。"
+        },
+        {
+          "country": "state-4",
+          "at": "1792-09-20T00:00:00.000Z",
+          "detail": "デンマーク＝ノルウェー革命共和国・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "fr",
+          "at": "1792-12-13T00:00:00.000Z",
+          "detail": "フランス・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "state-4",
+          "at": "1793-03-28T00:00:00.000Z",
+          "detail": "デンマーク＝ノルウェー革命共和国・法律を施行 · 農民の身分的負担を廃止。身分に由来する負担を廃止し、農村の収穫を改善する。"
+        },
+        {
+          "country": "wa",
+          "at": "1793-05-24T00:00:00.000Z",
+          "detail": "ワラキア・法律を施行 · 穀物流通の監督。買い占め監視と流通事務を実施し、沿道の廃棄を抑える。"
+        },
+        {
+          "country": "state-4",
+          "at": "1793-11-08T00:00:00.000Z",
+          "detail": "デンマーク＝ノルウェー革命共和国・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "fr",
+          "at": "1794-04-10T00:00:00.000Z",
+          "detail": "フランス・法律を施行 · 身分別の免税特権を縮小。課税の身分差を縮め、貴族層の反発を招く。"
+        },
+        {
+          "country": "state-3",
+          "at": "1794-08-15T00:00:00.000Z",
+          "detail": "サルデーニャ革命共和国革命共和国・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "se",
+          "at": "1795-09-17T00:00:00.000Z",
+          "detail": "スウェーデン・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "fr",
+          "at": "1796-06-17T00:00:00.000Z",
+          "detail": "フランス・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "state-3",
+          "at": "1797-12-07T00:00:00.000Z",
+          "detail": "サルデーニャ革命共和国革命共和国・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "se",
+          "at": "1798-08-10T00:00:00.000Z",
+          "detail": "スウェーデン・法律を施行 · 穀物流通の監督。買い占め監視と流通事務を実施し、沿道の廃棄を抑える。"
+        },
+        {
+          "country": "ie",
+          "at": "1804-09-27T00:00:00.000Z",
+          "detail": "アイルランド・法律を施行 · 農民の身分的負担を廃止。身分に由来する負担を廃止し、農村の収穫を改善する。"
+        },
+        {
+          "country": "ie",
+          "at": "1804-12-27T00:00:00.000Z",
+          "detail": "アイルランド・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "ie",
+          "at": "1806-03-14T00:00:00.000Z",
+          "detail": "アイルランド・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "fr",
+          "at": "1808-09-22T00:00:00.000Z",
+          "detail": "フランス・法律を施行 · 農民の身分的負担を廃止。身分に由来する負担を廃止し、農村の収穫を改善する。"
+        }
+      ]
+    },
+    {
+      "title": "史実・上級・英国海上戦略1793",
+      "phase33": {
+        "hours": 236639,
+        "years": 27,
+        "provinces": 435,
+        "seed": 1793,
+        "ai": "historical",
+        "control": "direct",
+        "observed": "gb",
+        "difficulty": "veteran",
+        "strategy": "maritime",
+        "seconds": 942.1843597310001,
+        "batchP95ms": 1601.0006619999913,
+        "maxRssKiB": 598136,
+        "maxSaveBytes": 7360595,
+        "countries": {
+          "fr": {
+            "population": 348614,
+            "territory": 61,
+            "treasury": 483505,
+            "debt": 9575079,
+            "regime": "directory",
+            "government": "stable",
+            "soldiers": 27561,
+            "food": 2085836,
+            "technologies": 8
+          },
+          "gb": {
+            "population": 118912,
+            "territory": 47,
+            "treasury": 2848448,
+            "debt": 0,
+            "regime": "westminster",
+            "government": "stable",
+            "soldiers": 12600,
+            "food": 627163,
+            "technologies": 12
+          },
+          "es": {
+            "population": 126240,
+            "territory": 67,
+            "treasury": 5676109,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 13400,
+            "food": 1269200,
+            "technologies": 5
+          },
+          "ie": {
+            "population": 52394,
+            "territory": 3,
+            "treasury": 5525740,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 369970,
+            "technologies": 3
+          },
+          "pt": {
+            "population": 35462,
+            "territory": 28,
+            "treasury": 70684,
+            "debt": 1638626,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 2900,
+            "food": 542310,
+            "technologies": 5
+          },
+          "nl": {
+            "population": 19225,
+            "territory": 21,
+            "treasury": 66223,
+            "debt": 328836,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 2200,
+            "food": 307191,
+            "technologies": 6
+          },
+          "at": {
+            "population": 271561,
+            "territory": 25,
+            "treasury": 12548667,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 17817,
+            "food": 2459975,
+            "technologies": 9
+          },
+          "hre": {
+            "population": 175349,
+            "territory": 19,
+            "treasury": 4890565,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 3400,
+            "food": 523398,
+            "technologies": 6
+          },
+          "pr": {
+            "population": 65355,
+            "territory": 9,
+            "treasury": 3210230,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 9960,
+            "food": 790823,
+            "technologies": 9
+          },
+          "ch": {
+            "population": 20008,
+            "territory": 2,
+            "treasury": 821555,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 171218,
+            "technologies": 4
+          },
+          "sa": {
+            "population": 27392,
+            "territory": 3,
+            "treasury": 68231,
+            "debt": 151646,
+            "regime": "royal",
+            "government": "relocated",
+            "soldiers": 0,
+            "food": 268960,
+            "technologies": 4
+          },
+          "it": {
+            "population": 81146,
+            "territory": 13,
+            "treasury": 1472188,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 777730,
+            "technologies": 4
+          },
+          "nap": {
+            "population": 64882,
+            "territory": 9,
+            "treasury": 30933,
+            "debt": 561439,
+            "regime": "royal",
+            "government": "relocated",
+            "soldiers": 0,
+            "food": 648410,
+            "technologies": 4
+          },
+          "dk": {
+            "population": 28609,
+            "territory": 7,
+            "treasury": 814414,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 383045,
+            "technologies": 5
+          },
+          "se": {
+            "population": 39873,
+            "territory": 14,
+            "treasury": 87032,
+            "debt": 970926,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 6070,
+            "food": 449777,
+            "technologies": 6
+          },
+          "pl": {
+            "population": 18641,
+            "territory": 10,
+            "treasury": 0,
+            "debt": 500508,
+            "regime": "constitutional",
+            "government": "relocated",
+            "soldiers": 6043,
+            "food": 10275,
+            "technologies": 7
+          },
+          "ru": {
+            "population": 435694,
+            "territory": 28,
+            "treasury": 522284,
+            "debt": 2855000,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 22797,
+            "food": 2639879,
+            "technologies": 5
+          },
+          "cu": {
+            "population": 6884,
+            "territory": 1,
+            "treasury": 14731,
+            "debt": 29858,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 21830,
+            "technologies": 3
+          },
+          "md": {
+            "population": 8769,
+            "territory": 1,
+            "treasury": 21070,
+            "debt": 7978,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 26302,
+            "technologies": 2
+          },
+          "wa": {
+            "population": 18745,
+            "territory": 1,
+            "treasury": 816655,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 120748,
+            "technologies": 4
+          },
+          "ot": {
+            "population": 245603,
+            "territory": 16,
+            "treasury": 1414514,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 12000,
+            "food": 719553,
+            "technologies": 5
+          },
+          "us": {
+            "population": 55387,
+            "territory": 20,
+            "treasury": 140491,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 504935,
+            "technologies": 2
+          },
+          "ht": {
+            "population": 0,
+            "territory": 0,
+            "treasury": 0,
+            "debt": 0,
+            "regime": "republic",
+            "government": "annexed",
+            "soldiers": 0,
+            "food": 0,
+            "technologies": 0
+          },
+          "my": {
+            "population": 55694,
+            "territory": 6,
+            "treasury": 1736018,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 362470,
+            "technologies": 4
+          },
+          "ma": {
+            "population": 78753,
+            "territory": 9,
+            "treasury": 2058238,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 525765,
+            "technologies": 2
+          },
+          "hy": {
+            "population": 26305,
+            "territory": 3,
+            "treasury": 666163,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 179525,
+            "technologies": 2
+          },
+          "lk": {
+            "population": 7506,
+            "territory": 1,
+            "treasury": 132043,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 37530,
+            "technologies": 1
+          },
+          "state-1": {
+            "population": 4902,
+            "territory": 1,
+            "treasury": 0,
+            "debt": 26107,
+            "regime": "republic",
+            "government": "relocated",
+            "soldiers": 1884,
+            "food": 2555,
+            "technologies": 3
+          },
+          "state-2": {
+            "population": 7245,
+            "territory": 2,
+            "treasury": 0,
+            "debt": 103243,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 1266,
+            "food": 8294,
+            "technologies": 2
+          },
+          "state-3": {
+            "population": 5888,
+            "territory": 1,
+            "treasury": 99031,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 65440,
+            "technologies": 4
+          },
+          "state-4": {
+            "population": 65176,
+            "territory": 5,
+            "treasury": 2286930,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 2583,
+            "food": 282233,
+            "technologies": 4
+          },
+          "state-5": {
+            "population": 10977,
+            "territory": 2,
+            "treasury": 0,
+            "debt": 149342,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 2256,
+            "food": 0,
+            "technologies": 5
+          }
+        },
+        "metrics": {
+          "wars": 15,
+          "peace": 14,
+          "white": 7,
+          "whitePeaceRate": 0.5,
+          "goals": 7,
+          "territorialChanges": 12,
+          "civilWars": 14,
+          "bankruptcies": 11,
+          "recoveries": 0,
+          "historicalResolved": 30
+        },
+        "interventions": {
+          "attempts": 104,
+          "accepted": 22,
+          "byDomain": {
+            "fleet": 1,
+            "shipyard": 1,
+            "trade": 6,
+            "research": 13,
+            "policy": 1
+          },
+          "failures": {
+            "国庫、資材、または乗員が不足しています。": 82
+          }
+        }
+      },
+      "phase32": {
+        "hours": 236639,
+        "years": 27,
+        "provinces": 435,
+        "seed": 1793,
+        "ai": "historical",
+        "control": "direct",
+        "observed": "gb",
+        "difficulty": "veteran",
+        "strategy": "maritime",
+        "seconds": 1085.7048083600002,
+        "batchP95ms": 1659.1945310000447,
+        "maxRssKiB": 618828,
+        "maxSaveBytes": 7333912,
+        "countries": {
+          "fr": {
+            "population": 348614,
+            "territory": 61,
+            "treasury": 496220,
+            "debt": 12183477,
+            "regime": "directory",
+            "government": "stable",
+            "soldiers": 27566,
+            "food": 2193955,
+            "technologies": 8
+          },
+          "gb": {
+            "population": 118912,
+            "territory": 47,
+            "treasury": 2153631,
+            "debt": 0,
+            "regime": "westminster",
+            "government": "stable",
+            "soldiers": 12600,
+            "food": 637835,
+            "technologies": 12
+          },
+          "es": {
+            "population": 126240,
+            "territory": 67,
+            "treasury": 5679800,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 13400,
+            "food": 1269200,
+            "technologies": 5
+          },
+          "ie": {
+            "population": 52497,
+            "territory": 3,
+            "treasury": 6830362,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 358485,
+            "technologies": 3
+          },
+          "pt": {
+            "population": 35875,
+            "territory": 28,
+            "treasury": 87413,
+            "debt": 644711,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 2900,
+            "food": 472375,
+            "technologies": 5
+          },
+          "nl": {
+            "population": 19213,
+            "territory": 21,
+            "treasury": 73757,
+            "debt": 315354,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 2200,
+            "food": 235380,
+            "technologies": 6
+          },
+          "at": {
+            "population": 279259,
+            "territory": 25,
+            "treasury": 18099047,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 18200,
+            "food": 2526295,
+            "technologies": 7
+          },
+          "hre": {
+            "population": 175350,
+            "territory": 19,
+            "treasury": 10182197,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 3400,
+            "food": 319517,
+            "technologies": 5
+          },
+          "pr": {
+            "population": 69819,
+            "territory": 9,
+            "treasury": 756920,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 10392,
+            "food": 172029,
+            "technologies": 7
+          },
+          "ch": {
+            "population": 20007,
+            "territory": 2,
+            "treasury": 893160,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 180353,
+            "technologies": 3
+          },
+          "sa": {
+            "population": 27389,
+            "territory": 3,
+            "treasury": 397359,
+            "debt": 0,
+            "regime": "royal",
+            "government": "relocated",
+            "soldiers": 0,
+            "food": 256945,
+            "technologies": 4
+          },
+          "it": {
+            "population": 81136,
+            "territory": 13,
+            "treasury": 1389803,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 177568,
+            "technologies": 4
+          },
+          "nap": {
+            "population": 64846,
+            "territory": 9,
+            "treasury": 30600,
+            "debt": 694695,
+            "regime": "royal",
+            "government": "relocated",
+            "soldiers": 0,
+            "food": 648230,
+            "technologies": 4
+          },
+          "dk": {
+            "population": 28597,
+            "territory": 7,
+            "treasury": 1126789,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 382985,
+            "technologies": 5
+          },
+          "se": {
+            "population": 39860,
+            "territory": 14,
+            "treasury": 48587,
+            "debt": 884342,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 6070,
+            "food": 29214,
+            "technologies": 4
+          },
+          "pl": {
+            "population": 20279,
+            "territory": 9,
+            "treasury": 0,
+            "debt": 319748,
+            "regime": "constitutional",
+            "government": "relocated",
+            "soldiers": 7242,
+            "food": 25255,
+            "technologies": 6
+          },
+          "ru": {
+            "population": 444438,
+            "territory": 28,
+            "treasury": 100272,
+            "debt": 5397019,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 25306,
+            "food": 2473354,
+            "technologies": 5
+          },
+          "cu": {
+            "population": 6884,
+            "territory": 1,
+            "treasury": 11944,
+            "debt": 16027,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 21830,
+            "technologies": 3
+          },
+          "md": {
+            "population": 8769,
+            "territory": 1,
+            "treasury": 9810,
+            "debt": 24097,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 26302,
+            "technologies": 2
+          },
+          "wa": {
+            "population": 18745,
+            "territory": 1,
+            "treasury": 522503,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 100782,
+            "technologies": 3
+          },
+          "ot": {
+            "population": 245460,
+            "territory": 16,
+            "treasury": 708355,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 12000,
+            "food": 483931,
+            "technologies": 5
+          },
+          "us": {
+            "population": 55387,
+            "territory": 20,
+            "treasury": 63757,
+            "debt": 13526,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 516935,
+            "technologies": 2
+          },
+          "ht": {
+            "population": 0,
+            "territory": 0,
+            "treasury": 0,
+            "debt": 0,
+            "regime": "republic",
+            "government": "annexed",
+            "soldiers": 0,
+            "food": 0,
+            "technologies": 0
+          },
+          "my": {
+            "population": 55691,
+            "territory": 6,
+            "treasury": 2082011,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 362455,
+            "technologies": 4
+          },
+          "ma": {
+            "population": 78754,
+            "territory": 9,
+            "treasury": 2112306,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 525770,
+            "technologies": 2
+          },
+          "hy": {
+            "population": 26306,
+            "territory": 3,
+            "treasury": 790059,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 179530,
+            "technologies": 2
+          },
+          "lk": {
+            "population": 7506,
+            "territory": 1,
+            "treasury": 93361,
+            "debt": 0,
+            "regime": "royal",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 37530,
+            "technologies": 1
+          },
+          "state-1": {
+            "population": 4904,
+            "territory": 1,
+            "treasury": 0,
+            "debt": 75061,
+            "regime": "republic",
+            "government": "relocated",
+            "soldiers": 1884,
+            "food": 2564,
+            "technologies": 3
+          },
+          "state-2": {
+            "population": 7203,
+            "territory": 2,
+            "treasury": 0,
+            "debt": 121957,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 1266,
+            "food": 7622,
+            "technologies": 2
+          },
+          "state-3": {
+            "population": 5884,
+            "territory": 1,
+            "treasury": 88200,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 62082,
+            "technologies": 4
+          },
+          "state-4": {
+            "population": 61708,
+            "territory": 6,
+            "treasury": 8260046,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 1633,
+            "food": 369772,
+            "technologies": 4
+          },
+          "state-5": {
+            "population": 6326,
+            "territory": 1,
+            "treasury": 0,
+            "debt": 43950,
+            "regime": "republic",
+            "government": "relocated",
+            "soldiers": 2414,
+            "food": 2808,
+            "technologies": 5
+          },
+          "state-6": {
+            "population": 10435,
+            "territory": 1,
+            "treasury": 55425,
+            "debt": 0,
+            "regime": "republic",
+            "government": "stable",
+            "soldiers": 0,
+            "food": 69578,
+            "technologies": 6
+          }
+        },
+        "metrics": {
+          "wars": 13,
+          "peace": 11,
+          "white": 6,
+          "whitePeaceRate": 0.5454545454545454,
+          "goals": 4,
+          "territorialChanges": 13,
+          "civilWars": 13,
+          "bankruptcies": 11,
+          "recoveries": 0,
+          "historicalResolved": 29
+        },
+        "interventions": {
+          "attempts": 104,
+          "accepted": 22,
+          "byDomain": {
+            "fleet": 1,
+            "shipyard": 1,
+            "trade": 6,
+            "research": 13,
+            "policy": 1
+          },
+          "failures": {
+            "国庫、資材、または乗員が不足しています。": 82
+          }
+        }
+      },
+      "beforeCorrections": {
+        "worker": "ed1623459421e6080a07999714d740c258845b74594fc47d52e2f1880a404694",
+        "snapshotEqual": true,
+        "metrics": {
+          "wars": 15,
+          "peace": 14,
+          "white": 7,
+          "whitePeaceRate": 0.5,
+          "goals": 7,
+          "territorialChanges": 12,
+          "civilWars": 14,
+          "bankruptcies": 11,
+          "recoveries": 0,
+          "historicalResolved": 30
+        }
+      },
+      "stages": {
+        "filed": 34,
+        "passed": 30,
+        "enacted": 30,
+        "rejected": 4,
+        "withdrawn": 0
+      },
+      "reforms": [
+        {
+          "id": "ie",
+          "active": [
+            "franchise",
+            "land-tenure",
+            "common-schools"
+          ]
+        },
+        {
+          "id": "nl",
+          "active": [
+            "franchise",
+            "equal-tax",
+            "grain-market-patrol",
+            "land-tenure"
+          ]
+        },
+        {
+          "id": "ch",
+          "active": [
+            "common-schools",
+            "franchise"
+          ]
+        },
+        {
+          "id": "sa",
+          "active": [
+            "grain-market-patrol"
+          ]
+        },
+        {
+          "id": "it",
+          "active": [
+            "grain-market-patrol",
+            "land-tenure",
+            "franchise",
+            "common-schools"
+          ]
+        },
+        {
+          "id": "dk",
+          "active": [
+            "land-tenure",
+            "franchise",
+            "common-schools"
+          ]
+        },
+        {
+          "id": "se",
+          "active": [
+            "common-schools",
+            "franchise"
+          ]
+        },
+        {
+          "id": "pl",
+          "active": []
+        },
+        {
+          "id": "wa",
+          "active": [
+            "land-tenure",
+            "common-schools",
+            "franchise",
+            "grain-market-patrol"
+          ]
+        },
+        {
+          "id": "us",
+          "active": [
+            "common-schools",
+            "franchise"
+          ]
+        },
+        {
+          "id": "state-3",
+          "active": [
+            "common-schools",
+            "equal-tax",
+            "franchise"
+          ]
+        },
+        {
+          "id": "state-4",
+          "active": [
+            "common-schools",
+            "franchise"
+          ]
+        }
+      ],
+      "enacted": [
+        {
+          "country": "nl",
+          "at": "1789-04-09T00:00:00.000Z",
+          "detail": "オランダ・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "ch",
+          "at": "1789-05-01T00:00:00.000Z",
+          "detail": "スイス・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "us",
+          "at": "1789-05-01T00:00:00.000Z",
+          "detail": "アメリカ・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "sa",
+          "at": "1789-05-29T00:00:00.000Z",
+          "detail": "サルデーニャ・法律を施行 · 穀物流通の監督。買い占め監視と流通事務を実施し、沿道の廃棄を抑える。"
+        },
+        {
+          "country": "it",
+          "at": "1789-05-29T00:00:00.000Z",
+          "detail": "イタリア諸邦・法律を施行 · 穀物流通の監督。買い占め監視と流通事務を実施し、沿道の廃棄を抑える。"
+        },
+        {
+          "country": "ch",
+          "at": "1789-07-30T00:00:00.000Z",
+          "detail": "スイス・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "us",
+          "at": "1789-07-30T00:00:00.000Z",
+          "detail": "アメリカ・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "wa",
+          "at": "1790-11-11T00:00:00.000Z",
+          "detail": "ワラキア・法律を施行 · 農民の身分的負担を廃止。身分に由来する負担を廃止し、農村の収穫を改善する。"
+        },
+        {
+          "country": "wa",
+          "at": "1791-06-24T00:00:00.000Z",
+          "detail": "ワラキア・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "ie",
+          "at": "1791-08-25T00:00:00.000Z",
+          "detail": "アイルランド・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "dk",
+          "at": "1791-10-13T00:00:00.000Z",
+          "detail": "デンマーク＝ノルウェー・法律を施行 · 農民の身分的負担を廃止。身分に由来する負担を廃止し、農村の収穫を改善する。"
+        },
+        {
+          "country": "ie",
+          "at": "1792-01-05T00:00:00.000Z",
+          "detail": "アイルランド・法律を施行 · 農民の身分的負担を廃止。身分に由来する負担を廃止し、農村の収穫を改善する。"
+        },
+        {
+          "country": "dk",
+          "at": "1792-01-12T00:00:00.000Z",
+          "detail": "デンマーク＝ノルウェー・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "wa",
+          "at": "1792-02-09T00:00:00.000Z",
+          "detail": "ワラキア・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "ie",
+          "at": "1793-04-26T00:00:00.000Z",
+          "detail": "アイルランド・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "dk",
+          "at": "1793-04-26T00:00:00.000Z",
+          "detail": "デンマーク＝ノルウェー・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "wa",
+          "at": "1793-05-24T00:00:00.000Z",
+          "detail": "ワラキア・法律を施行 · 穀物流通の監督。買い占め監視と流通事務を実施し、沿道の廃棄を抑える。"
+        },
+        {
+          "country": "state-4",
+          "at": "1793-06-21T00:00:00.000Z",
+          "detail": "ポーランド＝リトアニア革命共和国・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "it",
+          "at": "1793-09-12T00:00:00.000Z",
+          "detail": "イタリア諸邦・法律を施行 · 農民の身分的負担を廃止。身分に由来する負担を廃止し、農村の収穫を改善する。"
+        },
+        {
+          "country": "state-4",
+          "at": "1793-09-19T00:00:00.000Z",
+          "detail": "ポーランド＝リトアニア革命共和国・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "it",
+          "at": "1793-12-12T00:00:00.000Z",
+          "detail": "イタリア諸邦・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "nl",
+          "at": "1794-04-10T00:00:00.000Z",
+          "detail": "オランダ・法律を施行 · 身分別の免税特権を縮小。課税の身分差を縮め、貴族層の反発を招く。"
+        },
+        {
+          "country": "state-3",
+          "at": "1794-08-15T00:00:00.000Z",
+          "detail": "サルデーニャ革命共和国革命共和国・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "it",
+          "at": "1795-04-24T00:00:00.000Z",
+          "detail": "イタリア諸邦・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "state-3",
+          "at": "1795-12-17T00:00:00.000Z",
+          "detail": "サルデーニャ革命共和国革命共和国・法律を施行 · 身分別の免税特権を縮小。課税の身分差を縮め、貴族層の反発を招く。"
+        },
+        {
+          "country": "state-3",
+          "at": "1796-03-03T00:00:00.000Z",
+          "detail": "サルデーニャ革命共和国革命共和国・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        },
+        {
+          "country": "nl",
+          "at": "1797-08-11T00:00:00.000Z",
+          "detail": "オランダ・法律を施行 · 穀物流通の監督。買い占め監視と流通事務を実施し、沿道の廃棄を抑える。"
+        },
+        {
+          "country": "nl",
+          "at": "1800-09-04T00:00:00.000Z",
+          "detail": "オランダ・法律を施行 · 農民の身分的負担を廃止。身分に由来する負担を廃止し、農村の収穫を改善する。"
+        },
+        {
+          "country": "se",
+          "at": "1808-09-23T00:00:00.000Z",
+          "detail": "スウェーデン・法律を施行 · 公費の初等教育。恒常的な公費で初等教育を支え、研究の人的基盤を広げる。"
+        },
+        {
+          "country": "se",
+          "at": "1808-12-22T00:00:00.000Z",
+          "detail": "スウェーデン・法律を施行 · 議会の選挙権を拡大。農民・労働者への選挙資格を広げる。"
+        }
+      ]
+    }
+  ],
+  "opening": [
+    {
+      "seed": 33000,
+      "nation": "fr",
+      "ai": "historical",
+      "control": "spectator",
+      "hours": 2160
+    },
+    {
+      "seed": 33001,
+      "nation": "gb",
+      "ai": "historical",
+      "control": "delegated",
+      "hours": 2160
+    },
+    {
+      "seed": 33002,
+      "nation": "es",
+      "ai": "historical",
+      "control": "partial",
+      "hours": 2160
+    },
+    {
+      "seed": 33003,
+      "nation": "at",
+      "ai": "historical",
+      "control": "direct",
+      "hours": 2160
+    },
+    {
+      "seed": 33004,
+      "nation": "pr",
+      "ai": "adaptive",
+      "control": "spectator",
+      "hours": 2160
+    },
+    {
+      "seed": 33005,
+      "nation": "ru",
+      "ai": "adaptive",
+      "control": "delegated",
+      "hours": 2160
+    },
+    {
+      "seed": 33006,
+      "nation": "pt",
+      "ai": "adaptive",
+      "control": "partial",
+      "hours": 2160
+    },
+    {
+      "seed": 33007,
+      "nation": "nl",
+      "ai": "adaptive",
+      "control": "direct",
+      "hours": 2160
+    },
+    {
+      "seed": 33008,
+      "nation": "pl",
+      "ai": "historical",
+      "control": "spectator",
+      "hours": 2160
+    }
+  ]
+}

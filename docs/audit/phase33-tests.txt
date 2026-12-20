@@ -1,0 +1,549 @@
+Phase 33 verification
+Linux x86_64, Node.js v24.22.3, Chromium 156.0.8078.79, 2 CPUs, 8 GiB
+Phase 32 baseline: 501ef5569b1e8fd03a0af5f15cca76c813c06636
+Initial Phase 33 Worker: ed1623459421e6080a07999714d740c258845b74594fc47d52e2f1880a404694
+Initial Phase 33 HTML: 4550845cc33506ac96a7627eec649dbb98a49379f8b5cb370165ecaa9cb5e767
+Final Phase 33 Worker: a2a34ee4e70ea9269317ac8ff5f2819f6917de6c5ce53bfde2d9043e4b789577
+Final Phase 33 HTML: 778eb9ec39102b70c7752160fd67414e1731dead3c979b61f6c423c9b5525b98
+
+$ npm run test:diagnostics
+> revolution-and-empire@0.0.0 test:diagnostics
+> node tests/phase0/diagnostics.test.mjs
+
+✔ P0-1: different countries inherit identical civilian population and productive labor (461.650137ms)
+✔ P0-1/P0-5: occupation leaves British tax unchanged and does not gate elections or survival (541.94349ms)
+✔ P0-2: state contains one complete economy and a player-relative opponent registry (245.740459ms)
+✔ P0-2: imports debit currency and credit goods but the foreign seller has no inventory ledger (1445.491437ms)
+✔ P0-3: grand campaigns load neither national events nor Napoleon succession paths (849.445966ms)
+✔ P0-4: enemy fatigue alone reaches defense, peace, and 100 without casualties or occupation (15836.486361ms)
+✔ phase report matches the externally supplied observations (64.406032ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19470.77456
+
+$ PHASE32_ARTIFACT=/workspace/scratch/phase33/phase32.html npm run test:phase33 (initial implementation)
+> revolution-and-empire@0.0.0 test:phase33
+> node --test --test-isolation=none tests/phase33.test.mjs
+
+✖ the 22 law areas contain mutually exclusive repeal baselines and 66 proposals with valid prerequisite references (232.87491ms)
+✔ a normal British bill charges once on filing, resumes the same debate after saving and affects realized tax only after implementation (6924.85435ms)
+✔ the queued bill can be withdrawn without cash refunds or immediately filing it again (158.188379ms)
+✔ British dissolution prevents the actual division even if the bill qualified on filing (762.713678ms)
+✖ prerequisites and conflicts block repeal and protect a dependent law (101.056133ms)
+✔ funding shortage pauses implementation and approval resumes after funds return (125.505887ms)
+✖ enacted volunteer terms reduce the legal number of troops that can be hired in a single batch (104.702657ms)
+✔ the emancipation statute changes real colonial status without changing population or treasury by itself (227.18186ms)
+✔ a Phase 32 published save resumes with the same offices, policies, and receivables (550.79827ms)
+✔ observation reads individual legislative agendas without taking control of that country (121.838927ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 7
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9373.945051
+
+✖ failing tests:
+
+test at tests/phase33.test.mjs:15:1
+✖ the 22 law areas contain mutually exclusive repeal baselines and 66 proposals with valid prerequisite references (232.87491ms)
+  AssertionError [ERR_ASSERTION]: ministerial-countersignature
+      at TestContext.<anonymous> (file:///workspace/github-pages/tests/phase33.test.mjs:29:45)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'government',
+    expected: 'government',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/phase33.test.mjs:84:1
+✖ prerequisites and conflicts block repeal and protect a dependent law (101.056133ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /公開審理/. Input:
+
+  '1791年以降の議会が必要です。'
+
+      at TestContext.<anonymous> (file:///workspace/github-pages/tests/phase33.test.mjs:86:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '1791年以降の議会が必要です。',
+    expected: /公開審理/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/phase33.test.mjs:117:1
+✖ enacted volunteer terms reduce the legal number of troops that can be hired in a single batch (104.702657ms)
+  AssertionError [ERR_ASSERTION]: The "string" argument must be of type string. Received type undefined (undefined)
+      at TestContext.<anonymous> (file:///workspace/github-pages/tests/phase33.test.mjs:122:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /訓練できる上限/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+$ PHASE32_ARTIFACT=/workspace/scratch/phase33/phase32.html npm run test:phase33 (initial compromise fixture)
+> revolution-and-empire@0.0.0 test:phase33
+> node --test --test-isolation=none tests/phase33.test.mjs
+
+✔ the 22 law areas contain mutually exclusive repeal baselines and 70 proposals with valid prerequisite references (1575.979731ms)
+✔ a normal British bill charges once on filing, resumes the same debate after saving and affects realized tax only after implementation (44622.681739ms)
+✔ the queued bill can be withdrawn without cash refunds or immediately filing it again (1083.297395ms)
+✔ British dissolution prevents the actual division even if the bill qualified on filing (5798.315381ms)
+✔ prerequisites and conflicts block repeal and protect a dependent law (728.024608ms)
+✔ funding shortage pauses implementation and approval resumes after funds return (475.979485ms)
+✔ enacted volunteer terms reduce the legal number of troops that can be hired in a single batch (429.609119ms)
+✔ the emancipation statute changes real colonial status without changing population or treasury by itself (1045.654863ms)
+✔ a Phase 32 published save resumes with the same offices, policies, and receivables (3535.93941ms)
+✔ observation reads individual legislative agendas without taking control of that country (585.850069ms)
+✖ a real compromise pays once and shifts the vote of an opposing faction (869.885316ms)
+✔ switching to a successor regime terminates its predecessor’s pending statute (903.831232ms)
+✔ a planned repeal restores the default only after the enactment payment (729.396137ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 12
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 62891.908728
+
+✖ failing tests:
+
+test at tests/phase33.test.mjs:159:1
+✖ a real compromise pays once and shifts the vote of an opposing faction (869.885316ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(concession)
+
+      at TestContext.<anonymous> (file:///workspace/github-pages/tests/phase33.test.mjs:164:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+$ PHASE32_ARTIFACT=/workspace/scratch/phase33/phase32.html npm run test:phase33
+> revolution-and-empire@0.0.0 test:phase33
+> node --test --test-isolation=none tests/phase33.test.mjs
+
+✔ the 22 law areas contain mutually exclusive repeal baselines and 70 proposals with valid prerequisite references (1298.38236ms)
+✔ a normal British bill charges once on filing, resumes the same debate after saving and affects realized tax only after implementation (45794.397455ms)
+✔ the queued bill can be withdrawn without cash refunds or immediately filing it again (1008.295565ms)
+✔ British dissolution prevents the actual division even if the bill qualified on filing (6504.534889ms)
+✔ prerequisites and conflicts block repeal and protect a dependent law (782.461013ms)
+✔ funding shortage pauses implementation and approval resumes after funds return (503.327319ms)
+✔ enacted volunteer terms reduce the legal number of troops that can be hired in a single batch (646.087266ms)
+✔ the emancipation statute changes real colonial status without changing population or treasury by itself (1697.736836ms)
+✔ a Phase 32 published save resumes with the same offices, policies, and receivables (3164.477826ms)
+✔ observation reads individual legislative agendas without taking control of that country (629.107584ms)
+✔ a real compromise pays once and shifts the vote of an opposing faction (568.514606ms)
+✔ switching to a successor regime terminates its predecessor’s pending statute (521.684713ms)
+✔ a planned repeal restores the default only after the enactment payment (779.869213ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 64573.59369
+
+$ CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser (initial nested selector)
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (8205.641353ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (5345.694199ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (4128.097336ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (6477.522896ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (15642.488637ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (16392.01733ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (7013.607029ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (9308.895672ms)
+✔ phone portrait previews logistics before ordering a frontline defence (7063.996134ms)
+✔ phone portrait can charter a province and observe the new sovereign country (8990.706836ms)
+✖ phone landscape can appoint a minister, arrange passage and preview a peace congress (5586.946809ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (8995.871286ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (13949.369153ms)
+✔ a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate (7585.287713ms)
+✔ portrait tutorial, difficulty, statistics and automatic saves use the live worker (9469.384919ms)
+✔ portrait saves independent slots and validates exports before importing (10846.618491ms)
+✔ portrait can find an army, inspect a route and issue a movement order (8058.073696ms)
+✔ portrait spectator can browse a nation and take control without resetting the campaign (13095.804094ms)
+✔ portrait spectator shows distinct national strategies and annual plans (8007.894367ms)
+✔ portrait partial delegation submits only the configured fields and returns to direct control (9010.817952ms)
+✔ portrait fiscal panel previews and applies a funding change and displays fiscal statistics (7710.045348ms)
+✔ phone portrait selects a war aim and displays the conference voting factors (7257.496247ms)
+✔ phone portrait signs reciprocal trade and non-aggression agreements (7007.555884ms)
+✔ phone portrait loads an AI offer in a separate peace conference and signs its territorial treaty (15310.321059ms)
+✔ a short scenario keeps its own treaty controls (5216.134317ms)
+✔ phone portrait shows イギリス軍の勝利 from the current country and dismisses the battle notice (19417.193099ms)
+✔ phone portrait shows 敵軍の勝利 from the current country and dismisses the battle notice (17266.678834ms)
+✔ phone portrait explains why Bonaparte cannot take power and shows the current movement (11892.905543ms)
+✔ phone portrait opens the court roster, reads the line of succession, and dismisses a minister (7591.58513ms)
+✔ phone portrait separates learned technology from local deployment and shows material costs (14449.319403ms)
+✔ phone portrait displays a national route and enacts its historical decision (12559.398376ms)
+✔ phone portrait finds the Cape and operates its colonial market on the expanded atlas (6629.28318ms)
+✔ portrait campaign compares world records, filters the chronicle and enacts a cabinet policy (8172.091083ms)
+✔ portrait displays a multidimensional review in an ended grand campaign (16106.906753ms)
+✔ portrait world statistics show a historical map and open ledger-backed reports (28533.508945ms)
+✔ portrait audio is opt-in and plays local MP3, changes tracks, shows credits and persists settings (12791.24775ms)
+✔ unavailable music files fall back to another local track and normal play continues (7459.881406ms)
+✔ browser audio starts ambience lazily and follows the document visibility setting (5996.929868ms)
+Phase 28 mobile {"viewport":"390x844","cpuThrottle":4,"canvas":{"width":390,"height":673},"jsHeapBytes":10296284,"paintsWhileHidden":0,"resumedTimestamp":-5711385600000,"saveCharacters":984795}
+✔ throttled portrait stops hidden canvas work and restores a save after a connection drop (51342.37042ms)
+✔ phase29 portrait opens a saved dispatch, closes it, then applies the decision once (20160.521935ms)
+✔ phase29 portrait filters colonial construction, sends a batch and suspends a project (7026.093085ms)
+✔ phase30 portrait loads the Estates illustration when the bulletin opens (18298.947354ms)
+✔ phase30 world news filters people and preserves read status with a missing portrait (27476.552176ms)
+✔ phase31 portrait signs and reloads the Iberian federation with separate sovereignty (25249.372788ms)
+✔ phase32 portrait opens Westminster, votes in both houses, and receives a supply act (6470.447927ms)
+✔ phase32 portrait separates the electoral colleges from the Habsburg territorial diets (6214.151012ms)
+✔ phase33 phone portrait files and withdraws a statute from the legislative agenda (8681.128614ms)
+ℹ tests 47
+ℹ suites 0
+ℹ pass 46
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 566071.548695
+
+✖ failing tests:
+
+test at tests/browser.test.mjs:239:1
+✖ phone landscape can appoint a minister, arrange passage and preview a peace congress (5586.946809ms)
+  locator.click: Error: strict mode violation: locator('#pol-institutions summary') resolved to 2 elements:
+      1) <summary>内閣と制度改革</summary> aka getByText('内閣と制度改革')
+      2) <summary>法律の審議と施行</summary> aka getByText('法律の審議と施行')
+
+  Call log:
+    - waiting for locator('#pol-institutions summary')
+
+      at TestContext.<anonymous> (/workspace/github-pages/tests/browser.test.mjs:245:53) {
+    log: [ "  - waiting for locator('#pol-institutions summary')" ]
+  }
+
+$ CHROMIUM_EXECUTABLE=/usr/bin/chromium node --test --test-name-pattern='phone landscape can appoint a minister|phase33' tests/browser.test.mjs
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (10948.848768ms)
+✔ phase33 phone portrait files and withdraws a statute from the legislative agenda (9013.716036ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24597.461877
+
+$ node tests/phase33/eligibility.mjs /workspace/scratch/phase33/release.html /workspace/scratch/phase33/eligibility-final.json
+{ filingAtOpening: 43, qualifyingDivisionAtOpening: 43 }
+
+$ node tests/phase28/matrix.mjs --mode opening --candidate /workspace/scratch/phase33/release.html --candidate-only --count 9 --hours 2160 --jobs 1 --start 33000 --work /workspace/scratch/phase33/opening-work --out /workspace/scratch/phase33/opening.json
+9/9 complete
+opening 9/9 successful cases; pairs 0/0
+
+$ CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser (initial Worker, corrected selectors)
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (8391.988286ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (6527.455995ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (6388.09601ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (6078.772406ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (15412.631395ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (16689.184858ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (8921.972025ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (8785.364362ms)
+✔ phone portrait previews logistics before ordering a frontline defence (7225.811044ms)
+✔ phone portrait can charter a province and observe the new sovereign country (7586.70184ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (8075.800849ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (7044.855891ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (17012.318831ms)
+✔ a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate (8440.379054ms)
+✔ portrait tutorial, difficulty, statistics and automatic saves use the live worker (10511.834824ms)
+✔ portrait saves independent slots and validates exports before importing (10799.85354ms)
+✔ portrait can find an army, inspect a route and issue a movement order (6739.99056ms)
+✔ portrait spectator can browse a nation and take control without resetting the campaign (12867.372178ms)
+✔ portrait spectator shows distinct national strategies and annual plans (7711.873786ms)
+✔ portrait partial delegation submits only the configured fields and returns to direct control (7727.90811ms)
+✔ portrait fiscal panel previews and applies a funding change and displays fiscal statistics (5871.030157ms)
+✔ phone portrait selects a war aim and displays the conference voting factors (5981.602662ms)
+✔ phone portrait signs reciprocal trade and non-aggression agreements (6920.203295ms)
+✔ phone portrait loads an AI offer in a separate peace conference and signs its territorial treaty (16212.798221ms)
+✔ a short scenario keeps its own treaty controls (5992.053284ms)
+✔ phone portrait shows イギリス軍の勝利 from the current country and dismisses the battle notice (28104.220766ms)
+✔ phone portrait shows 敵軍の勝利 from the current country and dismisses the battle notice (19808.944432ms)
+✔ phone portrait explains why Bonaparte cannot take power and shows the current movement (15686.83766ms)
+✔ phone portrait opens the court roster, reads the line of succession, and dismisses a minister (8474.146753ms)
+✔ phone portrait separates learned technology from local deployment and shows material costs (15342.355662ms)
+✔ phone portrait displays a national route and enacts its historical decision (17256.242172ms)
+✔ phone portrait finds the Cape and operates its colonial market on the expanded atlas (6245.717036ms)
+✔ portrait campaign compares world records, filters the chronicle and enacts a cabinet policy (9161.487822ms)
+✔ portrait displays a multidimensional review in an ended grand campaign (13622.221332ms)
+✔ portrait world statistics show a historical map and open ledger-backed reports (22306.131571ms)
+✔ portrait audio is opt-in and plays local MP3, changes tracks, shows credits and persists settings (11666.922536ms)
+✔ unavailable music files fall back to another local track and normal play continues (6295.3608ms)
+✔ browser audio starts ambience lazily and follows the document visibility setting (6313.709034ms)
+Phase 28 mobile {"viewport":"390x844","cpuThrottle":4,"canvas":{"width":390,"height":673},"jsHeapBytes":10448548,"paintsWhileHidden":0,"resumedTimestamp":-5711299200000,"saveCharacters":985766}
+✔ throttled portrait stops hidden canvas work and restores a save after a connection drop (39313.796701ms)
+✔ phase29 portrait opens a saved dispatch, closes it, then applies the decision once (13968.223131ms)
+✔ phase29 portrait filters colonial construction, sends a batch and suspends a project (6237.271671ms)
+✔ phase30 portrait loads the Estates illustration when the bulletin opens (13305.416681ms)
+✔ phase30 world news filters people and preserves read status with a missing portrait (20559.264878ms)
+✔ phase31 portrait signs and reloads the Iberian federation with separate sovereignty (23904.492725ms)
+✔ phase32 portrait opens Westminster, votes in both houses, and receives a supply act (5994.126274ms)
+✔ phase32 portrait separates the electoral colleges from the Habsburg territorial diets (5842.949247ms)
+✔ phase33 phone portrait files and withdraws a statute from the legislative agenda (7406.313945ms)
+ℹ tests 47
+ℹ suites 0
+ℹ pass 47
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 547286.239726
+
+$ PHASE20_ARTIFACT=phase20.html PHASE28_ARTIFACT=phase28.html PHASE29_ARTIFACT=phase29.html PHASE30_ARTIFACT=phase30.html PHASE31_ARTIFACT=phase31.html PHASE32_ARTIFACT=phase32.html npm test (initial Worker; HTML fixtures in /workspace/scratch/phase33)
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs tests/phase15.test.mjs tests/phase16.test.mjs tests/phase17.test.mjs tests/phase18.test.mjs tests/phase19.test.mjs tests/phase20.test.mjs tests/phase21.test.mjs tests/phase22.test.mjs tests/phase23.test.mjs tests/phase24.test.mjs tests/phase25.test.mjs tests/phase26.test.mjs tests/phase27.test.mjs tests/phase28.test.mjs tests/phase29.test.mjs tests/phase30.test.mjs tests/phase31.test.mjs tests/phase32.test.mjs tests/phase33.test.mjs
+
+✔ tests/phase1.test.mjs (101883.577689ms)
+✔ tests/phase10.test.mjs (70082.890289ms)
+✔ tests/phase11.test.mjs (19912.16284ms)
+✔ tests/phase12.test.mjs (41209.178596ms)
+✔ tests/phase13.test.mjs (16969.24415ms)
+✔ tests/phase14.test.mjs (17935.655028ms)
+✔ tests/phase15.test.mjs (9043.266476ms)
+✔ tests/phase16.test.mjs (30321.17597ms)
+✔ tests/phase17.test.mjs (62986.016277ms)
+✔ tests/phase18.test.mjs (38522.002575ms)
+✔ tests/phase19.test.mjs (16111.718962ms)
+✔ tests/phase2.test.mjs (74805.941814ms)
+✔ tests/phase20.test.mjs (23286.676795ms)
+✔ tests/phase21.test.mjs (10764.331739ms)
+✔ tests/phase22.test.mjs (13050.852999ms)
+✔ tests/phase23.test.mjs (5258.245903ms)
+✔ tests/phase24.test.mjs (73922.332751ms)
+✔ tests/phase25.test.mjs (17369.440143ms)
+✔ tests/phase26.test.mjs (21237.811834ms)
+✔ tests/phase27.test.mjs (5063.346377ms)
+✔ tests/phase28.test.mjs (5543.229562ms)
+✔ tests/phase29.test.mjs (15363.563663ms)
+✔ tests/phase3.test.mjs (94481.847422ms)
+✔ tests/phase30.test.mjs (15318.242589ms)
+✔ tests/phase31.test.mjs (15882.663762ms)
+✔ tests/phase32.test.mjs (19739.510749ms)
+✔ tests/phase33.test.mjs (31094.458168ms)
+✔ tests/phase4.test.mjs (16307.251135ms)
+✔ tests/phase5.test.mjs (16568.279887ms)
+✔ tests/phase6.test.mjs (32631.510378ms)
+✔ tests/phase7.test.mjs (31281.246227ms)
+✔ tests/phase8.test.mjs (8581.20243ms)
+✔ tests/phase9.test.mjs (33720.645741ms)
+✔ tests/regression.test.mjs (14616.282859ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1020933.600336
+
+$ PHASE32_ARTIFACT=/workspace/scratch/phase33/phase32.html npm run test:phase33 (final Worker)
+> revolution-and-empire@0.0.0 test:phase33
+> node --test --test-isolation=none tests/phase33.test.mjs
+
+✔ the 22 law areas contain mutually exclusive repeal baselines and 70 proposals with valid prerequisite references (214.719898ms)
+✔ a normal British bill charges once on filing, resumes the same debate after saving and affects realized tax only after implementation (6597.213376ms)
+✔ the queued bill can be withdrawn without cash refunds or immediately filing it again (152.408682ms)
+✔ British dissolution prevents the actual division even if the bill qualified on filing (806.534882ms)
+✔ prerequisites and conflicts block repeal and protect a dependent law (125.855396ms)
+✔ funding shortage pauses implementation and approval resumes after funds return (131.500353ms)
+✔ enacted volunteer terms reduce the legal number of troops that can be hired in a single batch (87.661742ms)
+✔ the emancipation statute changes real colonial status without changing population or treasury by itself (206.505116ms)
+✔ a Phase 32 published save resumes with the same offices, policies, and receivables (498.11751ms)
+✔ observation reads individual legislative agendas without taking control of that country (108.809025ms)
+✔ a real compromise pays once and shifts the vote of an opposing faction (127.016821ms)
+✔ switching to a successor regime terminates its predecessor’s pending statute (123.319171ms)
+✔ a planned repeal restores the default only after the enactment payment (115.740544ms)
+✔ the enacted franchise changes the British Commons election through the revised electorate (225.770595ms)
+✔ the general levy lapses when the country is no longer at war (155.147347ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9782.938531
+
+$ node tests/phase33/eligibility.mjs /workspace/scratch/phase33/release-final.html /workspace/scratch/phase33/eligibility-published.json
+{ filingAtOpening: 43, qualifyingDivisionAtOpening: 43 }
+
+$ node tests/phase28/matrix.mjs --mode opening --candidate /workspace/scratch/phase33/release-final.html --candidate-only --count 9 --hours 2160 --jobs 1 --start 33000 --work /workspace/scratch/phase33/opening-final-work --out /workspace/scratch/phase33/opening-final.json
+9/9 complete
+opening 9/9 successful cases; pairs 0/0
+
+$ CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser (final Worker)
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (6307.369834ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (6120.428498ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (5355.042424ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (6255.759066ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (15462.619496ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (16837.449432ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (7658.624683ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (9819.128199ms)
+✔ phone portrait previews logistics before ordering a frontline defence (6974.230151ms)
+✔ phone portrait can charter a province and observe the new sovereign country (8928.037519ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (5770.65857ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (8226.360082ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (12290.161184ms)
+✔ a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate (7084.770313ms)
+✔ portrait tutorial, difficulty, statistics and automatic saves use the live worker (9386.712884ms)
+✔ portrait saves independent slots and validates exports before importing (9836.201886ms)
+✔ portrait can find an army, inspect a route and issue a movement order (7981.213052ms)
+✔ portrait spectator can browse a nation and take control without resetting the campaign (10319.314269ms)
+✔ portrait spectator shows distinct national strategies and annual plans (7566.133906ms)
+✔ portrait partial delegation submits only the configured fields and returns to direct control (6805.115861ms)
+✔ portrait fiscal panel previews and applies a funding change and displays fiscal statistics (6318.87085ms)
+✔ phone portrait selects a war aim and displays the conference voting factors (6825.759164ms)
+✔ phone portrait signs reciprocal trade and non-aggression agreements (5592.097518ms)
+✔ phone portrait loads an AI offer in a separate peace conference and signs its territorial treaty (14105.598533ms)
+✔ a short scenario keeps its own treaty controls (3984.015108ms)
+✔ phone portrait shows イギリス軍の勝利 from the current country and dismisses the battle notice (13788.156821ms)
+✔ phone portrait shows 敵軍の勝利 from the current country and dismisses the battle notice (14019.116922ms)
+✔ phone portrait explains why Bonaparte cannot take power and shows the current movement (11407.618611ms)
+✔ phone portrait opens the court roster, reads the line of succession, and dismisses a minister (7068.757941ms)
+✔ phone portrait separates learned technology from local deployment and shows material costs (11919.278988ms)
+✔ phone portrait displays a national route and enacts its historical decision (13582.31382ms)
+✔ phone portrait finds the Cape and operates its colonial market on the expanded atlas (6296.388133ms)
+✔ portrait campaign compares world records, filters the chronicle and enacts a cabinet policy (6408.713158ms)
+✔ portrait displays a multidimensional review in an ended grand campaign (14200.897814ms)
+✔ portrait world statistics show a historical map and open ledger-backed reports (19100.419539ms)
+✔ portrait audio is opt-in and plays local MP3, changes tracks, shows credits and persists settings (10701.160145ms)
+✔ unavailable music files fall back to another local track and normal play continues (5961.911415ms)
+✔ browser audio starts ambience lazily and follows the document visibility setting (4858.13966ms)
+Phase 28 mobile {"viewport":"390x844","cpuThrottle":4,"canvas":{"width":390,"height":673},"jsHeapBytes":11550304,"paintsWhileHidden":0,"resumedTimestamp":-5711472000000,"saveCharacters":983747}
+✔ throttled portrait stops hidden canvas work and restores a save after a connection drop (41194.374579ms)
+✔ phase29 portrait opens a saved dispatch, closes it, then applies the decision once (17906.237605ms)
+✔ phase29 portrait filters colonial construction, sends a batch and suspends a project (8248.267934ms)
+✔ phase30 portrait loads the Estates illustration when the bulletin opens (12993.881225ms)
+✔ phase30 world news filters people and preserves read status with a missing portrait (19022.466355ms)
+✔ phase31 portrait signs and reloads the Iberian federation with separate sovereignty (23914.144704ms)
+✔ phase32 portrait opens Westminster, votes in both houses, and receives a supply act (5805.746423ms)
+✔ phase32 portrait separates the electoral colleges from the Habsburg territorial diets (8070.54417ms)
+✔ phase33 phone portrait files and withdraws a statute from the legislative agenda (7394.471724ms)
+ℹ tests 47
+ℹ suites 0
+ℹ pass 47
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 496138.760784
+
+$ PHASE20_ARTIFACT=/workspace/scratch/phase33/phase20.html PHASE28_ARTIFACT=/workspace/scratch/phase33/phase28.html PHASE29_ARTIFACT=/workspace/scratch/phase33/phase29.html PHASE30_ARTIFACT=/workspace/scratch/phase33/phase30.html PHASE31_ARTIFACT=/workspace/scratch/phase33/phase31.html PHASE32_ARTIFACT=/workspace/scratch/phase33/phase32.html npm test (final Worker)
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs tests/phase15.test.mjs tests/phase16.test.mjs tests/phase17.test.mjs tests/phase18.test.mjs tests/phase19.test.mjs tests/phase20.test.mjs tests/phase21.test.mjs tests/phase22.test.mjs tests/phase23.test.mjs tests/phase24.test.mjs tests/phase25.test.mjs tests/phase26.test.mjs tests/phase27.test.mjs tests/phase28.test.mjs tests/phase29.test.mjs tests/phase30.test.mjs tests/phase31.test.mjs tests/phase32.test.mjs tests/phase33.test.mjs
+
+✔ tests/phase1.test.mjs (101512.273754ms)
+✔ tests/phase10.test.mjs (66521.583138ms)
+✔ tests/phase11.test.mjs (11770.664265ms)
+✔ tests/phase12.test.mjs (21601.125419ms)
+✔ tests/phase13.test.mjs (13210.467201ms)
+✔ tests/phase14.test.mjs (12903.583676ms)
+✔ tests/phase15.test.mjs (7269.211086ms)
+✔ tests/phase16.test.mjs (31033.44208ms)
+✔ tests/phase17.test.mjs (59590.822682ms)
+✔ tests/phase18.test.mjs (35360.550504ms)
+✔ tests/phase19.test.mjs (10732.749573ms)
+✔ tests/phase2.test.mjs (49689.964972ms)
+✔ tests/phase20.test.mjs (20966.205147ms)
+✔ tests/phase21.test.mjs (8904.626047ms)
+✔ tests/phase22.test.mjs (10735.701611ms)
+✔ tests/phase23.test.mjs (5607.191536ms)
+✔ tests/phase24.test.mjs (64792.29729ms)
+✔ tests/phase25.test.mjs (14969.133764ms)
+✔ tests/phase26.test.mjs (12615.708093ms)
+✔ tests/phase27.test.mjs (4323.030697ms)
+✔ tests/phase28.test.mjs (3650.894032ms)
+✔ tests/phase29.test.mjs (9454.702414ms)
+✔ tests/phase3.test.mjs (47209.583564ms)
+✔ tests/phase30.test.mjs (12571.470102ms)
+✔ tests/phase31.test.mjs (15920.450707ms)
+✔ tests/phase32.test.mjs (16103.556946ms)
+✔ tests/phase33.test.mjs (33697.208886ms)
+✔ tests/phase4.test.mjs (23885.13713ms)
+✔ tests/phase5.test.mjs (13488.889292ms)
+✔ tests/phase6.test.mjs (26767.199967ms)
+✔ tests/phase7.test.mjs (27324.747204ms)
+✔ tests/phase8.test.mjs (14701.674117ms)
+✔ tests/phase9.test.mjs (36012.688971ms)
+✔ tests/regression.test.mjs (21426.276598ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 866417.241771
+
+$ npm run build && cmp index.html /workspace/scratch/phase33/release-final.html
+Published HTML rebuilt byte-for-byte.
+
+$ node tests/phase9/simulate.mjs --artifact /workspace/scratch/phase33/release-final.html --ai historical --seed 1790 --control spectator --metrics --out /workspace/scratch/phase33/historical-final.json
+historical 1790 1794-01-05T00:00:00.000Z
+historical 1790 1799-01-09T00:00:00.000Z
+historical 1790 1804-01-04T00:00:00.000Z
+historical 1790 1809-01-07T00:00:00.000Z
+historical 1790 1814-01-01T00:00:00.000Z
+historical 1790 spectator 27 yearly samples
+
+$ node tests/phase9/simulate.mjs --artifact /workspace/scratch/phase33/release-final.html --ai adaptive --seed 1791 --control spectator --metrics --out /workspace/scratch/phase33/adaptive-final.json
+adaptive 1791 1794-01-05T00:00:00.000Z
+adaptive 1791 1799-01-09T00:00:00.000Z
+adaptive 1791 1804-01-04T00:00:00.000Z
+adaptive 1791 1809-01-07T00:00:00.000Z
+adaptive 1791 1814-01-01T00:00:00.000Z
+adaptive 1791 spectator 27 yearly samples
+
+$ node tests/phase9/simulate.mjs --artifact /workspace/scratch/phase33/release-final.html --ai adaptive --seed 1792 --nation at --control direct --difficulty assisted --strategy-agent reform --metrics --out /workspace/scratch/phase33/austrian-final.json
+adaptive 1792 1794-01-01T00:00:00.000Z
+adaptive 1792 1799-01-05T00:00:00.000Z
+adaptive 1792 1804-01-10T00:00:00.000Z
+adaptive 1792 1809-01-03T00:00:00.000Z
+adaptive 1792 1814-01-07T00:00:00.000Z
+adaptive 1792 direct 27 yearly samples
+
+$ node tests/phase9/simulate.mjs --artifact /workspace/scratch/phase33/release-final.html --ai historical --seed 1793 --nation gb --control direct --difficulty veteran --strategy-agent maritime --metrics --out /workspace/scratch/phase33/british-final.json
+historical 1793 1794-01-06T00:00:00.000Z
+historical 1793 1799-01-07T00:00:00.000Z
+historical 1793 1804-01-02T00:00:00.000Z
+historical 1793 1809-01-05T00:00:00.000Z
+historical 1793 1814-01-09T00:00:00.000Z
+historical 1793 direct 27 yearly samples

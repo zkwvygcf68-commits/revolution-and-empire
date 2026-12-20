@@ -620,6 +620,15 @@
             <h3 class="pol-subheading">制度改革</h3>
             <ul class="society-events" id="pol-laws"></ul>
             <p class="society-meta" id="pol-institution-feedback" role="status"></p>
+            <details id="pol-statutes" hidden>
+              <summary>法律の審議と施行</summary>
+              <label class="statute-filter">法律分野 <select id="pol-statute-family"></select></label>
+              <div id="pol-statute-summary" class="society-meta"></div>
+              <div id="pol-statute-agenda" aria-live="polite"></div>
+              <p class="society-meta" id="pol-statute-feedback" role="status"></p>
+              <ul class="society-events" id="pol-statute-laws"></ul>
+              <ul class="society-events" id="pol-statute-archive" aria-label="最近の法案記録"></ul>
+            </details>
           </details>
           <table class="pol-table">
             <thead><tr><th scope="col">勢力と利益集団</th><th scope="col" id="pol-seats">議席</th><th scope="col">支持</th><th scope="col">法案</th></tr></thead>

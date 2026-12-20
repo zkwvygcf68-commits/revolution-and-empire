@@ -1,3 +1,4 @@
+import { statuteEffect } from './statutes.js';
 import { hasWestminster, westminsterBillBlock, westminsterElectionDate } from './westminster.js';
 import { napoleonInOffice } from './political-career.js';
 import { notifyCampaign } from './quality.js';
@@ -35,7 +36,7 @@ function partyStanding(world) {
   const { politics } = world;
   const pops = [...world.society.regions.values()].flatMap(region => region.pops);
   const broadFranchise = politics.regimeId === 'constitutional' && world.society.laws.rights === 'reformed';
-  const franchise = institutionalEffects(world, world.military.playerCountryId).franchise;
+  const { franchise, franchiseCeiling = 1 } = institutionalEffects(world, world.military.playerCountryId);
   return politics.rules.parties.map(party => {
     const group = politics.groups.get(party.id);
     let size = 0;
@@ -46,7 +47,7 @@ function partyStanding(world) {
       const access = Math.max(franchise, politics.regime.franchise[pop.id]);
       size += members;
       dissent += members * pop.anger;
-      votes += members * (broadFranchise ? Math.max(access, .75) : access) * (1 - pop.anger * .005);
+      votes += members * Math.min(franchiseCeiling, broadFranchise ? Math.max(access, .75) : access) * (1 - pop.anger * .005);
     }
     if (party.id === 'popular' && politics.paths?.platformAt != null) votes *= politics.rules.branches.platform.electoralMultiplier;
     return { ...party, group: group.name, demand: group.demand, seats: politics.seats[party.id],
@@ -186,6 +187,7 @@ function assessPoliticalBill(world, bill, concessionId, context) {
   if (!regular && !politics.regime.legislature && yes < 45) regular = '王室評議会と利益集団の支持が不足しています。';
   if (!regular && politics.regime.crownThreshold && crown < politics.regime.crownThreshold) regular = `「${politics.regime.approvalName}」に必要な支持が不足しています。`;
   let emergency = billBlock || westminsterBillBlock(world, world.military.playerCountryId, bill);
+  if (!emergency && statuteEffect(world, world.military.playerCountryId, 'emergencyBlock')) emergency = '司法令状の法律により議会外の非常決裁が停止されています。';
   if (!emergency && !crisis) emergency = '対外戦争または国内の騒乱が必要です。';
   if (!emergency && timestamp < politics.nextEmergency) emergency = '前回の発動から72時間が必要です。';
   if (!emergency && (politics.regime.electiveCabinet ? withoutDeal : crown) < politics.regime.emergencyThreshold) {

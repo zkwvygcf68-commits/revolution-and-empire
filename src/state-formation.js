@@ -1,3 +1,4 @@
+import { isStatuteEnacted } from './statutes.js';
 import { imperialFormationBlock } from './imperial-diet.js';
 import { HOUR_MS } from './world.js';
 import { aiControls, issueAiOrder } from './governance.js';
@@ -172,7 +173,7 @@ export function quoteStateFormation(world, actor, { action, formation, route }) 
         rule.seats.includes(clause.provinceId) && world.military.territory.get(clause.provinceId).ownerId === actor))) {
     requirements.push('過去8年以内の講和条約で、構想の中核州を割譲または解放されている必要があります。');
   }
-  if (rule.law && !world.institutions[actor]?.laws[rule.law]) requirements.push('成立済みの法を必要とします（' + (world.institutionRules.laws[rule.law]?.name ?? rule.law) + '）。');
+  if (rule.law && !isStatuteEnacted(world, actor, rule.law)) requirements.push('成立済みの法を必要とします（' + (world.statuteCatalogue.get(rule.law)?.name ?? rule.law) + '）。');
   if (recognition.length < minimum) requirements.push('第三国からの承認が' + minimum + '件必要です。');
   if (state.account.treasury < cost) requirements.push('行政移行に必要な国庫が不足しています。');
   for (const vote of votes) if (vote.reason) requirements.push(worldCountryName(world, vote.id) + '　' + vote.reason);
