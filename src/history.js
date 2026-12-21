@@ -13,7 +13,7 @@ import { executeWorldOrder } from './world-orders.js';
 import { applyPoliticalUnrest } from './society.js';
 import { transitionNationalPolitics } from './politics.js';
 import { nationalAccount, nationalWar } from './nations.js';
-import { bilateral, worldCountryName, worldDecision } from './relations.js';
+import { availableWarAims, bilateral, warDeclarationBlock, worldCountryName, worldDecision } from './relations.js';
 
 const historicalDay = 24 * HOUR_MS;
 const historyLimit = value => Math.max(0, Math.min(100, value));
@@ -102,11 +102,16 @@ function militaryMandateBlock(world, facts, mandate) {
 }
 
 function eligibleHistoryRivals(world, country, rivals) {
-  return rivals.filter(id => {
-    const pair = bilateral(world, country, id);
-    return pair && !pair.war && !pair.alliance && !pair.protector && world.nations.states[id].government.seat &&
-      (pair.truce === null || pair.truce <= Math.floor(world.time.timestamp / historicalDay));
-  });
+  return rivals.filter(target => world.nations.states[target]?.government.seat && !warDeclarationBlock(world, country, { target }));
+}
+
+function mandateOperationInProgress(world, facts) {
+  const career = facts.career;
+  if (!career || career.status !== 'commanding' || career.troops < 1200 || !facts.war || facts.civilWar || facts.credit < 26 ||
+      ['insolvent','suspension'].includes(world.nations.states.fr.fiscal?.stage)) return false;
+  const army = [...world.military.troops.values()].find(row => row.countryId === 'fr' && row.generalId === 'napoleon' && row.soldiers > 0);
+  return Boolean(army && (army.battleId || Object.values(world.land.orders).some(row =>
+    ['offensive','siege'].includes(row.kind) && ['staging','marching'].includes(row.status) && row.armyIds.includes(army.id))));
 }
 
 function historyOpponents(world, country, choice) {
@@ -218,7 +223,10 @@ function applyHistoryChoice(world, definition, choice) {
   if (choice.rivals) {
     let conflictId;
     for (const opponent of historyOpponents(world, country, choice)) {
-      const result = executeWorldOrder(world, country, { type: 'war', target: opponent, conflictId, reason: title + '。' + choice.text });
+      const preferred = choice.warAims?.[opponent];
+      const aim = preferred && availableWarAims(world, country, opponent).find(candidate =>
+        candidate.kind === preferred.kind && candidate.provinceId === preferred.provinceId);
+      const result = executeWorldOrder(world, country, { type: 'war', target: opponent, conflictId, aim, reason: title + '。' + choice.text });
       if (!result.error) conflictId ??= bilateral(world, country, opponent).war.conflictId;
     }
   }
@@ -285,7 +293,8 @@ export function advanceHistory(world) {
     }
     let ranked = rankHistoricalChoices(world, definition, facts);
     const waitForMandate = definition.preferMandate && (!isPlayer || managed) && world.strategy.mode === 'historical' &&
-      !ranked.some(row => row.choice.mandate) && stamp < Date.parse(definition.preferMandate);
+      !ranked.some(row => row.choice.mandate) && (stamp < Date.parse(definition.preferMandate) ||
+        definition.id === 'brumaire' && stamp < definition.end && mandateOperationInProgress(world, facts));
     if (waitForMandate) {
       pending.expires = Math.min(definition.end, stamp + 14 * historicalDay);
       continue;

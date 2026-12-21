@@ -6,7 +6,7 @@
     ]},
   {"id": "war1792", "country": "fr", "from": "1792-04-20", "until": "1795-01-01", "title": "革命と対外戦争", "when": {"regimes": ["constitutional", "republic"], "after": ["estates"], "minCredit": 12},
     "choices":[
-      {"id": "declare", "name": "オーストリアとの開戦", "text": "国境をめぐる対立を武力で解決します。", "rivals": ["at", "pr"], "warYears": 5, "legitimacy": -6, "historical": 10, "adaptive": 1, "when": {"evidence": {"type": "rivalry", "opponents": ["at", "pr"], "opinion": 0}}, "requirement": "開戦には王朝間の対立、国境をめぐる警戒、または既存の交戦が必要です。", "strainedRivals": true},
+      {"id": "declare", "name": "オーストリアとの開戦", "text": "国境をめぐる対立を武力で解決します。", "rivals": ["at", "pr"], "warAims": {"at": {"kind": "territory", "provinceId": "brussels"}}, "warYears": 5, "legitimacy": -6, "historical": 10, "adaptive": 1, "when": {"evidence": {"type": "rivalry", "opponents": ["at", "pr"], "opinion": 0}}, "requirement": "開戦には王朝間の対立、国境をめぐる警戒、または既存の交戦が必要です。", "strainedRivals": true},
       {"id": "negotiate", "name": "国境問題を外交で扱う", "text": "交渉を続け、国庫と国内の安定を優先します。", "legitimacy": -4, "historical": 0, "adaptive": 4}
     ]},
   {"id": "convention", "country": "fr", "from": "1792-09-21", "until": "1796-01-01", "title": "国民公会と王政の行方", "when": {"regimes": ["constitutional"], "instability": 12},
@@ -21,7 +21,7 @@
     ]},
   {"id": "maritime-war", "country": "fr", "from": "1793-02-01", "until": "1797-01-01", "title": "革命戦争の拡大", "when": {"regimes": ["republic", "terror"], "war": true},
     "choices":[
-      {"id": "coalition", "name": "イギリス・スペインと開戦", "text": "革命戦争が沿岸諸国に広がり、通商ルートにも影響します。", "rivals": ["gb", "es"], "warYears": 4, "legitimacy": -4, "historical": 10, "adaptive": 1},
+      {"id": "coalition", "name": "イギリス・スペインと開戦", "text": "革命戦争が沿岸諸国に広がり、通商ルートにも影響します。", "rivals": ["gb", "es"], "warAims": {"gb": {"kind": "commerce"}}, "warYears": 4, "legitimacy": -4, "historical": 10, "adaptive": 1},
       {"id": "neutrality", "name": "海峡とピレネーの中立を交渉", "text": "戦線の拡大を抑えます。", "legitimacy": 2, "historical": 0, "adaptive": 5}
     ]},
   {"id": "directory", "country": "fr", "from": "1795-11-02", "until": "1799-01-01", "title": "総裁政府と憲法の再編", "when": {"regimes": ["republic", "terror"], "instability": 12},

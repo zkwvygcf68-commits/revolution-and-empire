@@ -93,7 +93,7 @@ export function advanceBonaparteCareer(world) {
     career.peak = Math.max(career.peak, army.soldiers);
     const controller = world.military.territory.get(army.provinceId)?.controllerId;
     const enemies = world.military.hostilities.get(french);
-    const deployed = army.battleId || army.order?.kind === 'march' || enemies?.has(controller) ||
+    const deployed = army.battleId || enemies?.has(controller) ||
       world.military.neighbors.get(army.provinceId).some(edge =>
         edge.kind !== 'sea' && enemies?.has(world.military.territory.get(edge.to).controllerId));
     if (deployed && enemies?.size && army.soldiers >= 1000 && army.morale >= 42) {

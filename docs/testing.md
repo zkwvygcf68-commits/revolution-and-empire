@@ -257,3 +257,17 @@ node tests/phase9/simulate.mjs --artifact index.html --ai adaptive --seed 35009 
 ```
 
 国別の採決ルール、支配を失った拠点の投票不能、実際の協定・予算・自治、法案の前提、AIと部分委任、観戦先の読取と旧セーブを検証する。ブラウザーは390×844で通常プレイと観戦の両方を操作する。全期間比較の試行条件と結果は監査資料に掲載する。[Phase 35監査](audit/phase35.md)
+
+## Phase 36 講和・人物・国家形成
+
+```sh
+git show d86d0bb:index.html > /tmp/phase35.html
+npm run build
+PHASE35_ARTIFACT=/tmp/phase35.html npm run test:phase36
+PHASE35_ARTIFACT=/tmp/phase35.html npm test
+CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser
+node tests/phase36/compare.mjs /tmp/phase35.html index.html /tmp/phase36-controlled.json
+node tests/phase28/matrix.mjs --mode opening --candidate index.html --candidate-only --count 9 --hours 2160 --jobs 1 --start 36000 --work /tmp/phase36-opening --out /tmp/phase36-opening.json
+```
+
+会戦・海戦に基づく条約の実際の執行、白紙講和、歴史選択の宣戦制約、戦場人事と軍功の整合、連邦へ向けた外交の履歴、旧セーブの差分を検証する。ブラウザーでは提案理由を読んで条約を締結する操作も確認する。史実・情勢と政策介入を含む全期間試験は監査資料のシードと操作条件を使う。[Phase 36監査](audit/phase36.md)

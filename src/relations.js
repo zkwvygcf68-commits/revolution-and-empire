@@ -210,10 +210,32 @@ export function settleWarPair(world, row, clauses = [], conference, signatories)
 }
 
 export function availableWarAims(world, actor, target) {
+  const block = warDeclarationBlock(world, actor, { target });
+  if (!block) return warAimOptions(world, actor, target);
+  return world.nations.states[actor]?.government.protector === target &&
+    !warDeclarationBlock(world, actor, { target, aim: { kind: 'independence' } }) ?
+    warAimOptions(world, actor, target).filter(aim => aim.kind === 'independence') : [];
+}
+
+export function diplomaticOutreachCeiling(row, day) {
+  return row.alliance || row.tradeAccordUntil > day ? 50 : 36;
+}
+
+export function warDeclarationBlock(world, actor, { target, aim, conflictId }) {
   const row = bilateral(world, actor, target);
-  if (!row || row.war || row.alliance || row.nonAggressionUntil > worldDay(world.time.timestamp) ||
-      (row.truce !== null && row.truce > worldDay(world.time.timestamp))) return [];
-  return warAimOptions(world, actor, target);
+  if (!row || world.time.ended) return '対象の国家を選んでください。';
+  const day = worldDay(world.time.timestamp);
+  if (formationDefense(world, actor, target)) return '連合内の加盟国と交戦するには、先に協定の離脱が必要です。';
+  if (row.nonAggressionUntil > day) return '不可侵協定の有効期間中は宣戦できません。';
+  const protector = world.nations.states[actor].government.protector;
+  if (protector && !(protector === target && aim?.kind === 'independence') && !conflictId && !bilateral(world, protector, target)?.war) {
+    return '保護国の承認なしに宣戦できません。';
+  }
+  if (row.war || row.alliance || (row.protector && !(aim?.kind === 'independence' && row.protector === target)) ||
+      (row.truce !== null && row.truce > day) || [actor, target].some(id => world.nations.states[id].government.status === 'annexed')) {
+    return '交戦中・停戦中・同盟中の国には宣戦できません。';
+  }
+  return '';
 }
 
 export function applyRelationCommand(world, actor, order) {
@@ -224,14 +246,8 @@ export function applyRelationCommand(world, actor, order) {
   const a = worldCountryName(world, actor);
   const b = worldCountryName(world, target);
   if (type === 'war') {
-    if (formationDefense(world, actor, target)) return { error: '連合内の加盟国と交戦するには、先に協定の離脱が必要です。' };
-    if (row.nonAggressionUntil > day) return { error: '不可侵協定の有効期間中は宣戦できません。' };
-    const protector = world.nations.states[actor].government.protector;
-    if (protector && !(protector === target && order.aim?.kind === 'independence') && !order.conflictId && !bilateral(world, protector, target)?.war) return { error: '保護国の承認なしに宣戦できません。' };
-    if (row.war || row.alliance || (row.protector && !(order.aim?.kind === 'independence' && row.protector === target)) || (row.truce !== null && row.truce > day) ||
-        [actor, target].some(id => world.nations.states[id].government.status === 'annexed')) {
-      return { error: '交戦中・停戦中・同盟中の国には宣戦できません。' };
-    }
+    const blocked = warDeclarationBlock(world, actor, order);
+    if (blocked) return { error: blocked };
     const aims = openingWarAims(world, actor, target, order);
     if (!aims) return { error: '国境・政体・外交関係から、この戦争目的を設定できません。' };
     const id = world.relations.nextWar++;
@@ -292,7 +308,7 @@ export function applyRelationCommand(world, actor, order) {
   }
   if (type === 'improve') {
     const origin = nationalAccount(world, actor);
-    if (row.war || row.opinion >= 36 || origin.treasury < 12000 ||
+    if (row.war || row.opinion >= diplomaticOutreachCeiling(row,day) || origin.treasury < 12000 ||
         (row.lastOutreach !== undefined && day - row.lastOutreach < 90)) {
       return { error: '関係改善には国庫12,000と、前回の使節派遣から90日が必要です。' };
     }

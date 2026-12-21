@@ -230,7 +230,7 @@ function census(snapshot, partial = false) {
     statutes: Object.fromEntries(Object.entries(snapshot.institutions ?? {}).flatMap(([id, row]) =>
       row.statutes || row.bill || row.statuteArchive ? [[id, { active: row.statutes, bill: row.bill, archive: row.statuteArchive }]] : [])),
     statehood: statehood ? { foundations: statehood.foundations,
-      transformations: statehood.transformations, integrationCount: Object.keys(statehood.territories).length } : undefined,
+      transformations: statehood.transformations, formations: statehood.formations, integrationCount: Object.keys(statehood.territories).length } : undefined,
     domestic: { warsStarted: snapshot.governance?.timeline.filter(row => row.kind === 'civil-war-start').length ?? 0,
       warsRemaining: Object.keys(snapshot.nationals).filter(id =>
         id === snapshot.governance?.actor ? snapshot.society.civilWar : snapshot.nationalContexts?.[id]?.society.civilWar) },

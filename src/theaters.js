@@ -6,7 +6,8 @@ import { nationalWar } from './nations.js';
 import { quoteOperation } from './operations.js';
 import { quoteWorldOrder } from './world-orders.js';
 import { navalCapacity } from './naval.js';
-import { previewMarch } from './military.js';
+import { previewMarch, supplyAt } from './military.js';
+import { peopleCanServe } from './people.js';
 
 const fieldDay = 24 * HOUR_MS;
 const activeStatus = new Set(['staging', 'marching', 'blocked', 'holding']);
@@ -126,6 +127,26 @@ function staffFieldCommands(world, plan, armies, seat, active) {
   }
 }
 
+export function planBonaparteFieldCommand(world, plan, armies, active) {
+  const career = world.history?.people.napoleon;
+  if (!career || ['exiled', 'ruler'].includes(career.status) || career.trust < 30 ||
+      !peopleCanServe(world, 'napoleon', 'fr') || !aiControls(world, 'fr', 'army') ||
+      !aiControls(world, 'fr', 'operations') || !nationalWar(world, 'fr')) return;
+  const army = armies.find(row => row.generalId === 'napoleon');
+  const available = row => !row.order && !row.battleId && !row.embarked && !active.has(row.id);
+  if (army && (!available(army) || plan.fronts.some(front => front.armyIds.includes(army.id)))) return;
+  for (const front of plan.fronts) {
+    const target = armies.find(row => front.armyIds.includes(row.id) && row.soldiers >= 1800 && row.morale >= 52 &&
+      available(row) && readyNear(world, row, front.home, 1) && supplyAt(world, row).level >= 45);
+    if (!target) continue;
+    const result = issueAiOrder(world, 'fr', { type: 'promotion-order', action: 'general', person: 'napoleon',
+      armyId: target.id, previousArmyId: army?.id }, { goal: '主戦域の指揮を強化',
+      reason: target.name + 'に前線で勤務中の部隊・補給があり、行軍や戦闘を中断せずに任命できる。',
+      military: { army: target.id, home: front.home, enemy: front.enemy, soldiers: target.soldiers } });
+    if (!result.error) return;
+  }
+}
+
 function launchFieldPlan(world, country, plan, command, front) {
   const quote = quoteOperation(world, country, command);
   if (quote.error || quote.hours > (command.kind === 'landing' ? 216 : command.kind === 'march' ? 720 : 330)) return false;
@@ -231,6 +252,7 @@ export function advanceTheaters(world, map) {
       reconsiderAt: previous?.reconsiderAt ?? now };
     const armies = [...world.military.troops.values()].filter(army => army.countryId === country && army.soldiers && army.land);
     staffFieldCommands(world, plan, armies, state.government.seat, active);
+    if (country === 'fr' && fronts.length) planBonaparteFieldCommand(world, plan, armies, active);
     countries[country] = plan;
     if (!atWar && peaceSince && now - peaceSince >= 180 * fieldDay && strength.men > peacetime * 1.15 &&
         aiControls(world, country, 'army') && !nationalWar(world, country)) {

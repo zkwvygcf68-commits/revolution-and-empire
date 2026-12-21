@@ -606,7 +606,8 @@ test('phone portrait loads an AI offer in a separate peace conference and signs 
   const joined = worker.inspect(`(() => {
     const war = bilateral(world, 'gb', 'fr').war;
     war.offer = { proposer: 'fr', countryId: 'gb', warId: war.id,
-      clauses: [{ kind: 'cession', from: 'fr', to: 'gb', provinceId: 'rouen' }] };
+      clauses: [{ kind: 'cession', from: 'fr', to: 'gb', provinceId: 'rouen' }],
+      reason: '占領と継戦負担を比較し、ルーアンの割譲を受け入れる。' };
     bilateral(world, 'es', 'fr').alliance = true;
     return executeWorldOrder(world, 'es', { type: 'join-war', warId: war.id });
   })()`);
@@ -627,6 +628,7 @@ test('phone portrait loads an AI offer in a separate peace conference and signs 
     await page.locator('#congress-panel > summary').tap();
     assert.match(await page.locator('#congress-war option:checked').textContent(), /多国間講和/);
     assert.match(await page.locator('#congress-offers').textContent(), /フランスからの講和提案.*割譲.*ルーアン/);
+    assert.match(await page.locator('#congress-offers').textContent(), /占領と継戦負担を比較/);
     await page.getByRole('button', { name: '提示条件を読み込む' }).tap();
     assert.match(await page.locator('#congress-war option:checked').textContent(), /個別講和/);
     assert.match(await page.locator('#congress-selected').textContent(), /割譲.*ルーアン/);

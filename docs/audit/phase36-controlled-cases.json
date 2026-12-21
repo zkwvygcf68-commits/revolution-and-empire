@@ -1,0 +1,40 @@
+{
+  "seed": 1790,
+  "baseline": {
+    "worker": "81a8eb7b7fa820a3e5087ea4b34c231c445ffaf0c8c60775c9546de3cae0ea0d",
+    "seaTerms": {
+      "clauses": [],
+      "reason": "占領地の保持と戦争目的への前進を見込めず、相互返還で停戦する。"
+    },
+    "historyWar": {
+      "applied": "declare",
+      "activeWars": 0
+    },
+    "rearMarch": {
+      "position": "paris",
+      "fieldDays": 1
+    }
+  },
+  "candidate": {
+    "worker": "f8a2d5acf68555d364d8cb437d4392502ba842bddb472caed070ccb80b859472",
+    "seaTerms": {
+      "clauses": [
+        {
+          "kind": "commerce",
+          "from": "fr",
+          "to": "gb"
+        }
+      ],
+      "reason": "占領・会戦・海上戦の結果から、当事国が履行できる戦争目的を講和条項に含めた。"
+    },
+    "historyWar": {
+      "applied": null,
+      "error": "実効支配のある政府と、同盟・停戦に反しない宣戦相手が必要です。",
+      "activeWars": 0
+    },
+    "rearMarch": {
+      "position": "paris",
+      "fieldDays": 0
+    }
+  }
+}

@@ -20,7 +20,7 @@ function peaceTerms(world, pair, winner, loser, outlook) {
   const opposition = Math.min(24, Math.max(0, ...alarms.map(row => row.balanceAlarm ?? 0)) * .4);
   function proposal(clause, value) {
     const fulfils = aim?.kind !== 'defense' && aimFulfilled(aim, winner, loser, [clause]);
-    candidates.push({ clause, value: value + (fulfils ? 32 : 0), fulfils });
+    candidates.push({ clause, beneficiary: winner, value: value + (fulfils ? 32 : 0), fulfils });
   }
 
   for (const area of occupied) {
@@ -41,18 +41,26 @@ function peaceTerms(world, pair, winner, loser, outlook) {
   const won = outlook[winner], lost = outlook[loser];
   const decisive = capital || lost.occupation >= 8 || occupied.length > 0 && won.controlled >= 11 ||
     won.battles >= 2 && (lost.soldiers < won.soldiers * .82 || lost.losses >= 1000);
-  if ((decisive || aim?.kind === 'indemnity' && won.battles > 0) && compensation >= 3000) {
-    for (const amount of new Set([Math.min(compensation, 12000 + 3000 * occupied.length), 3000])) {
+  const fieldAdvantage = won.battles > 0 && lost.losses >= 450 && (lost.support < 52 || lost.losses >= lost.soldiers * .15);
+  const maritimeAdvantage = lost.blockaded > 0 && (lost.navalLosses > won.navalLosses || lost.fiscal >= 10) ||
+    lost.navalLosses >= won.navalLosses + 2;
+  const recordedCost = pair.war.expenditure?.[winner] ?? 0;
+  if ((decisive || aim?.kind === 'indemnity' && (fieldAdvantage || maritimeAdvantage)) && compensation >= 3000) {
+    const upper = decisive ? 12000 + 3000 * occupied.length : Math.min(6000, Math.floor(recordedCost / 4000) * 1000);
+    for (const amount of new Set([Math.min(compensation, upper), 3000])) {
+      if (amount > upper) continue;
       proposal({ kind: 'indemnity', from, to, amount }, 6 + Math.min(8, amount / 2200));
     }
   }
-  if (decisive && (['defense', 'security', 'independence'].includes(aim?.kind) || capital)) {
+  if ((decisive || fieldAdvantage && lost.pressure >= 32) && (['defense', 'security', 'independence'].includes(aim?.kind) || capital)) {
     proposal({ kind: 'guarantee', from, to }, aim?.provinceId ? 9 : 13);
     if (capital && aim?.kind !== 'independence') proposal({ kind: 'arms-limit', from, to,
       ceiling: Math.max(400, Math.round(Math.max(lost.soldiers, 1600) * .9)) }, 15);
   }
   if (aim?.kind === 'independence' && decisive) proposal({ kind: 'renounce', from, to }, 24);
-  if (aim?.kind === 'commerce' && (decisive || lost.blockaded >= 1)) proposal({ kind: 'commerce', from, to }, 16);
+  if (aim?.kind === 'commerce' && (decisive || maritimeAdvantage || occupied.some(area => world.military.provinces.get(area.id).port))) {
+    proposal({ kind: 'commerce', from, to }, 16);
+  }
   const sphere = aim?.kind === 'sphere' && conferenceSphereBasis(world, loser, winner, lost);
   if (sphere || capital && ['subject', 'regime', 'revolution', 'counterrevolution', 'restore', 'succession'].includes(aim?.kind)) {
     const clause = { kind: ['revolution', 'counterrevolution'].includes(aim.kind) ? 'regime' : aim.kind, from, to };
@@ -78,7 +86,13 @@ function peaceReadiness(world, pair, outlook) {
 
 function battlefieldPosition(side, enemy) {
   return side.controlled + (enemy.capitalLost ? 20 : 0) + side.battles * 6 + enemy.blockaded * 5 +
-    Math.min(20, enemy.losses * 25 / Math.max(500, enemy.soldiers + enemy.losses));
+    Math.min(12, enemy.navalLosses * 4) + Math.min(20, enemy.losses * 25 / Math.max(500, enemy.soldiers + enemy.losses));
+}
+
+function canHoldForTerms(world, side) {
+  const state = world.nations.states[side.id];
+  return side.pressure < 36 && !side.capitalLost && !['insolvent', 'suspension'].includes(state.fiscal?.stage) &&
+    Math.min(state.distribution?.foodRate ?? 1, state.distribution?.equipmentRate ?? 1) >= .55;
 }
 
 export function planWarSettlement(world, group, requiredHost, opponent) {
@@ -102,6 +116,8 @@ export function planWarSettlement(world, group, requiredHost, opponent) {
     side.pressure >= side.required || candidate.some(row => row.clause.to === host) && !candidate.some(row => row.clause.from === host) : side.accepts);
   const white = quote([]);
   let best = acceptable([], white.approvals) ? { entries: [], score: 0, quote: white } : null;
+  const validTerms = new Set();
+  let nearAgreement = false;
   let shortlist = [{ entries: [], last: -1, score: 0 }];
   for (let depth = 0; depth < 4 && shortlist.length; depth++) {
     const next = [];
@@ -112,22 +128,29 @@ export function planWarSettlement(world, group, requiredHost, opponent) {
       const entries = [...plan.entries, row];
       const result = quote(entries.map(item => item.clause));
       if (!result.approvals) continue;
+      if (depth === 0) validTerms.add(row);
       const accepted = acceptable(entries, result.approvals);
       const deficit = result.approvals.reduce((sum, side) => sum + Math.max(0, side.required - side.pressure), 0);
       const score = plan.score + row.value - depth * 6;
       const tested = { entries, last: i, score, quote: result };
       next.push({ ...tested, rank: score - 2 * deficit });
       if (accepted && (!best || score > best.score)) best = tested;
+      if (depth === 0 && row.fulfils && deficit > 0 && deficit <= 16 && canHoldForTerms(world, outlook[row.beneficiary])) {
+        nearAgreement = true;
+      }
     }
     shortlist = next.sort((a, b) => b.rank - a.rank).slice(0, 4);
   }
   if (!best) return null;
-  if (!best.entries.length && terms.some(({ clause, fulfils }) => fulfils && outlook[clause.to]?.pressure < 33)) return null;
+  if (!best.entries.length && nearAgreement) return null;
   order.clauses = best.entries.map(row => row.clause);
-  const reason = order.clauses.length ? '戦争ごとの占領と損失を比較し、各国が履行できる条項を組み合わせた。' :
-    '占領地の保持と戦争目的への前進を見込めず、相互返還で停戦する。';
+  const achieved = best.entries.some(row => row.fulfils);
+  const reason = achieved ? '占領・会戦・海上戦の結果から、当事国が履行できる戦争目的を講和条項に含めた。' :
+    order.clauses.length ? '継戦の負担と戦果を比較し、当事国が受け入れられる条件を組み合わせた。' :
+      validTerms.size ? '裏付けのある要求も審査したが、当事国の同意と継戦能力を考慮し、占領地を相互に返還する。' :
+        '戦果から履行可能な要求を見いだせず、継戦の負担を避けるため占領地を相互に返還する。';
   return { host, order, outlook, reason, choices: [
-    ...terms.slice(0, 5).map(row => ({ action: row.clause.kind, score: Math.round(row.value) })),
+    ...[...validTerms].slice(0, 5).map(row => ({ action: row.clause.kind, score: Math.round(row.value) })),
     { action: '相互返還', score: Math.min(...(white.approvals ?? best.quote.approvals).map(row => row.pressure - row.required)) },
     { action: '継戦', score: 0 },
   ] };

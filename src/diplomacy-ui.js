@@ -176,7 +176,7 @@ export function createDiplomacyPanel(initial, send) {
         (type === 'access' && pair?.access?.includes(state.player)) || (type === 'dynasty' && pair?.dynasty) ||
         (type === 'non-aggression' && (pair?.nonAggression || (selected.relation?.opinion ?? 0) < 8)) ||
         (type === 'commercial-agreement' && (pair?.commercial || (selected.relation?.opinion ?? 0) < 24)) ||
-        (type === 'improve' && (economy.account.treasury < 12000 || selected.relation?.opinion >= 36)));
+        (type === 'improve' && (economy.account.treasury < 12000 || selected.relation?.opinion >= (selected.relation?.alliance || pair?.commercial ? 50 : 36))));
     }
     byId('diplomacy-score').textContent = `${selected.score} / ${selected.threshold}`;
     byId('diplomacy-fatigue').textContent = fatigueLabel(selected.fatigue);
@@ -246,6 +246,8 @@ export function createDiplomacyPanel(initial, send) {
       title.textContent = countryName(offer.proposer) + 'からの講和提案';
       const terms = document.createElement('p');
       terms.textContent = describeTerms(offer.clauses);
+      const rationale = document.createElement('p');
+      rationale.textContent = offer.reason ?? '';
       const load = document.createElement('button');
       load.type = 'button';
       load.className = 'path-button';
@@ -257,7 +259,9 @@ export function createDiplomacyPanel(initial, send) {
         invalidateCongress();
         byId('congress-preview').focus();
       });
-      row.append(title, terms, load);
+      row.append(title, terms);
+      if (offer.reason) row.append(rationale);
+      row.append(load);
       return row;
     }));
   }

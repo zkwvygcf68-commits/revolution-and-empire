@@ -490,8 +490,8 @@ export function quotePersonalOrder(world, country, order) {
   if (action === 'general' && definition?.roles.includes('general') && peopleCanServe(world, person, country) &&
       world.military.generals.has(person)) {
     const army = world.military.troops.get(order.armyId);
-    if (army?.countryId === country && army.soldiers > 0 && !army.order && !army.battleId && !army.embarked &&
-        army.generalId !== person && ![...world.military.troops.values()].some(other => other.soldiers > 0 && other.generalId === person)) return { cost: 0 };
+    if (army?.countryId === country && army.generalId !== person &&
+        !assignGeneral(world, army.id, person, { previousArmyId: order.previousArmyId, preview: true }).error) return { cost: 0 };
   }
   if (action === 'promote' && row?.rank < 2 && row.victories > row.rank && row.experience >= (row.rank + 1) * 6 &&
       definition?.roles.includes('general') && peopleCanServe(world, person, country)) return { cost: 0 };
@@ -554,7 +554,7 @@ export function commandPersonalOrder(world, country, order) {
     announcePerson(world, 'dynastic-marriage', [country, foreign], title, [person, targetPerson]);
     return { title };
   } else if (action === 'general') {
-    const result = assignGeneral(world, order.armyId, person);
+    const result = assignGeneral(world, order.armyId, person, { previousArmyId: order.previousArmyId });
     if (result.error) return result;
     title = name + 'を' + world.military.troops.get(order.armyId).name + 'の司令官に任命しました。';
   } else if (action === 'promote') {

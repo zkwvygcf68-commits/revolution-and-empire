@@ -2,13 +2,14 @@ import { isStatuteEnacted } from './statutes.js';
 import { imperialFormationBlock } from './imperial-diet.js';
 import { HOUR_MS } from './world.js';
 import { aiControls, issueAiOrder } from './governance.js';
-import { bilateral, synchronizeRelations, worldCountryName } from './relations.js';
+import { bilateral, diplomaticOutreachCeiling, synchronizeRelations, worldCountryName } from './relations.js';
 import { nationalAccount, nationalWar } from './nations.js';
 import { isMonarchy } from './institutions.js';
 import { refreshConstructionSites } from './construction.js';
 import { refreshDevelopmentEffects } from './development.js';
 import { withNationalContext } from './national-contexts.js';
 import { retireStatehoodCountry, statehoodEvent, transferSovereignProvince } from './statehood.js';
+import { quoteDiplomaticAccord } from './diplomatic-accords.js';
 
 const formationDay = 24 * HOUR_MS;
 const routeNames = {
@@ -174,12 +175,13 @@ export function quoteStateFormation(world, actor, { action, formation, route }) 
     requirements.push('過去8年以内の講和条約で、構想の中核州を割譲または解放されている必要があります。');
   }
   if (rule.law && !isStatuteEnacted(world, actor, rule.law)) requirements.push('成立済みの法を必要とします（' + (world.statuteCatalogue.get(rule.law)?.name ?? rule.law) + '）。');
-  if (recognition.length < minimum) requirements.push('第三国からの承認が' + minimum + '件必要です。');
   if (state.account.treasury < cost) requirements.push('行政移行に必要な国庫が不足しています。');
+  const structuralBlock = requirements.length > 0;
+  if (recognition.length < minimum) requirements.push('第三国からの承認が' + minimum + '件必要です。');
   for (const vote of votes) if (vote.reason) requirements.push(worldCountryName(world, vote.id) + '　' + vote.reason);
   const partners = others.map(id => ({ id, name: worldCountryName(world, id) }));
   return { name: rule.name, route, cost, seats, partners, recognition, minimum, votes, transfer: transfer.length,
-    requirements, ...(requirements.length ? { error: requirements[0] } : {}) };
+    requirements, structuralBlock, ...(requirements.length ? { error: requirements[0] } : {}) };
 }
 
 export function stateFormationView(world, actor) {
@@ -307,6 +309,7 @@ export function advanceStateFormations(world) {
     }
   }
   const changes = [];
+  const prepared = new Set();
   for (const rule of world.formationRules ?? []) {
     if (world.statehood.formations?.[rule.id] || world.time.timestamp < Date.parse(rule.from)) continue;
     const actors = rule.successor ? Object.keys(world.statehood.foundations) : rule.leaders;
@@ -321,7 +324,12 @@ export function advanceStateFormations(world) {
         return { order, quote, score: quote.error ? 0 : 55 + quote.recognition.length * 5 - quote.cost / 1500 + (route === 'federation' ? 7 : 0) };
       });
       const best = routes.filter(option => !option.quote.error).sort((a, b) => b.score - a.score)[0];
-      if (!best) continue;
+      if (!best) {
+        const possible = routes.find(({ order, quote }) => !quote.structuralBlock && quote.seats &&
+          ['federation', 'recognition', 'congress'].includes(order.route));
+        if (possible && !prepared.has(id) && prepareStateFormation(world, id, rule, possible.quote)) prepared.add(id);
+        continue;
+      }
       const result = issueAiOrder(world, id, best.order, {
         goal: rule.goal, reason: '構想の中核州が確保され、署名国と第三国の支持を確認した。',
         choices: routes.map(row => ({ action: routeNames[row.order.route], score: Math.round(row.score) })),
@@ -332,4 +340,39 @@ export function advanceStateFormations(world) {
     }
   }
   return changes;
+}
+
+function prepareStateFormation(world, actor, rule, quote) {
+  const state = world.nations.states[actor];
+  const day = world.relations.day;
+  const parties = new Set([actor, ...quote.partners.map(row => row.id)]);
+  const available = target => {
+    const other = world.nations.states[target];
+    const pair = bilateral(world, actor, target);
+    return aiControls(world, target, 'diplomacy') && other?.government.seat && !other.government.protector &&
+      pair && !pair.war && !pair.protector && (pair.balanceAlarm ?? 0) < 35 && pair.opinion >= 16;
+  };
+  if (quote.votes.some(vote => vote.reason && !available(vote.id))) return false;
+  const partners = quote.votes.filter(vote => vote.reason).map(vote => vote.id);
+  const thirdCountries = quote.recognition.length < quote.minimum ? Object.keys(world.nations.profiles).filter(id =>
+    !parties.has(id) && !quote.recognition.includes(id) && available(id)).sort((a,b) =>
+    bilateral(world, actor, b).opinion - bilateral(world, actor, a).opinion || a.localeCompare(b)) : [];
+  const reserve = Math.max(16000,(state.budget?.spending ?? 0)*20) + quote.cost;
+  if (state.account.treasury < reserve) return false;
+  for (const target of [...partners, ...thirdCountries]) {
+    const pair = bilateral(world, actor, target);
+    let type;
+    if (partners.includes(target) && !pair.alliance && !pair.guarantees?.includes(actor) && pair.opinion >= 24) type = 'alliance';
+    else if (!pair.alliance && !quoteDiplomaticAccord(world, actor, target, 'commercial-agreement').error &&
+        !(pair.tradeAccordUntil > day)) type = 'commercial-agreement';
+    else if (pair.opinion < diplomaticOutreachCeiling(pair,day) && state.account.treasury >= reserve + 12000 &&
+        (pair.lastOutreach === undefined || day - pair.lastOutreach >= 90)) type = 'improve';
+    if (!type) continue;
+    const result = issueAiOrder(world, actor, { type, target }, { goal: rule.goal,
+      reason: quote.name + 'の準備として' + worldCountryName(world,target) + 'との通商または外交関係を整える。',
+      diplomatic: { target, formation: rule.id, recognition: quote.recognition, minimum: quote.minimum },
+      fallback: '署名または承認が揃うまで構想の発議を見送る。' });
+    if (!result.error) return true;
+  }
+  return false;
 }

@@ -84,7 +84,7 @@ function advanceWorldDiplomacy(world, strategicMap) {
       continue;
     }
     if (human) {
-      const offer = { proposer: plan.host, countryId: human, warId: pair.war.id, clauses: plan.order.clauses };
+      const offer = { proposer: plan.host, countryId: human, warId: pair.war.id, clauses: plan.order.clauses, reason: plan.reason };
       if (JSON.stringify(pair.war.offer) !== JSON.stringify(offer)) {
         pair.war.offer = offer;
         worldDecision(world, 'peace-offer', [plan.host, human], worldCountryName(world, plan.host) +

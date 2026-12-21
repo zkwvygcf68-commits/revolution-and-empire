@@ -936,16 +936,23 @@ export function requestRetreat(world, id) {
   return { territory: updateControl(world) };
 }
 
-export function assignGeneral(world, id, generalId) {
+export function assignGeneral(world, id, generalId, { previousArmyId, preview = false } = {}) {
   const army = world.military.troops.get(id);
   const general = world.military.generals.get(generalId);
   if (world.time.ended || !army?.soldiers || army.order || army.battleId || army.embarked) {
     return { error: '駐留中の軍で将軍を交代できます。' };
   }
+  const previous = previousArmyId && world.military.troops.get(previousArmyId);
+  if (previousArmyId && (!previous || previous === army || previous.generalId !== generalId || generalId === null ||
+      previous.countryId !== army.countryId || previous.order || previous.battleId || previous.embarked)) {
+    return { error: '転任元は同じ国で同じ将軍が率いる駐留軍に限ります。' };
+  }
   if (generalId !== null && (!general || !peopleCanServe(world, generalId, army.countryId) || general.countryId !== army.countryId || [...world.military.troops.values()].some(other =>
-    army.id !== other.id && other.soldiers > 0 && other.generalId === generalId))) {
+    army !== other && previous !== other && other.soldiers > 0 && other.generalId === generalId))) {
     return { error: 'この将軍は任命できません。' };
   }
+  if (preview) return {};
+  if (previous) previous.generalId = null;
   army.generalId = generalId;
   return {};
 }
