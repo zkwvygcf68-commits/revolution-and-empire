@@ -210,6 +210,7 @@ export function strategyView(world) {
   const { strategy, time } = world;
   if (!strategy) return undefined;
   return {
+    focusCampaign: Boolean(world.governance?.shared && world.focusCatalogues),
     programme: nationalProgrammeView(world, world.military.playerCountryId, true), development: developmentView(world), mode: strategy.mode, active: strategy.active, stamp: time.timestamp, alert: strategy.alert, history: strategy.history,
     focuses: strategy.focuses.map(focus => ({ ...focus, legacy: Boolean(world.development && focus.track && !focus.whenChoice), completed: strategy.completed.includes(focus.id), blocked: focusBlock(world, focus) })),
     people: strategy.people.map(person => ({

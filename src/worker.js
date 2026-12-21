@@ -1,3 +1,4 @@
+import { advanceNationalFocuses, nationalFocusView } from './focus-campaigns.js';
 import { advanceStatutes, statutePanelState } from './statutes.js';
 import { advanceRealmCouncils, quoteRealmCouncil, realmCouncilView } from './realm-councils.js';
 import { dispatchHeadlines, dispatchNews } from './dispatch-news.js';
@@ -144,11 +145,14 @@ function scheduleTick() {
     let depotsChanged = false;
     for (let index = 0; index < batch && advanceHour(world); index++) {
       const daily = world.time.timestamp % (24 * HOUR_MS) === 0;
+      let focusTerritory;
       if (daily) {
         updateGovernments(world);
         advancePeople(world);
         advanceRealmCouncils(world);
         advanceCabinetPolicies(world);
+        focusTerritory = advanceNationalFocuses(world);
+        if (focusTerritory.length) refreshConstructionSites(world);
       }
       if (daily && world.governance?.shared) forNationalContexts(world, id => {
         if (!world.nations.states[id].government.capital) return;
@@ -161,7 +165,7 @@ function scheduleTick() {
       else for (const event of advancePolitics(world)) recordTurningPoint(world, event.title, event.detail);
       const previousSocialEvent = world.society.events[0];
       const previousDiplomaticEvent = world.diplomacy.events[0];
-      const historicalChanges = [];
+      const historicalChanges = focusTerritory ?? [];
       for (const note of advanceHistory(world)) {
         recordTurningPoint(world, note.title, note.detail);
         if (note.territory) historicalChanges.push(...note.territory);
@@ -438,6 +442,17 @@ function dispatchWorkerCommand(command) {
         construction: result.territory ? constructionView(world) : undefined, worldRelations: worldRelationsView(world),
         maritime: maritimeView(world), diplomacy: diplomacyView(world), depots: world.military.depots,
         economy: economyView(world), campaign: campaignView(world) });
+      return;
+    }
+    case 'focus-campaign-state':
+    case 'focus-campaign-order': {
+      const publishing = command.type === 'focus-campaign-order';
+      const observing = world.governance?.mode === 'spectator';
+      const actor = world.military.playerCountryId;
+      const viewed = observing && world.nations.states[observerId] ? observerId : actor;
+      const result = publishing ? executeWorldOrder(world,actor,{ type:'national-focus',action:command.action,id:command.id }) : undefined;
+      self.postMessage({ type:'focus-campaign-state',requestId:command.requestId,result,
+        view:nationalFocusView(world,viewed,command.id,observing || aiControls(world,actor,'politics')) });
       return;
     }
     case 'development-sites':
@@ -717,7 +732,7 @@ async function loadData(path) {
 
 async function boot({ mode, save, seed, control, observe, atlas }) {
   try {
-    const [map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies, development, nationalStories, finance, people, nationalProgrammes, atlasSurvey, atlasRegions] = await Promise.all([
+    const [map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies, development, nationalStories, finance, people, nationalProgrammes, atlasSurvey, atlasRegions, focusCampaigns] = await Promise.all([
       loadData('./data/europe-1789.json'),
       loadData('./data/military-1789.json'),
       loadData('./data/economy-1789.json'),
@@ -745,8 +760,9 @@ async function boot({ mode, save, seed, control, observe, atlas }) {
       loadData('./data/national-programmes-1789.json'),
       loadData('./data/atlas-1789-expanded.json'),
       loadData('./data/atlas-regions.json'),
+      loadData('./data/focus-campaigns-1789.json'),
     ]);
-    const definitionsByModule = { map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies, development, nationalStories, finance, people, nationalProgrammes, atlasSurvey, atlasRegions };
+    const definitionsByModule = { map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies, development, nationalStories, finance, people, nationalProgrammes, atlasSurvey, atlasRegions, focusCampaigns };
     openingDefinitions = definitionsByModule;
     const spectator = control === 'spectator' && mode?.startsWith('grand-');
     openingMode = spectator && !save ? 'grand-fr' : mode;

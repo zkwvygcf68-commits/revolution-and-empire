@@ -64,7 +64,7 @@ export function refreshDevelopmentEffects(world, id) {
   world.developmentEffects[id] = effects;
 }
 
-function developmentBlock(world, id, plan) {
+export function developmentBlock(world, id, plan) {
   if (world.time.ended || !world.nations.states[id].government.seat) return '実施できる政府所在地が必要です。';
   const row = world.development.nations[id];
   if (row.completed[plan.id] !== undefined) return '研究済みです。';

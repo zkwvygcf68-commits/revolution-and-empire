@@ -218,3 +218,27 @@ node tests/phase28/matrix.mjs --mode opening --candidate /tmp/phase33.html --can
 ```
 
 監査用の年次資料に、各国の現行法と議事・直近の法案記録、世界年表の法律イベントを保存する。[Phase 33監査](audit/phase33.md)
+
+## Phase 34 国家方針の拡張
+
+```sh
+git show abb4bc6:index.html > /tmp/phase33.html
+npm run build
+PHASE33_ARTIFACT=/tmp/phase33.html npm run test:phase34
+PHASE33_ARTIFACT=/tmp/phase33.html npm test
+CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser
+```
+
+施設・制度の識別子、前提と相互排他、法の施行と工事の完成、研究と普及、政治の委任権限、観戦時の読み取り、旧セーブと新方針の進捗を検証する。国家統合は所有者変更をWorkerの地図更新でも照合する。Chromiumの390×844で分野、検索、拡大・縮小、採択と停止を操作する。
+
+```sh
+cp index.html /tmp/phase34.html
+node tests/phase34/eligibility.mjs /tmp/phase34.html /tmp/phase34-eligibility.json
+node tests/phase28/matrix.mjs --mode opening --candidate /tmp/phase34.html --candidate-only --count 9 --hours 2160 --jobs 1 --start 34000 --work /tmp/phase34-opening --out /tmp/phase34-opening.json
+node tests/phase9/simulate.mjs --artifact /tmp/phase34.html --ai historical --seed 1790 --control spectator --metrics --out /tmp/phase34-historical-1790.json
+node tests/phase9/simulate.mjs --artifact /tmp/phase34.html --ai adaptive --seed 1791 --control spectator --metrics --out /tmp/phase34-adaptive-1791.json
+node tests/phase9/simulate.mjs --artifact /tmp/phase34.html --ai adaptive --seed 1792 --nation at --control direct --difficulty assisted --strategy-agent reform --metrics --out /tmp/phase34-austrian-1792.json
+node tests/phase9/simulate.mjs --artifact /tmp/phase34.html --ai historical --seed 1793 --nation gb --control direct --difficulty veteran --strategy-agent maritime --metrics --out /tmp/phase34-british-1793.json
+```
+
+同じシード、AI、難易度、観戦・操作条件のPhase 33と比較する。方針の完了と年次データは公開版のWorkerから採取する。[Phase 34監査](audit/phase34.md)

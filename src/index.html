@@ -687,6 +687,30 @@
           <button id="national-programme-events" type="button" hidden>進路の選択肢を開く</button>
           <div id="national-programme-routes" class="strategy-records"></div>
         </section>
+        <details id="focus-campaign" class="focus-campaign" hidden>
+          <summary>拡張国家方針ツリー <span id="focus-country"></span></summary>
+          <div class="focus-controls">
+            <label>分野 <select id="focus-category"><option value="all">すべて</option></select></label>
+            <label>進路 <select id="focus-route"><option value="all">すべて</option><option value="historical">史実</option><option value="alternate">架空</option></select></label>
+            <label>進捗 <select id="focus-status"><option value="all">すべて</option><option value="candidate">候補</option><option value="active">進行中</option><option value="done">完了</option><option value="locked">前提未達</option></select></label>
+            <label>検索 <input type="search" id="focus-search"></label>
+          </div>
+          <ul id="focus-running" class="society-events"></ul>
+          <div class="focus-toolbar">
+            <button type="button" id="focus-zoom-out" aria-label="方針を縮小">−</button>
+            <button type="button" id="focus-zoom-in" aria-label="方針を拡大">＋</button>
+            <span id="focus-matches" aria-live="polite"></span>
+          </div>
+          <div class="focus-viewport" id="focus-viewport" tabindex="0" aria-label="国策の前提ツリー">
+            <div class="focus-graph" id="focus-graph"></div>
+          </div>
+          <section id="focus-description" class="focus-description" aria-live="polite"></section>
+          <div class="focus-toolbar">
+            <button type="button" id="focus-begin" disabled>方針を採択</button>
+            <button type="button" id="focus-stop" hidden>方針を停止</button>
+          </div>
+          <p id="focus-feedback" role="status"></p>
+        </details>
         <div id="strategy-root" class="strategy-root"></div>
         <div class="strategy-forks">
           <section aria-labelledby="strategy-history-heading">

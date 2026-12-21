@@ -18,7 +18,7 @@ function replaceOnce(text, marker, replacement) {
 }
 
 const data = {};
-for (const file of ['./data/europe-1789.json', './data/military-1789.json', './data/economy-1789.json', './data/society-1789.json', './data/construction-1789.json', './data/formation-1789.json', './data/diplomacy-1789.json', './data/campaign-1792.json', './data/politics-france.json', './data/strategy-france.json', './data/maritime.json', './data/nations-1789.json', './data/history-1789.json', './data/relations-1789.json', './data/industry-1789.json', './data/land-1789.json', './data/institutions-1789.json', './data/overseas-1789.json', './data/navy-1789.json', './data/colonies-1789.json', './data/development-1789.json', './data/national-stories-1789.json', './data/finance-1789.json', './data/people-1789.json', './data/national-programmes-1789.json', './data/atlas-1789-expanded.json', './data/atlas-regions.json']) {
+for (const file of ['./data/europe-1789.json', './data/military-1789.json', './data/economy-1789.json', './data/society-1789.json', './data/construction-1789.json', './data/formation-1789.json', './data/diplomacy-1789.json', './data/campaign-1792.json', './data/politics-france.json', './data/strategy-france.json', './data/maritime.json', './data/nations-1789.json', './data/history-1789.json', './data/relations-1789.json', './data/industry-1789.json', './data/land-1789.json', './data/institutions-1789.json', './data/overseas-1789.json', './data/navy-1789.json', './data/colonies-1789.json', './data/development-1789.json', './data/national-stories-1789.json', './data/finance-1789.json', './data/people-1789.json', './data/national-programmes-1789.json', './data/atlas-1789-expanded.json', './data/atlas-regions.json', './data/focus-campaigns-1789.json']) {
   data[file] = JSON.parse(await read(file));
 }
 
@@ -83,6 +83,7 @@ const workerCode = [
   await inlineModule('diplomacy.js'),
   await inlineModule('politics.js'),
   await inlineModule('strategy.js'),
+  await inlineModule('focus-campaigns.js'),
   await inlineModule('naval.js'),
   await inlineModule('overseas.js'),
   await inlineModule('colonies.js'),
@@ -127,6 +128,7 @@ const bundle = [
   `const createDiplomacyPanel = (() => {\n${diplomaticPanel}\nreturn createDiplomacyPanel;\n})();`,
   await inlineModule('statutes-ui.js'),
   await inlineModule('politics-ui.js'),
+  await inlineModule('focus-campaign-ui.js'),
   await inlineModule('strategy-ui.js'),
   await inlineModule('maritime-ui.js'),
   await inlineModule('save-store.js'),

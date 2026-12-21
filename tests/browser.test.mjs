@@ -1483,3 +1483,29 @@ test('phase33 phone portrait files and withdraws a statute from the legislative 
     await page.close();
   }
 });
+
+test('phase34 portrait filters, zooms, and starts a real national focus', async () => {
+  const { page, errors } = await open({ width:390,height:844 },true);
+  try {
+    await page.goto(url+'?scenario=grand&nation=gb');
+    await page.locator('#campaign-start').tap();
+    await page.locator('[data-module-group="country"]').tap();
+    await page.getByRole('tab',{name:'国家方針',exact:true}).tap();
+    await page.locator('#focus-campaign > summary').tap();
+    await page.waitForFunction(()=>document.querySelector('#focus-matches').textContent.includes('131'));
+    await page.locator('#focus-category').selectOption('politics');
+    await page.locator('#focus-search').fill('国防歳出法');
+    await page.getByRole('button',{name:'方針を拡大'}).tap();
+    const cell=page.getByRole('button',{name:/両院に国防歳出法/});
+    await cell.tap();
+    await page.locator('#focus-description').getByText(/準備21日/).waitFor();
+    await page.getByRole('button',{name:'方針を採択',exact:true}).tap();
+    await page.waitForFunction(()=>document.querySelector('#focus-running').textContent.includes('執行まで21日'));
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await page.getByRole('button',{name:'方針を停止',exact:true}).tap();
+    await page.waitForFunction(()=>document.querySelector('#focus-running').textContent.includes('実行中の方針はありません'));
+    assert.deepEqual(errors,[]);
+  } finally {
+    await page.close();
+  }
+});

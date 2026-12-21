@@ -7,7 +7,7 @@ import { enableNationalContexts, switchWorldActor } from './national-contexts.js
 export const governanceDomains = {
   budget: ['budget-policy', 'budget-plan', 'aid', 'grain-aid'], tax: ['fiscal-reform', 'fiscal-equity'], debt: ['debt-policy', 'fiscal-debt'], construction: ['build'],
   investment: ['invest'], trade: ['trade'], technology: ['strategy-development'],
-  politics: ['cabinet-policy', 'constitutional-reform', 'institution', 'realm-politics', 'social-policy', 'history-choice', 'revolution-accord', 'colonial-policy', 'personal-order'],
+  politics: ['cabinet-policy', 'constitutional-reform', 'institution', 'realm-politics', 'national-focus', 'social-policy', 'history-choice', 'revolution-accord', 'colonial-policy', 'personal-order'],
   army: ['raise', 'reinforce', 'fiscal-demobilize', 'promotion-order'], operations: ['move', 'field-retreat', 'land-operation'],
   navy: ['yard', 'admiral-order'], navalOperations: ['fleet-mission'],
   diplomacy: ['war', 'join-war', 'peace', 'congress', 'alliance', 'guarantee', 'access', 'dynasty', 'improve', 'statehood', 'dynastic-order', 'non-aggression', 'commercial-agreement', 'containment'],
@@ -69,7 +69,7 @@ export function recordAiDecision(world, country, domain, proposal, adopted, resu
 }
 
 function governanceOrderKey(actor, order) {
-  return [actor, order.type, order.event, order.choice, order.target, order.warId, order.summit, order.opponent, order.limit, order.action, order.amount, order.person, order.office, order.targetPerson, order.fleetId, order.formation, order.route, order.council, order.district, order.law, order.faction].join(':');
+  return [actor, order.type, order.event, order.choice, order.target, order.warId, order.summit, order.opponent, order.limit, order.action, order.amount, order.person, order.office, order.targetPerson, order.fleetId, order.formation, order.route, order.council, order.district, order.law, order.faction, order.id].join(':');
 }
 
 function approvalKind(order) {
@@ -223,7 +223,7 @@ const playerCommandDomains = {
   'quality-config': 'budget', 'fleet-mission': 'navalOperations', 'fleet-transport': 'navalOperations',
   'fleet-cancel': 'navalOperations', 'yard-order': 'navy', 'colony-order': 'politics',
   'trade-order': 'trade', 'naval-war': 'diplomacy', 'strategy-development': 'technology',
-  'strategy-advisor': 'politics', 'strategy-focus': 'politics', 'strategy-event': 'politics',
+  'strategy-advisor': 'politics', 'strategy-focus': 'politics', 'focus-campaign-order': 'politics', 'strategy-event': 'politics',
   'realm-council-order': 'politics', 'political-path': 'politics', 'political-bill': 'politics', 'institution-order': 'politics',
   'world-diplomatic-order': 'diplomacy', 'statehood-order': 'diplomacy', 'revolution-accord': 'politics', 'conclude-treaty': 'diplomacy',
   'land-operation': 'operations', 'issue-formation': 'army', 'construction-priority': 'construction',

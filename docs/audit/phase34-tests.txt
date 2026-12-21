@@ -1,0 +1,220 @@
+Phase 34 実行ログ
+基準コミット abb4bc68793acd0dec0f468eff82e239c910d136
+公開候補HTML SHA-256 5bf48323f44bdfce28d54dccbb181a28bb1f1cec2f5a0848866bc429c2c475d2
+公開候補Worker SHA-256 8178630b1dcf992f42c2d0369ca60a2d96e7afd51eabb6ba6f582fee50267203
+Linux x86_64、Node.js v24.22.3、Chromium 156.0.8078.79、CPU割当2コア。
+以下の $audit は /workspace/scratch/phase34 を表す。
+
+$ npm run build && cmp index.html "$audit/final.html"
+公開用HTMLと各試験の固定候補は一致。
+
+$ PHASE20_ARTIFACT="$audit/phase20.html" PHASE28_ARTIFACT="$audit/phase28.html" PHASE29_ARTIFACT="$audit/phase29.html" PHASE30_ARTIFACT="$audit/phase30.html" PHASE31_ARTIFACT="$audit/phase31.html" PHASE32_ARTIFACT="$audit/phase32.html" PHASE33_ARTIFACT="$audit/phase33.html" npm test
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs tests/phase15.test.mjs tests/phase16.test.mjs tests/phase17.test.mjs tests/phase18.test.mjs tests/phase19.test.mjs tests/phase20.test.mjs tests/phase21.test.mjs tests/phase22.test.mjs tests/phase23.test.mjs tests/phase24.test.mjs tests/phase25.test.mjs tests/phase26.test.mjs tests/phase27.test.mjs tests/phase28.test.mjs tests/phase29.test.mjs tests/phase30.test.mjs tests/phase31.test.mjs tests/phase32.test.mjs tests/phase33.test.mjs tests/phase34.test.mjs
+
+✔ tests/phase1.test.mjs (121865.423067ms)
+✔ tests/phase10.test.mjs (79485.831119ms)
+✔ tests/phase11.test.mjs (10338.539452ms)
+✔ tests/phase12.test.mjs (30697.443561ms)
+✔ tests/phase13.test.mjs (16669.675562ms)
+✔ tests/phase14.test.mjs (16591.565781ms)
+✔ tests/phase15.test.mjs (12114.337056ms)
+✔ tests/phase16.test.mjs (45120.074443ms)
+✔ tests/phase17.test.mjs (72389.726918ms)
+✔ tests/phase18.test.mjs (40286.849898ms)
+✔ tests/phase19.test.mjs (15435.175109ms)
+✔ tests/phase2.test.mjs (60193.769687ms)
+✔ tests/phase20.test.mjs (24209.235729ms)
+✔ tests/phase21.test.mjs (13290.076091ms)
+✔ tests/phase22.test.mjs (16269.873318ms)
+✔ tests/phase23.test.mjs (6715.605485ms)
+✔ tests/phase24.test.mjs (66981.098523ms)
+✔ tests/phase25.test.mjs (10703.285319ms)
+✔ tests/phase26.test.mjs (16114.413018ms)
+✔ tests/phase27.test.mjs (3862.732662ms)
+✔ tests/phase28.test.mjs (4766.629158ms)
+✔ tests/phase29.test.mjs (9583.973327ms)
+✔ tests/phase3.test.mjs (89714.33119ms)
+✔ tests/phase30.test.mjs (13994.948244ms)
+✔ tests/phase31.test.mjs (18683.563948ms)
+✔ tests/phase32.test.mjs (19964.641173ms)
+✔ tests/phase33.test.mjs (38513.920148ms)
+✔ tests/phase34.test.mjs (123980.836758ms)
+✔ tests/phase4.test.mjs (23748.76619ms)
+✔ tests/phase5.test.mjs (23796.468062ms)
+✔ tests/phase6.test.mjs (38048.629064ms)
+✔ tests/phase7.test.mjs (35619.082663ms)
+✔ tests/phase8.test.mjs (16440.51936ms)
+✔ tests/phase9.test.mjs (43191.859629ms)
+✔ tests/regression.test.mjs (34651.118543ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1214148.079928
+
+$ PHASE33_ARTIFACT="$audit/phase33.html" npm run test:phase34
+
+> revolution-and-empire@0.0.0 test:phase34
+> node --test --test-isolation=none tests/phase34.test.mjs
+
+✔ the four expanded atlases contain 150–200, 130–180, 120–160 and 110–150 distinct evidence-backed focuses (2022.773397ms)
+✔ a French district construction uses the normal public works ledger and completes only when the facility is finished (27585.990577ms)
+✔ a Westminster focus passes its prior law before financing naval expenditure (8714.93284ms)
+✔ a statute focus waits for parliamentary implementation, then recognizes the actual law (23342.612329ms)
+✔ an adopted branch excludes its domestic rival and a changed political regime prevents execution (20043.43969ms)
+✔ partial delegation does not let a human focus bypass delegated construction at execution (5364.238884ms)
+✔ an in-progress new focus resumes under v29 and replays to the same state (10621.481223ms)
+✔ Phase 33 published saves retain their law archives and open the new catalog without replaying old focuses (3382.418731ms)
+✔ observer switching reads another tree with no mutation while non-player cabinets can pursue real focuses (17703.706206ms)
+✔ acknowledging completed research opens regional diffusion, which applies the same monthly adoption rules (30014.947828ms)
+✔ an Irish union focus transfers real territory and publishes the ownership update on the Worker tick (2205.760559ms)
+✔ a continuing aid focus transfers the exact treasury amount on each review and can be stopped (1560.915598ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 153053.02079
+
+$ git show a8d00cd:index.html > "$audit/phase19.html"
+$ PHASE19_ARTIFACT="$audit/phase19.html" node --test --test-isolation=none --test-name-pattern="v24の実際の公開セーブ" tests/phase20.test.mjs
+✔ v24の実際の公開セーブを現在時点から観測し、途中までの年次資料を捏造しない (5377.683402ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5698.49231
+
+$ CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (5847.372398ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (5976.911544ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (4390.031899ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (4991.735727ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (13689.68488ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (12125.339241ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (6229.122057ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (7860.36062ms)
+✔ phone portrait previews logistics before ordering a frontline defence (5683.611552ms)
+✔ phone portrait can charter a province and observe the new sovereign country (8051.411119ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (6960.838342ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (6984.885745ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (10684.373652ms)
+✔ a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate (6268.673165ms)
+✔ portrait tutorial, difficulty, statistics and automatic saves use the live worker (9028.677058ms)
+✔ portrait saves independent slots and validates exports before importing (9586.187323ms)
+✔ portrait can find an army, inspect a route and issue a movement order (8229.243234ms)
+✔ portrait spectator can browse a nation and take control without resetting the campaign (8014.261976ms)
+✔ portrait spectator shows distinct national strategies and annual plans (4964.559793ms)
+✔ portrait partial delegation submits only the configured fields and returns to direct control (5833.605172ms)
+✔ portrait fiscal panel previews and applies a funding change and displays fiscal statistics (6098.093793ms)
+✔ phone portrait selects a war aim and displays the conference voting factors (5490.995258ms)
+✔ phone portrait signs reciprocal trade and non-aggression agreements (5955.549722ms)
+✔ phone portrait loads an AI offer in a separate peace conference and signs its territorial treaty (13715.887203ms)
+✔ a short scenario keeps its own treaty controls (4797.462974ms)
+✔ phone portrait shows イギリス軍の勝利 from the current country and dismisses the battle notice (14732.167856ms)
+✔ phone portrait shows 敵軍の勝利 from the current country and dismisses the battle notice (14701.569475ms)
+✔ phone portrait explains why Bonaparte cannot take power and shows the current movement (10957.540395ms)
+✔ phone portrait opens the court roster, reads the line of succession, and dismisses a minister (6201.635036ms)
+✔ phone portrait separates learned technology from local deployment and shows material costs (13006.324254ms)
+✔ phone portrait displays a national route and enacts its historical decision (12393.579202ms)
+✔ phone portrait finds the Cape and operates its colonial market on the expanded atlas (6488.90754ms)
+✔ portrait campaign compares world records, filters the chronicle and enacts a cabinet policy (7642.200192ms)
+✔ portrait displays a multidimensional review in an ended grand campaign (10794.65548ms)
+✔ portrait world statistics show a historical map and open ledger-backed reports (22780.453067ms)
+✔ portrait audio is opt-in and plays local MP3, changes tracks, shows credits and persists settings (10434.221104ms)
+✔ unavailable music files fall back to another local track and normal play continues (7276.495324ms)
+✔ browser audio starts ambience lazily and follows the document visibility setting (4510.095646ms)
+Phase 28 mobile {"viewport":"390x844","cpuThrottle":4,"canvas":{"width":390,"height":673},"jsHeapBytes":6811328,"paintsWhileHidden":0,"resumedTimestamp":-5711472000000,"saveCharacters":983764}
+✔ throttled portrait stops hidden canvas work and restores a save after a connection drop (36395.206912ms)
+✔ phase29 portrait opens a saved dispatch, closes it, then applies the decision once (19567.908109ms)
+✔ phase29 portrait filters colonial construction, sends a batch and suspends a project (5817.257702ms)
+✔ phase30 portrait loads the Estates illustration when the bulletin opens (13716.652613ms)
+✔ phase30 world news filters people and preserves read status with a missing portrait (23694.077495ms)
+✔ phase31 portrait signs and reloads the Iberian federation with separate sovereignty (23225.32706ms)
+✔ phase32 portrait opens Westminster, votes in both houses, and receives a supply act (6895.025309ms)
+✔ phase32 portrait separates the electoral colleges from the Habsburg territorial diets (7197.516039ms)
+✔ phase33 phone portrait files and withdraws a statute from the legislative agenda (6956.33104ms)
+✔ phase34 portrait filters, zooms, and starts a real national focus (7953.89434ms)
+ℹ tests 48
+ℹ suites 0
+ℹ pass 48
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 481242.114092
+
+$ CHROMIUM_EXECUTABLE=/usr/bin/chromium node --test --test-isolation=none --test-name-pattern="phase34 portrait" tests/browser.test.mjs
+✔ phase34 portrait filters, zooms, and starts a real national focus (8918.746889ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13895.963706
+
+$ node tests/phase34/eligibility.mjs "$audit/final.html" "$audit/eligibility.json"
+[
+  { actor: 'fr', total: 158, available: 56 },
+  { actor: 'gb', total: 131, available: 63 },
+  { actor: 'at', total: 144, available: 44 },
+  { actor: 'pr', total: 137, available: 31 }
+]
+
+$ node tests/phase28/matrix.mjs --mode opening --candidate "$audit/final.html" --candidate-only --count 9 --hours 2160 --jobs 1 --start 34000 --work "$audit/opening-final-work" --out "$audit/opening-final.json"
+9/9 complete
+opening 9/9 successful cases; pairs 0/0
+
+$ node tests/phase9/simulate.mjs --artifact "$audit/final.html" --ai historical --seed 1790 --control spectator --metrics --out "$audit/historical-final.json"
+historical 1790 1794-01-05T00:00:00.000Z
+historical 1790 1799-01-09T00:00:00.000Z
+historical 1790 1804-01-04T00:00:00.000Z
+historical 1790 1809-01-07T00:00:00.000Z
+historical 1790 1814-01-01T00:00:00.000Z
+historical 1790 spectator 27 yearly samples
+
+$ node tests/phase9/simulate.mjs --artifact "$audit/final.html" --ai adaptive --seed 1791 --control spectator --metrics --out "$audit/adaptive-final.json"
+adaptive 1791 1794-01-05T00:00:00.000Z
+adaptive 1791 1799-01-09T00:00:00.000Z
+adaptive 1791 1804-01-04T00:00:00.000Z
+adaptive 1791 1809-01-07T00:00:00.000Z
+adaptive 1791 1814-01-01T00:00:00.000Z
+adaptive 1791 spectator 27 yearly samples
+
+$ node tests/phase9/simulate.mjs --artifact "$audit/final.html" --ai adaptive --seed 1792 --nation at --control direct --difficulty assisted --strategy-agent reform --metrics --out "$audit/austrian-final.json"
+adaptive 1792 1794-01-01T00:00:00.000Z
+adaptive 1792 1799-01-05T00:00:00.000Z
+adaptive 1792 1804-01-10T00:00:00.000Z
+adaptive 1792 1809-01-03T00:00:00.000Z
+adaptive 1792 1814-01-07T00:00:00.000Z
+adaptive 1792 direct 27 yearly samples
+
+$ node tests/phase9/simulate.mjs --artifact "$audit/final.html" --ai historical --seed 1793 --nation gb --control direct --difficulty veteran --strategy-agent maritime --metrics --out "$audit/british-final.json"
+historical 1793 1794-01-06T00:00:00.000Z
+historical 1793 1799-01-07T00:00:00.000Z
+historical 1793 1804-01-02T00:00:00.000Z
+historical 1793 1809-01-05T00:00:00.000Z
+historical 1793 1814-01-09T00:00:00.000Z
+historical 1793 direct 27 yearly samples
+
+候補確定前の失敗と調整
+予算方針が既定外の比率を要求したため実行を拒否された。既存の予算段階に合わせた。
+施設の完了確認試験で台帳属性を取り違えた。実際の属性 recipe を参照して再試験した。
+アイルランド合同を試す際に、開始日の変更と日次処理の起点の変更を揃えて進行試験を再実行した。
+初回の全ブラウザー試験は47/48。Phase 34の縦画面試験がWorkerからの見積応答より先に仮の案内文を読み取った。応答を待つよう試験を修正し、同じ公開候補HTMLで再実行した。

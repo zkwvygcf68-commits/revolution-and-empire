@@ -225,6 +225,7 @@ function census(snapshot, partial = false) {
     } : undefined,
     counts: snapshot.relations.counts, programmes, colonial, remittances, history: snapshot.history.events, career: snapshot.history.people.napoleon,
     strategies, field, losses, landSupply, navalLogistics, realmCouncils: snapshot.realmCouncils,
+    focusCampaigns: snapshot.focusCampaigns,
     statutes: Object.fromEntries(Object.entries(snapshot.institutions ?? {}).flatMap(([id, row]) =>
       row.statutes || row.bill || row.statuteArchive ? [[id, { active: row.statutes, bill: row.bill, archive: row.statuteArchive }]] : [])),
     statehood: statehood ? { foundations: statehood.foundations,
@@ -313,7 +314,7 @@ if (assessments) for (const [id, review] of Object.entries(assessments)) {
 batches.sort((a, b) => a - b);
 const pick = rows => rows?.filter(row => ['war', 'peace', 'congress', 'historical-choice', 'revolution', 'colonial-independence', 'civil-war-start', 'bankruptcy', 'national-strategy', 'grain-aid', 'colonial-policy', 'debt-accord', 'fiscal-recovery', 'field-operation',
   'cabinet-policy', 'state-founded', 'state-dissolved', 'state-restored', 'capital-changed', 'autonomy-granted', 'state-reorganized', 'dynasty-changed',
-  'ruler-changed', 'regency', 'succession-dispute', 'succession-endorsement', 'dynastic-marriage', 'person-appointed', 'person-departure', 'military-promotion', 'development', 'technology-rollout', 'commercial-agreement', 'convoy-interrupted', 'realm-resolution', 'law'].includes(row.kind));
+  'ruler-changed', 'regency', 'succession-dispute', 'succession-endorsement', 'dynastic-marriage', 'person-appointed', 'person-departure', 'military-promotion', 'development', 'technology-rollout', 'commercial-agreement', 'convoy-interrupted', 'realm-resolution', 'law', 'focus-completed'].includes(row.kind));
 await writeFile(out, JSON.stringify({ ai, seed, control, observed: values.nation, fixedObserver: values['fixed-observer'], runtime: process.version,
   platform: platform() + '/' + arch(), threads: availableParallelism(), workerSha256: artifact.workerSha256,
   atlas: save.atlasEdition, provinces: save.territory.length,

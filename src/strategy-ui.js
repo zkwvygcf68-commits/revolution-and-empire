@@ -1,3 +1,4 @@
+import { mountFocusCampaign } from './focus-campaign-ui.js';
 import { renderHistoricArt } from './historic-art.js';
 const strategyNode = id => document.getElementById(id);
 const strategyNumber = value => value.toLocaleString('ja-JP');
@@ -31,6 +32,8 @@ export function createStrategyPanel(initial, send, openDispatch) {
   let lastDevelopment;
   let rollout;
   let lastRolloutMonth;
+  const expandedFocuses=mountFocusCampaign(send);
+  expandedFocuses.update(initial,false);
   const technologyChoice = strategyNode('technology-choice');
   const technologyProvince = strategyNode('technology-province');
   const technologyDeploy = strategyNode('technology-deploy');
@@ -407,6 +410,7 @@ export function createStrategyPanel(initial, send, openDispatch) {
     if (!target) return;
     if (target.dataset.strategyView) {
       view = target.dataset.strategyView;
+      if (view === 'tree') expandedFocuses.activate();
       if (view === 'people') send({ type: 'people-state' });
       if (view === 'development') refreshRollout();
       feed.textContent = '';
@@ -442,6 +446,8 @@ export function createStrategyPanel(initial, send, openDispatch) {
 
   return {
     activate() {
+      expandedFocuses.update({strategy:state},true);
+      expandedFocuses.activate();
       send({ type: 'pause' });
       delete tab.dataset.news;
       if (view === 'people') send({ type: 'people-state' });
@@ -449,6 +455,7 @@ export function createStrategyPanel(initial, send, openDispatch) {
       renderStrategy();
     },
     update(message) {
+      expandedFocuses.update(message,!panel.hidden && view==='tree');
       if (message.rollout) rollout = message.rollout;
       if (pending && message.type === 'governance-denied' && message.requestId === pending && !panel.hidden) {
         pending = 0;

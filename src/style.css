@@ -988,3 +988,21 @@ body { grid-template-rows: 76px auto minmax(0, 1fr) 45px; }
 .statute-filter select, #pol-statutes button { min-height: 44px; max-width: 100%; }
 #pol-statute-agenda:empty { display: none; }
 #pol-statutes p { overflow-wrap: anywhere; }
+
+.focus-campaign { min-width: 0; margin-block: .65rem; border: 1px solid var(--line, #a09782); padding: .65rem; }
+.focus-campaign summary { cursor: pointer; min-height: 44px; font-weight: 700; }
+.focus-controls { display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap:.5rem; }
+.focus-controls label { display:grid; gap:.2rem; min-width:0; }
+.focus-controls :is(select,input), .focus-toolbar button, .focus-prereqs button { min-height:44px; max-width:100%; }
+.focus-toolbar, .focus-prereqs { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; margin-block:.45rem; }
+.focus-toolbar > button { min-width:44px; }
+.focus-viewport { overflow:auto; overscroll-behavior:contain; max-height:min(36vh,28rem); border:1px solid var(--line,#a09782); }
+.focus-graph { --focus-node-width:170px; display:flex; gap:.85rem; width:max-content; min-width:100%; padding:.5rem; }
+.focus-column { display:grid; align-content:start; gap:.4rem; width:var(--focus-node-width); min-width:var(--focus-node-width); }
+.focus-column button { display:grid; gap:.2rem; min-height:52px; text-align:left; white-space:normal; line-height:1.3; overflow-wrap:anywhere; }
+.focus-column button[data-status="active"] { border-inline-start: 4px double #9a6b2e; }
+.focus-column button[data-status="done"] { border-inline-start: 4px solid #4a7249; }
+.focus-column button[data-status="locked"] { border-style:dashed; }
+.focus-column button[aria-pressed="true"] { outline:2px solid currentColor; outline-offset:-3px; }
+.focus-description p:empty { display:none; }
+.focus-description { overflow-wrap:anywhere; }

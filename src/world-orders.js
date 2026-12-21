@@ -1,3 +1,4 @@
+import { commandNationalFocus, quoteNationalFocus } from './focus-campaigns.js';
 import { commandStatuteOrder, quoteStatuteOrder } from './statutes.js';
 import { commandRealmCouncil, quoteRealmCouncil } from './realm-councils.js';
 import { hasWestminster, activeWestminsterGrant, spendWestminsterGrant } from './westminster.js';
@@ -45,6 +46,7 @@ export function executeWorldOrder(world, actor, order) {
   const state = world.nations?.states[actor];
   if (!state || (world.governance?.shared ? world.military.rebelOwners?.has(actor) : actor === world.military.internalEnemyId) || world.time.ended) return { error: '国家はこの命令を実行できません。' };
   switch (order.type) {
+    case 'national-focus': return commandNationalFocus(world, actor, order);
     case 'realm-politics': return commandRealmCouncil(world, actor, order);
     case 'cabinet-policy': return enactCabinetPolicy(world, actor, order.axis, order.choice, true, order.emergency);
     case 'personal-order':
@@ -193,6 +195,10 @@ export function executeWorldOrder(world, actor, order) {
 export function quoteWorldOrder(world, actor, order) {
   return withNationalContext(world, actor, () => {
     switch (order.type) {
+      case 'national-focus': {
+        const quote = quoteNationalFocus(world,actor,order,order.managed === true);
+        return quote.error ? Infinity : quote.cost;
+      }
       case 'realm-politics': {
         const quote=quoteRealmCouncil(world,actor,order);
         return quote.error ? Infinity : quote.cost;
