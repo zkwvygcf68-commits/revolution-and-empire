@@ -1,0 +1,7215 @@
+{
+  "baselineCommit": "1c17d5ac40bc044b52219ff3c50c2f3f34f963c9",
+  "oldWorker": "8178630b1dcf992f42c2d0369ca60a2d96e7afd51eabb6ba6f582fee50267203",
+  "worker": "81a8eb7b7fa820a3e5087ea4b34c231c445ffaf0c8c60775c9546de3cae0ea0d",
+  "opening": [
+    {
+      "seed": 35000,
+      "nation": "fr",
+      "ai": "historical",
+      "control": "spectator",
+      "hours": 2160
+    },
+    {
+      "seed": 35001,
+      "nation": "gb",
+      "ai": "historical",
+      "control": "delegated",
+      "hours": 2160
+    },
+    {
+      "seed": 35002,
+      "nation": "es",
+      "ai": "historical",
+      "control": "partial",
+      "hours": 2160
+    },
+    {
+      "seed": 35003,
+      "nation": "at",
+      "ai": "historical",
+      "control": "direct",
+      "hours": 2160
+    },
+    {
+      "seed": 35004,
+      "nation": "pr",
+      "ai": "adaptive",
+      "control": "spectator",
+      "hours": 2160
+    },
+    {
+      "seed": 35005,
+      "nation": "ru",
+      "ai": "adaptive",
+      "control": "delegated",
+      "hours": 2160
+    },
+    {
+      "seed": 35006,
+      "nation": "pt",
+      "ai": "adaptive",
+      "control": "partial",
+      "hours": 2160
+    },
+    {
+      "seed": 35007,
+      "nation": "nl",
+      "ai": "adaptive",
+      "control": "direct",
+      "hours": 2160
+    },
+    {
+      "seed": 35008,
+      "nation": "pl",
+      "ai": "historical",
+      "control": "spectator",
+      "hours": 2160
+    }
+  ],
+  "ottomanOpening": {
+    "seed": 35009,
+    "hours": 2204,
+    "control": "direct"
+  },
+  "eligibility": [
+    {
+      "actor": "ru",
+      "total": 143,
+      "available": 40
+    },
+    {
+      "actor": "es",
+      "total": 139,
+      "available": 55
+    },
+    {
+      "actor": "pt",
+      "total": 100,
+      "available": 42
+    },
+    {
+      "actor": "nl",
+      "total": 100,
+      "available": 42
+    },
+    {
+      "actor": "pl",
+      "total": 98,
+      "available": 26
+    },
+    {
+      "actor": "ot",
+      "total": 138,
+      "available": 37
+    }
+  ],
+  "counts": {
+    "ru": {
+      "motions": 16,
+      "focuses": 25
+    },
+    "es": {
+      "motions": 10,
+      "focuses": 48
+    },
+    "pt": {
+      "motions": 14,
+      "focuses": 36
+    },
+    "nl": {
+      "motions": 16,
+      "focuses": 101
+    },
+    "pl": {
+      "motions": 14,
+      "focuses": 108
+    },
+    "ot": {
+      "motions": 16,
+      "focuses": 165
+    }
+  },
+  "comparison": [
+    {
+      "seed": 1790,
+      "type": "historical",
+      "name": "史実・標準・観戦",
+      "ai": "historical",
+      "difficulty": "standard",
+      "observed": "fr",
+      "control": "spectator",
+      "phase34": {
+        "wars": 22,
+        "peace": 22,
+        "white": 14,
+        "whitePeaceRate": 0.6363636363636364,
+        "goals": 4,
+        "territorialChanges": 6,
+        "civilWars": 11,
+        "bankruptcies": 11,
+        "recoveries": 0,
+        "historicalResolved": 31
+      },
+      "phase35": {
+        "wars": 15,
+        "peace": 15,
+        "white": 9,
+        "whitePeaceRate": 0.6,
+        "goals": 3,
+        "territorialChanges": 20,
+        "civilWars": 12,
+        "bankruptcies": 9,
+        "recoveries": 1,
+        "historicalResolved": 31
+      },
+      "phase34Countries": {
+        "fr": {
+          "regime": "directory",
+          "government": "stable",
+          "population": 346079,
+          "treasury": 552378,
+          "debt": 14449263,
+          "territory": 61,
+          "soldiers": 28850,
+          "technology": 11
+        },
+        "gb": {
+          "regime": "westminster",
+          "government": "stable",
+          "population": 109932,
+          "treasury": 5943905,
+          "debt": 0,
+          "territory": 47,
+          "soldiers": 12600,
+          "technology": 9
+        },
+        "es": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 126240,
+          "treasury": 1326239,
+          "debt": 0,
+          "territory": 67,
+          "soldiers": 13400,
+          "technology": 6
+        },
+        "ie": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 52501,
+          "treasury": 2764589,
+          "debt": 0,
+          "territory": 3,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "pt": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 32417,
+          "treasury": 52107,
+          "debt": 890784,
+          "territory": 28,
+          "soldiers": 2802,
+          "technology": 7
+        },
+        "nl": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 19253,
+          "treasury": 2947,
+          "debt": 1297070,
+          "territory": 21,
+          "soldiers": 2200,
+          "technology": 7
+        },
+        "at": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 275043,
+          "treasury": 11220606,
+          "debt": 0,
+          "territory": 25,
+          "soldiers": 20600,
+          "technology": 11
+        },
+        "hre": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 170133,
+          "treasury": 8213209,
+          "debt": 0,
+          "territory": 19,
+          "soldiers": 8200,
+          "technology": 6
+        },
+        "pr": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 67245,
+          "treasury": 6766500,
+          "debt": 0,
+          "territory": 9,
+          "soldiers": 2400,
+          "technology": 10
+        },
+        "ch": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 20007,
+          "treasury": 738255,
+          "debt": 0,
+          "territory": 2,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "sa": {
+          "regime": "royal",
+          "government": "relocated",
+          "population": 27392,
+          "treasury": 30888,
+          "debt": 171865,
+          "territory": 3,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "it": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 81171,
+          "treasury": 1471736,
+          "debt": 0,
+          "territory": 13,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "nap": {
+          "regime": "royal",
+          "government": "relocated",
+          "population": 64882,
+          "treasury": 28917,
+          "debt": 644480,
+          "territory": 9,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "dk": {
+          "regime": "royal",
+          "government": "relocated",
+          "population": 24521,
+          "treasury": 225940,
+          "debt": 0,
+          "territory": 6,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "se": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 39860,
+          "treasury": 50324,
+          "debt": 773489,
+          "territory": 14,
+          "soldiers": 5874,
+          "technology": 2
+        },
+        "pl": {
+          "regime": "constitutional",
+          "government": "stable",
+          "population": 98480,
+          "treasury": 122292,
+          "debt": 1126199,
+          "territory": 17,
+          "soldiers": 4666,
+          "technology": 9
+        },
+        "ru": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 411112,
+          "treasury": 124860,
+          "debt": 7288635,
+          "territory": 28,
+          "soldiers": 25998,
+          "technology": 10
+        },
+        "cu": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 6884,
+          "treasury": 12877,
+          "debt": 17159,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "md": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 7410,
+          "treasury": 21026,
+          "debt": 78121,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 5
+        },
+        "wa": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 18745,
+          "treasury": 1487656,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "ot": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 245619,
+          "treasury": 1117258,
+          "debt": 0,
+          "territory": 16,
+          "soldiers": 12000,
+          "technology": 5
+        },
+        "us": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 55387,
+          "treasury": 112618,
+          "debt": 0,
+          "territory": 20,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "ht": {
+          "regime": "republic",
+          "government": "annexed",
+          "population": 0,
+          "treasury": 0,
+          "debt": 0,
+          "territory": 0,
+          "soldiers": 0,
+          "technology": 0
+        },
+        "my": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 55692,
+          "treasury": 1562690,
+          "debt": 0,
+          "territory": 6,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "ma": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 78754,
+          "treasury": 2745872,
+          "debt": 0,
+          "territory": 9,
+          "soldiers": 0,
+          "technology": 2
+        },
+        "hy": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 26306,
+          "treasury": 669208,
+          "debt": 0,
+          "territory": 3,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "lk": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 7506,
+          "treasury": 120428,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 1
+        },
+        "state-1": {
+          "regime": "republic",
+          "government": "relocated",
+          "population": 4923,
+          "treasury": 0,
+          "debt": 26107,
+          "territory": 1,
+          "soldiers": 1884,
+          "technology": 3
+        },
+        "state-2": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 7226,
+          "treasury": 0,
+          "debt": 104865,
+          "territory": 2,
+          "soldiers": 1266,
+          "technology": 3
+        },
+        "state-3": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 5892,
+          "treasury": 23142,
+          "debt": 1229,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "state-4": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 3554,
+          "treasury": 342034,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 3
+        }
+      },
+      "phase35Countries": {
+        "fr": {
+          "regime": "directory",
+          "government": "stable",
+          "population": 346090,
+          "treasury": 283015,
+          "debt": 17451866,
+          "territory": 61,
+          "soldiers": 29032,
+          "technology": 10
+        },
+        "gb": {
+          "regime": "westminster",
+          "government": "stable",
+          "population": 109993,
+          "treasury": 4465986,
+          "debt": 0,
+          "territory": 47,
+          "soldiers": 12600,
+          "technology": 10
+        },
+        "es": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 126240,
+          "treasury": 1790160,
+          "debt": 0,
+          "territory": 67,
+          "soldiers": 13400,
+          "technology": 8
+        },
+        "ie": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 52511,
+          "treasury": 2059405,
+          "debt": 0,
+          "territory": 3,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "pt": {
+          "regime": "royal",
+          "government": "relocated",
+          "population": 14911,
+          "treasury": 0,
+          "debt": 599554,
+          "territory": 26,
+          "soldiers": 2477,
+          "technology": 8
+        },
+        "nl": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 19201,
+          "treasury": 84495,
+          "debt": 568290,
+          "territory": 21,
+          "soldiers": 2200,
+          "technology": 9
+        },
+        "at": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 275109,
+          "treasury": 9727862,
+          "debt": 0,
+          "territory": 25,
+          "soldiers": 20600,
+          "technology": 11
+        },
+        "hre": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 172608,
+          "treasury": 7472981,
+          "debt": 0,
+          "territory": 19,
+          "soldiers": 5800,
+          "technology": 6
+        },
+        "pr": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 67285,
+          "treasury": 1866769,
+          "debt": 0,
+          "territory": 9,
+          "soldiers": 2400,
+          "technology": 10
+        },
+        "ch": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 20032,
+          "treasury": 969070,
+          "debt": 0,
+          "territory": 2,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "sa": {
+          "regime": "royal",
+          "government": "relocated",
+          "population": 27392,
+          "treasury": 23727,
+          "debt": 174380,
+          "territory": 3,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "it": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 81181,
+          "treasury": 774355,
+          "debt": 0,
+          "territory": 13,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "nap": {
+          "regime": "royal",
+          "government": "relocated",
+          "population": 64884,
+          "treasury": 30595,
+          "debt": 645374,
+          "territory": 9,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "dk": {
+          "regime": "royal",
+          "government": "relocated",
+          "population": 24522,
+          "treasury": 341337,
+          "debt": 0,
+          "territory": 6,
+          "soldiers": 0,
+          "technology": 5
+        },
+        "se": {
+          "regime": "republic",
+          "government": "relocated",
+          "population": 2475,
+          "treasury": 0,
+          "debt": 443331,
+          "territory": 2,
+          "soldiers": 6898,
+          "technology": 2
+        },
+        "pl": {
+          "regime": "constitutional",
+          "government": "stable",
+          "population": 108050,
+          "treasury": 259594,
+          "debt": 0,
+          "territory": 17,
+          "soldiers": 6874,
+          "technology": 9
+        },
+        "ru": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 426667,
+          "treasury": 743215,
+          "debt": 4903611,
+          "territory": 28,
+          "soldiers": 29848,
+          "technology": 7
+        },
+        "cu": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 6884,
+          "treasury": 16954,
+          "debt": 19702,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "md": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 8769,
+          "treasury": 88324,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "wa": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 18745,
+          "treasury": 1160567,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "ot": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 245856,
+          "treasury": 527451,
+          "debt": 8780,
+          "territory": 16,
+          "soldiers": 12000,
+          "technology": 9
+        },
+        "us": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 55387,
+          "treasury": 135435,
+          "debt": 0,
+          "territory": 20,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "ht": {
+          "regime": "republic",
+          "government": "annexed",
+          "population": 0,
+          "treasury": 0,
+          "debt": 0,
+          "territory": 0,
+          "soldiers": 0,
+          "technology": 0
+        },
+        "my": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 55692,
+          "treasury": 1584208,
+          "debt": 0,
+          "territory": 6,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "ma": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 78756,
+          "treasury": 1914882,
+          "debt": 0,
+          "territory": 9,
+          "soldiers": 0,
+          "technology": 2
+        },
+        "hy": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 26311,
+          "treasury": 632706,
+          "debt": 0,
+          "territory": 3,
+          "soldiers": 0,
+          "technology": 2
+        },
+        "lk": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 7506,
+          "treasury": 82178,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 1
+        },
+        "state-1": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 12709,
+          "treasury": 0,
+          "debt": 420268,
+          "territory": 2,
+          "soldiers": 1884,
+          "technology": 3
+        },
+        "state-2": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 7217,
+          "treasury": 0,
+          "debt": 20780,
+          "territory": 2,
+          "soldiers": 1266,
+          "technology": 3
+        },
+        "state-3": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 3555,
+          "treasury": 427308,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "state-4": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 4449,
+          "treasury": 8361,
+          "debt": 55206,
+          "territory": 2,
+          "soldiers": 566,
+          "technology": 3
+        },
+        "state-5": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 29959,
+          "treasury": 292345,
+          "debt": 486489,
+          "territory": 10,
+          "soldiers": 1002,
+          "technology": 4
+        },
+        "state-6": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 12128,
+          "treasury": 67125,
+          "debt": 14448,
+          "territory": 2,
+          "soldiers": 0,
+          "technology": 8
+        }
+      },
+      "councils": {
+        "ru": [
+          {
+            "motion": "baltic-credit",
+            "name": "バルト商業と造船の歳出を裁可",
+            "at": -5709312000000,
+            "yes": 80,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "crown-and-landlords",
+            "name": "領主の義務と保護を確認",
+            "at": -5706892800000,
+            "yes": 80,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "provincial-register",
+            "name": "県の地籍台帳を編成",
+            "at": -5704473600000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "black-sea-board",
+            "name": "南部軍政の軍需費を裁可",
+            "at": -5702054400000,
+            "yes": 80,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          }
+        ],
+        "es": [
+          {
+            "motion": "havana-fleet",
+            "name": "ハバナと半島の護衛費を可決",
+            "at": -5709312000000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "treasury-review",
+            "name": "王室会計を整理",
+            "at": -5707497600000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          }
+        ],
+        "pt": [
+          {
+            "motion": "english-commerce",
+            "name": "英葡の通商特約を批准",
+            "at": -5709312000000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "atlantic-convoys",
+            "name": "大西洋護衛隊への歳出",
+            "at": -5706892800000,
+            "yes": 80,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "porto-exchequer",
+            "name": "ポルトの国庫整理",
+            "at": -5705078400000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          }
+        ],
+        "nl": [
+          {
+            "motion": "english-market",
+            "name": "イギリスとの中立通商を批准",
+            "at": -5709312000000,
+            "yes": 7,
+            "required": 7,
+            "total": 7,
+            "cost": 950
+          },
+          {
+            "motion": "merchant-charter",
+            "name": "商人金融と連邦債務を承認",
+            "at": -5707497600000,
+            "yes": 7,
+            "required": 7,
+            "total": 7,
+            "cost": 950
+          },
+          {
+            "motion": "convoy-expense",
+            "name": "北海船団の護衛費を承認",
+            "at": -5706892800000,
+            "yes": 7,
+            "required": 7,
+            "total": 7,
+            "cost": 950
+          }
+        ],
+        "pl": [
+          {
+            "motion": "confederated-sejm",
+            "name": "四年議会の連盟手続を確認",
+            "at": -5709312000000,
+            "yes": 100,
+            "required": 100,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "land-roll",
+            "name": "王冠領・大公国の土地台帳",
+            "at": -5704473600000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "border-defence",
+            "name": "防衛軍の経常費を承認",
+            "at": -5702054400000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "may-commission",
+            "name": "五月憲法の執行委員会を設ける",
+            "at": -5590771200000,
+            "yes": 76,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          }
+        ],
+        "ot": [
+          {
+            "motion": "straits-commission",
+            "name": "海峡の監視と港湾整備を承認",
+            "at": -5709312000000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "egypt-council",
+            "name": "エジプトの穀物・港湾行政を委嘱",
+            "at": -5706892800000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "new-order",
+            "name": "新秩序軍に向けて御前会議を開く",
+            "at": -5614963200000,
+            "yes": 75,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "irad-treasury",
+            "name": "新式軍の拠出を専用会計に載せる",
+            "at": -5583513600000,
+            "yes": 75,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          }
+        ]
+      },
+      "focuses": {
+        "ru": [
+          {
+            "focus": "council-provincial-register",
+            "name": "県の地籍台帳を編成",
+            "type": "realm-politics",
+            "at": -5559926400000,
+            "count": 1
+          },
+          {
+            "focus": "council-crown-and-landlords",
+            "name": "領主の義務と保護を確認",
+            "type": "realm-politics",
+            "at": -5557507200000,
+            "count": 1
+          },
+          {
+            "focus": "council-black-sea-board",
+            "name": "南部軍政の軍需費を裁可",
+            "type": "realm-politics",
+            "at": -5555088000000,
+            "count": 1
+          },
+          {
+            "focus": "council-baltic-credit",
+            "name": "バルト商業と造船の歳出を裁可",
+            "type": "realm-politics",
+            "at": -5552668800000,
+            "count": 1
+          },
+          {
+            "focus": "works-st-petersburg-academy",
+            "name": "サンクトペテルブルクの大学・高等教育院",
+            "type": "build",
+            "at": -5529254400000,
+            "count": 1
+          }
+        ],
+        "es": [
+          {
+            "focus": "council-treasury-review",
+            "name": "王室会計を整理",
+            "type": "realm-politics",
+            "at": -5707497600000,
+            "count": 1
+          },
+          {
+            "focus": "council-havana-fleet",
+            "name": "ハバナと半島の護衛費を可決",
+            "type": "realm-politics",
+            "at": -5705078400000,
+            "count": 1
+          },
+          {
+            "focus": "research-cadastre",
+            "name": "地籍調査と課税台帳を研究",
+            "type": "strategy-development",
+            "at": -5693328000000,
+            "count": 1
+          },
+          {
+            "focus": "research-public-credit",
+            "name": "公債管理と償還基金を研究",
+            "type": "strategy-development",
+            "at": -5667062400000,
+            "count": 1
+          },
+          {
+            "focus": "research-elementary",
+            "name": "初等学校と教員養成を研究",
+            "type": "strategy-development",
+            "at": -5595955200000,
+            "count": 1
+          },
+          {
+            "focus": "research-staff-college",
+            "name": "参謀と士官教育を研究",
+            "type": "strategy-development",
+            "at": -5559148800000,
+            "count": 1
+          },
+          {
+            "focus": "research-mechanized-spinning",
+            "name": "機械紡績の普及を研究",
+            "type": "strategy-development",
+            "at": -5538240000000,
+            "count": 1
+          },
+          {
+            "focus": "works-madrid-academy",
+            "name": "マドリードの大学・高等教育院",
+            "type": "build",
+            "at": -5521996800000,
+            "count": 1
+          },
+          {
+            "focus": "works-madrid-materials",
+            "name": "マドリードの資材工房",
+            "type": "build",
+            "at": -5514393600000,
+            "count": 1
+          },
+          {
+            "focus": "works-madrid-warehouse",
+            "name": "マドリードの補給倉庫",
+            "type": "build",
+            "at": -5506963200000,
+            "count": 1
+          },
+          {
+            "focus": "works-galicia-es-farm",
+            "name": "サンティアゴの農場",
+            "type": "build",
+            "at": -5501433600000,
+            "count": 1
+          },
+          {
+            "focus": "works-zaragoza-farm",
+            "name": "サラゴサの農場",
+            "type": "build",
+            "at": -5494348800000,
+            "count": 1
+          },
+          {
+            "focus": "works-zaragoza-materials",
+            "name": "サラゴサの資材工房",
+            "type": "build",
+            "at": -5487782400000,
+            "count": 1
+          },
+          {
+            "focus": "works-zaragoza-warehouse",
+            "name": "サラゴサの補給倉庫",
+            "type": "build",
+            "at": -5480352000000,
+            "count": 1
+          },
+          {
+            "focus": "research-legal-code",
+            "name": "民法の編纂と登記を研究",
+            "type": "strategy-development",
+            "at": -5335718400000,
+            "count": 1
+          }
+        ],
+        "pt": [
+          {
+            "focus": "council-english-commerce",
+            "name": "英葡の通商特約を批准",
+            "type": "realm-politics",
+            "at": -5707497600000,
+            "count": 1
+          },
+          {
+            "focus": "council-porto-exchequer",
+            "name": "ポルトの国庫整理",
+            "type": "realm-politics",
+            "at": -5705078400000,
+            "count": 1
+          },
+          {
+            "focus": "council-atlantic-convoys",
+            "name": "大西洋護衛隊への歳出",
+            "type": "realm-politics",
+            "at": -5702659200000,
+            "count": 1
+          },
+          {
+            "focus": "research-rotation",
+            "name": "輪作と家畜飼育を研究",
+            "type": "strategy-development",
+            "at": -5490806400000,
+            "count": 1
+          }
+        ],
+        "nl": [
+          {
+            "focus": "council-merchant-charter",
+            "name": "商人金融と連邦債務を承認",
+            "type": "realm-politics",
+            "at": -5707497600000,
+            "count": 1
+          },
+          {
+            "focus": "council-convoy-expense",
+            "name": "北海船団の護衛費を承認",
+            "type": "realm-politics",
+            "at": -5705078400000,
+            "count": 1
+          },
+          {
+            "focus": "council-english-market",
+            "name": "イギリスとの中立通商を批准",
+            "type": "realm-politics",
+            "at": -5702659200000,
+            "count": 1
+          },
+          {
+            "focus": "public-register-nl",
+            "name": "商人金融の会計官を俸給制へ",
+            "type": "institution",
+            "at": -5694105600000,
+            "count": 1
+          },
+          {
+            "focus": "research-public-credit",
+            "name": "公債管理と償還基金を研究",
+            "type": "strategy-development",
+            "at": -5690649600000,
+            "count": 1
+          },
+          {
+            "focus": "company-renewal-nl",
+            "name": "東インド会社の特許を法定",
+            "type": "institution",
+            "at": -5684428800000,
+            "count": 1
+          },
+          {
+            "focus": "rate-bonds-nl",
+            "name": "連邦の物品税と公債の担保",
+            "type": "institution",
+            "at": -5675616000000,
+            "count": 1
+          },
+          {
+            "focus": "research-rotation",
+            "name": "輪作と家畜飼育を研究",
+            "type": "strategy-development",
+            "at": -5672332800000,
+            "count": 1
+          },
+          {
+            "focus": "north-sea-staple",
+            "name": "北海の中継港を法定",
+            "type": "institution",
+            "at": -5667494400000,
+            "count": 1
+          },
+          {
+            "focus": "coastal-reassurance",
+            "name": "イギリスとの中立を確認",
+            "type": "non-aggression",
+            "at": -5663952000000,
+            "count": 1
+          },
+          {
+            "focus": "research-elementary",
+            "name": "初等学校と教員養成を研究",
+            "type": "strategy-development",
+            "at": -5627577600000,
+            "count": 1
+          },
+          {
+            "focus": "research-national-bank",
+            "name": "発券銀行と公債市場を研究",
+            "type": "strategy-development",
+            "at": -5603904000000,
+            "count": 1
+          },
+          {
+            "focus": "research-mechanized-spinning",
+            "name": "機械紡績の普及を研究",
+            "type": "strategy-development",
+            "at": -5582736000000,
+            "count": 1
+          },
+          {
+            "focus": "works-amsterdam-academy",
+            "name": "アムステルダムの大学・高等教育院",
+            "type": "build",
+            "at": -5528822400000,
+            "count": 1
+          },
+          {
+            "focus": "works-amsterdam-materials",
+            "name": "アムステルダムの資材工房",
+            "type": "build",
+            "at": -5521651200000,
+            "count": 1
+          },
+          {
+            "focus": "works-amsterdam-weaving",
+            "name": "アムステルダムの織物工房",
+            "type": "build",
+            "at": -5507136000000,
+            "count": 1
+          },
+          {
+            "focus": "works-utrecht-farm",
+            "name": "ユトレヒトの農場",
+            "type": "build",
+            "at": -5493830400000,
+            "count": 1
+          },
+          {
+            "focus": "research-steam-pumps",
+            "name": "鉱山・製鉄への蒸気動力導入を研究",
+            "type": "strategy-development",
+            "at": -5427648000000,
+            "count": 1
+          },
+          {
+            "focus": "works-rotterdam-weaving",
+            "name": "ロッテルダムの織物工房",
+            "type": "build",
+            "at": -5412096000000,
+            "count": 1
+          },
+          {
+            "focus": "works-rotterdam-warehouse",
+            "name": "ロッテルダムの補給倉庫",
+            "type": "build",
+            "at": -5392915200000,
+            "count": 1
+          },
+          {
+            "focus": "works-rotterdam-materials",
+            "name": "ロッテルダムの資材工房",
+            "type": "build",
+            "at": -5382460800000,
+            "count": 1
+          },
+          {
+            "focus": "works-haarlem-weaving",
+            "name": "ハールレムの織物工房",
+            "type": "build",
+            "at": -5365094400000,
+            "count": 1
+          },
+          {
+            "focus": "research-legal-code",
+            "name": "民法の編纂と登記を研究",
+            "type": "strategy-development",
+            "at": -5335718400000,
+            "count": 1
+          },
+          {
+            "focus": "works-haarlem-academy",
+            "name": "ハールレムの大学・高等教育院",
+            "type": "build",
+            "at": -5183308800000,
+            "count": 1
+          }
+        ],
+        "pl": [
+          {
+            "focus": "council-confederated-sejm",
+            "name": "四年議会の連盟手続を確認",
+            "type": "realm-politics",
+            "at": -5518800000000,
+            "count": 1
+          },
+          {
+            "focus": "works-gdansk-warehouse",
+            "name": "グダニスクの補給倉庫",
+            "type": "build",
+            "at": -5514220800000,
+            "count": 1
+          },
+          {
+            "focus": "council-may-commission",
+            "name": "五月憲法の執行委員会を設ける",
+            "type": "realm-politics",
+            "at": -5482512000000,
+            "count": 1
+          },
+          {
+            "focus": "council-land-roll",
+            "name": "王冠領・大公国の土地台帳",
+            "type": "realm-politics",
+            "at": -5480092800000,
+            "count": 1
+          },
+          {
+            "focus": "council-border-defence",
+            "name": "防衛軍の経常費を承認",
+            "type": "realm-politics",
+            "at": -5477673600000,
+            "count": 1
+          },
+          {
+            "focus": "research-rotation",
+            "name": "輪作と家畜飼育を研究",
+            "type": "strategy-development",
+            "at": -5454086400000,
+            "count": 1
+          },
+          {
+            "focus": "works-poznan-farm",
+            "name": "ポズナンの農場",
+            "type": "build",
+            "at": -5431276800000,
+            "count": 1
+          },
+          {
+            "focus": "works-lublin-farm",
+            "name": "ルブリンの農場",
+            "type": "build",
+            "at": -5409676800000,
+            "count": 1
+          },
+          {
+            "focus": "works-warsaw-academy",
+            "name": "ワルシャワの大学・高等教育院",
+            "type": "build",
+            "at": -5374425600000,
+            "count": 1
+          },
+          {
+            "focus": "works-warsaw-materials",
+            "name": "ワルシャワの資材工房",
+            "type": "build",
+            "at": -5366822400000,
+            "count": 1
+          },
+          {
+            "focus": "works-vilnius-farm",
+            "name": "ヴィリニュスの農場",
+            "type": "build",
+            "at": -5357491200000,
+            "count": 1
+          },
+          {
+            "focus": "works-minsk-farm",
+            "name": "ミンスクの農場",
+            "type": "build",
+            "at": -5351443200000,
+            "count": 1
+          },
+          {
+            "focus": "works-brest-litovsk-farm",
+            "name": "ブレスト＝リトフスクの農場",
+            "type": "build",
+            "at": -5344185600000,
+            "count": 1
+          },
+          {
+            "focus": "works-volhynia-farm",
+            "name": "ルーツィクの農場",
+            "type": "build",
+            "at": -5339347200000,
+            "count": 1
+          },
+          {
+            "focus": "works-podolia-farm",
+            "name": "カミェニェツの農場",
+            "type": "build",
+            "at": -5334508800000,
+            "count": 1
+          },
+          {
+            "focus": "works-gniezno-farm",
+            "name": "グニェズノの農場",
+            "type": "build",
+            "at": -5325350400000,
+            "count": 1
+          },
+          {
+            "focus": "works-lublin-materials",
+            "name": "ルブリンの資材工房",
+            "type": "build",
+            "at": -5318438400000,
+            "count": 1
+          },
+          {
+            "focus": "works-lublin-warehouse",
+            "name": "ルブリンの補給倉庫",
+            "type": "build",
+            "at": -5311008000000,
+            "count": 1
+          },
+          {
+            "focus": "works-vilnius-academy",
+            "name": "ヴィリニュスの大学・高等教育院",
+            "type": "build",
+            "at": -5297011200000,
+            "count": 1
+          },
+          {
+            "focus": "works-vilnius-materials",
+            "name": "ヴィリニュスの資材工房",
+            "type": "build",
+            "at": -5285001600000,
+            "count": 1
+          },
+          {
+            "focus": "works-vilnius-warehouse",
+            "name": "ヴィリニュスの補給倉庫",
+            "type": "build",
+            "at": -5278089600000,
+            "count": 1
+          },
+          {
+            "focus": "works-brest-litovsk-materials",
+            "name": "ブレスト＝リトフスクの資材工房",
+            "type": "build",
+            "at": -5258908800000,
+            "count": 1
+          },
+          {
+            "focus": "works-brest-litovsk-warehouse",
+            "name": "ブレスト＝リトフスクの補給倉庫",
+            "type": "build",
+            "at": -5246121600000,
+            "count": 1
+          },
+          {
+            "focus": "works-volhynia-materials",
+            "name": "ルーツィクの資材工房",
+            "type": "build",
+            "at": -5234198400000,
+            "count": 1
+          },
+          {
+            "focus": "works-podolia-weaving",
+            "name": "カミェニェツの織物工房",
+            "type": "build",
+            "at": -5221411200000,
+            "count": 1
+          },
+          {
+            "focus": "works-gniezno-materials",
+            "name": "グニェズノの資材工房",
+            "type": "build",
+            "at": -5208537600000,
+            "count": 1
+          },
+          {
+            "focus": "works-plock-farm",
+            "name": "プウォツクの農場",
+            "type": "build",
+            "at": -5146243200000,
+            "count": 1
+          },
+          {
+            "focus": "works-plock-weaving",
+            "name": "プウォツクの織物工房",
+            "type": "build",
+            "at": -5138726400000,
+            "count": 1
+          },
+          {
+            "focus": "works-trakai-farm",
+            "name": "トラカイの農場",
+            "type": "build",
+            "at": -5115571200000,
+            "count": 1
+          },
+          {
+            "focus": "works-ukmerge-farm",
+            "name": "ウクメルゲの農場",
+            "type": "build",
+            "at": -5089046400000,
+            "count": 1
+          },
+          {
+            "focus": "works-borisov-farm",
+            "name": "ボリソフの農場",
+            "type": "build",
+            "at": -5073408000000,
+            "count": 1
+          }
+        ],
+        "ot": [
+          {
+            "focus": "council-egypt-council",
+            "name": "エジプトの穀物・港湾行政を委嘱",
+            "type": "realm-politics",
+            "at": -5700240000000,
+            "count": 1
+          },
+          {
+            "focus": "council-straits-commission",
+            "name": "海峡の監視と港湾整備を承認",
+            "type": "realm-politics",
+            "at": -5697820800000,
+            "count": 1
+          },
+          {
+            "focus": "egypt-grain-lots",
+            "name": "ナイル下流の穀物監督",
+            "type": "institution",
+            "at": -5687452800000,
+            "count": 1
+          },
+          {
+            "focus": "research-cadastre",
+            "name": "地籍調査と課税台帳を研究",
+            "type": "strategy-development",
+            "at": -5675011200000,
+            "count": 1
+          },
+          {
+            "focus": "straits-entrepot",
+            "name": "海峡とエジプトの中継倉庫",
+            "type": "institution",
+            "at": -5672332800000,
+            "count": 1
+          },
+          {
+            "focus": "research-public-credit",
+            "name": "公債管理と償還基金を研究",
+            "type": "strategy-development",
+            "at": -5643475200000,
+            "count": 1
+          },
+          {
+            "focus": "council-new-order",
+            "name": "新秩序軍に向けて御前会議を開く",
+            "type": "realm-politics",
+            "at": -5613148800000,
+            "count": 1
+          },
+          {
+            "focus": "research-rotation",
+            "name": "輪作と家畜飼育を研究",
+            "type": "strategy-development",
+            "at": -5611852800000,
+            "count": 1
+          },
+          {
+            "focus": "council-irad-treasury",
+            "name": "新式軍の拠出を専用会計に載せる",
+            "type": "realm-politics",
+            "at": -5581699200000,
+            "count": 1
+          },
+          {
+            "focus": "research-elementary",
+            "name": "初等学校と教員養成を研究",
+            "type": "strategy-development",
+            "at": -5580316800000,
+            "count": 1
+          },
+          {
+            "focus": "works-constantinople-academy",
+            "name": "コンスタンティノープルの大学・高等教育院",
+            "type": "build",
+            "at": -5521996800000,
+            "count": 1
+          },
+          {
+            "focus": "works-belgrade-farm",
+            "name": "ベオグラードの農場",
+            "type": "build",
+            "at": -5515948800000,
+            "count": 1
+          },
+          {
+            "focus": "works-belgrade-materials",
+            "name": "ベオグラードの資材工房",
+            "type": "build",
+            "at": -5504716800000,
+            "count": 1
+          },
+          {
+            "focus": "works-sofia-farm",
+            "name": "ソフィアの農場",
+            "type": "build",
+            "at": -5455468800000,
+            "count": 1
+          },
+          {
+            "focus": "works-monastir-farm",
+            "name": "モナスティルの農場",
+            "type": "build",
+            "at": -5450630400000,
+            "count": 1
+          },
+          {
+            "focus": "works-monastir-academy",
+            "name": "モナスティルの大学・高等教育院",
+            "type": "build",
+            "at": -5437324800000,
+            "count": 1
+          },
+          {
+            "focus": "works-smederevo-farm",
+            "name": "スメデレヴォの農場",
+            "type": "build",
+            "at": -5431276800000,
+            "count": 1
+          },
+          {
+            "focus": "works-smederevo-materials",
+            "name": "スメデレヴォの資材工房",
+            "type": "build",
+            "at": -5417625600000,
+            "count": 1
+          },
+          {
+            "focus": "works-smederevo-warehouse",
+            "name": "スメデレヴォの補給倉庫",
+            "type": "build",
+            "at": -5405356800000,
+            "count": 1
+          },
+          {
+            "focus": "works-plovdiv-farm",
+            "name": "プロヴディフの農場",
+            "type": "build",
+            "at": -5394988800000,
+            "count": 1
+          },
+          {
+            "focus": "works-alexandria-warehouse",
+            "name": "アレクサンドリアの補給倉庫",
+            "type": "build",
+            "at": -5381164800000,
+            "count": 1
+          },
+          {
+            "focus": "works-alexandria-materials",
+            "name": "アレクサンドリアの資材工房",
+            "type": "build",
+            "at": -5369241600000,
+            "count": 1
+          },
+          {
+            "focus": "research-legal-code",
+            "name": "民法の編纂と登記を研究",
+            "type": "strategy-development",
+            "at": -5338310400000,
+            "count": 1
+          },
+          {
+            "focus": "research-teacher-seminaries",
+            "name": "師範学校と教育監督を研究",
+            "type": "strategy-development",
+            "at": -5306774400000,
+            "count": 1
+          },
+          {
+            "focus": "works-rosetta-farm",
+            "name": "ロゼッタの農場",
+            "type": "build",
+            "at": -5298220800000,
+            "count": 1
+          },
+          {
+            "focus": "works-rosetta-warehouse",
+            "name": "ロゼッタの補給倉庫",
+            "type": "build",
+            "at": -5284396800000,
+            "count": 1
+          },
+          {
+            "focus": "works-damietta-farm",
+            "name": "ダミエッタの農場",
+            "type": "build",
+            "at": -5274028800000,
+            "count": 1
+          },
+          {
+            "focus": "works-damietta-warehouse",
+            "name": "ダミエッタの補給倉庫",
+            "type": "build",
+            "at": -5260204800000,
+            "count": 1
+          },
+          {
+            "focus": "works-cairo-farm",
+            "name": "カイロの農場",
+            "type": "build",
+            "at": -5248800000000,
+            "count": 1
+          },
+          {
+            "focus": "works-cairo-warehouse",
+            "name": "カイロの補給倉庫",
+            "type": "build",
+            "at": -5236012800000,
+            "count": 1
+          },
+          {
+            "focus": "works-fayoum-farm",
+            "name": "ファイユームの農場",
+            "type": "build",
+            "at": -5229446400000,
+            "count": 1
+          },
+          {
+            "focus": "works-fayoum-warehouse",
+            "name": "ファイユームの補給倉庫",
+            "type": "build",
+            "at": -5219078400000,
+            "count": 1
+          },
+          {
+            "focus": "works-asyut-farm",
+            "name": "アスユートの農場",
+            "type": "build",
+            "at": -5188579200000,
+            "count": 1
+          },
+          {
+            "focus": "works-asyut-warehouse",
+            "name": "アスユートの補給倉庫",
+            "type": "build",
+            "at": -5180371200000,
+            "count": 1
+          },
+          {
+            "focus": "works-qena-farm",
+            "name": "ケナの農場",
+            "type": "build",
+            "at": -5174064000000,
+            "count": 1
+          },
+          {
+            "focus": "works-qena-warehouse",
+            "name": "ケナの補給倉庫",
+            "type": "build",
+            "at": -5165856000000,
+            "count": 1
+          },
+          {
+            "focus": "works-qena-materials",
+            "name": "ケナの資材工房",
+            "type": "build",
+            "at": -5156352000000,
+            "count": 1
+          },
+          {
+            "focus": "works-luxor-farm",
+            "name": "ルクソールの農場",
+            "type": "build",
+            "at": -5149872000000,
+            "count": 1
+          },
+          {
+            "focus": "works-luxor-warehouse",
+            "name": "ルクソールの補給倉庫",
+            "type": "build",
+            "at": -5141664000000,
+            "count": 1
+          },
+          {
+            "focus": "works-luxor-materials",
+            "name": "ルクソールの資材工房",
+            "type": "build",
+            "at": -5134579200000,
+            "count": 1
+          }
+        ]
+      },
+      "interventions": {
+        "attempts": 0,
+        "accepted": 0,
+        "byDomain": {},
+        "failures": {}
+      },
+      "historicalChoices": {
+        "pl-may": {
+          "country": "pl",
+          "opened": -5638118400000,
+          "expires": -5636908800000,
+          "choice": "charter",
+          "countryName": "ポーランド＝リトアニア共和国",
+          "resolvedAt": -5638118400000
+        },
+        "brumaire": {
+          "country": "fr",
+          "opened": -5369241600000,
+          "expires": -5305046400000,
+          "choice": "directory",
+          "countryName": "フランス共和国",
+          "resolvedAt": -5306169600000
+        },
+        "pt-court": {
+          "country": "pt",
+          "opened": -5117990400000,
+          "expires": -5116780800000,
+          "choice": "home",
+          "countryName": "ポルトガル王国",
+          "resolvedAt": -5117990400000
+        },
+        "ru-council": {
+          "country": "ru",
+          "opened": -5080665600000,
+          "expires": -5079456000000,
+          "choice": "council",
+          "countryName": "ロシア帝国",
+          "resolvedAt": -5080665600000
+        }
+      },
+      "performance": {
+        "seconds": 1010.521627119,
+        "p95": 1642.8340539999917,
+        "maxRssKiB": 618148,
+        "maxSaveBytes": 7192945
+      }
+    },
+    {
+      "seed": 1791,
+      "type": "adaptive",
+      "name": "情勢・標準・観戦",
+      "ai": "adaptive",
+      "difficulty": "standard",
+      "observed": "fr",
+      "control": "spectator",
+      "phase34": {
+        "wars": 4,
+        "peace": 4,
+        "white": 2,
+        "whitePeaceRate": 0.5,
+        "goals": 1,
+        "territorialChanges": 6,
+        "civilWars": 10,
+        "bankruptcies": 11,
+        "recoveries": 1,
+        "historicalResolved": 26
+      },
+      "phase35": {
+        "wars": 4,
+        "peace": 4,
+        "white": 2,
+        "whitePeaceRate": 0.5,
+        "goals": 1,
+        "territorialChanges": 6,
+        "civilWars": 10,
+        "bankruptcies": 10,
+        "recoveries": 0,
+        "historicalResolved": 26
+      },
+      "phase34Countries": {
+        "fr": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 348712,
+          "treasury": 810745,
+          "debt": 4909856,
+          "territory": 61,
+          "soldiers": 28800,
+          "technology": 11
+        },
+        "gb": {
+          "regime": "westminster",
+          "government": "stable",
+          "population": 109978,
+          "treasury": 8053972,
+          "debt": 0,
+          "territory": 47,
+          "soldiers": 12600,
+          "technology": 8
+        },
+        "es": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 126240,
+          "treasury": 357759,
+          "debt": 282561,
+          "territory": 67,
+          "soldiers": 13400,
+          "technology": 7
+        },
+        "ie": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 52379,
+          "treasury": 3099777,
+          "debt": 0,
+          "territory": 3,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "pt": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 35875,
+          "treasury": 79146,
+          "debt": 520900,
+          "territory": 28,
+          "soldiers": 2900,
+          "technology": 7
+        },
+        "nl": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 24001,
+          "treasury": 2239462,
+          "debt": 0,
+          "territory": 21,
+          "soldiers": 2200,
+          "technology": 5
+        },
+        "at": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 287928,
+          "treasury": 538001,
+          "debt": 922523,
+          "territory": 25,
+          "soldiers": 21000,
+          "technology": 11
+        },
+        "hre": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 175355,
+          "treasury": 3202590,
+          "debt": 0,
+          "territory": 19,
+          "soldiers": 3400,
+          "technology": 5
+        },
+        "pr": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 69896,
+          "treasury": 3426452,
+          "debt": 0,
+          "territory": 9,
+          "soldiers": 11285,
+          "technology": 10
+        },
+        "ch": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 20007,
+          "treasury": 740263,
+          "debt": 0,
+          "territory": 2,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "sa": {
+          "regime": "royal",
+          "government": "relocated",
+          "population": 27392,
+          "treasury": 23267,
+          "debt": 278399,
+          "territory": 3,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "it": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 81188,
+          "treasury": 1502157,
+          "debt": 0,
+          "territory": 13,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "nap": {
+          "regime": "royal",
+          "government": "relocated",
+          "population": 64866,
+          "treasury": 29428,
+          "debt": 645634,
+          "territory": 9,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "dk": {
+          "regime": "royal",
+          "government": "relocated",
+          "population": 24523,
+          "treasury": 306851,
+          "debt": 0,
+          "territory": 6,
+          "soldiers": 0,
+          "technology": 5
+        },
+        "se": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 36902,
+          "treasury": 9414,
+          "debt": 921172,
+          "territory": 13,
+          "soldiers": 6457,
+          "technology": 6
+        },
+        "pl": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 107665,
+          "treasury": 2630045,
+          "debt": 0,
+          "territory": 17,
+          "soldiers": 5495,
+          "technology": 7
+        },
+        "ru": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 404837,
+          "treasury": 822959,
+          "debt": 2641000,
+          "territory": 28,
+          "soldiers": 23025,
+          "technology": 7
+        },
+        "cu": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 6884,
+          "treasury": 25418,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "md": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 8769,
+          "treasury": 30270,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 2
+        },
+        "wa": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 18745,
+          "treasury": 332332,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "ot": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 285036,
+          "treasury": 2243404,
+          "debt": 0,
+          "territory": 17,
+          "soldiers": 12000,
+          "technology": 6
+        },
+        "us": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 55387,
+          "treasury": 69252,
+          "debt": 0,
+          "territory": 20,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "ht": {
+          "regime": "republic",
+          "government": "annexed",
+          "population": 0,
+          "treasury": 0,
+          "debt": 0,
+          "territory": 0,
+          "soldiers": 0,
+          "technology": 0
+        },
+        "my": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 55686,
+          "treasury": 1806635,
+          "debt": 0,
+          "territory": 6,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "ma": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 78748,
+          "treasury": 2987785,
+          "debt": 0,
+          "territory": 9,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "hy": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 26311,
+          "treasury": 211496,
+          "debt": 0,
+          "territory": 3,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "lk": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 7506,
+          "treasury": 82869,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 1
+        },
+        "state-1": {
+          "regime": "republic",
+          "government": "relocated",
+          "population": 4921,
+          "treasury": 0,
+          "debt": 26107,
+          "territory": 1,
+          "soldiers": 1884,
+          "technology": 3
+        },
+        "state-2": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 7219,
+          "treasury": 0,
+          "debt": 20780,
+          "territory": 2,
+          "soldiers": 1266,
+          "technology": 3
+        },
+        "state-3": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 5892,
+          "treasury": 23828,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "state-4": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 3556,
+          "treasury": 289266,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 3
+        }
+      },
+      "phase35Countries": {
+        "fr": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 348705,
+          "treasury": 851103,
+          "debt": 4032713,
+          "territory": 61,
+          "soldiers": 28800,
+          "technology": 10
+        },
+        "gb": {
+          "regime": "westminster",
+          "government": "stable",
+          "population": 109958,
+          "treasury": 7093253,
+          "debt": 0,
+          "territory": 47,
+          "soldiers": 12600,
+          "technology": 8
+        },
+        "es": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 126240,
+          "treasury": 830434,
+          "debt": 0,
+          "territory": 67,
+          "soldiers": 13400,
+          "technology": 9
+        },
+        "ie": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 52561,
+          "treasury": 2054260,
+          "debt": 0,
+          "territory": 3,
+          "soldiers": 0,
+          "technology": 5
+        },
+        "pt": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 35875,
+          "treasury": 70288,
+          "debt": 484113,
+          "territory": 28,
+          "soldiers": 2900,
+          "technology": 7
+        },
+        "nl": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 19212,
+          "treasury": 110337,
+          "debt": 1031910,
+          "territory": 21,
+          "soldiers": 2200,
+          "technology": 7
+        },
+        "at": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 287894,
+          "treasury": 546744,
+          "debt": 1282361,
+          "territory": 25,
+          "soldiers": 21000,
+          "technology": 10
+        },
+        "hre": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 175362,
+          "treasury": 768016,
+          "debt": 0,
+          "territory": 19,
+          "soldiers": 3400,
+          "technology": 5
+        },
+        "pr": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 69961,
+          "treasury": 2278187,
+          "debt": 0,
+          "territory": 9,
+          "soldiers": 10100,
+          "technology": 11
+        },
+        "ch": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 20007,
+          "treasury": 719381,
+          "debt": 0,
+          "territory": 2,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "sa": {
+          "regime": "royal",
+          "government": "relocated",
+          "population": 27391,
+          "treasury": 24024,
+          "debt": 349482,
+          "territory": 3,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "it": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 81189,
+          "treasury": 1655232,
+          "debt": 0,
+          "territory": 13,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "nap": {
+          "regime": "royal",
+          "government": "relocated",
+          "population": 64884,
+          "treasury": 29384,
+          "debt": 710395,
+          "territory": 9,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "dk": {
+          "regime": "royal",
+          "government": "relocated",
+          "population": 24522,
+          "treasury": 266284,
+          "debt": 0,
+          "territory": 6,
+          "soldiers": 0,
+          "technology": 5
+        },
+        "se": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 36901,
+          "treasury": 50448,
+          "debt": 769364,
+          "territory": 13,
+          "soldiers": 6489,
+          "technology": 3
+        },
+        "pl": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 108474,
+          "treasury": 149584,
+          "debt": 571812,
+          "territory": 17,
+          "soldiers": 6816,
+          "technology": 9
+        },
+        "ru": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 403345,
+          "treasury": 702538,
+          "debt": 2484688,
+          "territory": 28,
+          "soldiers": 20392,
+          "technology": 7
+        },
+        "cu": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 6884,
+          "treasury": 16587,
+          "debt": 15945,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "md": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 8769,
+          "treasury": 89955,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "wa": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 18745,
+          "treasury": 497615,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "ot": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 285081,
+          "treasury": 1361860,
+          "debt": 0,
+          "territory": 17,
+          "soldiers": 12000,
+          "technology": 9
+        },
+        "us": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 55387,
+          "treasury": 98817,
+          "debt": 0,
+          "territory": 20,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "ht": {
+          "regime": "republic",
+          "government": "annexed",
+          "population": 0,
+          "treasury": 0,
+          "debt": 0,
+          "territory": 0,
+          "soldiers": 0,
+          "technology": 0
+        },
+        "my": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 55693,
+          "treasury": 1438313,
+          "debt": 0,
+          "territory": 6,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "ma": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 78756,
+          "treasury": 2724636,
+          "debt": 0,
+          "territory": 9,
+          "soldiers": 0,
+          "technology": 2
+        },
+        "hy": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 26306,
+          "treasury": 674518,
+          "debt": 0,
+          "territory": 3,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "lk": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 7506,
+          "treasury": 66900,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 1
+        },
+        "state-1": {
+          "regime": "republic",
+          "government": "relocated",
+          "population": 4921,
+          "treasury": 0,
+          "debt": 26107,
+          "territory": 1,
+          "soldiers": 1884,
+          "technology": 3
+        },
+        "state-2": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 7218,
+          "treasury": 0,
+          "debt": 20780,
+          "territory": 2,
+          "soldiers": 1266,
+          "technology": 3
+        },
+        "state-3": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 5896,
+          "treasury": 16833,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "state-4": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 3553,
+          "treasury": 389835,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 4
+        }
+      },
+      "councils": {
+        "ru": [
+          {
+            "motion": "baltic-credit",
+            "name": "バルト商業と造船の歳出を裁可",
+            "at": -5709312000000,
+            "yes": 80,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "crown-and-landlords",
+            "name": "領主の義務と保護を確認",
+            "at": -5706892800000,
+            "yes": 80,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "provincial-register",
+            "name": "県の地籍台帳を編成",
+            "at": -5704473600000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "black-sea-board",
+            "name": "南部軍政の軍需費を裁可",
+            "at": -5702054400000,
+            "yes": 80,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          }
+        ],
+        "es": [
+          {
+            "motion": "american-compact",
+            "name": "ヌエバ・エスパーニャの自治協約",
+            "at": -5709312000000,
+            "yes": 65,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "treasury-review",
+            "name": "王室会計を整理",
+            "at": -5707497600000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "havana-fleet",
+            "name": "ハバナと半島の護衛費を可決",
+            "at": -5706892800000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          }
+        ],
+        "pt": [
+          {
+            "motion": "english-commerce",
+            "name": "英葡の通商特約を批准",
+            "at": -5709312000000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "atlantic-convoys",
+            "name": "大西洋護衛隊への歳出",
+            "at": -5706892800000,
+            "yes": 80,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "porto-exchequer",
+            "name": "ポルトの国庫整理",
+            "at": -5705078400000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "brazil-port-assembly",
+            "name": "ブラジル港湾の自治拡大",
+            "at": -5704473600000,
+            "yes": 70,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          }
+        ],
+        "nl": [
+          {
+            "motion": "english-market",
+            "name": "イギリスとの中立通商を批准",
+            "at": -5709312000000,
+            "yes": 7,
+            "required": 7,
+            "total": 7,
+            "cost": 950
+          },
+          {
+            "motion": "merchant-charter",
+            "name": "商人金融と連邦債務を承認",
+            "at": -5707497600000,
+            "yes": 7,
+            "required": 7,
+            "total": 7,
+            "cost": 950
+          },
+          {
+            "motion": "ceylon-compact",
+            "name": "セイロンの現地評議会を承認",
+            "at": -5706892800000,
+            "yes": 7,
+            "required": 7,
+            "total": 7,
+            "cost": 950
+          },
+          {
+            "motion": "convoy-expense",
+            "name": "北海船団の護衛費を承認",
+            "at": -5705078400000,
+            "yes": 7,
+            "required": 7,
+            "total": 7,
+            "cost": 950
+          },
+          {
+            "motion": "federal-ports",
+            "name": "州港の自治を共同確認",
+            "at": -5704473600000,
+            "yes": 7,
+            "required": 7,
+            "total": 7,
+            "cost": 950
+          }
+        ],
+        "pl": [
+          {
+            "motion": "confederated-sejm",
+            "name": "四年議会の連盟手続を確認",
+            "at": -5709312000000,
+            "yes": 100,
+            "required": 100,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "land-roll",
+            "name": "王冠領・大公国の土地台帳",
+            "at": -5704473600000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "border-defence",
+            "name": "防衛軍の経常費を承認",
+            "at": -5702054400000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          }
+        ],
+        "ot": [
+          {
+            "motion": "janissary-compact",
+            "name": "イェニチェリと地方の条件を受け入れる",
+            "at": -5709312000000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "ayan-pact",
+            "name": "地方名望家との自治協約",
+            "at": -5706892800000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "straits-commission",
+            "name": "海峡の監視と港湾整備を承認",
+            "at": -5704473600000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "egypt-council",
+            "name": "エジプトの穀物・港湾行政を委嘱",
+            "at": -5702054400000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          }
+        ]
+      },
+      "focuses": {
+        "ru": [
+          {
+            "focus": "council-provincial-register",
+            "name": "県の地籍台帳を編成",
+            "type": "realm-politics",
+            "at": -5695401600000,
+            "count": 1
+          },
+          {
+            "focus": "works-st-petersburg-academy",
+            "name": "サンクトペテルブルクの大学・高等教育院",
+            "type": "build",
+            "at": -5671987200000,
+            "count": 1
+          },
+          {
+            "focus": "council-crown-and-landlords",
+            "name": "領主の義務と保護を確認",
+            "type": "realm-politics",
+            "at": -5564764800000,
+            "count": 1
+          },
+          {
+            "focus": "council-black-sea-board",
+            "name": "南部軍政の軍需費を裁可",
+            "type": "realm-politics",
+            "at": -5562345600000,
+            "count": 1
+          },
+          {
+            "focus": "council-baltic-credit",
+            "name": "バルト商業と造船の歳出を裁可",
+            "type": "realm-politics",
+            "at": -5559926400000,
+            "count": 1
+          },
+          {
+            "focus": "works-st-petersburg-weaving",
+            "name": "サンクトペテルブルクの織物工房",
+            "type": "build",
+            "at": -5544115200000,
+            "count": 1
+          },
+          {
+            "focus": "works-st-petersburg-materials",
+            "name": "サンクトペテルブルクの資材工房 第2段階",
+            "type": "build",
+            "at": -5526316800000,
+            "count": 1
+          }
+        ],
+        "es": [
+          {
+            "focus": "council-treasury-review",
+            "name": "王室会計を整理",
+            "type": "realm-politics",
+            "at": -5707497600000,
+            "count": 1
+          },
+          {
+            "focus": "council-american-compact",
+            "name": "ヌエバ・エスパーニャの自治協約",
+            "type": "realm-politics",
+            "at": -5705078400000,
+            "count": 1
+          },
+          {
+            "focus": "council-havana-fleet",
+            "name": "ハバナと半島の護衛費を可決",
+            "type": "realm-politics",
+            "at": -5697820800000,
+            "count": 1
+          },
+          {
+            "focus": "cortes-clerks",
+            "name": "コルテス会計を俸給官吏へ",
+            "type": "institution",
+            "at": -5689267200000,
+            "count": 1
+          },
+          {
+            "focus": "research-cadastre",
+            "name": "地籍調査と課税台帳を研究",
+            "type": "strategy-development",
+            "at": -5669740800000,
+            "count": 1
+          },
+          {
+            "focus": "research-elementary",
+            "name": "初等学校と教員養成を研究",
+            "type": "strategy-development",
+            "at": -5598633600000,
+            "count": 1
+          },
+          {
+            "focus": "research-staff-college",
+            "name": "参謀と士官教育を研究",
+            "type": "strategy-development",
+            "at": -5556556800000,
+            "count": 1
+          },
+          {
+            "focus": "research-mechanized-spinning",
+            "name": "機械紡績の普及を研究",
+            "type": "strategy-development",
+            "at": -5535561600000,
+            "count": 1
+          },
+          {
+            "focus": "works-madrid-academy",
+            "name": "マドリードの大学・高等教育院",
+            "type": "build",
+            "at": -5506358400000,
+            "count": 1
+          },
+          {
+            "focus": "works-madrid-materials",
+            "name": "マドリードの資材工房",
+            "type": "build",
+            "at": -5497200000000,
+            "count": 1
+          },
+          {
+            "focus": "research-legal-code",
+            "name": "民法の編纂と登記を研究",
+            "type": "strategy-development",
+            "at": -5335718400000,
+            "count": 1
+          }
+        ],
+        "pt": [
+          {
+            "focus": "council-english-commerce",
+            "name": "英葡の通商特約を批准",
+            "type": "realm-politics",
+            "at": -5707497600000,
+            "count": 1
+          },
+          {
+            "focus": "council-porto-exchequer",
+            "name": "ポルトの国庫整理",
+            "type": "realm-politics",
+            "at": -5705078400000,
+            "count": 1
+          },
+          {
+            "focus": "council-atlantic-convoys",
+            "name": "大西洋護衛隊への歳出",
+            "type": "realm-politics",
+            "at": -5702659200000,
+            "count": 1
+          },
+          {
+            "focus": "council-brazil-port-assembly",
+            "name": "ブラジル港湾の自治拡大",
+            "type": "realm-politics",
+            "at": -5690563200000,
+            "count": 1
+          },
+          {
+            "focus": "goa-open-assembly",
+            "name": "ゴアの自治と商業を認可",
+            "type": "colonial-policy",
+            "at": -5688144000000,
+            "count": 1
+          },
+          {
+            "focus": "research-rotation",
+            "name": "輪作と家畜飼育を研究",
+            "type": "strategy-development",
+            "at": -5511974400000,
+            "count": 1
+          },
+          {
+            "focus": "research-elementary",
+            "name": "初等学校と教員養成を研究",
+            "type": "strategy-development",
+            "at": -5472403200000,
+            "count": 1
+          },
+          {
+            "focus": "works-braga-farm",
+            "name": "ブラガの農場",
+            "type": "build",
+            "at": -5410713600000,
+            "count": 1
+          },
+          {
+            "focus": "works-lisbon-materials",
+            "name": "リスボンの資材工房",
+            "type": "build",
+            "at": -5387558400000,
+            "count": 1
+          },
+          {
+            "focus": "works-setubal-warehouse",
+            "name": "セトゥーバルの補給倉庫",
+            "type": "build",
+            "at": -5246726400000,
+            "count": 1
+          },
+          {
+            "focus": "works-santarem-farm",
+            "name": "サンタレンの農場",
+            "type": "build",
+            "at": -5230656000000,
+            "count": 1
+          },
+          {
+            "focus": "works-braga-weaving",
+            "name": "ブラガの織物工房",
+            "type": "build",
+            "at": -5214758400000,
+            "count": 1
+          },
+          {
+            "focus": "works-braga-materials",
+            "name": "ブラガの資材工房",
+            "type": "build",
+            "at": -5201971200000,
+            "count": 1
+          },
+          {
+            "focus": "works-evora-farm",
+            "name": "エヴォラの農場",
+            "type": "build",
+            "at": -5133456000000,
+            "count": 1
+          }
+        ],
+        "nl": [
+          {
+            "focus": "council-merchant-charter",
+            "name": "商人金融と連邦債務を承認",
+            "type": "realm-politics",
+            "at": -5707497600000,
+            "count": 1
+          },
+          {
+            "focus": "council-convoy-expense",
+            "name": "北海船団の護衛費を承認",
+            "type": "realm-politics",
+            "at": -5705078400000,
+            "count": 1
+          },
+          {
+            "focus": "council-federal-ports",
+            "name": "州港の自治を共同確認",
+            "type": "realm-politics",
+            "at": -5702659200000,
+            "count": 1
+          },
+          {
+            "focus": "council-ceylon-compact",
+            "name": "セイロンの現地評議会を承認",
+            "type": "realm-politics",
+            "at": -5700240000000,
+            "count": 1
+          },
+          {
+            "focus": "council-english-market",
+            "name": "イギリスとの中立通商を批准",
+            "type": "realm-politics",
+            "at": -5697820800000,
+            "count": 1
+          },
+          {
+            "focus": "research-public-credit",
+            "name": "公債管理と償還基金を研究",
+            "type": "strategy-development",
+            "at": -5690649600000,
+            "count": 1
+          },
+          {
+            "focus": "public-register-nl",
+            "name": "商人金融の会計官を俸給制へ",
+            "type": "institution",
+            "at": -5689267200000,
+            "count": 1
+          },
+          {
+            "focus": "rate-bonds-nl",
+            "name": "連邦の物品税と公債の担保",
+            "type": "institution",
+            "at": -5680454400000,
+            "count": 1
+          },
+          {
+            "focus": "federal-autonomy",
+            "name": "州の関税と行政を協約化",
+            "type": "institution",
+            "at": -5673196800000,
+            "count": 1
+          },
+          {
+            "focus": "research-rotation",
+            "name": "輪作と家畜飼育を研究",
+            "type": "strategy-development",
+            "at": -5672332800000,
+            "count": 1
+          },
+          {
+            "focus": "provincial-franchise",
+            "name": "州の市民権と商館を守る",
+            "type": "institution",
+            "at": -5665075200000,
+            "count": 1
+          },
+          {
+            "focus": "company-renewal-nl",
+            "name": "東インド会社の特許を法定",
+            "type": "institution",
+            "at": -5655398400000,
+            "count": 1
+          },
+          {
+            "focus": "north-sea-staple",
+            "name": "北海の中継港を法定",
+            "type": "institution",
+            "at": -5645721600000,
+            "count": 1
+          },
+          {
+            "focus": "research-elementary",
+            "name": "初等学校と教員養成を研究",
+            "type": "strategy-development",
+            "at": -5627577600000,
+            "count": 1
+          },
+          {
+            "focus": "research-national-bank",
+            "name": "発券銀行と公債市場を研究",
+            "type": "strategy-development",
+            "at": -5601312000000,
+            "count": 1
+          },
+          {
+            "focus": "research-mechanized-spinning",
+            "name": "機械紡績の普及を研究",
+            "type": "strategy-development",
+            "at": -5577638400000,
+            "count": 1
+          },
+          {
+            "focus": "coastal-reassurance",
+            "name": "イギリスとの中立を確認",
+            "type": "non-aggression",
+            "at": -5550249600000,
+            "count": 1
+          },
+          {
+            "focus": "works-amsterdam-academy",
+            "name": "アムステルダムの大学・高等教育院",
+            "type": "build",
+            "at": -5526403200000,
+            "count": 1
+          },
+          {
+            "focus": "works-amsterdam-materials",
+            "name": "アムステルダムの資材工房",
+            "type": "build",
+            "at": -5519232000000,
+            "count": 1
+          },
+          {
+            "focus": "works-amsterdam-weaving",
+            "name": "アムステルダムの織物工房",
+            "type": "build",
+            "at": -5507222400000,
+            "count": 1
+          },
+          {
+            "focus": "works-utrecht-farm",
+            "name": "ユトレヒトの農場",
+            "type": "build",
+            "at": -5495817600000,
+            "count": 1
+          },
+          {
+            "focus": "works-utrecht-weaving",
+            "name": "ユトレヒトの織物工房",
+            "type": "build",
+            "at": -5484585600000,
+            "count": 1
+          },
+          {
+            "focus": "research-steam-pumps",
+            "name": "鉱山・製鉄への蒸気動力導入を研究",
+            "type": "strategy-development",
+            "at": -5464454400000,
+            "count": 1
+          },
+          {
+            "focus": "works-utrecht-materials",
+            "name": "ユトレヒトの資材工房",
+            "type": "build",
+            "at": -5412700800000,
+            "count": 1
+          },
+          {
+            "focus": "works-rotterdam-weaving",
+            "name": "ロッテルダムの織物工房",
+            "type": "build",
+            "at": -5375721600000,
+            "count": 1
+          },
+          {
+            "focus": "works-rotterdam-warehouse",
+            "name": "ロッテルダムの補給倉庫",
+            "type": "build",
+            "at": -5339088000000,
+            "count": 1
+          },
+          {
+            "focus": "works-rotterdam-materials",
+            "name": "ロッテルダムの資材工房",
+            "type": "build",
+            "at": -5302886400000,
+            "count": 1
+          },
+          {
+            "focus": "works-haarlem-weaving",
+            "name": "ハールレムの織物工房",
+            "type": "build",
+            "at": -5285347200000,
+            "count": 1
+          }
+        ],
+        "pl": [
+          {
+            "focus": "council-confederated-sejm",
+            "name": "四年議会の連盟手続を確認",
+            "type": "realm-politics",
+            "at": -5492188800000,
+            "count": 1
+          },
+          {
+            "focus": "council-land-roll",
+            "name": "王冠領・大公国の土地台帳",
+            "type": "realm-politics",
+            "at": -5489769600000,
+            "count": 1
+          },
+          {
+            "focus": "council-border-defence",
+            "name": "防衛軍の経常費を承認",
+            "type": "realm-politics",
+            "at": -5487350400000,
+            "count": 1
+          },
+          {
+            "focus": "works-warsaw-academy",
+            "name": "ワルシャワの大学・高等教育院",
+            "type": "build",
+            "at": -5459097600000,
+            "count": 1
+          },
+          {
+            "focus": "works-warsaw-materials",
+            "name": "ワルシャワの資材工房",
+            "type": "build",
+            "at": -5436547200000,
+            "count": 1
+          },
+          {
+            "focus": "research-rotation",
+            "name": "輪作と家畜飼育を研究",
+            "type": "strategy-development",
+            "at": -5401382400000,
+            "count": 1
+          },
+          {
+            "focus": "works-poznan-farm",
+            "name": "ポズナンの農場",
+            "type": "build",
+            "at": -5391360000000,
+            "count": 1
+          },
+          {
+            "focus": "works-lublin-farm",
+            "name": "ルブリンの農場",
+            "type": "build",
+            "at": -5374080000000,
+            "count": 1
+          },
+          {
+            "focus": "works-lublin-materials",
+            "name": "ルブリンの資材工房",
+            "type": "build",
+            "at": -5355158400000,
+            "count": 1
+          },
+          {
+            "focus": "works-vilnius-farm",
+            "name": "ヴィリニュスの農場",
+            "type": "build",
+            "at": -5347814400000,
+            "count": 1
+          },
+          {
+            "focus": "works-vilnius-materials",
+            "name": "ヴィリニュスの資材工房",
+            "type": "build",
+            "at": -5314032000000,
+            "count": 1
+          },
+          {
+            "focus": "works-vilnius-warehouse",
+            "name": "ヴィリニュスの補給倉庫",
+            "type": "build",
+            "at": -5306169600000,
+            "count": 1
+          },
+          {
+            "focus": "works-minsk-farm",
+            "name": "ミンスクの農場",
+            "type": "build",
+            "at": -5272819200000,
+            "count": 1
+          },
+          {
+            "focus": "works-vilnius-academy",
+            "name": "ヴィリニュスの大学・高等教育院",
+            "type": "build",
+            "at": -5246208000000,
+            "count": 1
+          },
+          {
+            "focus": "works-brest-litovsk-farm",
+            "name": "ブレスト＝リトフスクの農場",
+            "type": "build",
+            "at": -5235753600000,
+            "count": 1
+          },
+          {
+            "focus": "works-brest-litovsk-materials",
+            "name": "ブレスト＝リトフスクの資材工房",
+            "type": "build",
+            "at": -5228928000000,
+            "count": 1
+          },
+          {
+            "focus": "works-volhynia-farm",
+            "name": "ルーツィクの農場",
+            "type": "build",
+            "at": -5195404800000,
+            "count": 1
+          },
+          {
+            "focus": "works-brest-litovsk-warehouse",
+            "name": "ブレスト＝リトフスクの補給倉庫",
+            "type": "build",
+            "at": -5182272000000,
+            "count": 1
+          },
+          {
+            "focus": "works-volhynia-materials",
+            "name": "ルーツィクの資材工房",
+            "type": "build",
+            "at": -5170521600000,
+            "count": 1
+          },
+          {
+            "focus": "works-podolia-farm",
+            "name": "カミェニェツの農場",
+            "type": "build",
+            "at": -5147020800000,
+            "count": 1
+          },
+          {
+            "focus": "works-gniezno-farm",
+            "name": "グニェズノの農場",
+            "type": "build",
+            "at": -5120409600000,
+            "count": 1
+          },
+          {
+            "focus": "works-volhynia-warehouse",
+            "name": "ルーツィクの補給倉庫",
+            "type": "build",
+            "at": -5107276800000,
+            "count": 1
+          },
+          {
+            "focus": "works-podolia-weaving",
+            "name": "カミェニェツの織物工房",
+            "type": "build",
+            "at": -5094144000000,
+            "count": 1
+          },
+          {
+            "focus": "works-podolia-warehouse",
+            "name": "カミェニェツの補給倉庫",
+            "type": "build",
+            "at": -5086022400000,
+            "count": 1
+          },
+          {
+            "focus": "works-gniezno-materials",
+            "name": "グニェズノの資材工房",
+            "type": "build",
+            "at": -5078937600000,
+            "count": 1
+          },
+          {
+            "focus": "works-gniezno-warehouse",
+            "name": "グニェズノの補給倉庫",
+            "type": "build",
+            "at": -4981219200000,
+            "count": 1
+          },
+          {
+            "focus": "works-kalisz-farm",
+            "name": "カリシュの農場",
+            "type": "build",
+            "at": -4922035200000,
+            "count": 1
+          },
+          {
+            "focus": "works-plock-farm",
+            "name": "プウォツクの農場",
+            "type": "build",
+            "at": -4896633600000,
+            "count": 1
+          }
+        ],
+        "ot": [
+          {
+            "focus": "council-janissary-compact",
+            "name": "イェニチェリと地方の条件を受け入れる",
+            "type": "realm-politics",
+            "at": -5663952000000,
+            "count": 1
+          },
+          {
+            "focus": "council-ayan-pact",
+            "name": "地方名望家との自治協約",
+            "type": "realm-politics",
+            "at": -5661532800000,
+            "count": 1
+          },
+          {
+            "focus": "works-bessarabia-farm",
+            "name": "ベンデルの農場",
+            "type": "build",
+            "at": -5659113600000,
+            "count": 1
+          },
+          {
+            "focus": "council-egypt-council",
+            "name": "エジプトの穀物・港湾行政を委嘱",
+            "type": "realm-politics",
+            "at": -5659113600000,
+            "count": 1
+          },
+          {
+            "focus": "council-straits-commission",
+            "name": "海峡の監視と港湾整備を承認",
+            "type": "realm-politics",
+            "at": -5656694400000,
+            "count": 1
+          },
+          {
+            "focus": "research-cadastre",
+            "name": "地籍調査と課税台帳を研究",
+            "type": "strategy-development",
+            "at": -5632934400000,
+            "count": 1
+          },
+          {
+            "focus": "research-rotation",
+            "name": "輪作と家畜飼育を研究",
+            "type": "strategy-development",
+            "at": -5601312000000,
+            "count": 1
+          },
+          {
+            "focus": "research-elementary",
+            "name": "初等学校と教員養成を研究",
+            "type": "strategy-development",
+            "at": -5572368000000,
+            "count": 1
+          },
+          {
+            "focus": "works-constantinople-academy",
+            "name": "コンスタンティノープルの大学・高等教育院",
+            "type": "build",
+            "at": -5505062400000,
+            "count": 1
+          },
+          {
+            "focus": "works-bessarabia-materials",
+            "name": "ベンデルの資材工房",
+            "type": "build",
+            "at": -5497459200000,
+            "count": 1
+          },
+          {
+            "focus": "research-naval-dockyards",
+            "name": "海軍工廠の規格化を研究",
+            "type": "strategy-development",
+            "at": -5459184000000,
+            "count": 1
+          },
+          {
+            "focus": "works-belgrade-farm",
+            "name": "ベオグラードの農場",
+            "type": "build",
+            "at": -5453049600000,
+            "count": 1
+          },
+          {
+            "focus": "works-belgrade-materials",
+            "name": "ベオグラードの資材工房",
+            "type": "build",
+            "at": -5446656000000,
+            "count": 1
+          },
+          {
+            "focus": "works-belgrade-warehouse",
+            "name": "ベオグラードの補給倉庫",
+            "type": "build",
+            "at": -5439225600000,
+            "count": 1
+          },
+          {
+            "focus": "works-sofia-farm",
+            "name": "ソフィアの農場",
+            "type": "build",
+            "at": -5433696000000,
+            "count": 1
+          },
+          {
+            "focus": "works-monastir-farm",
+            "name": "モナスティルの農場",
+            "type": "build",
+            "at": -5428857600000,
+            "count": 1
+          },
+          {
+            "focus": "works-monastir-academy",
+            "name": "モナスティルの大学・高等教育院",
+            "type": "build",
+            "at": -5415552000000,
+            "count": 1
+          },
+          {
+            "focus": "works-smederevo-farm",
+            "name": "スメデレヴォの農場",
+            "type": "build",
+            "at": -5409504000000,
+            "count": 1
+          },
+          {
+            "focus": "works-smederevo-materials",
+            "name": "スメデレヴォの資材工房",
+            "type": "build",
+            "at": -5403110400000,
+            "count": 1
+          },
+          {
+            "focus": "works-smederevo-warehouse",
+            "name": "スメデレヴォの補給倉庫",
+            "type": "build",
+            "at": -5395680000000,
+            "count": 1
+          },
+          {
+            "focus": "works-plovdiv-farm",
+            "name": "プロヴディフの農場",
+            "type": "build",
+            "at": -5390150400000,
+            "count": 1
+          },
+          {
+            "focus": "works-alexandria-warehouse",
+            "name": "アレクサンドリアの補給倉庫",
+            "type": "build",
+            "at": -5383584000000,
+            "count": 1
+          },
+          {
+            "focus": "works-alexandria-materials",
+            "name": "アレクサンドリアの資材工房",
+            "type": "build",
+            "at": -5376499200000,
+            "count": 1
+          },
+          {
+            "focus": "works-alexandria-academy",
+            "name": "アレクサンドリアの大学・高等教育院",
+            "type": "build",
+            "at": -5362329600000,
+            "count": 1
+          },
+          {
+            "focus": "research-legal-code",
+            "name": "民法の編纂と登記を研究",
+            "type": "strategy-development",
+            "at": -5333040000000,
+            "count": 1
+          },
+          {
+            "focus": "research-teacher-seminaries",
+            "name": "師範学校と教育監督を研究",
+            "type": "strategy-development",
+            "at": -5306774400000,
+            "count": 1
+          },
+          {
+            "focus": "works-rosetta-farm",
+            "name": "ロゼッタの農場",
+            "type": "build",
+            "at": -5300640000000,
+            "count": 1
+          },
+          {
+            "focus": "works-rosetta-warehouse",
+            "name": "ロゼッタの補給倉庫",
+            "type": "build",
+            "at": -5286816000000,
+            "count": 1
+          },
+          {
+            "focus": "works-damietta-farm",
+            "name": "ダミエッタの農場",
+            "type": "build",
+            "at": -5281286400000,
+            "count": 1
+          },
+          {
+            "focus": "works-damietta-warehouse",
+            "name": "ダミエッタの補給倉庫",
+            "type": "build",
+            "at": -5274720000000,
+            "count": 1
+          },
+          {
+            "focus": "works-cairo-academy",
+            "name": "カイロの大学・高等教育院",
+            "type": "build",
+            "at": -5260723200000,
+            "count": 1
+          },
+          {
+            "focus": "works-cairo-farm",
+            "name": "カイロの農場",
+            "type": "build",
+            "at": -5253897600000,
+            "count": 1
+          },
+          {
+            "focus": "works-cairo-warehouse",
+            "name": "カイロの補給倉庫",
+            "type": "build",
+            "at": -5240851200000,
+            "count": 1
+          },
+          {
+            "focus": "works-fayoum-farm",
+            "name": "ファイユームの農場",
+            "type": "build",
+            "at": -5229705600000,
+            "count": 1
+          },
+          {
+            "focus": "works-fayoum-warehouse",
+            "name": "ファイユームの補給倉庫",
+            "type": "build",
+            "at": -5221497600000,
+            "count": 1
+          },
+          {
+            "focus": "works-asyut-farm",
+            "name": "アスユートの農場",
+            "type": "build",
+            "at": -5210352000000,
+            "count": 1
+          },
+          {
+            "focus": "works-asyut-warehouse",
+            "name": "アスユートの補給倉庫",
+            "type": "build",
+            "at": -5197305600000,
+            "count": 1
+          },
+          {
+            "focus": "works-qena-farm",
+            "name": "ケナの農場",
+            "type": "build",
+            "at": -5191257600000,
+            "count": 1
+          },
+          {
+            "focus": "works-qena-warehouse",
+            "name": "ケナの補給倉庫",
+            "type": "build",
+            "at": -5182790400000,
+            "count": 1
+          },
+          {
+            "focus": "works-qena-materials",
+            "name": "ケナの資材工房",
+            "type": "build",
+            "at": -5175705600000,
+            "count": 1
+          },
+          {
+            "focus": "works-luxor-farm",
+            "name": "ルクソールの農場",
+            "type": "build",
+            "at": -5169484800000,
+            "count": 1
+          },
+          {
+            "focus": "works-luxor-warehouse",
+            "name": "ルクソールの補給倉庫",
+            "type": "build",
+            "at": -5161017600000,
+            "count": 1
+          },
+          {
+            "focus": "works-luxor-materials",
+            "name": "ルクソールの資材工房",
+            "type": "build",
+            "at": -5153932800000,
+            "count": 1
+          }
+        ]
+      },
+      "interventions": {
+        "attempts": 0,
+        "accepted": 0,
+        "byDomain": {},
+        "failures": {}
+      },
+      "historicalChoices": {
+        "pl-may": {
+          "country": "pl",
+          "opened": -5638118400000,
+          "expires": -5636908800000,
+          "choice": "compromise",
+          "countryName": "ポーランド＝リトアニア共和国",
+          "resolvedAt": -5638118400000
+        },
+        "ru-council": {
+          "country": "ru",
+          "opened": -5080665600000,
+          "expires": -5079456000000,
+          "choice": "free",
+          "countryName": "ロシア帝国",
+          "resolvedAt": -5080665600000
+        }
+      },
+      "performance": {
+        "seconds": 983.957839985,
+        "p95": 1592.116810999927,
+        "maxRssKiB": 607200,
+        "maxSaveBytes": 5938712
+      }
+    },
+    {
+      "seed": 1792,
+      "type": "austrian",
+      "name": "情勢・入門・オーストリア改革",
+      "ai": "adaptive",
+      "difficulty": "assisted",
+      "observed": "at",
+      "control": "direct",
+      "phase34": {
+        "wars": 7,
+        "peace": 7,
+        "white": 3,
+        "whitePeaceRate": 0.42857142857142855,
+        "goals": 4,
+        "territorialChanges": 7,
+        "civilWars": 10,
+        "bankruptcies": 10,
+        "recoveries": 0,
+        "historicalResolved": 24
+      },
+      "phase35": {
+        "wars": 4,
+        "peace": 4,
+        "white": 2,
+        "whitePeaceRate": 0.5,
+        "goals": 1,
+        "territorialChanges": 8,
+        "civilWars": 15,
+        "bankruptcies": 14,
+        "recoveries": 0,
+        "historicalResolved": 25
+      },
+      "phase34Countries": {
+        "fr": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 348665,
+          "treasury": 785175,
+          "debt": 5190360,
+          "territory": 61,
+          "soldiers": 28800,
+          "technology": 11
+        },
+        "gb": {
+          "regime": "westminster",
+          "government": "stable",
+          "population": 109946,
+          "treasury": 7574870,
+          "debt": 0,
+          "territory": 47,
+          "soldiers": 12600,
+          "technology": 8
+        },
+        "es": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 126240,
+          "treasury": 870781,
+          "debt": 0,
+          "territory": 67,
+          "soldiers": 13400,
+          "technology": 6
+        },
+        "ie": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 52540,
+          "treasury": 2836882,
+          "debt": 0,
+          "territory": 3,
+          "soldiers": 0,
+          "technology": 5
+        },
+        "pt": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 34505,
+          "treasury": 42782,
+          "debt": 604303,
+          "territory": 28,
+          "soldiers": 2900,
+          "technology": 6
+        },
+        "nl": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 24001,
+          "treasury": 1269944,
+          "debt": 0,
+          "territory": 21,
+          "soldiers": 2200,
+          "technology": 5
+        },
+        "at": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 287955,
+          "treasury": 4679094,
+          "debt": 0,
+          "territory": 25,
+          "soldiers": 21000,
+          "technology": 12
+        },
+        "hre": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 175385,
+          "treasury": 2318714,
+          "debt": 0,
+          "territory": 19,
+          "soldiers": 3400,
+          "technology": 5
+        },
+        "pr": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 69885,
+          "treasury": 3872394,
+          "debt": 0,
+          "territory": 9,
+          "soldiers": 5183,
+          "technology": 12
+        },
+        "ch": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 20007,
+          "treasury": 692355,
+          "debt": 0,
+          "territory": 2,
+          "soldiers": 0,
+          "technology": 5
+        },
+        "sa": {
+          "regime": "royal",
+          "government": "relocated",
+          "population": 27392,
+          "treasury": 20304,
+          "debt": 312944,
+          "territory": 3,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "it": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 81154,
+          "treasury": 1073336,
+          "debt": 0,
+          "territory": 13,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "nap": {
+          "regime": "royal",
+          "government": "relocated",
+          "population": 64860,
+          "treasury": 30970,
+          "debt": 782163,
+          "territory": 9,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "dk": {
+          "regime": "royal",
+          "government": "relocated",
+          "population": 24523,
+          "treasury": 475652,
+          "debt": 0,
+          "territory": 6,
+          "soldiers": 0,
+          "technology": 5
+        },
+        "se": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 31674,
+          "treasury": 1152480,
+          "debt": 0,
+          "territory": 12,
+          "soldiers": 2100,
+          "technology": 5
+        },
+        "pl": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 106118,
+          "treasury": 885710,
+          "debt": 0,
+          "territory": 17,
+          "soldiers": 4485,
+          "technology": 7
+        },
+        "ru": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 404517,
+          "treasury": 638369,
+          "debt": 3711140,
+          "territory": 29,
+          "soldiers": 21892,
+          "technology": 8
+        },
+        "cu": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 6884,
+          "treasury": 15357,
+          "debt": 218,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "md": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 8769,
+          "treasury": 64163,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "wa": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 18745,
+          "treasury": 297203,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "ot": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 285034,
+          "treasury": 1224181,
+          "debt": 0,
+          "territory": 17,
+          "soldiers": 12000,
+          "technology": 5
+        },
+        "us": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 55387,
+          "treasury": 90743,
+          "debt": 0,
+          "territory": 20,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "ht": {
+          "regime": "republic",
+          "government": "annexed",
+          "population": 0,
+          "treasury": 0,
+          "debt": 0,
+          "territory": 0,
+          "soldiers": 0,
+          "technology": 0
+        },
+        "my": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 55689,
+          "treasury": 1521935,
+          "debt": 0,
+          "territory": 6,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "ma": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 78755,
+          "treasury": 1968245,
+          "debt": 0,
+          "territory": 9,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "hy": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 26317,
+          "treasury": 652032,
+          "debt": 0,
+          "territory": 3,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "lk": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 7506,
+          "treasury": 83035,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 1
+        },
+        "state-1": {
+          "regime": "republic",
+          "government": "relocated",
+          "population": 4895,
+          "treasury": 0,
+          "debt": 26108,
+          "territory": 1,
+          "soldiers": 1884,
+          "technology": 3
+        },
+        "state-2": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 7202,
+          "treasury": 0,
+          "debt": 20780,
+          "territory": 2,
+          "soldiers": 1266,
+          "technology": 3
+        },
+        "state-3": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 5885,
+          "treasury": 22972,
+          "debt": 20567,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "state-4": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 3557,
+          "treasury": 249099,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 3
+        }
+      },
+      "phase35Countries": {
+        "fr": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 348717,
+          "treasury": 820308,
+          "debt": 2661107,
+          "territory": 61,
+          "soldiers": 28800,
+          "technology": 10
+        },
+        "gb": {
+          "regime": "westminster",
+          "government": "stable",
+          "population": 109947,
+          "treasury": 2625446,
+          "debt": 0,
+          "territory": 47,
+          "soldiers": 12600,
+          "technology": 8
+        },
+        "es": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 126240,
+          "treasury": 1650738,
+          "debt": 0,
+          "territory": 67,
+          "soldiers": 13400,
+          "technology": 8
+        },
+        "ie": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 52636,
+          "treasury": 2981713,
+          "debt": 0,
+          "territory": 3,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "pt": {
+          "regime": "royal",
+          "government": "relocated",
+          "population": 13888,
+          "treasury": 0,
+          "debt": 498903,
+          "territory": 27,
+          "soldiers": 2491,
+          "technology": 5
+        },
+        "nl": {
+          "regime": "republic",
+          "government": "relocated",
+          "population": 8027,
+          "treasury": 0,
+          "debt": 705712,
+          "territory": 20,
+          "soldiers": 1924,
+          "technology": 8
+        },
+        "at": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 287956,
+          "treasury": 3278280,
+          "debt": 0,
+          "territory": 25,
+          "soldiers": 21000,
+          "technology": 12
+        },
+        "hre": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 175380,
+          "treasury": 1658017,
+          "debt": 0,
+          "territory": 19,
+          "soldiers": 3400,
+          "technology": 5
+        },
+        "pr": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 69933,
+          "treasury": 2320080,
+          "debt": 0,
+          "territory": 9,
+          "soldiers": 10100,
+          "technology": 10
+        },
+        "ch": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 20011,
+          "treasury": 690110,
+          "debt": 0,
+          "territory": 2,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "sa": {
+          "regime": "royal",
+          "government": "relocated",
+          "population": 27392,
+          "treasury": 23608,
+          "debt": 396705,
+          "territory": 3,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "it": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 81161,
+          "treasury": 978021,
+          "debt": 0,
+          "territory": 13,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "nap": {
+          "regime": "royal",
+          "government": "relocated",
+          "population": 64850,
+          "treasury": 30575,
+          "debt": 1110447,
+          "territory": 9,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "dk": {
+          "regime": "royal",
+          "government": "relocated",
+          "population": 24522,
+          "treasury": 161389,
+          "debt": 0,
+          "territory": 6,
+          "soldiers": 0,
+          "technology": 5
+        },
+        "se": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 36901,
+          "treasury": 23899,
+          "debt": 930708,
+          "territory": 13,
+          "soldiers": 6489,
+          "technology": 5
+        },
+        "pl": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 108474,
+          "treasury": 145386,
+          "debt": 782064,
+          "territory": 17,
+          "soldiers": 6816,
+          "technology": 8
+        },
+        "ru": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 406250,
+          "treasury": 627428,
+          "debt": 2294599,
+          "territory": 28,
+          "soldiers": 17998,
+          "technology": 7
+        },
+        "cu": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 6884,
+          "treasury": 36821,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "md": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 8769,
+          "treasury": 146545,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "wa": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 18745,
+          "treasury": 273943,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "ot": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 285008,
+          "treasury": 2155988,
+          "debt": 0,
+          "territory": 17,
+          "soldiers": 12000,
+          "technology": 9
+        },
+        "us": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 55387,
+          "treasury": 85661,
+          "debt": 0,
+          "territory": 20,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "ht": {
+          "regime": "republic",
+          "government": "annexed",
+          "population": 0,
+          "treasury": 0,
+          "debt": 0,
+          "territory": 0,
+          "soldiers": 0,
+          "technology": 0
+        },
+        "my": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 55691,
+          "treasury": 1456292,
+          "debt": 0,
+          "territory": 6,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "ma": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 78760,
+          "treasury": 1837580,
+          "debt": 0,
+          "territory": 9,
+          "soldiers": 0,
+          "technology": 2
+        },
+        "hy": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 26304,
+          "treasury": 461729,
+          "debt": 0,
+          "territory": 3,
+          "soldiers": 0,
+          "technology": 2
+        },
+        "lk": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 7506,
+          "treasury": 98384,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 1
+        },
+        "rev-pt": {
+          "regime": "republic",
+          "government": "revolution",
+          "population": 1176,
+          "treasury": 0,
+          "debt": 58944,
+          "territory": 0,
+          "soldiers": 766,
+          "technology": 0
+        },
+        "state-1": {
+          "regime": "republic",
+          "government": "relocated",
+          "population": 4895,
+          "treasury": 0,
+          "debt": 26108,
+          "territory": 1,
+          "soldiers": 1884,
+          "technology": 3
+        },
+        "state-2": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 7203,
+          "treasury": 0,
+          "debt": 20780,
+          "territory": 2,
+          "soldiers": 1266,
+          "technology": 3
+        },
+        "state-3": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 5885,
+          "treasury": 23001,
+          "debt": 18362,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "state-4": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 3555,
+          "treasury": 230729,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "state-5": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 3295,
+          "treasury": 20603,
+          "debt": 183349,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 5
+        },
+        "state-6": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 4285,
+          "treasury": 11973,
+          "debt": 415928,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 8
+        }
+      },
+      "councils": {
+        "ru": [
+          {
+            "motion": "baltic-credit",
+            "name": "バルト商業と造船の歳出を裁可",
+            "at": -5709312000000,
+            "yes": 80,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "crown-and-landlords",
+            "name": "領主の義務と保護を確認",
+            "at": -5706892800000,
+            "yes": 80,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "provincial-register",
+            "name": "県の地籍台帳を編成",
+            "at": -5704473600000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "black-sea-board",
+            "name": "南部軍政の軍需費を裁可",
+            "at": -5702054400000,
+            "yes": 80,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          }
+        ],
+        "es": [
+          {
+            "motion": "american-compact",
+            "name": "ヌエバ・エスパーニャの自治協約",
+            "at": -5709312000000,
+            "yes": 65,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "treasury-review",
+            "name": "王室会計を整理",
+            "at": -5707497600000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "havana-fleet",
+            "name": "ハバナと半島の護衛費を可決",
+            "at": -5706892800000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          }
+        ],
+        "pt": [
+          {
+            "motion": "english-commerce",
+            "name": "英葡の通商特約を批准",
+            "at": -5709312000000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "atlantic-convoys",
+            "name": "大西洋護衛隊への歳出",
+            "at": -5706892800000,
+            "yes": 80,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "porto-exchequer",
+            "name": "ポルトの国庫整理",
+            "at": -5705078400000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "brazil-port-assembly",
+            "name": "ブラジル港湾の自治拡大",
+            "at": -5704473600000,
+            "yes": 70,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          }
+        ],
+        "nl": [
+          {
+            "motion": "english-market",
+            "name": "イギリスとの中立通商を批准",
+            "at": -5709312000000,
+            "yes": 7,
+            "required": 7,
+            "total": 7,
+            "cost": 950
+          },
+          {
+            "motion": "merchant-charter",
+            "name": "商人金融と連邦債務を承認",
+            "at": -5707497600000,
+            "yes": 7,
+            "required": 7,
+            "total": 7,
+            "cost": 950
+          },
+          {
+            "motion": "ceylon-compact",
+            "name": "セイロンの現地評議会を承認",
+            "at": -5706892800000,
+            "yes": 7,
+            "required": 7,
+            "total": 7,
+            "cost": 950
+          },
+          {
+            "motion": "convoy-expense",
+            "name": "北海船団の護衛費を承認",
+            "at": -5705078400000,
+            "yes": 7,
+            "required": 7,
+            "total": 7,
+            "cost": 950
+          },
+          {
+            "motion": "federal-ports",
+            "name": "州港の自治を共同確認",
+            "at": -5704473600000,
+            "yes": 7,
+            "required": 7,
+            "total": 7,
+            "cost": 950
+          }
+        ],
+        "pl": [
+          {
+            "motion": "confederated-sejm",
+            "name": "四年議会の連盟手続を確認",
+            "at": -5709312000000,
+            "yes": 100,
+            "required": 100,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "land-roll",
+            "name": "王冠領・大公国の土地台帳",
+            "at": -5704473600000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "border-defence",
+            "name": "防衛軍の経常費を承認",
+            "at": -5702054400000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          }
+        ],
+        "ot": [
+          {
+            "motion": "janissary-compact",
+            "name": "イェニチェリと地方の条件を受け入れる",
+            "at": -5709312000000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "ayan-pact",
+            "name": "地方名望家との自治協約",
+            "at": -5706892800000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "straits-commission",
+            "name": "海峡の監視と港湾整備を承認",
+            "at": -5704473600000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "egypt-council",
+            "name": "エジプトの穀物・港湾行政を委嘱",
+            "at": -5702054400000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          }
+        ]
+      },
+      "focuses": {
+        "ru": [
+          {
+            "focus": "council-provincial-register",
+            "name": "県の地籍台帳を編成",
+            "type": "realm-politics",
+            "at": -5695401600000,
+            "count": 1
+          },
+          {
+            "focus": "works-st-petersburg-academy",
+            "name": "サンクトペテルブルクの大学・高等教育院",
+            "type": "build",
+            "at": -5671987200000,
+            "count": 1
+          },
+          {
+            "focus": "council-crown-and-landlords",
+            "name": "領主の義務と保護を確認",
+            "type": "realm-politics",
+            "at": -5564764800000,
+            "count": 1
+          },
+          {
+            "focus": "council-black-sea-board",
+            "name": "南部軍政の軍需費を裁可",
+            "type": "realm-politics",
+            "at": -5562345600000,
+            "count": 1
+          },
+          {
+            "focus": "council-baltic-credit",
+            "name": "バルト商業と造船の歳出を裁可",
+            "type": "realm-politics",
+            "at": -5559926400000,
+            "count": 1
+          },
+          {
+            "focus": "russian-allies",
+            "name": "オーストリアと戦時協力を交渉",
+            "type": "alliance",
+            "at": -5557507200000,
+            "count": 1
+          },
+          {
+            "focus": "works-st-petersburg-weaving",
+            "name": "サンクトペテルブルクの織物工房",
+            "type": "build",
+            "at": -5544115200000,
+            "count": 1
+          },
+          {
+            "focus": "works-st-petersburg-materials",
+            "name": "サンクトペテルブルクの資材工房 第2段階",
+            "type": "build",
+            "at": -5526316800000,
+            "count": 1
+          }
+        ],
+        "es": [
+          {
+            "focus": "council-treasury-review",
+            "name": "王室会計を整理",
+            "type": "realm-politics",
+            "at": -5707497600000,
+            "count": 1
+          },
+          {
+            "focus": "council-american-compact",
+            "name": "ヌエバ・エスパーニャの自治協約",
+            "type": "realm-politics",
+            "at": -5705078400000,
+            "count": 1
+          },
+          {
+            "focus": "council-havana-fleet",
+            "name": "ハバナと半島の護衛費を可決",
+            "type": "realm-politics",
+            "at": -5697820800000,
+            "count": 1
+          },
+          {
+            "focus": "cortes-clerks",
+            "name": "コルテス会計を俸給官吏へ",
+            "type": "institution",
+            "at": -5689267200000,
+            "count": 1
+          },
+          {
+            "focus": "research-cadastre",
+            "name": "地籍調査と課税台帳を研究",
+            "type": "strategy-development",
+            "at": -5669740800000,
+            "count": 1
+          },
+          {
+            "focus": "research-elementary",
+            "name": "初等学校と教員養成を研究",
+            "type": "strategy-development",
+            "at": -5595955200000,
+            "count": 1
+          },
+          {
+            "focus": "research-staff-college",
+            "name": "参謀と士官教育を研究",
+            "type": "strategy-development",
+            "at": -5559148800000,
+            "count": 1
+          },
+          {
+            "focus": "research-mechanized-spinning",
+            "name": "機械紡績の普及を研究",
+            "type": "strategy-development",
+            "at": -5538240000000,
+            "count": 1
+          },
+          {
+            "focus": "works-madrid-academy",
+            "name": "マドリードの大学・高等教育院",
+            "type": "build",
+            "at": -5521824000000,
+            "count": 1
+          },
+          {
+            "focus": "research-legal-code",
+            "name": "民法の編纂と登記を研究",
+            "type": "strategy-development",
+            "at": -5335718400000,
+            "count": 1
+          },
+          {
+            "focus": "works-madrid-materials",
+            "name": "マドリードの資材工房",
+            "type": "build",
+            "at": -5017334400000,
+            "count": 1
+          }
+        ],
+        "pt": [
+          {
+            "focus": "council-english-commerce",
+            "name": "英葡の通商特約を批准",
+            "type": "realm-politics",
+            "at": -5707497600000,
+            "count": 1
+          },
+          {
+            "focus": "council-porto-exchequer",
+            "name": "ポルトの国庫整理",
+            "type": "realm-politics",
+            "at": -5705078400000,
+            "count": 1
+          },
+          {
+            "focus": "council-atlantic-convoys",
+            "name": "大西洋護衛隊への歳出",
+            "type": "realm-politics",
+            "at": -5702659200000,
+            "count": 1
+          },
+          {
+            "focus": "council-brazil-port-assembly",
+            "name": "ブラジル港湾の自治拡大",
+            "type": "realm-politics",
+            "at": -5690563200000,
+            "count": 1
+          },
+          {
+            "focus": "goa-open-assembly",
+            "name": "ゴアの自治と商業を認可",
+            "type": "colonial-policy",
+            "at": -5688144000000,
+            "count": 1
+          }
+        ],
+        "nl": [
+          {
+            "focus": "council-merchant-charter",
+            "name": "商人金融と連邦債務を承認",
+            "type": "realm-politics",
+            "at": -5707497600000,
+            "count": 1
+          },
+          {
+            "focus": "council-convoy-expense",
+            "name": "北海船団の護衛費を承認",
+            "type": "realm-politics",
+            "at": -5705078400000,
+            "count": 1
+          },
+          {
+            "focus": "council-federal-ports",
+            "name": "州港の自治を共同確認",
+            "type": "realm-politics",
+            "at": -5702659200000,
+            "count": 1
+          },
+          {
+            "focus": "council-ceylon-compact",
+            "name": "セイロンの現地評議会を承認",
+            "type": "realm-politics",
+            "at": -5700240000000,
+            "count": 1
+          },
+          {
+            "focus": "council-english-market",
+            "name": "イギリスとの中立通商を批准",
+            "type": "realm-politics",
+            "at": -5697820800000,
+            "count": 1
+          },
+          {
+            "focus": "research-public-credit",
+            "name": "公債管理と償還基金を研究",
+            "type": "strategy-development",
+            "at": -5693328000000,
+            "count": 1
+          },
+          {
+            "focus": "public-register-nl",
+            "name": "商人金融の会計官を俸給制へ",
+            "type": "institution",
+            "at": -5689267200000,
+            "count": 1
+          },
+          {
+            "focus": "rate-bonds-nl",
+            "name": "連邦の物品税と公債の担保",
+            "type": "institution",
+            "at": -5680454400000,
+            "count": 1
+          },
+          {
+            "focus": "federal-autonomy",
+            "name": "州の関税と行政を協約化",
+            "type": "institution",
+            "at": -5673196800000,
+            "count": 1
+          },
+          {
+            "focus": "research-rotation",
+            "name": "輪作と家畜飼育を研究",
+            "type": "strategy-development",
+            "at": -5672332800000,
+            "count": 1
+          },
+          {
+            "focus": "provincial-franchise",
+            "name": "州の市民権と商館を守る",
+            "type": "institution",
+            "at": -5665075200000,
+            "count": 1
+          },
+          {
+            "focus": "company-renewal-nl",
+            "name": "東インド会社の特許を法定",
+            "type": "institution",
+            "at": -5655398400000,
+            "count": 1
+          },
+          {
+            "focus": "north-sea-staple",
+            "name": "北海の中継港を法定",
+            "type": "institution",
+            "at": -5645721600000,
+            "count": 1
+          },
+          {
+            "focus": "research-elementary",
+            "name": "初等学校と教員養成を研究",
+            "type": "strategy-development",
+            "at": -5627577600000,
+            "count": 1
+          },
+          {
+            "focus": "research-national-bank",
+            "name": "発券銀行と公債市場を研究",
+            "type": "strategy-development",
+            "at": -5598633600000,
+            "count": 1
+          },
+          {
+            "focus": "research-mechanized-spinning",
+            "name": "機械紡績の普及を研究",
+            "type": "strategy-development",
+            "at": -5577638400000,
+            "count": 1
+          },
+          {
+            "focus": "coastal-reassurance",
+            "name": "イギリスとの中立を確認",
+            "type": "non-aggression",
+            "at": -5550249600000,
+            "count": 1
+          },
+          {
+            "focus": "works-amsterdam-academy",
+            "name": "アムステルダムの大学・高等教育院",
+            "type": "build",
+            "at": -5526057600000,
+            "count": 1
+          },
+          {
+            "focus": "works-amsterdam-materials",
+            "name": "アムステルダムの資材工房",
+            "type": "build",
+            "at": -5516726400000,
+            "count": 1
+          },
+          {
+            "focus": "works-amsterdam-weaving",
+            "name": "アムステルダムの織物工房",
+            "type": "build",
+            "at": -5504803200000,
+            "count": 1
+          },
+          {
+            "focus": "works-utrecht-farm",
+            "name": "ユトレヒトの農場",
+            "type": "build",
+            "at": -5493398400000,
+            "count": 1
+          },
+          {
+            "focus": "works-utrecht-weaving",
+            "name": "ユトレヒトの織物工房",
+            "type": "build",
+            "at": -5482166400000,
+            "count": 1
+          },
+          {
+            "focus": "research-steam-pumps",
+            "name": "鉱山・製鉄への蒸気動力導入を研究",
+            "type": "strategy-development",
+            "at": -5459184000000,
+            "count": 1
+          },
+          {
+            "focus": "works-utrecht-materials",
+            "name": "ユトレヒトの資材工房",
+            "type": "build",
+            "at": -5415120000000,
+            "count": 1
+          },
+          {
+            "focus": "works-rotterdam-weaving",
+            "name": "ロッテルダムの織物工房",
+            "type": "build",
+            "at": -5379004800000,
+            "count": 1
+          },
+          {
+            "focus": "works-rotterdam-warehouse",
+            "name": "ロッテルダムの補給倉庫",
+            "type": "build",
+            "at": -5342544000000,
+            "count": 1
+          },
+          {
+            "focus": "works-rotterdam-materials",
+            "name": "ロッテルダムの資材工房",
+            "type": "build",
+            "at": -5332176000000,
+            "count": 1
+          },
+          {
+            "focus": "works-haarlem-weaving",
+            "name": "ハールレムの織物工房",
+            "type": "build",
+            "at": -5311872000000,
+            "count": 1
+          }
+        ],
+        "pl": [
+          {
+            "focus": "council-confederated-sejm",
+            "name": "四年議会の連盟手続を確認",
+            "type": "realm-politics",
+            "at": -5506704000000,
+            "count": 1
+          },
+          {
+            "focus": "council-land-roll",
+            "name": "王冠領・大公国の土地台帳",
+            "type": "realm-politics",
+            "at": -5504284800000,
+            "count": 1
+          },
+          {
+            "focus": "council-border-defence",
+            "name": "防衛軍の経常費を承認",
+            "type": "realm-politics",
+            "at": -5501865600000,
+            "count": 1
+          },
+          {
+            "focus": "works-warsaw-academy",
+            "name": "ワルシャワの大学・高等教育院",
+            "type": "build",
+            "at": -5495385600000,
+            "count": 1
+          },
+          {
+            "focus": "works-poznan-farm",
+            "name": "ポズナンの農場",
+            "type": "build",
+            "at": -5417971200000,
+            "count": 1
+          },
+          {
+            "focus": "works-warsaw-materials",
+            "name": "ワルシャワの資材工房",
+            "type": "build",
+            "at": -5405184000000,
+            "count": 1
+          },
+          {
+            "focus": "works-gdansk-warehouse",
+            "name": "グダニスクの補給倉庫",
+            "type": "build",
+            "at": -5392742400000,
+            "count": 1
+          },
+          {
+            "focus": "works-lublin-farm",
+            "name": "ルブリンの農場",
+            "type": "build",
+            "at": -5380473600000,
+            "count": 1
+          },
+          {
+            "focus": "works-vilnius-farm",
+            "name": "ヴィリニュスの農場",
+            "type": "build",
+            "at": -5304268800000,
+            "count": 1
+          },
+          {
+            "focus": "works-lublin-materials",
+            "name": "ルブリンの資材工房",
+            "type": "build",
+            "at": -5292259200000,
+            "count": 1
+          },
+          {
+            "focus": "works-minsk-farm",
+            "name": "ミンスクの農場",
+            "type": "build",
+            "at": -4932921600000,
+            "count": 1
+          },
+          {
+            "focus": "works-brest-litovsk-farm",
+            "name": "ブレスト＝リトフスクの農場",
+            "type": "build",
+            "at": -4886956800000,
+            "count": 1
+          },
+          {
+            "focus": "works-volhynia-farm",
+            "name": "ルーツィクの農場",
+            "type": "build",
+            "at": -4872441600000,
+            "count": 1
+          },
+          {
+            "focus": "works-podolia-farm",
+            "name": "カミェニェツの農場",
+            "type": "build",
+            "at": -4862764800000,
+            "count": 1
+          }
+        ],
+        "ot": [
+          {
+            "focus": "council-janissary-compact",
+            "name": "イェニチェリと地方の条件を受け入れる",
+            "type": "realm-politics",
+            "at": -5663952000000,
+            "count": 1
+          },
+          {
+            "focus": "council-ayan-pact",
+            "name": "地方名望家との自治協約",
+            "type": "realm-politics",
+            "at": -5661532800000,
+            "count": 1
+          },
+          {
+            "focus": "works-bessarabia-farm",
+            "name": "ベンデルの農場",
+            "type": "build",
+            "at": -5659113600000,
+            "count": 1
+          },
+          {
+            "focus": "council-egypt-council",
+            "name": "エジプトの穀物・港湾行政を委嘱",
+            "type": "realm-politics",
+            "at": -5659113600000,
+            "count": 1
+          },
+          {
+            "focus": "council-straits-commission",
+            "name": "海峡の監視と港湾整備を承認",
+            "type": "realm-politics",
+            "at": -5656694400000,
+            "count": 1
+          },
+          {
+            "focus": "research-cadastre",
+            "name": "地籍調査と課税台帳を研究",
+            "type": "strategy-development",
+            "at": -5632934400000,
+            "count": 1
+          },
+          {
+            "focus": "research-rotation",
+            "name": "輪作と家畜飼育を研究",
+            "type": "strategy-development",
+            "at": -5601312000000,
+            "count": 1
+          },
+          {
+            "focus": "research-elementary",
+            "name": "初等学校と教員養成を研究",
+            "type": "strategy-development",
+            "at": -5572368000000,
+            "count": 1
+          },
+          {
+            "focus": "works-constantinople-academy",
+            "name": "コンスタンティノープルの大学・高等教育院",
+            "type": "build",
+            "at": -5514739200000,
+            "count": 1
+          },
+          {
+            "focus": "works-bessarabia-materials",
+            "name": "ベンデルの資材工房",
+            "type": "build",
+            "at": -5507136000000,
+            "count": 1
+          },
+          {
+            "focus": "works-belgrade-farm",
+            "name": "ベオグラードの農場",
+            "type": "build",
+            "at": -5496595200000,
+            "count": 1
+          },
+          {
+            "focus": "research-naval-dockyards",
+            "name": "海軍工廠の規格化を研究",
+            "type": "strategy-development",
+            "at": -5464454400000,
+            "count": 1
+          },
+          {
+            "focus": "works-belgrade-materials",
+            "name": "ベオグラードの資材工房",
+            "type": "build",
+            "at": -5446656000000,
+            "count": 1
+          },
+          {
+            "focus": "works-sofia-farm",
+            "name": "ソフィアの農場",
+            "type": "build",
+            "at": -5436115200000,
+            "count": 1
+          },
+          {
+            "focus": "works-monastir-farm",
+            "name": "モナスティルの農場",
+            "type": "build",
+            "at": -5428857600000,
+            "count": 1
+          },
+          {
+            "focus": "works-smederevo-farm",
+            "name": "スメデレヴォの農場",
+            "type": "build",
+            "at": -5424019200000,
+            "count": 1
+          },
+          {
+            "focus": "works-smederevo-materials",
+            "name": "スメデレヴォの資材工房",
+            "type": "build",
+            "at": -5417625600000,
+            "count": 1
+          },
+          {
+            "focus": "works-smederevo-warehouse",
+            "name": "スメデレヴォの補給倉庫",
+            "type": "build",
+            "at": -5410195200000,
+            "count": 1
+          },
+          {
+            "focus": "works-plovdiv-farm",
+            "name": "プロヴディフの農場",
+            "type": "build",
+            "at": -5404665600000,
+            "count": 1
+          },
+          {
+            "focus": "works-alexandria-warehouse",
+            "name": "アレクサンドリアの補給倉庫",
+            "type": "build",
+            "at": -5398099200000,
+            "count": 1
+          },
+          {
+            "focus": "works-alexandria-materials",
+            "name": "アレクサンドリアの資材工房",
+            "type": "build",
+            "at": -5391014400000,
+            "count": 1
+          },
+          {
+            "focus": "works-alexandria-academy",
+            "name": "アレクサンドリアの大学・高等教育院",
+            "type": "build",
+            "at": -5372006400000,
+            "count": 1
+          },
+          {
+            "focus": "works-rosetta-farm",
+            "name": "ロゼッタの農場",
+            "type": "build",
+            "at": -5361638400000,
+            "count": 1
+          },
+          {
+            "focus": "research-legal-code",
+            "name": "民法の編纂と登記を研究",
+            "type": "strategy-development",
+            "at": -5335718400000,
+            "count": 1
+          },
+          {
+            "focus": "works-rosetta-warehouse",
+            "name": "ロゼッタの補給倉庫",
+            "type": "build",
+            "at": -5327942400000,
+            "count": 1
+          },
+          {
+            "focus": "research-teacher-seminaries",
+            "name": "師範学校と教育監督を研究",
+            "type": "strategy-development",
+            "at": -5301504000000,
+            "count": 1
+          },
+          {
+            "focus": "works-damietta-farm",
+            "name": "ダミエッタの農場",
+            "type": "build",
+            "at": -5286124800000,
+            "count": 1
+          },
+          {
+            "focus": "works-damietta-warehouse",
+            "name": "ダミエッタの補給倉庫",
+            "type": "build",
+            "at": -5272300800000,
+            "count": 1
+          },
+          {
+            "focus": "works-cairo-farm",
+            "name": "カイロの農場",
+            "type": "build",
+            "at": -5261155200000,
+            "count": 1
+          },
+          {
+            "focus": "works-cairo-warehouse",
+            "name": "カイロの補給倉庫",
+            "type": "build",
+            "at": -5248108800000,
+            "count": 1
+          },
+          {
+            "focus": "works-fayoum-farm",
+            "name": "ファイユームの農場",
+            "type": "build",
+            "at": -5236963200000,
+            "count": 1
+          },
+          {
+            "focus": "works-fayoum-warehouse",
+            "name": "ファイユームの補給倉庫",
+            "type": "build",
+            "at": -5223916800000,
+            "count": 1
+          },
+          {
+            "focus": "works-asyut-farm",
+            "name": "アスユートの農場",
+            "type": "build",
+            "at": -5197824000000,
+            "count": 1
+          },
+          {
+            "focus": "works-asyut-warehouse",
+            "name": "アスユートの補給倉庫",
+            "type": "build",
+            "at": -5190048000000,
+            "count": 1
+          },
+          {
+            "focus": "works-qena-farm",
+            "name": "ケナの農場",
+            "type": "build",
+            "at": -5176483200000,
+            "count": 1
+          },
+          {
+            "focus": "works-qena-warehouse",
+            "name": "ケナの補給倉庫",
+            "type": "build",
+            "at": -5168275200000,
+            "count": 1
+          },
+          {
+            "focus": "works-qena-materials",
+            "name": "ケナの資材工房",
+            "type": "build",
+            "at": -5161190400000,
+            "count": 1
+          },
+          {
+            "focus": "works-luxor-farm",
+            "name": "ルクソールの農場",
+            "type": "build",
+            "at": -5154710400000,
+            "count": 1
+          },
+          {
+            "focus": "works-luxor-warehouse",
+            "name": "ルクソールの補給倉庫",
+            "type": "build",
+            "at": -5146502400000,
+            "count": 1
+          },
+          {
+            "focus": "works-luxor-materials",
+            "name": "ルクソールの資材工房",
+            "type": "build",
+            "at": -5139417600000,
+            "count": 1
+          }
+        ]
+      },
+      "interventions": {
+        "attempts": 92,
+        "accepted": 92,
+        "byDomain": {
+          "reform": 1,
+          "research": 13,
+          "policy": 1,
+          "construction": 77
+        },
+        "failures": {}
+      },
+      "historicalChoices": {
+        "pl-may": {
+          "country": "pl",
+          "opened": -5638118400000,
+          "expires": -5636908800000,
+          "choice": "compromise",
+          "countryName": "ポーランド＝リトアニア共和国",
+          "resolvedAt": -5638118400000
+        },
+        "pt-court": {
+          "country": "pt",
+          "opened": -5117990400000,
+          "expires": -5116780800000,
+          "choice": "home",
+          "countryName": "ポルトガル王国",
+          "resolvedAt": -5117990400000
+        },
+        "ru-council": {
+          "country": "ru",
+          "opened": -5080665600000,
+          "expires": -5079456000000,
+          "choice": "free",
+          "countryName": "ロシア帝国",
+          "resolvedAt": -5080665600000
+        }
+      },
+      "performance": {
+        "seconds": 963.6523838449999,
+        "p95": 1485.743967999937,
+        "maxRssKiB": 577020,
+        "maxSaveBytes": 6096802
+      }
+    },
+    {
+      "seed": 1793,
+      "type": "british",
+      "name": "史実・上級・英国海上戦略",
+      "ai": "historical",
+      "difficulty": "veteran",
+      "observed": "gb",
+      "control": "direct",
+      "phase34": {
+        "wars": 9,
+        "peace": 8,
+        "white": 4,
+        "whitePeaceRate": 0.5,
+        "goals": 4,
+        "territorialChanges": 9,
+        "civilWars": 8,
+        "bankruptcies": 8,
+        "recoveries": 0,
+        "historicalResolved": 29
+      },
+      "phase35": {
+        "wars": 9,
+        "peace": 8,
+        "white": 5,
+        "whitePeaceRate": 0.625,
+        "goals": 3,
+        "territorialChanges": 5,
+        "civilWars": 8,
+        "bankruptcies": 7,
+        "recoveries": 0,
+        "historicalResolved": 31
+      },
+      "phase34Countries": {
+        "fr": {
+          "regime": "directory",
+          "government": "stable",
+          "population": 348614,
+          "treasury": 515630,
+          "debt": 7160394,
+          "territory": 61,
+          "soldiers": 27563,
+          "technology": 8
+        },
+        "gb": {
+          "regime": "westminster",
+          "government": "stable",
+          "population": 118912,
+          "treasury": 6006409,
+          "debt": 0,
+          "territory": 47,
+          "soldiers": 12600,
+          "technology": 12
+        },
+        "es": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 126240,
+          "treasury": 4725288,
+          "debt": 0,
+          "territory": 67,
+          "soldiers": 13400,
+          "technology": 6
+        },
+        "ie": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 52442,
+          "treasury": 3904172,
+          "debt": 0,
+          "territory": 3,
+          "soldiers": 0,
+          "technology": 6
+        },
+        "pt": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 35875,
+          "treasury": 46681,
+          "debt": 1793174,
+          "territory": 28,
+          "soldiers": 2900,
+          "technology": 6
+        },
+        "nl": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 19233,
+          "treasury": 76384,
+          "debt": 506983,
+          "territory": 21,
+          "soldiers": 2200,
+          "technology": 6
+        },
+        "at": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 279232,
+          "treasury": 13935177,
+          "debt": 0,
+          "territory": 25,
+          "soldiers": 18200,
+          "technology": 10
+        },
+        "hre": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 175349,
+          "treasury": 5297780,
+          "debt": 0,
+          "territory": 19,
+          "soldiers": 3400,
+          "technology": 6
+        },
+        "pr": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 69209,
+          "treasury": 677657,
+          "debt": 0,
+          "territory": 9,
+          "soldiers": 10883,
+          "technology": 9
+        },
+        "ch": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 20021,
+          "treasury": 691033,
+          "debt": 0,
+          "territory": 2,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "sa": {
+          "regime": "royal",
+          "government": "relocated",
+          "population": 27392,
+          "treasury": 55533,
+          "debt": 217655,
+          "territory": 3,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "it": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 81160,
+          "treasury": 1136883,
+          "debt": 0,
+          "territory": 13,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "nap": {
+          "regime": "royal",
+          "government": "relocated",
+          "population": 64882,
+          "treasury": 32620,
+          "debt": 599003,
+          "territory": 9,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "dk": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 28609,
+          "treasury": 1326250,
+          "debt": 0,
+          "territory": 7,
+          "soldiers": 0,
+          "technology": 5
+        },
+        "se": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 39861,
+          "treasury": 43325,
+          "debt": 1273834,
+          "territory": 14,
+          "soldiers": 6070,
+          "technology": 7
+        },
+        "pl": {
+          "regime": "constitutional",
+          "government": "stable",
+          "population": 52522,
+          "treasury": 67034,
+          "debt": 387811,
+          "territory": 13,
+          "soldiers": 2099,
+          "technology": 6
+        },
+        "ru": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 430658,
+          "treasury": 626034,
+          "debt": 3170076,
+          "territory": 28,
+          "soldiers": 29534,
+          "technology": 5
+        },
+        "cu": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 6884,
+          "treasury": 13157,
+          "debt": 10936,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "md": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 8769,
+          "treasury": 78566,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "wa": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 18745,
+          "treasury": 1062215,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "ot": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 245624,
+          "treasury": 1472991,
+          "debt": 0,
+          "territory": 16,
+          "soldiers": 12000,
+          "technology": 5
+        },
+        "us": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 55387,
+          "treasury": 130664,
+          "debt": 0,
+          "territory": 20,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "ht": {
+          "regime": "republic",
+          "government": "annexed",
+          "population": 0,
+          "treasury": 0,
+          "debt": 0,
+          "territory": 0,
+          "soldiers": 0,
+          "technology": 0
+        },
+        "my": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 55696,
+          "treasury": 1893621,
+          "debt": 0,
+          "territory": 6,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "ma": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 78752,
+          "treasury": 2778938,
+          "debt": 0,
+          "territory": 9,
+          "soldiers": 0,
+          "technology": 2
+        },
+        "hy": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 26302,
+          "treasury": 686311,
+          "debt": 0,
+          "territory": 3,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "lk": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 7506,
+          "treasury": 42650,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 1
+        },
+        "state-1": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 12709,
+          "treasury": 0,
+          "debt": 388528,
+          "territory": 2,
+          "soldiers": 1884,
+          "technology": 3
+        },
+        "state-2": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 7220,
+          "treasury": 0,
+          "debt": 112864,
+          "territory": 2,
+          "soldiers": 1266,
+          "technology": 3
+        },
+        "state-3": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 49159,
+          "treasury": 3324261,
+          "debt": 0,
+          "territory": 4,
+          "soldiers": 2291,
+          "technology": 5
+        }
+      },
+      "phase35Countries": {
+        "fr": {
+          "regime": "directory",
+          "government": "stable",
+          "population": 348614,
+          "treasury": 460217,
+          "debt": 7023587,
+          "territory": 61,
+          "soldiers": 27567,
+          "technology": 9
+        },
+        "gb": {
+          "regime": "westminster",
+          "government": "stable",
+          "population": 118912,
+          "treasury": 5528468,
+          "debt": 0,
+          "territory": 47,
+          "soldiers": 12600,
+          "technology": 12
+        },
+        "es": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 126240,
+          "treasury": 5227676,
+          "debt": 0,
+          "territory": 67,
+          "soldiers": 13400,
+          "technology": 8
+        },
+        "ie": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 52542,
+          "treasury": 4243466,
+          "debt": 0,
+          "territory": 3,
+          "soldiers": 0,
+          "technology": 6
+        },
+        "pt": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 35722,
+          "treasury": 77263,
+          "debt": 926618,
+          "territory": 28,
+          "soldiers": 2900,
+          "technology": 8
+        },
+        "nl": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 19348,
+          "treasury": 110872,
+          "debt": 591538,
+          "territory": 21,
+          "soldiers": 2200,
+          "technology": 9
+        },
+        "at": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 279242,
+          "treasury": 12141360,
+          "debt": 0,
+          "territory": 25,
+          "soldiers": 18200,
+          "technology": 10
+        },
+        "hre": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 175355,
+          "treasury": 5784176,
+          "debt": 0,
+          "territory": 19,
+          "soldiers": 3400,
+          "technology": 6
+        },
+        "pr": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 69971,
+          "treasury": 3426549,
+          "debt": 0,
+          "territory": 9,
+          "soldiers": 4570,
+          "technology": 10
+        },
+        "ch": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 20021,
+          "treasury": 837788,
+          "debt": 0,
+          "territory": 2,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "sa": {
+          "regime": "royal",
+          "government": "relocated",
+          "population": 27392,
+          "treasury": 44138,
+          "debt": 210836,
+          "territory": 3,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "it": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 81180,
+          "treasury": 1314648,
+          "debt": 0,
+          "territory": 13,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "nap": {
+          "regime": "royal",
+          "government": "relocated",
+          "population": 64873,
+          "treasury": 28160,
+          "debt": 640650,
+          "territory": 9,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "dk": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 28596,
+          "treasury": 557751,
+          "debt": 0,
+          "territory": 7,
+          "soldiers": 0,
+          "technology": 6
+        },
+        "se": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 39316,
+          "treasury": 0,
+          "debt": 2124440,
+          "territory": 14,
+          "soldiers": 7201,
+          "technology": 2
+        },
+        "pl": {
+          "regime": "constitutional",
+          "government": "stable",
+          "population": 107079,
+          "treasury": 739837,
+          "debt": 0,
+          "territory": 17,
+          "soldiers": 6897,
+          "technology": 9
+        },
+        "ru": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 439707,
+          "treasury": 705414,
+          "debt": 4067916,
+          "territory": 28,
+          "soldiers": 22082,
+          "technology": 6
+        },
+        "cu": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 6884,
+          "treasury": 18732,
+          "debt": 25971,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "md": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 8769,
+          "treasury": 72061,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "wa": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 18745,
+          "treasury": 1005143,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "ot": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 245814,
+          "treasury": 1121531,
+          "debt": 0,
+          "territory": 16,
+          "soldiers": 12000,
+          "technology": 9
+        },
+        "us": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 55387,
+          "treasury": 90550,
+          "debt": 0,
+          "territory": 20,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "ht": {
+          "regime": "republic",
+          "government": "annexed",
+          "population": 0,
+          "treasury": 0,
+          "debt": 0,
+          "territory": 0,
+          "soldiers": 0,
+          "technology": 0
+        },
+        "my": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 55691,
+          "treasury": 1995517,
+          "debt": 0,
+          "territory": 6,
+          "soldiers": 0,
+          "technology": 4
+        },
+        "ma": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 78753,
+          "treasury": 2034133,
+          "debt": 0,
+          "territory": 9,
+          "soldiers": 0,
+          "technology": 2
+        },
+        "hy": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 26305,
+          "treasury": 750250,
+          "debt": 0,
+          "territory": 3,
+          "soldiers": 0,
+          "technology": 3
+        },
+        "lk": {
+          "regime": "royal",
+          "government": "stable",
+          "population": 7506,
+          "treasury": 43705,
+          "debt": 0,
+          "territory": 1,
+          "soldiers": 0,
+          "technology": 1
+        },
+        "state-1": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 12709,
+          "treasury": 0,
+          "debt": 467226,
+          "territory": 2,
+          "soldiers": 1884,
+          "technology": 3
+        },
+        "state-2": {
+          "regime": "republic",
+          "government": "stable",
+          "population": 7220,
+          "treasury": 0,
+          "debt": 20780,
+          "territory": 2,
+          "soldiers": 1266,
+          "technology": 3
+        }
+      },
+      "councils": {
+        "ru": [
+          {
+            "motion": "baltic-credit",
+            "name": "バルト商業と造船の歳出を裁可",
+            "at": -5709312000000,
+            "yes": 80,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "crown-and-landlords",
+            "name": "領主の義務と保護を確認",
+            "at": -5706892800000,
+            "yes": 80,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "provincial-register",
+            "name": "県の地籍台帳を編成",
+            "at": -5704473600000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "black-sea-board",
+            "name": "南部軍政の軍需費を裁可",
+            "at": -5702054400000,
+            "yes": 80,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          }
+        ],
+        "es": [
+          {
+            "motion": "havana-fleet",
+            "name": "ハバナと半島の護衛費を可決",
+            "at": -5709312000000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "treasury-review",
+            "name": "王室会計を整理",
+            "at": -5707497600000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          }
+        ],
+        "pt": [
+          {
+            "motion": "english-commerce",
+            "name": "英葡の通商特約を批准",
+            "at": -5709312000000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "atlantic-convoys",
+            "name": "大西洋護衛隊への歳出",
+            "at": -5706892800000,
+            "yes": 80,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "porto-exchequer",
+            "name": "ポルトの国庫整理",
+            "at": -5705078400000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          }
+        ],
+        "nl": [
+          {
+            "motion": "english-market",
+            "name": "イギリスとの中立通商を批准",
+            "at": -5709312000000,
+            "yes": 7,
+            "required": 7,
+            "total": 7,
+            "cost": 950
+          },
+          {
+            "motion": "merchant-charter",
+            "name": "商人金融と連邦債務を承認",
+            "at": -5707497600000,
+            "yes": 7,
+            "required": 7,
+            "total": 7,
+            "cost": 950
+          },
+          {
+            "motion": "convoy-expense",
+            "name": "北海船団の護衛費を承認",
+            "at": -5706892800000,
+            "yes": 7,
+            "required": 7,
+            "total": 7,
+            "cost": 950
+          }
+        ],
+        "pl": [
+          {
+            "motion": "confederated-sejm",
+            "name": "四年議会の連盟手続を確認",
+            "at": -5709312000000,
+            "yes": 100,
+            "required": 100,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "land-roll",
+            "name": "王冠領・大公国の土地台帳",
+            "at": -5704473600000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "border-defence",
+            "name": "防衛軍の経常費を承認",
+            "at": -5702054400000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "may-commission",
+            "name": "五月憲法の執行委員会を設ける",
+            "at": -5605286400000,
+            "yes": 76,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          }
+        ],
+        "ot": [
+          {
+            "motion": "straits-commission",
+            "name": "海峡の監視と港湾整備を承認",
+            "at": -5709312000000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "egypt-council",
+            "name": "エジプトの穀物・港湾行政を委嘱",
+            "at": -5706892800000,
+            "yes": 100,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "new-order",
+            "name": "新秩序軍に向けて御前会議を開く",
+            "at": -5614963200000,
+            "yes": 75,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          },
+          {
+            "motion": "irad-treasury",
+            "name": "新式軍の拠出を専用会計に載せる",
+            "at": -5583513600000,
+            "yes": 75,
+            "required": 51,
+            "total": 100,
+            "cost": 950
+          }
+        ]
+      },
+      "focuses": {
+        "ru": [
+          {
+            "focus": "council-provincial-register",
+            "name": "県の地籍台帳を編成",
+            "type": "realm-politics",
+            "at": -5559926400000,
+            "count": 1
+          },
+          {
+            "focus": "council-crown-and-landlords",
+            "name": "領主の義務と保護を確認",
+            "type": "realm-politics",
+            "at": -5557507200000,
+            "count": 1
+          },
+          {
+            "focus": "council-black-sea-board",
+            "name": "南部軍政の軍需費を裁可",
+            "type": "realm-politics",
+            "at": -5555088000000,
+            "count": 1
+          },
+          {
+            "focus": "council-baltic-credit",
+            "name": "バルト商業と造船の歳出を裁可",
+            "type": "realm-politics",
+            "at": -5552668800000,
+            "count": 1
+          },
+          {
+            "focus": "works-st-petersburg-academy",
+            "name": "サンクトペテルブルクの大学・高等教育院",
+            "type": "build",
+            "at": -5529254400000,
+            "count": 1
+          }
+        ],
+        "es": [
+          {
+            "focus": "council-treasury-review",
+            "name": "王室会計を整理",
+            "type": "realm-politics",
+            "at": -5707497600000,
+            "count": 1
+          },
+          {
+            "focus": "council-havana-fleet",
+            "name": "ハバナと半島の護衛費を可決",
+            "type": "realm-politics",
+            "at": -5705078400000,
+            "count": 1
+          },
+          {
+            "focus": "research-cadastre",
+            "name": "地籍調査と課税台帳を研究",
+            "type": "strategy-development",
+            "at": -5696006400000,
+            "count": 1
+          },
+          {
+            "focus": "cortes-clerks",
+            "name": "コルテス会計を俸給官吏へ",
+            "type": "institution",
+            "at": -5691686400000,
+            "count": 1
+          },
+          {
+            "focus": "tax-privileges-es",
+            "name": "支出見直しの後に免税を整理",
+            "type": "institution",
+            "at": -5681491200000,
+            "count": 1
+          },
+          {
+            "focus": "domestic-licences",
+            "name": "カディス域外の港の倉庫権",
+            "type": "institution",
+            "at": -5672332800000,
+            "count": 1
+          },
+          {
+            "focus": "research-public-credit",
+            "name": "公債管理と償還基金を研究",
+            "type": "strategy-development",
+            "at": -5669740800000,
+            "count": 1
+          },
+          {
+            "focus": "research-elementary",
+            "name": "初等学校と教員養成を研究",
+            "type": "strategy-development",
+            "at": -5601312000000,
+            "count": 1
+          },
+          {
+            "focus": "works-madrid-academy",
+            "name": "マドリードの大学・高等教育院",
+            "type": "build",
+            "at": -5525712000000,
+            "count": 1
+          },
+          {
+            "focus": "works-madrid-materials",
+            "name": "マドリードの資材工房",
+            "type": "build",
+            "at": -5503593600000,
+            "count": 1
+          },
+          {
+            "focus": "research-legal-code",
+            "name": "民法の編纂と登記を研究",
+            "type": "strategy-development",
+            "at": -5335718400000,
+            "count": 1
+          }
+        ],
+        "pt": [
+          {
+            "focus": "council-english-commerce",
+            "name": "英葡の通商特約を批准",
+            "type": "realm-politics",
+            "at": -5707497600000,
+            "count": 1
+          },
+          {
+            "focus": "council-porto-exchequer",
+            "name": "ポルトの国庫整理",
+            "type": "realm-politics",
+            "at": -5705078400000,
+            "count": 1
+          },
+          {
+            "focus": "council-atlantic-convoys",
+            "name": "大西洋護衛隊への歳出",
+            "type": "realm-politics",
+            "at": -5688144000000,
+            "count": 1
+          },
+          {
+            "focus": "british-alliance-pt",
+            "name": "英葡防衛同盟を確認",
+            "type": "alliance",
+            "at": -5683305600000,
+            "count": 1
+          },
+          {
+            "focus": "research-cadastre",
+            "name": "地籍調査と課税台帳を研究",
+            "type": "strategy-development",
+            "at": -5667062400000,
+            "count": 1
+          },
+          {
+            "focus": "works-lisbon-materials",
+            "name": "リスボンの資材工房",
+            "type": "build",
+            "at": -5490201600000,
+            "count": 1
+          },
+          {
+            "focus": "research-rotation",
+            "name": "輪作と家畜飼育を研究",
+            "type": "strategy-development",
+            "at": -5443545600000,
+            "count": 1
+          },
+          {
+            "focus": "research-legal-code",
+            "name": "民法の編纂と登記を研究",
+            "type": "strategy-development",
+            "at": -5325264000000,
+            "count": 1
+          },
+          {
+            "focus": "works-braga-farm",
+            "name": "ブラガの農場",
+            "type": "build",
+            "at": -5095872000000,
+            "count": 1
+          },
+          {
+            "focus": "works-santarem-farm",
+            "name": "サンタレンの農場",
+            "type": "build",
+            "at": -5018457600000,
+            "count": 1
+          },
+          {
+            "focus": "works-evora-farm",
+            "name": "エヴォラの農場",
+            "type": "build",
+            "at": -4989772800000,
+            "count": 1
+          },
+          {
+            "focus": "works-braga-weaving",
+            "name": "ブラガの織物工房",
+            "type": "build",
+            "at": -4920998400000,
+            "count": 1
+          },
+          {
+            "focus": "works-setubal-warehouse",
+            "name": "セトゥーバルの補給倉庫",
+            "type": "build",
+            "at": -4884710400000,
+            "count": 1
+          }
+        ],
+        "nl": [
+          {
+            "focus": "council-merchant-charter",
+            "name": "商人金融と連邦債務を承認",
+            "type": "realm-politics",
+            "at": -5707497600000,
+            "count": 1
+          },
+          {
+            "focus": "council-convoy-expense",
+            "name": "北海船団の護衛費を承認",
+            "type": "realm-politics",
+            "at": -5705078400000,
+            "count": 1
+          },
+          {
+            "focus": "council-english-market",
+            "name": "イギリスとの中立通商を批准",
+            "type": "realm-politics",
+            "at": -5702659200000,
+            "count": 1
+          },
+          {
+            "focus": "public-register-nl",
+            "name": "商人金融の会計官を俸給制へ",
+            "type": "institution",
+            "at": -5694105600000,
+            "count": 1
+          },
+          {
+            "focus": "research-public-credit",
+            "name": "公債管理と償還基金を研究",
+            "type": "strategy-development",
+            "at": -5693328000000,
+            "count": 1
+          },
+          {
+            "focus": "rate-bonds-nl",
+            "name": "連邦の物品税と公債の担保",
+            "type": "institution",
+            "at": -5685292800000,
+            "count": 1
+          },
+          {
+            "focus": "company-renewal-nl",
+            "name": "東インド会社の特許を法定",
+            "type": "institution",
+            "at": -5677171200000,
+            "count": 1
+          },
+          {
+            "focus": "research-rotation",
+            "name": "輪作と家畜飼育を研究",
+            "type": "strategy-development",
+            "at": -5672332800000,
+            "count": 1
+          },
+          {
+            "focus": "north-sea-staple",
+            "name": "北海の中継港を法定",
+            "type": "institution",
+            "at": -5667494400000,
+            "count": 1
+          },
+          {
+            "focus": "coastal-reassurance",
+            "name": "イギリスとの中立を確認",
+            "type": "non-aggression",
+            "at": -5663952000000,
+            "count": 1
+          },
+          {
+            "focus": "research-elementary",
+            "name": "初等学校と教員養成を研究",
+            "type": "strategy-development",
+            "at": -5627577600000,
+            "count": 1
+          },
+          {
+            "focus": "research-national-bank",
+            "name": "発券銀行と公債市場を研究",
+            "type": "strategy-development",
+            "at": -5601312000000,
+            "count": 1
+          },
+          {
+            "focus": "research-mechanized-spinning",
+            "name": "機械紡績の普及を研究",
+            "type": "strategy-development",
+            "at": -5577638400000,
+            "count": 1
+          },
+          {
+            "focus": "works-amsterdam-academy",
+            "name": "アムステルダムの大学・高等教育院",
+            "type": "build",
+            "at": -5528822400000,
+            "count": 1
+          },
+          {
+            "focus": "works-amsterdam-materials",
+            "name": "アムステルダムの資材工房",
+            "type": "build",
+            "at": -5521651200000,
+            "count": 1
+          },
+          {
+            "focus": "works-amsterdam-weaving",
+            "name": "アムステルダムの織物工房",
+            "type": "build",
+            "at": -5507136000000,
+            "count": 1
+          },
+          {
+            "focus": "works-utrecht-farm",
+            "name": "ユトレヒトの農場",
+            "type": "build",
+            "at": -5493830400000,
+            "count": 1
+          },
+          {
+            "focus": "research-steam-pumps",
+            "name": "鉱山・製鉄への蒸気動力導入を研究",
+            "type": "strategy-development",
+            "at": -5427648000000,
+            "count": 1
+          },
+          {
+            "focus": "research-legal-code",
+            "name": "民法の編纂と登記を研究",
+            "type": "strategy-development",
+            "at": -5317401600000,
+            "count": 1
+          },
+          {
+            "focus": "works-haarlem-weaving",
+            "name": "ハールレムの織物工房",
+            "type": "build",
+            "at": -5298739200000,
+            "count": 1
+          },
+          {
+            "focus": "works-haarlem-materials",
+            "name": "ハールレムの資材工房",
+            "type": "build",
+            "at": -5285260800000,
+            "count": 1
+          }
+        ],
+        "pl": [
+          {
+            "focus": "council-confederated-sejm",
+            "name": "四年議会の連盟手続を確認",
+            "type": "realm-politics",
+            "at": -5540572800000,
+            "count": 1
+          },
+          {
+            "focus": "council-may-commission",
+            "name": "五月憲法の執行委員会を設ける",
+            "type": "realm-politics",
+            "at": -5538153600000,
+            "count": 1
+          },
+          {
+            "focus": "works-gdansk-warehouse",
+            "name": "グダニスクの補給倉庫",
+            "type": "build",
+            "at": -5535993600000,
+            "count": 1
+          },
+          {
+            "focus": "council-land-roll",
+            "name": "王冠領・大公国の土地台帳",
+            "type": "realm-politics",
+            "at": -5535734400000,
+            "count": 1
+          },
+          {
+            "focus": "council-border-defence",
+            "name": "防衛軍の経常費を承認",
+            "type": "realm-politics",
+            "at": -5533315200000,
+            "count": 1
+          },
+          {
+            "focus": "works-poznan-farm",
+            "name": "ポズナンの農場",
+            "type": "build",
+            "at": -5523206400000,
+            "count": 1
+          },
+          {
+            "focus": "works-lublin-farm",
+            "name": "ルブリンの農場",
+            "type": "build",
+            "at": -5515776000000,
+            "count": 1
+          },
+          {
+            "focus": "works-warsaw-materials",
+            "name": "ワルシャワの資材工房",
+            "type": "build",
+            "at": -5509555200000,
+            "count": 1
+          },
+          {
+            "focus": "works-lublin-materials",
+            "name": "ルブリンの資材工房",
+            "type": "build",
+            "at": -5502297600000,
+            "count": 1
+          },
+          {
+            "focus": "works-lublin-warehouse",
+            "name": "ルブリンの補給倉庫",
+            "type": "build",
+            "at": -5490028800000,
+            "count": 1
+          },
+          {
+            "focus": "works-vilnius-farm",
+            "name": "ヴィリニュスの農場",
+            "type": "build",
+            "at": -5482944000000,
+            "count": 1
+          },
+          {
+            "focus": "research-rotation",
+            "name": "輪作と家畜飼育を研究",
+            "type": "strategy-development",
+            "at": -5456505600000,
+            "count": 1
+          },
+          {
+            "focus": "works-vilnius-materials",
+            "name": "ヴィリニュスの資材工房",
+            "type": "build",
+            "at": -5449075200000,
+            "count": 1
+          },
+          {
+            "focus": "works-vilnius-warehouse",
+            "name": "ヴィリニュスの補給倉庫",
+            "type": "build",
+            "at": -5441644800000,
+            "count": 1
+          },
+          {
+            "focus": "works-warsaw-academy",
+            "name": "ワルシャワの大学・高等教育院",
+            "type": "build",
+            "at": -5427648000000,
+            "count": 1
+          },
+          {
+            "focus": "works-vilnius-academy",
+            "name": "ヴィリニュスの大学・高等教育院",
+            "type": "build",
+            "at": -5413132800000,
+            "count": 1
+          },
+          {
+            "focus": "works-minsk-farm",
+            "name": "ミンスクの農場",
+            "type": "build",
+            "at": -5407084800000,
+            "count": 1
+          },
+          {
+            "focus": "works-brest-litovsk-farm",
+            "name": "ブレスト＝リトフスクの農場",
+            "type": "build",
+            "at": -5402246400000,
+            "count": 1
+          },
+          {
+            "focus": "works-brest-litovsk-materials",
+            "name": "ブレスト＝リトフスクの資材工房",
+            "type": "build",
+            "at": -5395852800000,
+            "count": 1
+          },
+          {
+            "focus": "works-brest-litovsk-warehouse",
+            "name": "ブレスト＝リトフスクの補給倉庫",
+            "type": "build",
+            "at": -5388422400000,
+            "count": 1
+          },
+          {
+            "focus": "works-volhynia-farm",
+            "name": "ルーツィクの農場",
+            "type": "build",
+            "at": -5382892800000,
+            "count": 1
+          },
+          {
+            "focus": "works-volhynia-materials",
+            "name": "ルーツィクの資材工房",
+            "type": "build",
+            "at": -5376499200000,
+            "count": 1
+          },
+          {
+            "focus": "works-volhynia-warehouse",
+            "name": "ルーツィクの補給倉庫",
+            "type": "build",
+            "at": -5357923200000,
+            "count": 1
+          },
+          {
+            "focus": "works-podolia-farm",
+            "name": "カミェニェツの農場",
+            "type": "build",
+            "at": -5347036800000,
+            "count": 1
+          },
+          {
+            "focus": "works-podolia-weaving",
+            "name": "カミェニェツの織物工房",
+            "type": "build",
+            "at": -5335113600000,
+            "count": 1
+          },
+          {
+            "focus": "works-podolia-warehouse",
+            "name": "カミェニェツの補給倉庫",
+            "type": "build",
+            "at": -5328892800000,
+            "count": 1
+          },
+          {
+            "focus": "works-gniezno-farm",
+            "name": "グニェズノの農場",
+            "type": "build",
+            "at": -5312217600000,
+            "count": 1
+          },
+          {
+            "focus": "works-gniezno-materials",
+            "name": "グニェズノの資材工房",
+            "type": "build",
+            "at": -5283014400000,
+            "count": 1
+          },
+          {
+            "focus": "works-kalisz-farm",
+            "name": "カリシュの農場",
+            "type": "build",
+            "at": -5246640000000,
+            "count": 1
+          },
+          {
+            "focus": "works-kalisz-materials",
+            "name": "カリシュの資材工房",
+            "type": "build",
+            "at": -5201712000000,
+            "count": 1
+          },
+          {
+            "focus": "works-plock-farm",
+            "name": "プウォツクの農場",
+            "type": "build",
+            "at": -5192208000000,
+            "count": 1
+          },
+          {
+            "focus": "works-plock-weaving",
+            "name": "プウォツクの織物工房",
+            "type": "build",
+            "at": -5164214400000,
+            "count": 1
+          },
+          {
+            "focus": "works-trakai-farm",
+            "name": "トラカイの農場",
+            "type": "build",
+            "at": -5135356800000,
+            "count": 1
+          },
+          {
+            "focus": "works-ukmerge-farm",
+            "name": "ウクメルゲの農場",
+            "type": "build",
+            "at": -5121792000000,
+            "count": 1
+          },
+          {
+            "focus": "works-borisov-farm",
+            "name": "ボリソフの農場",
+            "type": "build",
+            "at": -5099587200000,
+            "count": 1
+          }
+        ],
+        "ot": [
+          {
+            "focus": "council-egypt-council",
+            "name": "エジプトの穀物・港湾行政を委嘱",
+            "type": "realm-politics",
+            "at": -5700240000000,
+            "count": 1
+          },
+          {
+            "focus": "council-straits-commission",
+            "name": "海峡の監視と港湾整備を承認",
+            "type": "realm-politics",
+            "at": -5697820800000,
+            "count": 1
+          },
+          {
+            "focus": "egypt-grain-lots",
+            "name": "ナイル下流の穀物監督",
+            "type": "institution",
+            "at": -5687452800000,
+            "count": 1
+          },
+          {
+            "focus": "research-cadastre",
+            "name": "地籍調査と課税台帳を研究",
+            "type": "strategy-development",
+            "at": -5675011200000,
+            "count": 1
+          },
+          {
+            "focus": "straits-entrepot",
+            "name": "海峡とエジプトの中継倉庫",
+            "type": "institution",
+            "at": -5672332800000,
+            "count": 1
+          },
+          {
+            "focus": "research-public-credit",
+            "name": "公債管理と償還基金を研究",
+            "type": "strategy-development",
+            "at": -5643475200000,
+            "count": 1
+          },
+          {
+            "focus": "council-new-order",
+            "name": "新秩序軍に向けて御前会議を開く",
+            "type": "realm-politics",
+            "at": -5613148800000,
+            "count": 1
+          },
+          {
+            "focus": "research-rotation",
+            "name": "輪作と家畜飼育を研究",
+            "type": "strategy-development",
+            "at": -5611852800000,
+            "count": 1
+          },
+          {
+            "focus": "research-elementary",
+            "name": "初等学校と教員養成を研究",
+            "type": "strategy-development",
+            "at": -5585414400000,
+            "count": 1
+          },
+          {
+            "focus": "council-irad-treasury",
+            "name": "新式軍の拠出を専用会計に載せる",
+            "type": "realm-politics",
+            "at": -5581699200000,
+            "count": 1
+          },
+          {
+            "focus": "works-constantinople-academy",
+            "name": "コンスタンティノープルの大学・高等教育院",
+            "type": "build",
+            "at": -5521996800000,
+            "count": 1
+          },
+          {
+            "focus": "works-belgrade-farm",
+            "name": "ベオグラードの農場",
+            "type": "build",
+            "at": -5515948800000,
+            "count": 1
+          },
+          {
+            "focus": "works-belgrade-materials",
+            "name": "ベオグラードの資材工房",
+            "type": "build",
+            "at": -5504716800000,
+            "count": 1
+          },
+          {
+            "focus": "works-sofia-farm",
+            "name": "ソフィアの農場",
+            "type": "build",
+            "at": -5499014400000,
+            "count": 1
+          },
+          {
+            "focus": "research-naval-dockyards",
+            "name": "海軍工廠の規格化を研究",
+            "type": "strategy-development",
+            "at": -5461862400000,
+            "count": 1
+          },
+          {
+            "focus": "works-monastir-farm",
+            "name": "モナスティルの農場",
+            "type": "build",
+            "at": -5455468800000,
+            "count": 1
+          },
+          {
+            "focus": "works-monastir-academy",
+            "name": "モナスティルの大学・高等教育院",
+            "type": "build",
+            "at": -5442163200000,
+            "count": 1
+          },
+          {
+            "focus": "works-smederevo-farm",
+            "name": "スメデレヴォの農場",
+            "type": "build",
+            "at": -5436115200000,
+            "count": 1
+          },
+          {
+            "focus": "works-smederevo-materials",
+            "name": "スメデレヴォの資材工房",
+            "type": "build",
+            "at": -5429721600000,
+            "count": 1
+          },
+          {
+            "focus": "works-plovdiv-farm",
+            "name": "プロヴディフの農場",
+            "type": "build",
+            "at": -5424019200000,
+            "count": 1
+          },
+          {
+            "focus": "works-alexandria-warehouse",
+            "name": "アレクサンドリアの補給倉庫",
+            "type": "build",
+            "at": -5417452800000,
+            "count": 1
+          },
+          {
+            "focus": "works-alexandria-materials",
+            "name": "アレクサンドリアの資材工房",
+            "type": "build",
+            "at": -5410368000000,
+            "count": 1
+          },
+          {
+            "focus": "works-alexandria-academy",
+            "name": "アレクサンドリアの大学・高等教育院",
+            "type": "build",
+            "at": -5396198400000,
+            "count": 1
+          },
+          {
+            "focus": "works-rosetta-farm",
+            "name": "ロゼッタの農場",
+            "type": "build",
+            "at": -5390150400000,
+            "count": 1
+          },
+          {
+            "focus": "works-rosetta-warehouse",
+            "name": "ロゼッタの補給倉庫",
+            "type": "build",
+            "at": -5383584000000,
+            "count": 1
+          },
+          {
+            "focus": "works-damietta-farm",
+            "name": "ダミエッタの農場",
+            "type": "build",
+            "at": -5378054400000,
+            "count": 1
+          },
+          {
+            "focus": "works-damietta-warehouse",
+            "name": "ダミエッタの補給倉庫",
+            "type": "build",
+            "at": -5371488000000,
+            "count": 1
+          },
+          {
+            "focus": "works-cairo-academy",
+            "name": "カイロの大学・高等教育院",
+            "type": "build",
+            "at": -5357491200000,
+            "count": 1
+          },
+          {
+            "focus": "research-legal-code",
+            "name": "民法の編纂と登記を研究",
+            "type": "strategy-development",
+            "at": -5333040000000,
+            "count": 1
+          },
+          {
+            "focus": "research-teacher-seminaries",
+            "name": "師範学校と教育監督を研究",
+            "type": "strategy-development",
+            "at": -5306774400000,
+            "count": 1
+          },
+          {
+            "focus": "works-cairo-farm",
+            "name": "カイロの農場",
+            "type": "build",
+            "at": -5299603200000,
+            "count": 1
+          },
+          {
+            "focus": "works-cairo-warehouse",
+            "name": "カイロの補給倉庫",
+            "type": "build",
+            "at": -5291654400000,
+            "count": 1
+          },
+          {
+            "focus": "works-fayoum-farm",
+            "name": "ファイユームの農場",
+            "type": "build",
+            "at": -5285088000000,
+            "count": 1
+          },
+          {
+            "focus": "works-fayoum-warehouse",
+            "name": "ファイユームの補給倉庫",
+            "type": "build",
+            "at": -5277139200000,
+            "count": 1
+          },
+          {
+            "focus": "works-asyut-farm",
+            "name": "アスユートの農場",
+            "type": "build",
+            "at": -5265734400000,
+            "count": 1
+          },
+          {
+            "focus": "works-asyut-warehouse",
+            "name": "アスユートの補給倉庫",
+            "type": "build",
+            "at": -5257785600000,
+            "count": 1
+          },
+          {
+            "focus": "works-qena-farm",
+            "name": "ケナの農場",
+            "type": "build",
+            "at": -5251219200000,
+            "count": 1
+          },
+          {
+            "focus": "works-qena-warehouse",
+            "name": "ケナの補給倉庫",
+            "type": "build",
+            "at": -5238432000000,
+            "count": 1
+          },
+          {
+            "focus": "works-qena-materials",
+            "name": "ケナの資材工房",
+            "type": "build",
+            "at": -5231347200000,
+            "count": 1
+          },
+          {
+            "focus": "works-luxor-farm",
+            "name": "ルクソールの農場",
+            "type": "build",
+            "at": -5219769600000,
+            "count": 1
+          },
+          {
+            "focus": "works-luxor-warehouse",
+            "name": "ルクソールの補給倉庫",
+            "type": "build",
+            "at": -5206982400000,
+            "count": 1
+          },
+          {
+            "focus": "works-luxor-materials",
+            "name": "ルクソールの資材工房",
+            "type": "build",
+            "at": -5199897600000,
+            "count": 1
+          }
+        ]
+      },
+      "interventions": {
+        "attempts": 104,
+        "accepted": 22,
+        "byDomain": {
+          "fleet": 1,
+          "shipyard": 1,
+          "trade": 6,
+          "research": 13,
+          "policy": 1
+        },
+        "failures": {
+          "国庫、資材、または乗員が不足しています。": 82
+        }
+      },
+      "historicalChoices": {
+        "pl-may": {
+          "country": "pl",
+          "opened": -5638118400000,
+          "expires": -5636908800000,
+          "choice": "charter",
+          "countryName": "ポーランド＝リトアニア共和国",
+          "resolvedAt": -5638118400000
+        },
+        "brumaire": {
+          "country": "fr",
+          "opened": -5369241600000,
+          "expires": -5305046400000,
+          "choice": "directory",
+          "countryName": "フランス共和国",
+          "resolvedAt": -5306169600000
+        },
+        "ru-council": {
+          "country": "ru",
+          "opened": -5080665600000,
+          "expires": -5079456000000,
+          "choice": "council",
+          "countryName": "ロシア帝国",
+          "resolvedAt": -5080665600000
+        }
+      },
+      "performance": {
+        "seconds": 921.623204712,
+        "p95": 1531.7788419999997,
+        "maxRssKiB": 583688,
+        "maxSaveBytes": 5475563
+      }
+    }
+  ]
+}

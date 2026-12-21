@@ -226,6 +226,7 @@ function census(snapshot, partial = false) {
     counts: snapshot.relations.counts, programmes, colonial, remittances, history: snapshot.history.events, career: snapshot.history.people.napoleon,
     strategies, field, losses, landSupply, navalLogistics, realmCouncils: snapshot.realmCouncils,
     focusCampaigns: snapshot.focusCampaigns,
+    nationalCouncilMinutes: snapshot.nationalCouncilMinutes,
     statutes: Object.fromEntries(Object.entries(snapshot.institutions ?? {}).flatMap(([id, row]) =>
       row.statutes || row.bill || row.statuteArchive ? [[id, { active: row.statutes, bill: row.bill, archive: row.statuteArchive }]] : [])),
     statehood: statehood ? { foundations: statehood.foundations,

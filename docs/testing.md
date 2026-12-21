@@ -242,3 +242,18 @@ node tests/phase9/simulate.mjs --artifact /tmp/phase34.html --ai historical --se
 ```
 
 同じシード、AI、難易度、観戦・操作条件のPhase 33と比較する。方針の完了と年次データは公開版のWorkerから採取する。[Phase 34監査](audit/phase34.md)
+
+## Phase 35 国別評議会と国家方針
+
+```sh
+git show 1c17d5a:index.html > /tmp/phase34.html
+npm run build
+PHASE34_ARTIFACT=/tmp/phase34.html npm run test:phase35
+PHASE34_ARTIFACT=/tmp/phase34.html npm test
+CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser
+node tests/phase34/eligibility.mjs index.html /tmp/phase35-eligibility.json ru es pt nl pl ot
+node tests/phase28/matrix.mjs --mode opening --candidate index.html --candidate-only --count 9 --hours 2160 --jobs 1 --start 35000 --work /tmp/phase35-opening --out /tmp/phase35-opening.json
+node tests/phase9/simulate.mjs --artifact index.html --ai adaptive --seed 35009 --control direct --nation ot --difficulty veteran --hours 2160 --metrics --out /tmp/phase35-ottoman.json
+```
+
+国別の採決ルール、支配を失った拠点の投票不能、実際の協定・予算・自治、法案の前提、AIと部分委任、観戦先の読取と旧セーブを検証する。ブラウザーは390×844で通常プレイと観戦の両方を操作する。全期間比較の試行条件と結果は監査資料に掲載する。[Phase 35監査](audit/phase35.md)

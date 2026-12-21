@@ -3,6 +3,7 @@ import { commandWestminster, enforceWestminsterSupply, hasWestminster, proposedW
 import { commandImperialMeasure, imperialElection, imperialView, proposedImperialMeasure, quoteImperialMeasure } from './imperial-diet.js';
 import { commandHabsburgDiet, habsburgView, proposedHabsburgMotion, quoteHabsburgDiet } from './habsburg-diets.js';
 import { realmDay } from './realm-ledger.js';
+import { commandNationalCouncil, nationalCouncilView, quoteNationalCouncil } from './national-councils.js';
 
 export function realmCouncilView(world, actor) {
   if (!world.governance?.shared || !world.institutionRules?.realms) return {};
@@ -10,6 +11,7 @@ export function realmCouncilView(world, actor) {
     ...(hasWestminster(world,actor) ? { westminster:westminsterView(world) } : {}),
     ...(['hre','at','pr','gb'].includes(actor) ? { imperial:imperialView(world,actor) } : {}),
     ...(actor==='at' ? { habsburg:habsburgView(world) } : {}),
+    ...(world.nationalCouncilRules?.has(actor) ? { national:nationalCouncilView(world,actor) } : {}),
   };
 }
 
@@ -18,6 +20,7 @@ export function quoteRealmCouncil(world, actor, order) {
   if (order.council==='westminster') return quoteWestminster(world,actor,order.action);
   if (order.council==='imperial') return quoteImperialMeasure(world,actor,order);
   if (order.council==='habsburg') return quoteHabsburgDiet(world,actor,order);
+  if (order.council==='national') return quoteNationalCouncil(world,actor,order);
   return { error:'制度と議案を選んでください。' };
 }
 
@@ -26,6 +29,7 @@ export function commandRealmCouncil(world, actor, order) {
   if (quote.error) return quote;
   if (order.council==='westminster') return commandWestminster(world,actor,order.action);
   if (order.council==='imperial') return commandImperialMeasure(world,actor,order);
+  if (order.council==='national') return commandNationalCouncil(world,actor,order);
   return commandHabsburgDiet(world,actor,order);
 }
 

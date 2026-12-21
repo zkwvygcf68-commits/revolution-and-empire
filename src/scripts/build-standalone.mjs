@@ -18,7 +18,7 @@ function replaceOnce(text, marker, replacement) {
 }
 
 const data = {};
-for (const file of ['./data/europe-1789.json', './data/military-1789.json', './data/economy-1789.json', './data/society-1789.json', './data/construction-1789.json', './data/formation-1789.json', './data/diplomacy-1789.json', './data/campaign-1792.json', './data/politics-france.json', './data/strategy-france.json', './data/maritime.json', './data/nations-1789.json', './data/history-1789.json', './data/relations-1789.json', './data/industry-1789.json', './data/land-1789.json', './data/institutions-1789.json', './data/overseas-1789.json', './data/navy-1789.json', './data/colonies-1789.json', './data/development-1789.json', './data/national-stories-1789.json', './data/finance-1789.json', './data/people-1789.json', './data/national-programmes-1789.json', './data/atlas-1789-expanded.json', './data/atlas-regions.json', './data/focus-campaigns-1789.json']) {
+for (const file of ['./data/europe-1789.json', './data/military-1789.json', './data/economy-1789.json', './data/society-1789.json', './data/construction-1789.json', './data/formation-1789.json', './data/diplomacy-1789.json', './data/campaign-1792.json', './data/politics-france.json', './data/strategy-france.json', './data/maritime.json', './data/nations-1789.json', './data/history-1789.json', './data/relations-1789.json', './data/industry-1789.json', './data/land-1789.json', './data/institutions-1789.json', './data/overseas-1789.json', './data/navy-1789.json', './data/colonies-1789.json', './data/development-1789.json', './data/national-stories-1789.json', './data/finance-1789.json', './data/people-1789.json', './data/national-programmes-1789.json', './data/atlas-1789-expanded.json', './data/atlas-regions.json', './data/focus-campaigns-1789.json', './data/national-councils-1789.json']) {
   data[file] = JSON.parse(await read(file));
 }
 
@@ -49,6 +49,7 @@ const workerCode = [
   await inlineModule('imperial-diet.js'),
   await inlineModule('habsburg-diets.js'),
   await inlineModule('realm-councils.js'),
+  await inlineModule('national-councils.js'),
   await inlineModule('congress.js'),
   await inlineModule('world-orders.js'),
   await inlineModule('country-identity.js'),

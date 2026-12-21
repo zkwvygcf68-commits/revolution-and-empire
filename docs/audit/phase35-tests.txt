@@ -1,0 +1,217 @@
+Phase 35 実行ログ
+基準コミット 1c17d5ac40bc044b52219ff3c50c2f3f34f963c9
+公開候補HTML 51cc1700fed8e9d87b5a9311d6e990376c031af4c53fdd6925605e993993eb0f
+公開候補Worker 81a8eb7b7fa820a3e5087ea4b34c231c445ffaf0c8c60775c9546de3cae0ea0d
+Linux x86_64 / Node.js v24.22.3 / Chromium 156.0.8078.79 / CPU割当2コア。
+以下の $audit は /workspace/scratch/phase35、$old は /workspace/scratch/phase34 を表す。
+
+$ npm run build
+$ cmp index.html "$audit/published-candidate.html"
+回帰で使用したブラウザー用HTMLと一致。全期間試験に使った final.html とはWorkerのSHA-256が一致。
+
+$ PHASE20_ARTIFACT="$old/phase20.html" PHASE28_ARTIFACT="$old/phase28.html" PHASE29_ARTIFACT="$old/phase29.html" PHASE30_ARTIFACT="$old/phase30.html" PHASE31_ARTIFACT="$old/phase31.html" PHASE32_ARTIFACT="$old/phase32.html" PHASE33_ARTIFACT="$old/phase33.html" PHASE34_ARTIFACT="$audit/phase34.html" npm test
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs tests/phase15.test.mjs tests/phase16.test.mjs tests/phase17.test.mjs tests/phase18.test.mjs tests/phase19.test.mjs tests/phase20.test.mjs tests/phase21.test.mjs tests/phase22.test.mjs tests/phase23.test.mjs tests/phase24.test.mjs tests/phase25.test.mjs tests/phase26.test.mjs tests/phase27.test.mjs tests/phase28.test.mjs tests/phase29.test.mjs tests/phase30.test.mjs tests/phase31.test.mjs tests/phase32.test.mjs tests/phase33.test.mjs tests/phase34.test.mjs tests/phase35.test.mjs
+
+✔ tests/phase1.test.mjs (111991.498006ms)
+✔ tests/phase10.test.mjs (74240.646524ms)
+✔ tests/phase11.test.mjs (16485.085413ms)
+✔ tests/phase12.test.mjs (25863.964881ms)
+✔ tests/phase13.test.mjs (10807.542848ms)
+✔ tests/phase14.test.mjs (10138.058782ms)
+✔ tests/phase15.test.mjs (6797.619841ms)
+✔ tests/phase16.test.mjs (28973.113468ms)
+✔ tests/phase17.test.mjs (58170.787193ms)
+✔ tests/phase18.test.mjs (24325.219449ms)
+✔ tests/phase19.test.mjs (12014.233145ms)
+✔ tests/phase2.test.mjs (41513.027744ms)
+✔ tests/phase20.test.mjs (18678.19951ms)
+✔ tests/phase21.test.mjs (9696.328264ms)
+✔ tests/phase22.test.mjs (10427.37931ms)
+✔ tests/phase23.test.mjs (5271.514478ms)
+✔ tests/phase24.test.mjs (56394.22638ms)
+✔ tests/phase25.test.mjs (15112.086739ms)
+✔ tests/phase26.test.mjs (12288.08938ms)
+✔ tests/phase27.test.mjs (3671.209494ms)
+✔ tests/phase28.test.mjs (4499.469565ms)
+✔ tests/phase29.test.mjs (15999.538428ms)
+✔ tests/phase3.test.mjs (85419.218143ms)
+✔ tests/phase30.test.mjs (15009.793158ms)
+✔ tests/phase31.test.mjs (19714.523277ms)
+✔ tests/phase32.test.mjs (24598.224572ms)
+✔ tests/phase33.test.mjs (44080.924259ms)
+✔ tests/phase34.test.mjs (106679.837387ms)
+✔ tests/phase35.test.mjs (18342.178353ms)
+✔ tests/phase4.test.mjs (17809.247792ms)
+✔ tests/phase5.test.mjs (10849.018157ms)
+✔ tests/phase6.test.mjs (20200.96008ms)
+✔ tests/phase7.test.mjs (26956.036883ms)
+✔ tests/phase8.test.mjs (9088.08131ms)
+✔ tests/phase9.test.mjs (20712.243591ms)
+✔ tests/regression.test.mjs (8849.000734ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1001784.089904
+
+$ PHASE34_ARTIFACT="$audit/phase34.html" npm run test:phase35
+
+> revolution-and-empire@0.0.0 test:phase35
+> node --test --test-isolation=none tests/phase35.test.mjs
+
+✔ the ten expanded catalogues contain distinct national branches with live provinces, laws, and institutions (343.441394ms)
+✔ the Polish Sejm cannot vote for absent regions and the confederated rules change the actual vote threshold (254.553774ms)
+✔ Dutch federal and Batavian paths use different evidence and change the actual voting rule (259.579298ms)
+✔ Iberian colonial and budget decisions settle exact costs and affect the real simulating systems (670.287128ms)
+✔ the Portuguese English commerce motion creates or ratifies an actual treaty and the replay is idempotent (206.632687ms)
+✔ the Russian council vote can be prepared as a focus and only then opens the follow-up law (291.91059ms)
+✔ the Ottoman New Order acquires a separate appropriation after dated consent, with a viable opening alternative (448.192351ms)
+✔ authorizing a national motion cannot bypass partial budget delegation or create a free subsidy (243.559337ms)
+✔ observers cannot vote, and AI ministries use the same recorded budget and council paths (245.465801ms)
+✔ new minutes survive v29 save/load and a Phase 34 save adds them only after the player votes (1018.621384ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4070.225045
+
+$ CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (2132.176804ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (1689.491155ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (1519.198074ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (1599.259049ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (3513.460266ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (3262.382861ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (1556.487459ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (1793.081513ms)
+✔ phone portrait previews logistics before ordering a frontline defence (1544.601627ms)
+✔ phone portrait can charter a province and observe the new sovereign country (1855.55351ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (1909.46198ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (1561.382454ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (3513.423981ms)
+✔ a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate (2057.013637ms)
+✔ portrait tutorial, difficulty, statistics and automatic saves use the live worker (2804.24173ms)
+✔ portrait saves independent slots and validates exports before importing (2713.013323ms)
+✔ portrait can find an army, inspect a route and issue a movement order (1813.747754ms)
+✔ portrait spectator can browse a nation and take control without resetting the campaign (2280.246366ms)
+✔ portrait spectator shows distinct national strategies and annual plans (1775.70753ms)
+✔ portrait partial delegation submits only the configured fields and returns to direct control (1714.649985ms)
+✔ portrait fiscal panel previews and applies a funding change and displays fiscal statistics (1945.851445ms)
+✔ phone portrait selects a war aim and displays the conference voting factors (1576.464494ms)
+✔ phone portrait signs reciprocal trade and non-aggression agreements (1836.028204ms)
+✔ phone portrait loads an AI offer in a separate peace conference and signs its territorial treaty (3800.740871ms)
+✔ a short scenario keeps its own treaty controls (1408.41833ms)
+✔ phone portrait shows イギリス軍の勝利 from the current country and dismisses the battle notice (4597.195653ms)
+✔ phone portrait shows 敵軍の勝利 from the current country and dismisses the battle notice (4826.211597ms)
+✔ phone portrait explains why Bonaparte cannot take power and shows the current movement (3341.414262ms)
+✔ phone portrait opens the court roster, reads the line of succession, and dismisses a minister (2146.274868ms)
+✔ phone portrait separates learned technology from local deployment and shows material costs (2933.604406ms)
+✔ phone portrait displays a national route and enacts its historical decision (3299.50081ms)
+✔ phone portrait finds the Cape and operates its colonial market on the expanded atlas (1823.06046ms)
+✔ portrait campaign compares world records, filters the chronicle and enacts a cabinet policy (2189.80304ms)
+✔ portrait displays a multidimensional review in an ended grand campaign (5016.438532ms)
+✔ portrait world statistics show a historical map and open ledger-backed reports (6725.171349ms)
+✔ portrait audio is opt-in and plays local MP3, changes tracks, shows credits and persists settings (3346.908666ms)
+✔ unavailable music files fall back to another local track and normal play continues (2284.078365ms)
+✔ browser audio starts ambience lazily and follows the document visibility setting (1695.049215ms)
+Phase 28 mobile {"viewport":"390x844","cpuThrottle":4,"canvas":{"width":390,"height":673},"jsHeapBytes":9209208,"paintsWhileHidden":0,"resumedTimestamp":-5711644800000,"saveCharacters":980185}
+✔ throttled portrait stops hidden canvas work and restores a save after a connection drop (10818.160931ms)
+✔ phase29 portrait opens a saved dispatch, closes it, then applies the decision once (4208.191636ms)
+✔ phase29 portrait filters colonial construction, sends a batch and suspends a project (1872.903846ms)
+✔ phase30 portrait loads the Estates illustration when the bulletin opens (3908.308435ms)
+✔ phase30 world news filters people and preserves read status with a missing portrait (5681.39913ms)
+✔ phase31 portrait signs and reloads the Iberian federation with separate sovereignty (6592.668736ms)
+✔ phase32 portrait opens Westminster, votes in both houses, and receives a supply act (1774.303884ms)
+✔ phase32 portrait separates the electoral colleges from the Habsburg territorial diets (2130.376088ms)
+✔ phase33 phone portrait files and withdraws a statute from the legislative agenda (2048.849587ms)
+✔ phase34 portrait filters, zooms, and starts a real national focus (2195.317615ms)
+✔ phase35 portrait plays the Ottoman campaign, verifies a division and reads its adopted minutes (2049.441217ms)
+✔ phase35 portrait links the Polish Sejm to the constitution focus and displays the rival prerequisite (1981.330628ms)
+✔ phase35 portrait opens foreign council proceedings after switching from direct play to observation (1810.011191ms)
+ℹ tests 51
+ℹ suites 0
+ℹ pass 51
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 144595.910887
+
+$ CHROMIUM_EXECUTABLE=/usr/bin/chromium node --test --test-isolation=none --test-name-pattern="phase35 portrait" tests/browser.test.mjs
+✔ phase35 portrait plays the Ottoman campaign, verifies a division and reads its adopted minutes (2277.800085ms)
+✔ phase35 portrait links the Polish Sejm to the constitution focus and displays the rival prerequisite (2063.438741ms)
+✔ phase35 portrait opens foreign council proceedings after switching from direct play to observation (2106.529091ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7602.470698
+
+$ node tests/phase34/eligibility.mjs "$audit/final.html" "$audit/eligibility-final.json" ru es pt nl pl ot
+[
+  { actor: 'ru', total: 143, available: 40 },
+  { actor: 'es', total: 139, available: 55 },
+  { actor: 'pt', total: 100, available: 42 },
+  { actor: 'nl', total: 100, available: 42 },
+  { actor: 'pl', total: 98, available: 26 },
+  { actor: 'ot', total: 138, available: 37 }
+]
+
+$ node tests/phase28/matrix.mjs --mode opening --candidate "$audit/final.html" --candidate-only --count 9 --hours 2160 --jobs 1 --start 35000 --work "$audit/opening-final-work" --out "$audit/opening-final.json"
+9/9 complete
+opening 9/9 successful cases; pairs 0/0
+
+$ node tests/phase9/simulate.mjs --artifact "$audit/final.html" --ai adaptive --seed 35009 --control direct --nation ot --difficulty veteran --hours 2160 --metrics --out "$audit/ottoman-opening-final.json"
+adaptive 35009 direct 1 yearly samples
+
+$ node tests/phase9/simulate.mjs --artifact "$audit/final.html" --ai historical --seed 1790 --control spectator --metrics --out "$audit/historical-final.json"
+historical 1790 1794-01-05T00:00:00.000Z
+historical 1790 1799-01-09T00:00:00.000Z
+historical 1790 1804-01-04T00:00:00.000Z
+historical 1790 1809-01-07T00:00:00.000Z
+historical 1790 1814-01-01T00:00:00.000Z
+historical 1790 spectator 27 yearly samples
+
+$ node tests/phase9/simulate.mjs --artifact "$audit/final.html" --ai adaptive --seed 1791 --control spectator --metrics --out "$audit/adaptive-final.json"
+adaptive 1791 1794-01-05T00:00:00.000Z
+adaptive 1791 1799-01-09T00:00:00.000Z
+adaptive 1791 1804-01-04T00:00:00.000Z
+adaptive 1791 1809-01-07T00:00:00.000Z
+adaptive 1791 1814-01-01T00:00:00.000Z
+adaptive 1791 spectator 27 yearly samples
+
+$ node tests/phase9/simulate.mjs --artifact "$audit/final.html" --ai adaptive --seed 1792 --nation at --control direct --difficulty assisted --strategy-agent reform --metrics --out "$audit/austrian-final.json"
+adaptive 1792 1794-01-01T00:00:00.000Z
+adaptive 1792 1799-01-05T00:00:00.000Z
+adaptive 1792 1804-01-10T00:00:00.000Z
+adaptive 1792 1809-01-03T00:00:00.000Z
+adaptive 1792 1814-01-07T00:00:00.000Z
+adaptive 1792 direct 27 yearly samples
+
+$ node tests/phase9/simulate.mjs --artifact "$audit/final.html" --ai historical --seed 1793 --nation gb --control direct --difficulty veteran --strategy-agent maritime --metrics --out "$audit/british-final.json"
+historical 1793 1794-01-06T00:00:00.000Z
+historical 1793 1799-01-07T00:00:00.000Z
+historical 1793 1804-01-02T00:00:00.000Z
+historical 1793 1809-01-05T00:00:00.000Z
+historical 1793 1814-01-09T00:00:00.000Z
+historical 1793 direct 27 yearly samples
+
+候補確定前の失敗と修正
+初回の個別試験でロシアの俸給台帳の前提法と日付・予算の初期値を再確認し、主要な立法経路を整理して再実行した。
+観戦切り替え試験で確認ダイアログへの応答を追加した。観戦時に政治タブが非表示となるため、議会を世界・委任の国家概要へ移した。
+全ブラウザー試験の最初の通し実行は50/51。既存の音声試験が、一覧の遅延描画前に曲数を取得した。最初の行の表示を待つよう試験を修正して再実行した。

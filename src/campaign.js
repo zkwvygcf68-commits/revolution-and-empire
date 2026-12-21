@@ -25,6 +25,7 @@ import { setupFormation } from './formation.js';
 import { setupDiplomacy } from './diplomacy.js';
 import { setupPolitics } from './politics.js';
 import { setupFocusCampaigns } from './focus-campaigns.js';
+import { setupNationalCouncils } from './national-councils.js';
 import { setupStrategy } from './strategy.js';
 import { setupMaritime } from './maritime.js';
 
@@ -121,6 +122,7 @@ export function createCampaign(definitions, mode, seed, edition = 'expanded') {
     setupStatehood(world, definitions.relations.reorganizations ?? [], definitions.relations.formations);
     setupPeople(world, definitions.people);
     setupNationalProgrammes(world, definitions.nationalProgrammes);
+    setupNationalCouncils(world, definitions.nationalCouncils);
     setupFocusCampaigns(world, definitions.focusCampaigns);
   }
   setupQuality(world);

@@ -298,7 +298,7 @@ test('phone landscape opens the Polish campaign and retains research policy afte
   try {
     await page.goto(url + '?scenario=grand&nation=pl');
     await page.getByRole('heading', { name: /ポーランド.*1789–1815年/ }).waitFor();
-    assert.equal(await page.locator('#grand-nation option').count(), 9);
+    assert.equal(await page.locator('#grand-nation option').count(), 10);
     await button('作戦を立てる').click();
     await page.getByRole('tab', { name: '国家方針', exact: true }).click();
     assert.ok(await page.locator('[data-focus="pl-sejm"]').isVisible());
@@ -1035,8 +1035,9 @@ test('portrait audio is opt-in and plays local MP3, changes tracks, shows credit
     await audio.getByRole('button', { name: '再生', exact: true }).tap();
     await page.waitForFunction(() => window.testAudio.some(element => !element.paused));
     await page.locator('#audio-library-details summary').tap();
-    assert.equal(await page.locator('#audio-library li').count(), 22);
     const firstRow = page.locator('#audio-library li').first();
+    await firstRow.waitFor();
+    assert.equal(await page.locator('#audio-library li').count(), 22);
     assert.match(await firstRow.textContent(), /Musopen Symphony.*CC0-1.0/s);
     await firstRow.getByRole('button', { name: /お気に入り/ }).tap();
     await firstRow.getByRole('button', { name: '再生から除外' }).tap();
@@ -1508,4 +1509,70 @@ test('phase34 portrait filters, zooms, and starts a real national focus', async 
   } finally {
     await page.close();
   }
+});
+
+test('phase35 portrait plays the Ottoman campaign, verifies a division and reads its adopted minutes', async () => {
+  const { page,errors }=await open({width:390,height:844},true);
+  try {
+    await page.goto(url+'?scenario=grand&nation=ot');
+    await page.locator('#campaign-start').tap();
+    await page.locator('[data-module-group="country"]').tap();
+    await page.locator('#politics-tab').tap();
+    await page.locator('#realm-council-panel > summary').tap();
+    const section=page.locator('#realm-councils');
+    await section.getByRole('heading',{name:'御前会議と帝国の諸勢力'}).waitFor();
+    await section.getByRole('button',{name:'新秩序軍に向けて御前会議を開く'}).tap();
+    await page.waitForFunction(()=>document.querySelector('#realm-council-feedback').textContent.includes('1792年以降'));
+    assert.equal(await page.locator('#realm-council-sign').isVisible(),false);
+    await section.getByRole('button',{name:'エジプトの穀物・港湾行政を委嘱'}).tap();
+    await page.locator('#realm-council-sign').waitFor();
+    assert.match(await page.locator('#realm-council-conditions').textContent(),/賛成.*必要.*イェニチェリ/s);
+    page.once('dialog',dialog=>dialog.accept());
+    await page.locator('#realm-council-sign').tap();
+    await section.getByText('成立した議決 1件',{ exact:true }).tap();
+    await section.getByText(/エジプトの穀物・港湾行政を委嘱.*票/).waitFor();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    assert.deepEqual(errors,[]);
+  } finally { await page.close(); }
+});
+
+test('phase35 portrait links the Polish Sejm to the constitution focus and displays the rival prerequisite', async () => {
+  const { page,errors }=await open({width:390,height:844},true);
+  try {
+    await page.goto(url+'?scenario=grand&nation=pl');
+    await page.locator('#campaign-start').tap();
+    await page.locator('[data-module-group="country"]').tap();
+    await page.getByRole('tab',{name:'国家方針',exact:true}).tap();
+    await page.locator('#focus-campaign > summary').tap();
+    await page.waitForFunction(()=>document.querySelector('#focus-matches').textContent.includes('98件'));
+    await page.locator('#focus-search').fill('五月憲法への投票');
+    await page.locator('#focus-graph').getByRole('button',{name:/五月憲法への投票/}).tap();
+    const detail=page.locator('#focus-description');
+    await detail.getByRole('button',{name:/前提.*四年議会の連盟手続を確認/}).tap();
+    await detail.getByRole('heading',{name:'四年議会の連盟手続を確認'}).waitFor();
+    assert.equal(await page.locator('#focus-begin').isEnabled(),true);
+    assert.deepEqual(errors,[]);
+  } finally { await page.close(); }
+});
+
+test('phase35 portrait opens foreign council proceedings after switching from direct play to observation', async () => {
+  const { page,errors }=await open({width:390,height:844},true);
+  try {
+    await page.goto(url+'?scenario=grand&nation=fr');
+    await page.locator('#campaign-start').tap();
+    await page.locator('#open-world').tap();
+    await page.locator('#world-mode').selectOption('spectator');
+    page.once('dialog',dialog=>dialog.accept());
+    await page.locator('#world-save-config').tap();
+    await page.waitForFunction(()=>document.querySelector('#world-status').textContent.includes('反映'));
+    await page.locator('#world-country').selectOption('nl');
+    await page.waitForFunction(()=>/オランダ|ネーデルラント/.test(document.querySelector('#world-country-heading').textContent));
+    await page.locator('#world-nation-panel #realm-council-panel > summary').tap();
+    const section=page.locator('#world-nation-panel #realm-councils');
+    await section.getByRole('heading',{name:'連邦議会と州の代表'}).waitFor();
+    await section.getByRole('button',{name:'商人金融と連邦債務を承認'}).tap();
+    await page.waitForFunction(()=>document.querySelector('#realm-council-conditions').textContent.includes('全代表の賛成'));
+    assert.equal(await page.locator('#realm-council-sign').isVisible(),false);
+    assert.deepEqual(errors,[]);
+  } finally { await page.close(); }
 });

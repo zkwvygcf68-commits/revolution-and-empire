@@ -16,6 +16,7 @@ import { quoteStatehood } from './statehood.js';
 import { maritimeYardCommand } from './maritime.js';
 import { quoteHistoricalOrder } from './history.js';
 import { recordTurningPoint } from './campaign.js';
+import { councilMotionEnacted, quoteNationalCouncil } from './national-councils.js';
 
 const focusDay = 24 * HOUR_MS;
 const focusReviewDays = 500;
@@ -71,7 +72,9 @@ export function setupFocusCampaigns(world, data) {
       const cmd = row.command;
       if (cmd.law && !world.statuteCatalogue.has(cmd.law) || cmd.formation &&
         !world.formationRules.some(rule => rule.id === cmd.formation && rule.routes.includes(cmd.route)) ||
-        cmd.target && !world.nations.states[cmd.target]) throw Error('国家方針の命令を解決できません。');
+        cmd.target && !world.nations.states[cmd.target] || cmd.council==='national' && !world.nationalCouncilRules?.get(actor)?.motions.has(cmd.action)) {
+        throw Error('国家方針の命令を解決できません。');
+      }
       add(row);
     }
     for (const id of spec.research) {
@@ -173,6 +176,7 @@ function hasFocusResult(world, actor, node, progress) {
       return o.action === 'abolish' ? !colony.bondage : colony.autonomy >= (progress?.autonomy ?? 48);
     }
     case 'realm-politics':
+      if (o.council === 'national') return councilMotionEnacted(world,actor,o.action);
       if (o.council === 'imperial') return world.realmCouncils?.empire?.reforms.includes(o.action);
       if (o.council === 'westminster') return world.realmCouncils?.westminster?.grants[o.action]?.until > world.time.timestamp;
       return o.action === 'austrian-crown' ? world.realmCouncils?.diets?.crown !== undefined :
@@ -213,13 +217,14 @@ function focusAuthority(world, actor, node, manager) {
   return !allowed?.enabled || !allowed.orders.includes(node.command.type) ? '所管の命令が委任されていません。' : '';
 }
 
-function quoteFocusAction(world, actor, node) {
+function quoteFocusAction(world, actor, node, managed = false) {
   const o = node.command;
   if (hasFocusResult(world,actor,node) && !node.repeat) return { cost: 0, existing: true };
   if (focusWorkPending(world, actor, node)) return { cost: 0, pending: true };
   return withNationalContext(world, actor, () => {
     if (o.type === 'build') return quoteNationalConstruction(world, actor, o);
     if (o.type === 'institution') return quoteStatuteOrder(world, actor, o);
+    if (o.council === 'national') return quoteNationalCouncil(world,actor,{ ...o,managed });
     if (o.type === 'realm-politics') return quoteRealmCouncil(world, actor, o);
     if (o.type === 'budget-plan') {
       const result = fiscalOrderQuote(world, actor, o);
@@ -295,7 +300,7 @@ export function quoteNationalFocus(world, actor, order, manager = false) {
   }
   const block = focusBlockReason(world, actor, node, manager);
   if (block) return { error:block };
-  const quote = quoteFocusAction(world,actor,node);
+  const quote = quoteFocusAction(world,actor,node,manager);
   if (quote.error) return quote;
   if (manager && actor === world.governance.actor && world.governance.mode === 'partial') {
     const limit = world.governance.permissions[focusDomains[node.command.type]]?.limit ?? 0;
@@ -363,7 +368,7 @@ function progressNationalFocus(world, actor, node, row, now) {
     row.blocked = '造船台で竣工を待っています。';
     return;
   }
-  const quote = quoteFocusAction(world,actor,node);
+  const quote = quoteFocusAction(world,actor,node,row.manager);
   if (quote.error) {
     row.blocked = quote.error;
     row.next = now + 7 * focusDay;
@@ -382,7 +387,7 @@ function progressNationalFocus(world, actor, node, row, now) {
   if (node.command.type === 'colonial-policy' && node.command.action === 'autonomy') {
     row.autonomy = Math.min(75,world.colonies[node.command.colonyId].autonomy + 19);
   }
-  const result = executeWorldOrder(world,actor,node.command);
+  const result = executeWorldOrder(world,actor,node.command.council === 'national' ? { ...node.command,managed:row.manager } : node.command);
   if (result.error) {
     row.blocked = result.error;
     row.next = now + 7 * focusDay;
@@ -411,8 +416,7 @@ export function advanceNationalFocuses(world) {
 
 export function planNationalFocuses(world, actor, plan) {
   const nodes = world.focusCatalogues?.get(actor);
-  if (!nodes || !aiControls(world,actor,'politics') ||
-      actor === world.governance.actor && world.governance.mode === 'partial') return;
+  if (!nodes || !aiControls(world,actor,'politics')) return;
   const state = world.nations.states[actor];
   if (state.credit < 40 || ['insolvent','suspension'].includes(state.fiscal.stage)) return;
   const active = world.focusCampaigns?.[actor]?.active;
@@ -430,9 +434,9 @@ export function planNationalFocuses(world, actor, plan) {
       if (o.type === 'build' && [...world.nationalContexts[actor].construction.current.values()].some(row => row.remaining > 0 && !row.private)) continue;
       if (o.type === 'strategy-development' && o.action === 'research' && world.development.nations[actor].active) continue;
       if (o.type === 'strategy-development' && o.action === 'deploy') continue;
-      const quote = quoteFocusAction(world,actor,node);
+      const quote = quoteFocusAction(world,actor,node,true);
       const reserve = Math.max(24000,state.budget.spending*22) + (quote.cost ?? 0);
-      if (quote.error || quote.existing || quote.pending || quote.ballot?.error || state.account.treasury < reserve) continue;
+      if (quote.error || quote.existing && o.council!=='national' || quote.pending || quote.ballot?.error || state.account.treasury < reserve) continue;
       if (o.type === 'build' && plan.crises.food >= 52 && o.projectType !== 'farm') continue;
       issueAiOrder(world,actor,{ type:'national-focus',action:'start',id:node.id,managed:true },
         { goal:node.name, cost:quote.cost ?? 0, reason:'必要な統治権限・工期と運転資金を比較しました。' });

@@ -1,0 +1,106 @@
+{
+  "ru": {
+    "heading": "元老院・皇帝の諮問会議",
+    "description": "宮廷、県、軍の意見を聴き、皇帝が裁可します。海軍費・黒海沿岸の統治と農村改革を別々に審議します。票数はゲーム上の代表枠です。",
+    "rule": "majority",
+    "assent": 46,
+    "regimes": ["royal","constitutional","empire"],
+    "blocs": [{"name":"宮廷・世襲貴族","party":"aristocrats","seats":40},{"name":"行政官・元老院","party":"constitutional","seats":25,"province":"st-petersburg"},{"name":"内陸県と農村","party":"rural","seats":20,"province":"moscow"},{"name":"軍政・南部県","party":"constitutional","seats":15,"province":"kyiv"}],
+    "motions": [
+      {"id":"provincial-register","name":"県の地籍台帳を編成","text":"租税と兵役の基礎を現地台帳に整理し、地籍・徴兵改革の付議を準備します。","base":[64,72,66,55],"cost":950,"priority":"finance"},
+      {"id":"crown-and-landlords","name":"領主の義務と保護を確認","text":"貴族との協約で農村課役の整理を優先します。自由農民の拡大とは別の進路です。","base":[81,58,49,54],"cost":950,"group":"peasantry"},
+      {"id":"free-cultivators","name":"自由農民への移行を裁可","text":"1803年以後、法的身分を変更できるようにする審議を認めます。","base":[36,82,86,62],"cost":950,"year":1803,"requires":["provincial-register"],"group":"peasantry","alternate":true},
+      {"id":"black-sea-board","name":"南部軍政の軍需費を裁可","text":"キーウ・ヘルソンを確保している時に陸軍の整備予算を125%にします。","base":[68,62,51,82],"cost":950,"owns":["kyiv","kherson"],"priority":"defense","effect":{"type":"budget-plan","category":"army","rate":125}},
+      {"id":"baltic-credit","name":"バルト商業と造船の歳出を裁可","text":"バルト海の商業と艦隊を結ぶため、海軍費を125%にします。","base":[62,78,48,67],"cost":950,"owns":["st-petersburg","riga"],"effect":{"type":"budget-plan","category":"navy","rate":125}},
+      {"id":"state-council","name":"国務会議に法制審査を委嘱","text":"スペランスキーの改革を採用した後に法制の担当を整えます。","base":[60,81,60,56],"cost":950,"year":1809,"after":["ru-council","council"],"evidence":"スペランスキー案から国務会議の設置を決定"},
+      {"id":"danube-delegation","name":"南境の休戦委員を派遣","text":"友好と交渉条件を満たす場合、オスマン朝との不可侵協定を結びます。","base":[54,79,72,46],"cost":950,"alternate":true,"effect":{"type":"non-aggression","target":"ot"}}
+    ]
+  },
+  "es": {
+    "heading": "王国評議会とコルテス",
+    "description": "王室、半島各地、海外のカビルドの利害を調整します。カディスの憲法や地方評議会への移行は既存の歴史イベントで条件を満たす必要があります。票はゲーム上の代表枠です。",
+    "rule": "majority",
+    "assent": 43,
+    "regimes": ["royal","constitutional","republic"],
+    "blocs": [{"name":"王室・王国政務","party":"aristocrats","seats":35},{"name":"半島の地方代表","party":"rural","seats":30,"province":"sevilla"},{"name":"大西洋の港湾商業","party":"constitutional","seats":20},{"name":"インディアスのカビルド","party":"popular","seats":15,"province":"veracruz"}],
+    "motions": [
+      {"id":"treasury-review","name":"王室会計を整理","text":"宮廷費を75%に下げ、艦隊と輸入に回せる財源を残します。","base":[58,70,72,63],"cost":950,"effect":{"type":"budget-plan","category":"court","rate":75},"priority":"finance"},
+      {"id":"american-compact","name":"ヌエバ・エスパーニャの自治協約","text":"現地評議会の裁量を拡大します。租税移転と不満にも既存の植民地ルールが作用します。","base":[44,72,82,83],"cost":950,"effect":{"type":"colonial-policy","action":"autonomy","colonyId":"new-spain"},"owns":["veracruz"],"alternate":true},
+      {"id":"havana-fleet","name":"ハバナと半島の護衛費を可決","text":"キューバ航路を維持するため海軍費を125%にします。","base":[69,54,80,64],"cost":950,"effect":{"type":"budget-plan","category":"navy","rate":125},"owns":["havana"]},
+      {"id":"portuguese-transit","name":"ポルトガルとの相互通商を批准","text":"半島の貿易協定を締結して交易条件を改善します。","base":[59,68,76,64],"cost":950,"effect":{"type":"commercial-agreement","target":"pt"}},
+      {"id":"cadiz-articles","name":"カディスの議事・代表規則を公布","text":"憲法の選択後に、半島と海外領の代表規則を確立します。","base":[39,86,79,78],"cost":950,"year":1810,"after":["es-cadiz","charter"],"evidence":"カディスで憲法を選択","group":"authority"},
+      {"id":"junta-articles","name":"地方フンタの防衛権を追認","text":"戦時に地方評議会の進路を選んだ場合、郷土防衛と地方統治の改革を議事に載せます。","base":[68,86,57,59],"cost":950,"year":1808,"war":true,"after":["es-cadiz","councils"],"evidence":"王国の地方評議会を選択","group":"authority","priority":"defense","alternate":true}
+    ]
+  },
+  "pt": {
+    "heading": "ブラガンサ宮廷と海外評議会",
+    "description": "宮廷、リスボンの商人、北部諸領、ブラジルの代表が、護衛費、海外自治、王室の所在地を審議します。票はゲーム上の代表枠です。",
+    "rule": "majority",
+    "assent": 42,
+    "regimes": ["royal","constitutional","empire"],
+    "blocs": [{"name":"ブラガンサ宮廷","party":"aristocrats","seats":30},{"name":"リスボンの商業代表","party":"constitutional","seats":30,"province":"lisbon"},{"name":"北部の諸領","party":"rural","seats":20,"province":"porto"},{"name":"ブラジルの地方代表","party":"popular","seats":20,"province":"salvador"}],
+    "motions": [
+      {"id":"english-commerce","name":"英葡の通商特約を批准","text":"イギリスへの輸送・貿易協定を締結します。","base":[71,84,64,56],"cost":950,"effect":{"type":"commercial-agreement","target":"gb"}},
+      {"id":"porto-exchequer","name":"ポルトの国庫整理","text":"宮廷費を75%に抑えて沿岸州の支出を維持します。","base":[60,72,74,60],"cost":950,"effect":{"type":"budget-plan","category":"court","rate":75},"priority":"finance"},
+      {"id":"domestic-militia","name":"本国の民兵会計を承認","text":"北部と本土を軸にした防衛を選び、地区徴募と倉庫整備を準備します。","base":[69,60,78,34],"cost":950,"owns":["lisbon","porto"],"group":"defense"},
+      {"id":"atlantic-convoys","name":"大西洋護衛隊への歳出","text":"本国とブラジル間の船団のため海軍費を125%にします。","base":[67,85,50,78],"cost":950,"effect":{"type":"budget-plan","category":"navy","rate":125},"group":"defense"},
+      {"id":"brazil-port-assembly","name":"ブラジル港湾の自治拡大","text":"サルヴァドールの地方自治を認めます。現地不満を抑える代わりに本国への租税移転は減ります。","base":[47,66,60,87],"cost":950,"effect":{"type":"colonial-policy","action":"autonomy","colonyId":"brazil"},"alternate":true},
+      {"id":"rio-government","name":"リオ宮廷の行政を承認","text":"宮廷が実際にリオに移った時だけ、旧本国と海外の行政再編を承認します。","base":[75,69,46,89],"cost":950,"year":1807,"seat":"rio-janeiro","after":["pt-court","rio"],"evidence":"ブラガンサ宮廷のリオ移転を決定"},
+      {"id":"iberian-supply","name":"スペインと半島経済を維持","text":"英葡関係と別に、スペインとの食料と港湾通商を保護します。","base":[59,78,76,51],"cost":950,"effect":{"type":"commercial-agreement","target":"es"},"alternate":true}
+    ]
+  },
+  "nl": {
+    "heading": "連邦議会と州の代表",
+    "description": "ホラントと他州の利害を調整します。州の同意を要する連邦制と、バタヴィアの統一会計を区別します。盤上の7つの州票は地図上の代表拠点にまとめています。",
+    "rule": "unanimous",
+    "regimes": ["republic","constitutional"],
+    "reform": "unitary-accounts",
+    "reformedRule": "majority",
+    "blocs": [{"name":"ホラント","party":"constitutional","seats":2,"province":"amsterdam"},{"name":"ユトレヒトほか内陸諸州","party":"rural","seats":2},{"name":"海運港と沿岸諸州","party":"constitutional","seats":2},{"name":"北部の州権派","party":"aristocrats","seats":1}],
+    "motions": [
+      {"id":"merchant-charter","name":"商人金融と連邦債務を承認","text":"各州の合意で商人の信用を維持し、公債・銀行の改革へ進めます。","base":[84,71,86,66],"cost":950,"priority":"finance"},
+      {"id":"convoy-expense","name":"北海船団の護衛費を承認","text":"北海とアジアの商船のため海軍費を125%にします。","base":[84,64,82,66],"cost":950,"effect":{"type":"budget-plan","category":"navy","rate":125},"priority":"defense"},
+      {"id":"federal-ports","name":"州港の自治を共同確認","text":"各州の課税と商業を維持する進路を確認します。","base":[73,82,78,83],"cost":950,"group":"state","alternate":true},
+      {"id":"unitary-accounts","name":"バタヴィアの統一会計に移行","text":"史実イベントで統一会計を選択後、代表の過半数で会計・州費を調整できる規則に移行します。","base":[86,59,73,31],"cost":950,"year":1795,"after":["nl-batavia","unitary"],"evidence":"バタヴィアの統一会計を採用","rule":"supermajority","group":"state"},
+      {"id":"ceylon-compact","name":"セイロンの現地評議会を承認","text":"コロンボの自治を拡張し、本国財政と現地の支持を折り合わせます。","base":[64,65,73,60],"cost":950,"effect":{"type":"colonial-policy","action":"autonomy","colonyId":"ceylon"},"alternate":true},
+      {"id":"english-market","name":"イギリスとの中立通商を批准","text":"英仏対立の中で北海の市場を維持します。","base":[76,71,78,66],"cost":950,"effect":{"type":"commercial-agreement","target":"gb"}},
+      {"id":"french-market","name":"フランスと通商規則を共通化","text":"通商相手をフランス側にも広げます。","base":[80,70,71,53],"cost":950,"effect":{"type":"commercial-agreement","target":"fr"},"alternate":true}
+    ]
+  },
+  "pl": {
+    "heading": "セイムと王冠領・大公国の代表",
+    "description": "王冠領とリトアニアの代表による全会一致と、連盟化した議会の多数決を区別します。外国からの独立保障は通常の外交・国家形成で獲得します。票はゲーム上の代表枠です。",
+    "rule": "unanimous",
+    "assent": 41,
+    "regimes": ["royal","constitutional","republic"],
+    "reform": "confederated-sejm",
+    "reformedRule": "majority",
+    "blocs": [{"name":"小ポーランドと王冠領","party":"rural","seats":31,"province":"warsaw"},{"name":"リトアニア大公国","party":"aristocrats","seats":30,"province":"vilnius"},{"name":"西部の地方会議","party":"aristocrats","seats":24,"province":"poznan"},{"name":"改革派と都市の請願","party":"constitutional","seats":15}],
+    "motions": [
+      {"id":"confederated-sejm","name":"四年議会の連盟手続を確認","text":"連盟化したセイムで自由拒否権に代えて採決を進めます。全会一致による地方妥協とは両立しません。","base":[76,58,61,89],"cost":950,"owns":["warsaw","vilnius"],"group":"standing-order"},
+      {"id":"estate-consensus","name":"大公国と地方会議の拒否権を保つ","text":"全会一致を維持し、地方の自治を優先して付議します。","base":[64,85,79,56],"cost":950,"group":"standing-order","alternate":true},
+      {"id":"may-commission","name":"五月憲法の執行委員会を設ける","text":"五月憲法を実際に選んだ後、課税と民事法の統一を審議します。","base":[78,53,43,94],"cost":950,"year":1791,"after":["pl-may","charter"],"evidence":"五月憲法が採用済み","requires":["confederated-sejm"]},
+      {"id":"land-roll","name":"王冠領・大公国の土地台帳","text":"国庫・国防のため課免特権と地籍を見直します。","base":[72,63,56,78],"cost":950,"priority":"finance"},
+      {"id":"border-defence","name":"防衛軍の経常費を承認","text":"議決後に陸軍予算を125%にします。既存の国庫収支に毎日反映します。","base":[78,82,64,72],"cost":950,"effect":{"type":"budget-plan","category":"army","rate":125},"priority":"defense"},
+      {"id":"baltic-transit","name":"プロイセンとのバルト市場協定","text":"グダニスクを支配していれば、同意のうえ通商協定を結びます。","base":[69,71,67,84],"cost":950,"owns":["gdansk"],"effect":{"type":"commercial-agreement","target":"pr"}},
+      {"id":"austrian-neutrality","name":"オーストリアとの中立協定を批准","text":"南の国境を不可侵協定で保ちます。","base":[61,69,64,78],"cost":950,"effect":{"type":"non-aggression","target":"at"},"alternate":true}
+    ]
+  },
+  "ot": {
+    "heading": "御前会議と帝国の諸勢力",
+    "description": "宮廷、ウラマー、軍団、地方名望家が新軍制と地方協約を審議します。新式軍の拡充には、初期の議決後も実際の税制、軍事予算、施設と技術が必要です。票はゲーム上の支持枠です。",
+    "rule": "majority",
+    "assent": 45,
+    "regimes": ["royal","constitutional","empire"],
+    "blocs": [{"name":"大宰相府と宮廷","party":"constitutional","seats":30,"province":"constantinople"},{"name":"ウラマー","party":"aristocrats","seats":22},{"name":"イェニチェリ軍団","party":"aristocrats","seats":25},{"name":"ドナウ・バルカンのアヤーン","party":"rural","seats":23,"province":"belgrade"}],
+    "motions": [
+      {"id":"new-order","name":"新秩序軍に向けて御前会議を開く","text":"全軍に一律の制度を強制せず、新式部隊の訓練と税制を段階的に審査します。","base":[86,63,37,61],"cost":950,"year":1792,"group":"military"},
+      {"id":"janissary-compact","name":"イェニチェリと地方の条件を受け入れる","text":"既存軍団の参加を確保し、中央の新式軍とは異なる防衛路線を選びます。","base":[56,72,90,65],"cost":950,"group":"military","alternate":true},
+      {"id":"irad-treasury","name":"新式軍の拠出を専用会計に載せる","text":"新秩序軍の承認と実効支配があれば陸軍費を125%へ変更します。","base":[84,62,41,66],"cost":950,"year":1793,"requires":["new-order"],"effect":{"type":"budget-plan","category":"army","rate":125},"priority":"defense"},
+      {"id":"ayan-pact","name":"地方名望家との自治協約","text":"地方の利益を承認する進路を選び、国家方針から等族協約を施行できます。","base":[57,70,64,90],"cost":950,"requires":["janissary-compact"],"alternate":true},
+      {"id":"egypt-council","name":"エジプトの穀物・港湾行政を委嘱","text":"カイロとアレクサンドリアの支配下で地籍・港湾経済の改革を審議します。","base":[82,66,57,71],"cost":950,"owns":["cairo","alexandria"],"priority":"finance"},
+      {"id":"straits-commission","name":"海峡の監視と港湾整備を承認","text":"コンスタンティノープルの補給と海上通商を支えるため公共事業費を125%にします。","base":[78,64,70,65],"cost":950,"effect":{"type":"budget-plan","category":"works","rate":125}},
+      {"id":"black-sea-neutrality","name":"黒海をめぐる中立を批准","text":"ロシア側との共同の同意を要し、不可侵を協定します。","base":[64,58,44,79],"cost":950,"effect":{"type":"non-aggression","target":"ru"},"alternate":true}
+    ]
+  }
+}

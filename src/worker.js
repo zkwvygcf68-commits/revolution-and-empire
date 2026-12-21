@@ -282,13 +282,14 @@ function dispatchWorkerCommand(command) {
   }
   switch (command.type) {
     case 'realm-council-state':
-      self.postMessage({ type:'realm-council-state',view:realmCouncilView(world,world.military.playerCountryId) });
+      self.postMessage({ type:'realm-council-state',view:realmCouncilView(world,
+        world.governance?.mode==='spectator' && world.nations.states[observerId] ? observerId : world.military.playerCountryId) });
       return;
     case 'realm-council-preview':
     case 'realm-council-order': {
-      const actor=world.military.playerCountryId;
       const preview=command.type==='realm-council-preview';
-      const order={ ...command,type:'realm-politics' };
+      const actor=preview && world.governance?.mode==='spectator' && world.nations.states[observerId] ? observerId : world.military.playerCountryId;
+      const order={ ...command,type:'realm-politics',managed:false };
       const result=preview ? quoteRealmCouncil(world,actor,order) : executeWorldOrder(world,actor,order);
       self.postMessage({ type:'realm-council-result',requestId:command.requestId,preview,result,
         ...(preview ? {} : { view:realmCouncilView(world,actor), politics:politicsView(world),economy:economyView(world) }) });
@@ -732,7 +733,7 @@ async function loadData(path) {
 
 async function boot({ mode, save, seed, control, observe, atlas }) {
   try {
-    const [map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies, development, nationalStories, finance, people, nationalProgrammes, atlasSurvey, atlasRegions, focusCampaigns] = await Promise.all([
+    const [map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies, development, nationalStories, finance, people, nationalProgrammes, atlasSurvey, atlasRegions, focusCampaigns, nationalCouncils] = await Promise.all([
       loadData('./data/europe-1789.json'),
       loadData('./data/military-1789.json'),
       loadData('./data/economy-1789.json'),
@@ -761,8 +762,9 @@ async function boot({ mode, save, seed, control, observe, atlas }) {
       loadData('./data/atlas-1789-expanded.json'),
       loadData('./data/atlas-regions.json'),
       loadData('./data/focus-campaigns-1789.json'),
+      loadData('./data/national-councils-1789.json'),
     ]);
-    const definitionsByModule = { map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies, development, nationalStories, finance, people, nationalProgrammes, atlasSurvey, atlasRegions, focusCampaigns };
+    const definitionsByModule = { map, military, economy, society, construction, formation, diplomacy, campaign, politics, strategy, maritime, nations, history, relations, industry, land, institutions, overseas, navy, colonies, development, nationalStories, finance, people, nationalProgrammes, atlasSurvey, atlasRegions, focusCampaigns, nationalCouncils };
     openingDefinitions = definitionsByModule;
     const spectator = control === 'spectator' && mode?.startsWith('grand-');
     openingMode = spectator && !save ? 'grand-fr' : mode;

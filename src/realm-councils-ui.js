@@ -6,8 +6,10 @@ export function mountRealmCouncils(initial, send) {
   const node = id => document.getElementById(id);
   const panel = node('realm-council-panel');
   const actor = initial.definitions.scenario.playerCountryId;
-  if (!initial.governance || !['gb','at','hre','pr'].includes(actor)) return { update() {} };
-  panel.hidden = false;
+  if (!initial.governance) return { update() {} };
+  const governmentColumn = panel.parentElement;
+  const governmentSibling = panel.nextElementSibling;
+  const observationPanel = node('world-nation-panel');
   let revision;
   let current;
   let quote;
@@ -17,6 +19,14 @@ export function mountRealmCouncils(initial, send) {
   const conditionList = node('realm-council-conditions');
   const sign = node('realm-council-sign');
   let governance = initial.governance;
+  const supported=['gb','at','hre','pr','ru','es','pt','nl','pl','ot'];
+  const updateAvailability=()=>{
+    const observing=governance.mode==='spectator';
+    panel.hidden=!observing && !supported.includes(governance.actor ?? actor);
+    if (observing && panel.parentElement !== observationPanel) observationPanel.append(panel);
+    if (!observing && panel.parentElement !== governmentColumn) governmentColumn.insertBefore(panel,governmentSibling);
+  };
+  updateAvailability();
   const maySign = () => governance.mode === 'direct' || governance.mode === 'partial' && !governance.permissions.politics.enabled;
   const read = () => send({ type: 'realm-council-state' });
 
@@ -59,6 +69,22 @@ export function mountRealmCouncils(initial, send) {
   }
 
   function detailsFor(key, view, parent) {
+    if (key === 'national') {
+      const delegates=document.createElement('ul');
+      delegates.className='society-events';
+      showRows(delegates,view.blocs.map(row=>row.name+'　'+(row.present ? row.seats+'票' : '議席を行使できません')));
+      parent.append(line(view.description),line('議決方式　'+view.rule),delegates);
+      if (view.adopted.length) {
+        const archive=document.createElement('details');
+        const title=document.createElement('summary');
+        title.textContent='成立した議決 '+view.adopted.length+'件';
+        const list=document.createElement('ul');
+        showRows(list,view.adopted.map(row=>realmDate.format(row.at)+'　'+row.name+'　'+row.yes+'／'+row.total+'票'));
+        archive.append(title,list);
+        parent.append(archive);
+      }
+      return;
+    }
     if (key === 'westminster') {
       const seats = rows => rows.map(row => row.name + ' ' + row.count + '議席').join('、');
       parent.append(line('国王・摂政 ' + (view.head ?? '空位') + '　首相 ' + (view.premier ?? '職務代行') + '　与党 ' + view.party),
@@ -97,6 +123,10 @@ export function mountRealmCouncils(initial, send) {
     const signature = JSON.stringify(view);
     if (signature === revision) return;
     revision = signature;
+    if (!Object.keys(view).length) {
+      container.replaceChildren(line('この国には閲覧できる固有評議会がありません。'));
+      return;
+    }
     container.replaceChildren(...Object.entries(view).map(([key, section]) => {
       const card = document.createElement('section');
       const title = document.createElement('h3');
@@ -129,6 +159,11 @@ export function mountRealmCouncils(initial, send) {
     }
     if (response.assent !== undefined) rows.push(response.assent ? '国王・摂政が裁可' : '国王・摂政の裁可なし');
     for (const college of response.colleges ?? []) rows.push(college.name + '　賛成 ' + college.yes + '／必要 ' + college.required);
+    if (response.delegates) {
+      rows.push(response.description,'賛成 '+response.yes+'／必要 '+response.required+'票（'+response.rule+'）');
+      rows.push(...response.delegates.map(row=>row.name+'　'+(row.present ? '賛成 '+row.yes+'／'+row.seats+'票' : '欠席')));
+      rows.push(...response.conditions.filter(row=>!row.met).map(row=>row.text));
+    }
     if (response.score !== undefined) rows.push('地方等族の支持 ' + response.score + '／必要 ' + response.required);
     if (response.cost !== undefined) rows.push('事務費 ' + realmCount.format(response.cost) + 'リーヴル');
     showRows(conditionList, rows);
@@ -147,8 +182,11 @@ export function mountRealmCouncils(initial, send) {
   return {
     update(message) {
       if (message.type === 'governance-state' || message.type === 'governance-result') {
+        const changed=message.view && (message.view.nation?.id!==governance.nation?.id || message.view.mode!==governance.mode);
         if (message.view) governance = message.view;
+        updateAvailability();
         if (!maySign()) sign.hidden = true;
+        if (changed && panel.open && !panel.hidden) { --request; resetQuote(); read(); }
       }
       if (message.type === 'realm-council-state') render(message.view);
       if (message.requestId === request && (message.type === 'realm-council-result' || message.type === 'governance-denied')) {

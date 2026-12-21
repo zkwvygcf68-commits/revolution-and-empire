@@ -1,4 +1,5 @@
 import { planNationalFocuses } from './focus-campaigns.js';
+import { planNationalCouncils } from './national-councils.js';
 import { planStatutes } from './statutes.js';
 import { quoteCabinetPolicy } from './cabinet-policy.js';
 import { nationalPlan, strategicReserve } from './national-ai.js';
@@ -168,6 +169,7 @@ export function runNationalPolicies(world, map, elapsed) {
       { goal: '再建期間に安定した徴税を回復', reason: '徴税能力を回復できる正統性と政府所在地を確認。' });
     planStatutes(world, id, plan, agenda);
     planNationalFocuses(world, id, plan);
+    planNationalCouncils(world, id, plan);
     planDevelopmentWorks(world, id, plan, sites, agenda);
     adjustNationalForces(world, id, plan, sites);
   }

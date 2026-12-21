@@ -1,4 +1,5 @@
 import { restoreFocusCampaigns } from './focus-campaigns.js';
+import { restoreNationalCouncils } from './national-councils.js';
 import { migrateWestminsterBudget } from './westminster.js';
 import { restorePeople, setupPeople } from './people.js';
 import { nationalStrategyNames } from './national-ai.js';
@@ -78,6 +79,7 @@ export function createSave(world) {
     relations: world.relations ?? null, population: world.population ?? null, land: world.land ?? null,
     ...(world.realmCouncils ? { realmCouncils: world.realmCouncils } : {}),
     ...(world.focusCampaigns ? { focusCampaigns: world.focusCampaigns } : {}),
+    ...(world.nationalCouncilMinutes ? { nationalCouncilMinutes: world.nationalCouncilMinutes } : {}),
     statehood: world.statehood ?? null, people: world.people ?? null,
     institutions: world.institutions ?? null, independentRevolution: Boolean(military.independentRevolution),
     foreignConstruction: [...world.foreignConstruction].map(([id, projects]) => [id, [...projects]]),
@@ -217,6 +219,7 @@ export function restoreSave(world, save) {
   if (save.version >= 21) restorePeople(world, save.people);
   else if (world.people) setupPeople(world, world.peopleRules, true);
   restoreRealmCouncils(world, save.realmCouncils);
+  restoreNationalCouncils(world, save.nationalCouncilMinutes);
   if (save.realmCouncils?.westminster === undefined) migrateWestminsterBudget(world);
   if (world.nations && save.version >= 25) restoreWorldCensus(world, save.reviewArchive);
   const politics = world.politics;
