@@ -51,10 +51,11 @@ for (const [label, width, height, touch] of [
       await page.getByRole('button', { name: '作戦を立てる', exact: true }).click();
       await page.waitForFunction(() => document.querySelector('#date')?.textContent.includes('1792年4月20日'));
       assert.ok(await page.locator('canvas').first().isVisible());
-      if (label === 'phone portrait') await page.locator('[data-module-group="country"]').tap();
+      const portraitDock = await page.locator('#portrait-dock').isVisible();
+      if (portraitDock) await page.locator('[data-module-group="country"]').tap();
       await page.getByRole('tab', { name: '財政・徴兵', exact: true }).click();
       assert.match(await page.locator('#economy-heading').textContent(), /フランス/);
-      if (label === 'phone portrait') await page.locator('[data-module-group="military"]').tap();
+      if (portraitDock) await page.locator('[data-module-group="military"]').tap();
       await page.getByRole('tab', { name: '海軍・通商', exact: true }).click();
       await page.getByRole('button', { name: '輸入と禁輸', exact: true }).click();
       assert.ok(await page.locator('#sea-partner').isVisible());

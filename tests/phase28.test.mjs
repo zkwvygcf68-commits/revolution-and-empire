@@ -38,10 +38,10 @@ test('batched army supply is identical to independent requests after changes in 
 });
 
 test('Phase 27 and Phase 28 produce identical saves under the same active campaign orders', {
-  skip: !process.env.PHASE27_ARTIFACT,
+  skip: !process.env.PHASE27_ARTIFACT || !process.env.PHASE28_ARTIFACT,
 }, async () => {
   const before = await loadArtifact(process.env.PHASE27_ARTIFACT);
-  const after = await loadArtifact();
+  const after = await loadArtifact(process.env.PHASE28_ARTIFACT);
   const config = { mode: 'grand-gb', control: 'direct', seed: 28000, atlas: 'expanded' };
   const a = await openWorker(before, config);
   const b = await openWorker(after, config);

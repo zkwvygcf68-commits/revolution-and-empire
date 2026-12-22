@@ -240,9 +240,10 @@ export function calculateNationalDay(context, account) {
   const navalUpkeep = Math.round(context.navalUpkeep * fiscalPercent(nation, 'navy'));
   const administrative = Math.round(account.civilianPopulation * (.0308 + .014 * (context.integrationShare ?? 0)) *
     nation.government.administration * administration * (1 + (context.statuteBudget?.upkeep ?? 0)));
+  const storageRate = fiscalPercent(nation, 'storage');
   const court = Math.round(administrative * (nation.regime === 'royal' ? .13 : .03) * fiscalPercent(nation, 'court'));
   const publicWorks = Math.floor((output * .014 + context.infrastructure * 5) * nation.government.administration * fiscalPercent(nation, 'works'));
-  const storage = Math.round((account.food + account.equipment * 4 + account.ore) * .00027 * fiscalPercent(nation, 'storage'));
+  const storage = Math.round((account.food + account.equipment * 4 + account.ore) * .00027 * storageRate);
   const education = Math.round(account.civilianPopulation * .0008 * collection * fiscalPercent(nation, 'education') * (1 + (context.statuteBudget?.education ?? 0)));
   const researchSupport = Math.round(account.civilianPopulation * .00035 * collection * fiscalPercent(nation, 'research'));
   const welfare = Math.round(output * Math.max(0, fiscalPercent(nation, 'relief') - .75) * .006 * collection);
@@ -286,7 +287,7 @@ export function calculateNationalDay(context, account) {
     demand.coffee = Math.round(account.civilianPopulation * .001);
     demand.cotton = Math.round(account.civilianWorkers * .0015);
   }
-  const capacity = { food: Math.round((account.civilianPopulation * 5 + soldiers * 10 + context.infrastructure * 12000) * (.55 + .45 * fiscalPercent(nation, 'storage'))),
+  const capacity = { food: Math.round((account.civilianPopulation * 5 + soldiers * 10 + context.infrastructure * 12000) * (.55 + .45 * storageRate)),
     equipment: Math.round(account.civilianWorkers * .42 + context.infrastructure * 1800), ore: Math.round(account.civilianWorkers * .45 + context.infrastructure * 1200) };
   const inventories = {};
   const deliveries = [];
@@ -313,7 +314,7 @@ export function calculateNationalDay(context, account) {
     militaryWants[good] = shipment?.wanted ?? 0;
     const used = bought + industryUsed + dispatched;
     const wanted = (demand[good] ?? 0) + (industry?.desired[good] ?? 0) + construction + technology + militaryWants[good] + fleetRations + requisition;
-    const spoilage = Math.floor((stock - used) * (goods?.[good].decay ?? (good === 'food' ? .006 : .0007)) / fiscalPercent(nation, 'storage') * (good === 'food' ? 1 + (context.statuteBudget?.spoilage ?? 0) : 1));
+    const spoilage = Math.floor((stock - used) * (goods?.[good].decay ?? (good === 'food' ? .006 : .0007)) / storageRate * (good === 'food' ? 1 + (context.statuteBudget?.spoilage ?? 0) : 1));
     const limit = capacity[good] ?? Math.max(50, Math.round(account.civilianWorkers * .16 + wanted * goods[good].reserve));
     const discarded = Math.max(0, stock - used - spoilage - limit);
     next[good] = stock - used - spoilage - discarded;

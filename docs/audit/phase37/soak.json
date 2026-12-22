@@ -1,0 +1,15 @@
+{
+  "browser": "chromium",
+  "version": "156.0.8078.79",
+  "elapsedMs": 52145,
+  "ticks": 25,
+  "end": "1789-08-23",
+  "endHour": "00:00",
+  "observedHours": 5616,
+  "openingHeap": 6288516,
+  "finalHeap": 10919988,
+  "mainThreadThrottle": 4,
+  "rotated": true,
+  "offlineDuringProgress": true,
+  "resumedPaused": true
+}

@@ -137,8 +137,9 @@ export function settlePublicFinance(context, account, revenues, operating, alrea
   let unpaid = Math.max(0, -available - borrowing);
   const couponsDeferred = grace ? Math.min(interest.domestic, unpaid) : 0;
   const treasuryRoom = Math.max(0, available + borrowing);
+  const redemptionRate = fiscalPercent(nation, 'redemption');
   let repayRoom = Math.min(treasuryRoom, Math.max(0, net), Math.floor(Math.max(0, treasuryRoom - reserve) *
-    .010 * fiscalPercent(nation, 'redemption')));
+    .010 * redemptionRate));
   const principalBefore = nation.debt;
   const domesticPrincipal = Math.max(0, principalBefore - fiscalForeignPrincipal(fiscal));
   const repaymentParts = [];
@@ -150,7 +151,7 @@ export function settlePublicFinance(context, account, revenues, operating, alrea
     repayRoom -= paid;
     repaymentParts.push(paid);
   }
-  const earlyRedemption = Math.floor(Math.max(0, treasuryRoom - reserve * 3) * .003 * fiscalPercent(nation, 'redemption'));
+  const earlyRedemption = Math.floor(Math.max(0, treasuryRoom - reserve * 3) * .003 * redemptionRate);
   const domesticRepayment = Math.min(repayRoom, domesticPrincipal, day >= fiscal.maturity ? Math.max(150, Math.ceil(domesticPrincipal / 90)) : earlyRedemption);
   repayment += domesticRepayment;
   domesticReceipts += domesticRepayment;

@@ -1,0 +1,362 @@
+Phase 37 実行ログ
+基準コミット 0fd1f85f7c4662814e4f014308e75d522f8bab2c
+Linux x86_64 / Node.js v24.22.3 / Chromium 156.0.8078.79 / CPU割当2コア / メモリ上限8 GiB。
+以下の $audit は /workspace/scratch/phase37 を表す。
+
+$ git show 0fd1f85:index.html > "$audit/baseline.html"
+$ npm run build
+$ cmp index.html "$audit/release.html"
+最終版の公開HTMLと、旧承認移行修正後の回帰・開幕・全期間再試験に使ったビルドが一致。
+
+$ PHASE24_ARTIFACT="$audit/prior/phase24.html" PHASE36_ARTIFACT="$audit/baseline.html" npm run test:phase37
+
+> revolution-and-empire@0.0.0 test:phase37
+> node --test --test-isolation=none tests/phase37.test.mjs
+
+✔ a foreground pause between slices flushes the elapsed hours and acknowledges a checkpoint (3280.603638ms)
+✔ yielding without player input produces the same simulation and snapshots (9100.038454ms)
+✔ a v29 save from the Phase 36 Worker opens unchanged and resumes deterministically (4439.162357ms)
+✔ a pending v27 approval survives with the same ID and prevents a second proposal (2390.013761ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19875.841057
+
+旧リリースを指定した最初の回帰試験と再実行
+旧版間の照合3件は比較先に現行版を利用していたため失敗。Phase 24→25の承認キー、Phase 26→27のWorkerハッシュ、Phase 27→28の同一命令・保存比較に当時の生成物を指定した。旧v27の予算移行と現行Workerの音声独立試験も実行した。
+✖ tests/phase25.test.mjs (16230.033679ms)
+✖ tests/phase27.test.mjs (950.500118ms)
+✖ tests/phase28.test.mjs (26717.315623ms)
+
+$ PHASE24_ARTIFACT="$audit/prior/phase24.html" PHASE25_ARTIFACT="$audit/prior/phase25.html" PHASE26_ARTIFACT="$audit/prior/phase26.html" PHASE27_ARTIFACT="$audit/prior/phase27.html" PHASE28_ARTIFACT="$audit/prior/phase28.html" node --test --test-isolation=none tests/phase25.test.mjs tests/phase27.test.mjs tests/phase28.test.mjs
+✔ 競合する陸軍配分は段階導入され、基礎予算の改定・撤回・ロードで整合する (3919.037787ms)
+✔ 議会の支持不足、非常措置、行政停滞、混合委任を同じ政策命令で検証する (1275.681688ms)
+✔ 旧v27で競合していた予算を移行し、手動で指定した別費目を引き継ぐ (2900.914258ms)
+✔ Phase 24 and Phase 25 use the same delegation approval keys (2625.095261ms)
+✔ ヴァレンヌの危機は首都・立憲政権・在位と緊張を要し、決定前に人物の状態を再確認する (1176.647388ms)
+✔ ブリュメールの文民首班は影響力と閣内人脈を得た場合にのみ成立する (915.806425ms)
+✔ ナイル遠征は実際の交戦・占領・派遣部隊がそろった時点で一度だけ記録される (783.91435ms)
+✔ アミアン型の講和は英仏の署名を読み取り、日付の到来だけでは発生しない (1047.579341ms)
+✔ 分割と植民地独立を実際の状態から記録する (941.885555ms)
+✔ テルミドールの反動は非常統治の成立と政治危機を前提に共和政へ権限を戻せる (1149.168447ms)
+✔ 対仏連合の記録は同じ戦争の参戦国を数え、別々の宣戦を寄せ集めない (1354.490567ms)
+✔ 戦後会議は実際の署名者と条項を照合する (1043.253841ms)
+✔ 委任した国内AIは食料危機を評価し、自国の政治手続きを通じて救済を採択する (989.973127ms)
+✔ sound stays unloaded until enabled and preserves independent volume, music and mute preferences (10.128834ms)
+✔ actual playback time, transition stability and a real-time crossfade govern dynamic music (0.85103ms)
+✔ missing MP3 is skipped, old dates exclude upcoming tracks and previous returns to the played track (10.519904ms)
+✔ high-speed effects are rate limited; backgrounds pause or continue per preference and ambient remains one loop (0.713237ms)
+✔ musical scenes and ambience derive from the campaign, region and zoom (0.547472ms)
+✔ battle presentation respects national perspective, avoids replays and handles taking over from observation (37.656291ms)
+✔ the addition of audio in Phase 27 kept the Phase 26 Worker byte-identical (210.233622ms)
+✔ audio presentation and settings leave current Worker messages and save state identical for the same seed (4499.163825ms)
+✔ routes retain insertion-ordered ties after a tentative route is shortened (9.634256ms)
+✔ batched army supply is identical to independent requests after changes in route access (1146.792545ms)
+✔ Phase 27 and Phase 28 produce identical saves under the same active campaign orders (17665.860318ms)
+✔ audit distinguishes missing rates and outliers and collects sources for country-level aggregates (2274.121322ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46661.242492
+
+公開版から各旧HTMLを抽出してから回帰試験を実行した。
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p /workspace/scratch/phase37/prior
+while read -r phase commit; do
+  archive=/workspace/scratch/phase37/prior/phase"$phase".html
+  git show "$commit:index.html" > "$archive"
+  export "PHASE${phase}_ARTIFACT=$archive"
+done <<'ARCHIVES'
+10 10d3c3a
+11 50b52a8
+12 0c129f1
+13 b4bffdd
+14 9b418ae
+15 2ff3d71
+16 ef03875
+17 35a2a02
+18 1c6c304
+19 a8d00cd
+20 e94db27
+21 97c4436
+22 fd0c16e
+23 a66d71a
+24 525aecf
+25 4bb475d
+26 c77e5b9
+27 6f8a20f
+28 1c3cd30
+29 0854686
+30 3c7fff1
+31 65cce25
+32 501ef55
+33 abb4bc6
+34 1c17d5a
+35 d86d0bb
+36 0fd1f85
+ARCHIVES
+npm test
+
+> revolution-and-empire@0.0.0 test
+> node --test --test-concurrency=1 tests/regression.test.mjs tests/phase1.test.mjs tests/phase2.test.mjs tests/phase3.test.mjs tests/phase4.test.mjs tests/phase5.test.mjs tests/phase6.test.mjs tests/phase7.test.mjs tests/phase8.test.mjs tests/phase9.test.mjs tests/phase10.test.mjs tests/phase11.test.mjs tests/phase12.test.mjs tests/phase13.test.mjs tests/phase14.test.mjs tests/phase15.test.mjs tests/phase16.test.mjs tests/phase17.test.mjs tests/phase18.test.mjs tests/phase19.test.mjs tests/phase20.test.mjs tests/phase21.test.mjs tests/phase22.test.mjs tests/phase23.test.mjs tests/phase24.test.mjs tests/phase25.test.mjs tests/phase26.test.mjs tests/phase27.test.mjs tests/phase28.test.mjs tests/phase29.test.mjs tests/phase30.test.mjs tests/phase31.test.mjs tests/phase32.test.mjs tests/phase33.test.mjs tests/phase34.test.mjs tests/phase35.test.mjs tests/phase36.test.mjs tests/phase37.test.mjs
+
+✔ tests/phase1.test.mjs (107616.036337ms)
+✔ tests/phase10.test.mjs (68767.299983ms)
+✔ tests/phase11.test.mjs (11521.416604ms)
+✔ tests/phase12.test.mjs (37308.525244ms)
+✔ tests/phase13.test.mjs (16887.264446ms)
+✔ tests/phase14.test.mjs (17221.043533ms)
+✔ tests/phase15.test.mjs (12464.469282ms)
+✔ tests/phase16.test.mjs (44302.918487ms)
+✔ tests/phase17.test.mjs (65111.305025ms)
+✔ tests/phase18.test.mjs (43494.645572ms)
+✔ tests/phase19.test.mjs (14903.790669ms)
+✔ tests/phase2.test.mjs (65334.390606ms)
+✔ tests/phase20.test.mjs (33164.837202ms)
+✔ tests/phase21.test.mjs (15003.287814ms)
+✔ tests/phase22.test.mjs (31211.055246ms)
+✔ tests/phase23.test.mjs (9118.074015ms)
+✔ tests/phase24.test.mjs (76488.024709ms)
+✔ tests/phase25.test.mjs (23414.989124ms)
+✔ tests/phase26.test.mjs (20055.151607ms)
+✔ tests/phase27.test.mjs (4402.408524ms)
+✔ tests/phase28.test.mjs (22316.293999ms)
+✔ tests/phase29.test.mjs (14311.3691ms)
+✔ tests/phase3.test.mjs (75503.476416ms)
+✔ tests/phase30.test.mjs (12899.72389ms)
+✔ tests/phase31.test.mjs (14665.628909ms)
+✔ tests/phase32.test.mjs (17934.928505ms)
+✔ tests/phase33.test.mjs (29557.296529ms)
+✔ tests/phase34.test.mjs (64542.051777ms)
+✔ tests/phase35.test.mjs (11588.832551ms)
+✔ tests/phase36.test.mjs (9014.693859ms)
+✔ tests/phase37.test.mjs (14059.862404ms)
+✔ tests/phase4.test.mjs (22744.790383ms)
+✔ tests/phase5.test.mjs (16989.070652ms)
+✔ tests/phase6.test.mjs (38885.679679ms)
+✔ tests/phase7.test.mjs (37466.465296ms)
+✔ tests/phase8.test.mjs (10392.272513ms)
+✔ tests/phase9.test.mjs (29266.465286ms)
+✔ tests/regression.test.mjs (30152.806665ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1190213.988749
+
+$ CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:browser
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (8759.525746ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (5094.349785ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (5991.288293ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (7102.926871ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (15904.521495ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (13111.811525ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (8496.558025ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (9306.019868ms)
+✔ phone portrait previews logistics before ordering a frontline defence (7800.308147ms)
+✔ phone portrait can charter a province and observe the new sovereign country (8521.807977ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (8798.002799ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (8206.480614ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (16390.25121ms)
+✔ a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate (5306.923883ms)
+✔ portrait tutorial, difficulty, statistics and automatic saves use the live worker (10651.894971ms)
+✔ portrait saves independent slots and validates exports before importing (10216.405224ms)
+✔ portrait can find an army, inspect a route and issue a movement order (6921.888941ms)
+✔ portrait spectator can browse a nation and take control without resetting the campaign (14173.344626ms)
+✔ portrait spectator shows distinct national strategies and annual plans (8577.604806ms)
+✔ portrait partial delegation submits only the configured fields and returns to direct control (7339.684216ms)
+✔ portrait fiscal panel previews and applies a funding change and displays fiscal statistics (7492.871263ms)
+✔ phone portrait selects a war aim and displays the conference voting factors (6166.994998ms)
+✔ phone portrait signs reciprocal trade and non-aggression agreements (7249.48602ms)
+✔ phone portrait loads an AI offer in a separate peace conference and signs its territorial treaty (14604.641254ms)
+✔ a short scenario keeps its own treaty controls (5550.022496ms)
+✔ phone portrait shows イギリス軍の勝利 from the current country and dismisses the battle notice (16816.652008ms)
+✔ phone portrait shows 敵軍の勝利 from the current country and dismisses the battle notice (16407.80315ms)
+✔ phone portrait explains why Bonaparte cannot take power and shows the current movement (10113.95741ms)
+✔ phone portrait opens the court roster, reads the line of succession, and dismisses a minister (7386.300875ms)
+✔ phone portrait separates learned technology from local deployment and shows material costs (16502.637937ms)
+✔ phone portrait displays a national route and enacts its historical decision (14404.749214ms)
+✔ phone portrait finds the Cape and operates its colonial market on the expanded atlas (6897.795172ms)
+✔ portrait campaign compares world records, filters the chronicle and enacts a cabinet policy (8663.806424ms)
+✔ portrait displays a multidimensional review in an ended grand campaign (16302.703497ms)
+✔ portrait world statistics show a historical map and open ledger-backed reports (25999.608484ms)
+✔ portrait audio is opt-in and plays local MP3, changes tracks, shows credits and persists settings (10025.779799ms)
+✔ unavailable music files fall back to another local track and normal play continues (7503.166103ms)
+✔ browser audio starts ambience lazily and follows the document visibility setting (5377.341737ms)
+Phase 28 mobile {"viewport":"390x844","cpuThrottle":4,"canvas":{"width":390,"height":673},"jsHeapBytes":15368288,"paintsWhileHidden":0,"resumedTimestamp":-5711472000000,"saveCharacters":983764}
+✔ throttled portrait stops hidden canvas work and restores a save after a connection drop (44928.945606ms)
+✔ phase29 portrait opens a saved dispatch, closes it, then applies the decision once (16805.052793ms)
+✔ phase29 portrait filters colonial construction, sends a batch and suspends a project (7813.194046ms)
+✔ phase30 portrait loads the Estates illustration when the bulletin opens (15935.49481ms)
+✔ phase30 world news filters people and preserves read status with a missing portrait (23881.915013ms)
+✔ phase31 portrait signs and reloads the Iberian federation with separate sovereignty (25702.336825ms)
+✔ phase32 portrait opens Westminster, votes in both houses, and receives a supply act (6472.635915ms)
+✔ phase32 portrait separates the electoral colleges from the Habsburg territorial diets (6014.547853ms)
+✔ phase33 phone portrait files and withdraws a statute from the legislative agenda (7885.225658ms)
+✔ phase34 portrait filters, zooms, and starts a real national focus (6908.307081ms)
+✔ phase35 portrait plays the Ottoman campaign, verifies a division and reads its adopted minutes (7897.556694ms)
+✔ phase35 portrait links the Polish Sejm to the constitution focus and displays the rival prerequisite (5743.638714ms)
+✔ phase35 portrait opens foreign council proceedings after switching from direct play to observation (7380.596815ms)
+ℹ tests 51
+ℹ suites 0
+ℹ pass 51
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 574094.731868
+
+$ CHROMIUM_EXECUTABLE=/usr/bin/chromium node tests/phase37/mobile.mjs "$audit/baseline.html" "$audit/final.html" "$audit/mobile.json"
+chromium 156.0.8078.79 {
+  baseline: {
+    worker: 'f8a2d5acf68555d364d8cb437d4392502ba842bddb472caed070ccb80b859472',
+    map: {
+      dock: false,
+      landPixels: 8001675,
+      landRebuilds: 3,
+      canvasPixels: 3237360,
+      zoomP95ms: 430,
+      width: 820,
+      height: 987,
+      zoomSamples: [Array]
+    },
+    save: { checkpoint: false, hour: '20:00', resumedPaused: false },
+    clock: {
+      fullHours: 480,
+      firstBatchHours: 240,
+      lastHours: 240,
+      pauseReplyMs: 1247,
+      pauseDelayMs: 158,
+      checkpoint: false
+    }
+  },
+  candidate: {
+    worker: '830234e6dd93a661dfccea13029627f58a722905d9301fcab3fadd2bb378a876',
+    map: {
+      dock: true,
+      landPixels: 4004169,
+      landRebuilds: 1,
+      canvasPixels: 1862220,
+      zoomP95ms: 307,
+      width: 820,
+      height: 1009,
+      zoomSamples: [Array]
+    },
+    save: { checkpoint: true, hour: '00:00', resumedPaused: true },
+    clock: {
+      fullHours: 480,
+      firstBatchHours: 240,
+      lastHours: 24,
+      pauseReplyMs: 100,
+      pauseDelayMs: 147,
+      checkpoint: true
+    }
+  }
+}
+
+$ PHASE37_SOAK_BATCHES=24 CHROMIUM_EXECUTABLE=/usr/bin/chromium node tests/phase37/mobile.mjs "$audit/baseline.html" "$audit/final.html" "$audit/soak.json"
+{
+  browser: 'chromium',
+  version: '156.0.8078.79',
+  elapsedMs: 52145,
+  ticks: 25,
+  end: '1789-08-23',
+  endHour: '00:00',
+  observedHours: 5616,
+  openingHeap: 6288516,
+  finalHeap: 10919988,
+  mainThreadThrottle: 4,
+  rotated: true,
+  offlineDuringProgress: true,
+  resumedPaused: true
+}
+
+$ PHASE37_SOAK_BATCHES=120 CHROMIUM_EXECUTABLE=/usr/bin/chromium node tests/phase37/mobile.mjs "$audit/baseline.html" "$audit/final.html" "$audit/soak-extended.json"
+{
+  browser: 'chromium',
+  version: '156.0.8078.79',
+  elapsedMs: 100584,
+  ticks: 121,
+  end: '1792-04-15',
+  endHour: '00:00',
+  observedHours: 28800,
+  openingHeap: 8863396,
+  finalHeap: 24223364,
+  mainThreadThrottle: 4,
+  rotated: true,
+  offlineDuringProgress: true,
+  resumedPaused: true
+}
+
+$ TEST_BROWSER=webkit PLAYWRIGHT_BROWSERS_PATH="$audit/browsers" node tests/phase37/mobile.mjs "$audit/baseline.html" "$audit/final.html" "$audit/mobile-webkit.json"
+║ Host system is missing dependencies to run browsers. ║
+║ Missing libraries:                                   ║
+║     libgtk-4.so.1                                    ║
+║     libgraphene-1.0.so.0                             ║
+║     libharfbuzz-icu.so.0                             ║
+║     libmanette-0.2.so.0                              ║
+║     libhyphen.so.0                                   ║
+║     libGLESv2.so.2                                   ║
+╚══════════════════════════════════════════════════════╝
+    at /workspace/github-pages/tests/phase37/mobile.mjs:9:52
+
+$ node tests/phase28/benchmark.mjs --baseline "$audit/baseline.html" --candidate "$audit/final.html" --out "$audit/benchmark.json"
+CPU milliseconds 7535.538 → 7761.73
+
+$ node --cpu-prof --cpu-prof-dir="$audit" --cpu-prof-name=baseline.cpuprofile tests/phase9/simulate.mjs --artifact "$audit/baseline.html" --ai historical --seed 1790 --hours 14400 --metrics --out "$audit/baseline-profile.json"
+historical 1790 spectator 2 yearly samples
+
+$ node tests/phase28/matrix.mjs --mode opening --baseline "$audit/baseline.html" --candidate "$audit/final.html" --count 100 --hours 720 --jobs 1 --start 37000 --work "$audit/opening-work" --out "$audit/opening.json"
+10/100 complete
+20/100 complete
+30/100 complete
+40/100 complete
+50/100 complete
+60/100 complete
+70/100 complete
+80/100 complete
+90/100 complete
+100/100 complete
+opening 100/100 successful cases; pairs 100/100
+
+$ node tests/phase28/matrix.mjs --mode opening --baseline "$audit/baseline.html" --candidate "$audit/release.html" --count 100 --hours 720 --jobs 1 --start 37000 --work "$audit/opening-work" --out "$audit/opening-release.json"
+10/100 complete
+20/100 complete
+30/100 complete
+40/100 complete
+50/100 complete
+60/100 complete
+70/100 complete
+80/100 complete
+90/100 complete
+100/100 complete
+opening 100/100 successful cases; pairs 100/100
+
+$ node tests/phase28/matrix.mjs --mode custom --scenarios tests/phase37/campaigns.json --candidate "$audit/final.html" --candidate-only --jobs 2 --work "$audit/campaign-work" --out "$audit/campaigns.json"
+10/11 complete
+11/11 complete
+custom 11/11 successful cases; pairs 0/0
+
+release-scenarios.json は tests/phase37/campaigns.json の先頭2件（観戦1790・1791）。
+$ node tests/phase28/matrix.mjs --mode custom --scenarios "$audit/release-scenarios.json" --candidate "$audit/release.html" --candidate-only --jobs 1 --work "$audit/campaign-work" --out "$audit/release-campaigns.json"
+2/2 complete
+custom 2/2 successful cases; pairs 0/0
+
+$ node tests/phase37/report.mjs "$audit" docs/audit/phase37
+11 full campaigns; 4 exact baseline comparisons; 2 release repeats; 100 matched release openings

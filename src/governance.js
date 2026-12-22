@@ -216,6 +216,8 @@ export function restoreGovernance(world, saved) {
       !Object.keys(governanceDomains).every(key => validGovernancePermission(key, saved.permissions?.[key])) ||
       saved.pending.some(row => !row || !Number.isSafeInteger(row.id) || row.id > saved.next || row.actor !== saved.actor ||
         !Number.isSafeInteger(row.expires) || orderDomains[row.proposal?.order?.type] !== row.domain)) throw Error('委任モードのセーブが無効です。');
+  // Older releases built shorter keys. Keep the pending order and its approval ID.
+  for (const row of saved.pending) row.key = governanceOrderKey(row.actor, row.proposal.order);
   world.governance = saved;
 }
 

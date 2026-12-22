@@ -74,14 +74,18 @@ function drawRelief(context, ridges) {
   }
 }
 
-function makeLand(definitions, geometry, countries, territory, mode) {
-  const layer = document.createElement('canvas');
+function paintLand(layer, definitions, geometry, countries, territory, mode) {
   const { width, height, origin: [left, top] } = definitions.atlas;
-  const resolution = Math.min(2, Math.sqrt(8_000_000 / (width * height)));
-  layer.width = Math.ceil(width * resolution);
-  layer.height = Math.ceil(height * resolution);
+  const pixelBudget = matchMedia('(pointer: coarse)').matches ? 4_000_000 : 8_000_000;
+  const resolution = Math.min(2, Math.sqrt(pixelBudget / (width * height)));
+  const columns = Math.ceil(width * resolution);
+  const rows = Math.ceil(height * resolution);
+  if (layer.width !== columns) layer.width = columns;
+  if (layer.height !== rows) layer.height = rows;
   const context = layer.getContext('2d');
-  context.scale(layer.width / width, layer.height / height);
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.clearRect(0, 0, columns, rows);
+  context.scale(columns / width, rows / height);
   context.translate(-left, -top);
   context.lineCap = 'round';
   context.lineJoin = 'round';
@@ -147,7 +151,6 @@ function makeLand(definitions, geometry, countries, territory, mode) {
     context.lineWidth = thickness;
     context.stroke(lines[kind]);
   }
-  return layer;
 }
 
 export function createMap(canvas, definitions, countries, territory, onSelect, onFrame) {
@@ -165,7 +168,8 @@ export function createMap(canvas, definitions, countries, territory, onSelect, o
   const byId = new Map(geometry.map(province => [province.id, province]));
   let mode = 'political';
   let countryComponents = mapCountryComponents(provinces, definitions.adjacencies, territory);
-  let land = makeLand(definitions, geometry, countries, territory, mode);
+  const land = document.createElement('canvas');
+  let landDirty = true;
   const texture = paperTexture(context);
   const pointers = new Map();
   let width = 0;
@@ -204,7 +208,10 @@ export function createMap(canvas, definitions, countries, territory, onSelect, o
     const lastCenter = width ? [(width / 2 - x) / scale, (height / 2 - y) / scale] : null;
     const bounds = canvas.getBoundingClientRect();
     visible = Boolean(bounds.width && bounds.height);
-    if (!visible) return;
+    if (!visible) {
+      endGesture();
+      return;
+    }
     const ratio = Math.min(portraitLayout.matches ? 1.5 : 2, devicePixelRatio);
     if (bounds.width === width && bounds.height === height && canvas.width === Math.round(width * ratio) &&
         canvas.height === Math.round(height * ratio)) {
@@ -213,6 +220,7 @@ export function createMap(canvas, definitions, countries, territory, onSelect, o
     }
     width = bounds.width;
     height = bounds.height;
+    endGesture();
     canvas.width = Math.max(1, Math.round(width * ratio));
     canvas.height = Math.max(1, Math.round(height * ratio));
     minScale = Math.min(.6, width / atlas.width, height / atlas.height) * .85;
@@ -369,6 +377,10 @@ export function createMap(canvas, definitions, countries, territory, onSelect, o
   function draw() {
     frame = 0;
     if (!visible || document.hidden) return;
+    if (landDirty) {
+      paintLand(land, definitions, geometry, countries, territory, mode);
+      landDirty = false;
+    }
     context.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
     drawOcean();
     context.save();
@@ -489,6 +501,16 @@ export function createMap(canvas, definitions, countries, territory, onSelect, o
     if (!pointers.size) canvas.classList.remove('is-moving');
   }
 
+  function endGesture() {
+    tap = null;
+    const captured = [...pointers.keys()];
+    pointers.clear();
+    for (const id of captured) {
+      if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+    }
+    canvas.classList.remove('is-moving');
+  }
+
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
     canvas.addEventListener(type, release);
   }
@@ -502,7 +524,10 @@ export function createMap(canvas, definitions, countries, territory, onSelect, o
 
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
-  document.addEventListener('visibilitychange', invalidate);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) endGesture();
+    else invalidate();
+  });
   resize();
   return {
     reset,
@@ -514,13 +539,13 @@ export function createMap(canvas, definitions, countries, territory, onSelect, o
     showMode(value) {
       if (value === mode) return;
       mode = value;
-      land = makeLand(definitions, geometry, countries, territory, mode);
+      landDirty = true;
       invalidate();
     },
     refreshIdentity: invalidate,
     refreshOwnership() {
       countryComponents = mapCountryComponents(provinces, definitions.adjacencies, territory);
-      land = makeLand(definitions, geometry, countries, territory, mode);
+      landDirty = true;
       invalidate();
     },
     showMilitary(overlay) {

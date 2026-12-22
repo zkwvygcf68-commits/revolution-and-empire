@@ -410,6 +410,12 @@ async function start() {
   let playTools;
   let worldPanel;
   let actorId;
+  let backgrounded = false;
+  function suspendCampaign() {
+    if (backgrounded || !campaignPanel) return;
+    backgrounded = true;
+    worker.postMessage({ type: 'pause', checkpoint: true });
+  }
   function showGovernmentPortrait(press) {
     if (!press) return;
     const head = press.leaders[actorId];
@@ -463,7 +469,7 @@ async function start() {
         campaignPanel = createCampaignPanel(data, launch, send, ok => audio.play(ok ? 'save' : 'failed', true));
         playTools = mountPlayTools(data, launch, send, navigate, campaignPanel.setAutosave);
         if (data.governance) worldPanel = mountWorldPanel(data, send, navigate);
-        if (document.hidden) worker.postMessage({ type: 'pause' });
+        if (document.hidden) suspendCampaign();
       } catch (error) {
         showError(error.message);
         worker.terminate();
@@ -551,13 +557,15 @@ async function start() {
     }));
   }
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      worker.postMessage({ type: 'pause' });
-      campaignPanel?.suspend();
-    }
+    if (document.hidden) suspendCampaign();
+    else backgrounded = false;
   });
-  window.addEventListener('pagehide', () => worker.postMessage({ type: 'pause' }));
-  worker.postMessage({ type: 'start-campaign', mode: launch.mode, save: launch.save, seed: launch.seed, control: launch.control ?? 'direct', observe: launch.observe });
+  window.addEventListener('pagehide', suspendCampaign);
+  window.addEventListener('pageshow', () => {
+    if (!document.hidden) backgrounded = false;
+  });
+  worker.postMessage({ type: 'start-campaign', mode: launch.mode, save: launch.save, seed: launch.seed,
+    control: launch.control ?? 'direct', observe: launch.observe, realtime: true });
 }
 
 start().catch(error => showError(error.message));

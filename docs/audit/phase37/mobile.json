@@ -1,0 +1,84 @@
+{
+  "browser": "chromium",
+  "version": "156.0.8078.79",
+  "results": {
+    "baseline": {
+      "worker": "f8a2d5acf68555d364d8cb437d4392502ba842bddb472caed070ccb80b859472",
+      "map": {
+        "dock": false,
+        "landPixels": 8001675,
+        "landRebuilds": 3,
+        "canvasPixels": 3237360,
+        "zoomP95ms": 430,
+        "width": 820,
+        "height": 987,
+        "zoomSamples": [
+          201,
+          235,
+          252,
+          288,
+          310,
+          319,
+          336,
+          354,
+          362,
+          379,
+          420,
+          430
+        ]
+      },
+      "save": {
+        "checkpoint": false,
+        "hour": "20:00",
+        "resumedPaused": false
+      },
+      "clock": {
+        "fullHours": 480,
+        "firstBatchHours": 240,
+        "lastHours": 240,
+        "pauseReplyMs": 1247,
+        "pauseDelayMs": 158,
+        "checkpoint": false
+      }
+    },
+    "candidate": {
+      "worker": "830234e6dd93a661dfccea13029627f58a722905d9301fcab3fadd2bb378a876",
+      "map": {
+        "dock": true,
+        "landPixels": 4004169,
+        "landRebuilds": 1,
+        "canvasPixels": 1862220,
+        "zoomP95ms": 307,
+        "width": 820,
+        "height": 1009,
+        "zoomSamples": [
+          108,
+          117,
+          120,
+          175,
+          187,
+          190,
+          216,
+          218,
+          221,
+          259,
+          281,
+          307
+        ]
+      },
+      "save": {
+        "checkpoint": true,
+        "hour": "00:00",
+        "resumedPaused": true
+      },
+      "clock": {
+        "fullHours": 480,
+        "firstBatchHours": 240,
+        "lastHours": 24,
+        "pauseReplyMs": 100,
+        "pauseDelayMs": 147,
+        "checkpoint": true
+      }
+    }
+  }
+}

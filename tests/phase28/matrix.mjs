@@ -12,6 +12,7 @@ const { values } = parseArgs({ options: {
   work: { type: 'string' }, out: { type: 'string' },
   mode: { type: 'string', default: 'opening' }, count: { type: 'string' },
   start: { type: 'string', default: '28000' }, hours: { type: 'string' },
+  scenarios: { type: 'string' },
   jobs: { type: 'string', default: '2' }, 'candidate-only': { type: 'boolean', default: false },
 } });
 assert.ok(values.work && values.out && (values.baseline || values['candidate-only']),
@@ -69,9 +70,11 @@ const cases = {
   agents: () => agentScenarios(true),
   idle: () => agentScenarios(false),
   campaign: campaignScenarios,
+  custom: async () => JSON.parse(await readFile(resolve(values.scenarios), 'utf8')),
 }[values.mode];
-assert.ok(cases, 'Use --mode opening, agents, idle or campaign');
-const scenarios = cases();
+assert.ok(cases && (values.mode !== 'custom' || values.scenarios),
+  'Use --mode opening, agents, idle, campaign or custom. Custom requires --scenarios.');
+const scenarios = await cases();
 assert.ok(scenarios.length && scenarios.every(row => Number.isSafeInteger(row.hours) && row.hours > 0 && row.hours <= 236639));
 const reports = new Array(scenarios.length);
 

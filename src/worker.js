@@ -9,7 +9,7 @@ import { fiscalOrderQuote, publicFinanceView } from './finance.js';
 import { quoteStateFormation, stateFormationView } from './state-formation.js';
 import { describeTerritory, quoteStatehood, restoreStatehoodIdentities } from './statehood.js';
 import { noteWorldTimeline, personalOrderType, configureGovernance, governanceCommandDomain, aiControls, resolveAiApproval, takeWorldCountry } from './governance.js';
-import { enableNationalContexts, switchWorldActor, forNationalContexts } from './national-contexts.js';
+import { enableNationalContexts, switchWorldActor, forNationalContexts, withNationalContext } from './national-contexts.js';
 import { worldObservation } from './observation.js';
 import { worldReport } from './world-report.js';
 import { orderIntelligence, recordCivilReviewLosses, recordWorldCensus, worldStatistics, worldChronicle } from './world-review.js';
@@ -43,14 +43,17 @@ import { advanceMaritime, cancelTransport, commandTrade, invalidateSeaControl, i
 
 let world;
 let nextTick;
+let finishTick;
+let realtime = false;
+const tickBudgetMs = 24;
 let openingDefinitions;
 let openingMode;
 let openingSeed;
 let sentAlerts = -1;
 let observerId;
 
-function sendTime() {
-  self.postMessage({ type: 'time', time: world.time });
+function sendTime(checkpoint = false) {
+  self.postMessage({ type: 'time', time: world.time, ...(checkpoint ? { checkpoint } : {}) });
 }
 
 function militaryState() {
@@ -129,6 +132,36 @@ function recordBattles() {
   }
 }
 
+function advanceProjects(daily) {
+  if (!world.governance?.shared) {
+    const completed = advanceConstruction(world);
+    advanceFormation(world);
+    return completed;
+  }
+  let completed = false;
+  for (const [id, { construction, formation }] of Object.entries(world.nationalContexts)) {
+    let building = daily;
+    if (!building) for (const project of construction.current.values()) {
+      if (!project.goods && !project.paused && project.remaining > 0) {
+        building = true;
+        break;
+      }
+    }
+    let training = false;
+    for (const job of formation.jobs.values()) {
+      if (job.completedAt === null) {
+        training = true;
+        break;
+      }
+    }
+    if (building || training) withNationalContext(world, id, () => {
+      if (building) completed = advanceConstruction(world) || completed;
+      if (training) advanceFormation(world);
+    });
+  }
+  return completed;
+}
+
 function scheduleTick() {
   clearTimeout(nextTick);
   if (world.time.paused) return;
@@ -143,119 +176,131 @@ function scheduleTick() {
     const changed = new Map();
     let building = false;
     let depotsChanged = false;
-    for (let index = 0; index < batch && advanceHour(world); index++) {
-      const daily = world.time.timestamp % (24 * HOUR_MS) === 0;
-      let focusTerritory;
-      if (daily) {
-        updateGovernments(world);
-        advancePeople(world);
-        advanceRealmCouncils(world);
-        advanceCabinetPolicies(world);
-        focusTerritory = advanceNationalFocuses(world);
-        if (focusTerritory.length) refreshConstructionSites(world);
-      }
-      if (daily && world.governance?.shared) forNationalContexts(world, id => {
-        if (!world.nations.states[id].government.capital) return;
-        for (const event of advancePolitics(world)) {
-          if (event.title.includes('選挙')) worldDecision(world, 'election', [id], event.title + '。' + event.detail);
-          recordTurningPoint(world, event.title, event.detail);
+    let index = 0;
+    function advanceSlice() {
+      const deadline = realtime ? performance.now() + tickBudgetMs : Infinity;
+      for (; index < batch && advanceHour(world); index++) {
+        const daily = world.time.timestamp % (24 * HOUR_MS) === 0;
+        let focusTerritory;
+        if (daily) {
+          updateGovernments(world);
+          advancePeople(world);
+          advanceRealmCouncils(world);
+          advanceCabinetPolicies(world);
+          focusTerritory = advanceNationalFocuses(world);
+          if (focusTerritory.length) refreshConstructionSites(world);
         }
-        advanceStatutes(world, id);
-      });
-      else for (const event of advancePolitics(world)) recordTurningPoint(world, event.title, event.detail);
-      const previousSocialEvent = world.society.events[0];
-      const previousDiplomaticEvent = world.diplomacy.events[0];
-      const historicalChanges = focusTerritory ?? [];
-      for (const note of advanceHistory(world)) {
-        recordTurningPoint(world, note.title, note.detail);
-        if (note.territory) historicalChanges.push(...note.territory);
-      }
-      for (const event of advanceMaritime(world)) recordTurningPoint(world, event.title, event.detail);
-      if (world.time.timestamp % (24 * HOUR_MS) === 0) {
-        for (const note of advanceDevelopment(world)) recordTurningPoint(world, note.title, note.detail);
-      }
-      advanceEconomy(world);
-      const previousCensus = world.population?.month;
-      if (daily) advancePopulation(world);
-      if (world.governance?.shared) {
-        if (daily) forNationalContexts(world, id => {
+        if (daily && world.governance?.shared) forNationalContexts(world, id => {
           if (!world.nations.states[id].government.capital) return;
-          if (previousCensus !== world.population.month) updatePopulationPolitics(world);
-          advanceSociety(world);
-        });
-      } else advanceSociety(world);
-      const territory = [...historicalChanges, ...(world.revolutionControl ?? []), ...(world.overseasControl ?? []), ...advanceArmies(world)];
-      world.revolutionControl = null;
-      world.overseasControl = null;
-      for (const row of territory) changed.set(row.id, row);
-      if (territory.length) invalidateSeaControl(world);
-      if (territory.length) updateGovernments(world);
-      if (world.governance?.shared) {
-        if (daily || territory.length) forNationalContexts(world, () => reconcileSociety(world));
-      } else reconcileSociety(world);
-      updateIndustryControl(world, territory);
-      building ||= [...world.construction.current.values()].some(project => project.remaining > 0);
-      let completed = false;
-      if (world.governance?.shared) forNationalContexts(world, () => {
-        if (daily || [...world.construction.current.values()].some(row => !row.goods && row.remaining > 0)) {
-          completed = advanceConstruction(world) || completed;
-        }
-        if ([...world.formation.jobs.values()].some(row => row.completedAt === null)) advanceFormation(world);
-      });
-      else {
-        completed = advanceConstruction(world);
-        advanceFormation(world);
-      }
-      advanceLandOperations(world);
-      const entered = advanceDiplomacy(world);
-      const settled = advanceWorldAi(world);
-      if (world.time.timestamp % (24 * HOUR_MS) === 0) advancePrivateIndustry(world);
-      for (const row of settled) changed.set(row.id, row);
-      if (settled.length) {
-        updateGovernments(world);
-        updateIndustryControl(world, settled);
-        refreshConstructionSites(world);
-        invalidateSeaControl(world);
-      }
-      depotsChanged ||= Boolean(territory.length || settled.length || completed || entered);
-      recordBattles();
-      for (const note of advanceStrategy(world)) recordTurningPoint(world, note.title, note.detail);
-      if (world.campaign) {
-        for (const [events, previous] of [[world.society.events, previousSocialEvent], [world.diplomacy.events, previousDiplomaticEvent]]) {
-          const earlier = previous ? events.indexOf(previous) : events.length;
-          for (const event of events.slice(0, earlier < 0 ? events.length : earlier).reverse()) {
+          for (const event of advancePolitics(world)) {
+            if (event.title.includes('選挙')) worldDecision(world, 'election', [id], event.title + '。' + event.detail);
             recordTurningPoint(world, event.title, event.detail);
           }
+          advanceStatutes(world, id);
+        });
+        else for (const event of advancePolitics(world)) recordTurningPoint(world, event.title, event.detail);
+        const previousSocialEvent = world.society.events[0];
+        const previousDiplomaticEvent = world.diplomacy.events[0];
+        const historicalChanges = focusTerritory ?? [];
+        for (const note of advanceHistory(world)) {
+          recordTurningPoint(world, note.title, note.detail);
+          if (note.territory) historicalChanges.push(...note.territory);
         }
-        resolveCampaign(world);
+        for (const event of advanceMaritime(world)) recordTurningPoint(world, event.title, event.detail);
+        if (world.time.timestamp % (24 * HOUR_MS) === 0) {
+          for (const note of advanceDevelopment(world)) recordTurningPoint(world, note.title, note.detail);
+        }
+        advanceEconomy(world);
+        const previousCensus = world.population?.month;
+        if (daily) advancePopulation(world);
+        if (world.governance?.shared) {
+          if (daily) forNationalContexts(world, id => {
+            if (!world.nations.states[id].government.capital) return;
+            if (previousCensus !== world.population.month) updatePopulationPolitics(world);
+            advanceSociety(world);
+          });
+        } else advanceSociety(world);
+        const territory = [...historicalChanges, ...(world.revolutionControl ?? []), ...(world.overseasControl ?? []), ...advanceArmies(world)];
+        world.revolutionControl = null;
+        world.overseasControl = null;
+        for (const row of territory) changed.set(row.id, row);
+        if (territory.length) invalidateSeaControl(world);
+        if (territory.length) updateGovernments(world);
+        if (world.governance?.shared) {
+          if (daily || territory.length) forNationalContexts(world, () => reconcileSociety(world));
+        } else reconcileSociety(world);
+        updateIndustryControl(world, territory);
+        building ||= [...world.construction.current.values()].some(project => project.remaining > 0);
+        const completed = advanceProjects(daily);
+        advanceLandOperations(world);
+        const entered = advanceDiplomacy(world);
+        const settled = advanceWorldAi(world);
+        if (world.time.timestamp % (24 * HOUR_MS) === 0) advancePrivateIndustry(world);
+        for (const row of settled) changed.set(row.id, row);
+        if (settled.length) {
+          updateGovernments(world);
+          updateIndustryControl(world, settled);
+          refreshConstructionSites(world);
+          invalidateSeaControl(world);
+        }
+        depotsChanged ||= Boolean(territory.length || settled.length || completed || entered);
+        recordBattles();
+        for (const note of advanceStrategy(world)) recordTurningPoint(world, note.title, note.detail);
+        if (world.campaign) {
+          for (const [events, previous] of [[world.society.events, previousSocialEvent], [world.diplomacy.events, previousDiplomaticEvent]]) {
+            const earlier = previous ? events.indexOf(previous) : events.length;
+            for (const event of events.slice(0, earlier < 0 ? events.length : earlier).reverse()) {
+              recordTurningPoint(world, event.title, event.detail);
+            }
+          }
+          resolveCampaign(world);
+        }
+        if (world.time.timestamp % (24 * HOUR_MS) === 0 || world.time.ended) {
+          const identities = publishIdentities();
+          if (identities) self.postMessage({ type: 'country-identities', identities });
+          recordQualityStatistics(world, world.nations ? undefined : economyView(world));
+          recordWorldCensus(world, world.time.ended);
+        }
+        if (realtime && index + 1 < batch && !world.time.paused && performance.now() >= deadline) {
+          index++;
+          nextTick = setTimeout(advanceSlice, 0);
+          return;
+        }
       }
-      if (world.time.timestamp % (24 * HOUR_MS) === 0 || world.time.ended) {
-        const identities = publishIdentities();
-        if (identities) self.postMessage({ type: 'country-identities', identities });
-        recordQualityStatistics(world, world.nations ? undefined : economyView(world));
-        recordWorldCensus(world, world.time.ended);
-      }
+      publishTick();
+      scheduleTick();
     }
-    const territory = [...changed.values()];
-    const diplomacy = diplomacyRevision !== world.diplomacy.revision || territory.length ? diplomacyView(world) : undefined;
-    const society = revision !== world.society.revision || territory.length || diplomacy ? societyView(world) : undefined;
-    const construction = building || territory.length || economyRevision !== world.economy.revision || world.time.ended
-      ? constructionView(world) : undefined;
-    const alertCount = world.quality.nextAlert;
-    const quality = sentAlerts === alertCount ? undefined : qualityView(world);
-    sentAlerts = alertCount;
-    self.postMessage({ type: 'tick', quality, ...militaryState(), territory: territorialViews(territory),
-      countries: territory.length || statehoodRevision !== world.statehood?.chronicle.length ? liveCountryDefinitions() : undefined,
-      society, construction, diplomacy, campaign: campaignView(world), politics: politicsView(world), strategy: strategyView(world), worldRelations: worldRelationsView(world), maritime: maritimeView(world),
-      depots: depotsChanged ? world.military.depots : undefined, economy: economyView(world), formation: formationView(world) });
-    const press = publishDispatch();
-    if (press) self.postMessage({ type: 'dispatch-news', press });
-    scheduleTick();
+
+    function publishTick() {
+      finishTick = null;
+      const territory = [...changed.values()];
+      const diplomacy = diplomacyRevision !== world.diplomacy.revision || territory.length ? diplomacyView(world) : undefined;
+      const society = revision !== world.society.revision || territory.length || diplomacy ? societyView(world) : undefined;
+      const construction = building || territory.length || economyRevision !== world.economy.revision || world.time.ended
+        ? constructionView(world) : undefined;
+      const alertCount = world.quality.nextAlert;
+      const quality = sentAlerts === alertCount ? undefined : qualityView(world);
+      sentAlerts = alertCount;
+      self.postMessage({ type: 'tick', quality, ...militaryState(), territory: territorialViews(territory),
+        countries: territory.length || statehoodRevision !== world.statehood?.chronicle.length ? liveCountryDefinitions() : undefined,
+        society, construction, diplomacy, campaign: campaignView(world), politics: politicsView(world), strategy: strategyView(world), worldRelations: worldRelationsView(world), maritime: maritimeView(world),
+        depots: depotsChanged ? world.military.depots : undefined, economy: economyView(world), formation: formationView(world) });
+      const press = publishDispatch();
+      if (press) self.postMessage({ type: 'dispatch-news', press });
+    }
+
+    // Flush the current partial batch before any command can change its world.
+    finishTick = publishTick;
+    advanceSlice();
   }, TICK_MS * batch / world.time.speed);
 }
 
 self.onmessage = ({ data: command }) => {
   try {
+    if (finishTick) {
+      finishTick();
+      scheduleTick();
+    }
     dispatchWorkerCommand(command);
   } finally {
     if (world && !['start-campaign', 'save-campaign'].includes(command?.type)) {
@@ -270,6 +315,7 @@ self.onmessage = ({ data: command }) => {
 function dispatchWorkerCommand(command) {
   if (!command || typeof command !== 'object') return;
   if (command.type === 'start-campaign' && !world) {
+    realtime = command.realtime === true;
     boot(command);
     return;
   }
@@ -678,7 +724,7 @@ function dispatchWorkerCommand(command) {
       time.paused = !time.paused;
       break;
     case 'pause':
-      if (time.paused) return;
+      if (time.paused && command.checkpoint !== true) return;
       time.paused = true;
       break;
     case 'set-speed':
@@ -689,7 +735,7 @@ function dispatchWorkerCommand(command) {
     default:
       return;
   }
-  sendTime();
+  sendTime(command.type === 'pause' && command.checkpoint === true);
   scheduleTick();
 }
 

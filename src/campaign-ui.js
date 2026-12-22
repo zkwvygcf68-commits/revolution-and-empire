@@ -108,6 +108,7 @@ export function createCampaignPanel(initial, launch, send, onManualSave) {
   const records = launch.records;
   pickSlot.value = launch.slot;
   let pending;
+  let checkpointDue = false;
   let requestId = 0;
   let auto = campaignAutosaveSetting();
   let time = initial.time;
@@ -160,6 +161,7 @@ export function createCampaignPanel(initial, launch, send, onManualSave) {
     } finally {
       pending = null;
       showSave();
+      saveCheckpoint();
     }
   }
 
@@ -168,6 +170,12 @@ export function createCampaignPanel(initial, launch, send, onManualSave) {
     if (!force && (time.timestamp - latestAutoStamp < autosaveInterval ||
         Date.now() - latestAutoWall < autosaveWallInterval)) return;
     requestSave('auto');
+  }
+
+  function saveCheckpoint() {
+    if (!checkpointDue || pending) return;
+    checkpointDue = false;
+    maybeAutosave(true);
   }
 
   function showReview() {
@@ -294,6 +302,7 @@ export function createCampaignPanel(initial, launch, send, onManualSave) {
       pending = null;
       message.textContent = '有効なセーブのJSONファイルを選んでください。';
       showSave();
+      saveCheckpoint();
     }
   });
   campaignNode('campaign-restart').addEventListener('click', () => {
@@ -308,13 +317,16 @@ export function createCampaignPanel(initial, launch, send, onManualSave) {
       auto = campaignAutosaveSetting(value);
       return auto;
     },
-    suspend() { maybeAutosave(true); },
     update(data) {
       if (data.identities) {
         for (const identity of data.identities) identities.set(identity.id, identity);
         refreshIdentities();
       }
       if (data.time) time = data.time;
+      if (data.checkpoint) {
+        checkpointDue = true;
+        saveCheckpoint();
+      }
       if (data.type === 'campaign-save' || data.type === 'campaign-import') void persist(data);
       if (data.campaign) {
         const justEnded = !progress?.outcome && data.campaign.outcome;

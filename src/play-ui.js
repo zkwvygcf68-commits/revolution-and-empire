@@ -1,5 +1,5 @@
 const playNode = id => document.getElementById(id);
-export const portraitLayout = matchMedia('(max-width: 700px) and (orientation: portrait)');
+export const portraitLayout = matchMedia('(max-width: 700px) and (orientation: portrait), (max-width: 950px) and (orientation: portrait) and (pointer: coarse)');
 const playNumber = new Intl.NumberFormat('ja-JP');
 const compactNumber = new Intl.NumberFormat('ja-JP', { notation: 'compact', maximumFractionDigits: 1 });
 const playDate = new Intl.DateTimeFormat('ja-JP', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });

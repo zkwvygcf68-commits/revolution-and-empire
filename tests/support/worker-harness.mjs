@@ -25,10 +25,11 @@ export async function loadArtifact(path = defaultArtifact) {
  * structured-clone message boundary. No UI or replacement simulation loop.
  * Only run trusted project artifacts: Node's vm is not a security sandbox.
  */
-export async function openWorker(artifact, { mode, save, seed, control, observe, atlas = 'classic' } = {}) {
+export async function openWorker(artifact, { mode, save, seed, control, observe, atlas = 'classic', realtime = false } = {}) {
   const messages = new Map();
   const timers = new Map();
   let nextTimer = 0;
+  let clock = 0;
   const self = {
     postMessage(message) {
       messages.set(message.type, structuredClone(message));
@@ -36,6 +37,7 @@ export async function openWorker(artifact, { mode, save, seed, control, observe,
   };
   const context = createContext({
     self,
+    performance: { now: () => { clock += 8; return clock; } },
     setTimeout(callback, delay) {
       const handle = ++nextTimer;
       timers.set(handle, { callback, delay });
@@ -53,13 +55,24 @@ export async function openWorker(artifact, { mode, save, seed, control, observe,
     if (error) throw new Error(error.message);
   }
 
-  send({ type: 'start-campaign', mode, save, seed, control, observe, atlas });
+  send({ type: 'start-campaign', mode, save, seed, control, observe, atlas, realtime });
   await new Promise(resolve => setImmediate(resolve));
   const ready = messages.get('ready');
   if (!ready) throw new Error(messages.get('error')?.message ?? 'Worker did not finish initialization');
   const inspect = expression => structuredClone(new Script(expression, { filename: 'audit-probe.js' }).runInContext(context));
   let time = ready.time;
   let nextRequest = 0;
+
+  function runTimer() {
+    assert.equal(timers.size, 1, 'An unpaused Worker must have exactly one scheduled tick');
+    const [[handle, pending]] = timers;
+    timers.delete(handle);
+    messages.delete('tick');
+    pending.callback();
+    const tick = messages.get('tick');
+    if (tick) time = tick.time;
+    return tick;
+  }
 
   return {
     ready,
@@ -77,16 +90,12 @@ export async function openWorker(artifact, { mode, save, seed, control, observe,
       if (responseType) assert.ok(result, 'Missing worker reply: ' + responseType);
       return result;
     },
+    runTimer,
     tick() {
-      assert.equal(timers.size, 1, 'An unpaused Worker must have exactly one scheduled tick');
-      const [[handle, pending]] = timers;
-      timers.delete(handle);
-      messages.delete('tick');
-      pending.callback();
-      const tick = messages.get('tick');
+      const previous = time.timestamp;
+      const tick = runTimer();
       assert.ok(tick, 'Scheduled callback did not emit a tick');
-      assert.ok(tick.time.timestamp > time.timestamp, 'Worker clock did not advance');
-      time = tick.time;
+      assert.ok(tick.time.timestamp > previous, 'Worker clock did not advance');
       assert.equal(timers.size, Number(!time.paused && !time.ended));
       return tick;
     },

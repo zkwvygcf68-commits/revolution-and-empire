@@ -1,0 +1,64 @@
+{
+  "before": {
+    "n": 3,
+    "min": 7383.6,
+    "max": 8082.234,
+    "mean": 7667.124,
+    "median": 7535.538,
+    "p05": 7398.7938,
+    "p25": 7459.5689999999995,
+    "p75": 7808.886,
+    "p95": 8027.5644,
+    "outliers": []
+  },
+  "after": {
+    "n": 3,
+    "min": 7056.645,
+    "max": 8574.171,
+    "mean": 7797.515333333334,
+    "median": 7761.73,
+    "p05": 7127.1535,
+    "p25": 7409.1875,
+    "p75": 8167.9505,
+    "p95": 8492.9269,
+    "outliers": []
+  },
+  "rows": [
+    {
+      "variant": "baseline",
+      "seed": 1790,
+      "ms": 8082.234,
+      "snapshot": "3df53c41b59b359b7491e0492dfa346cf687e703b3b794e5b63fef478031844f"
+    },
+    {
+      "variant": "candidate",
+      "seed": 1790,
+      "ms": 8574.171,
+      "snapshot": "3df53c41b59b359b7491e0492dfa346cf687e703b3b794e5b63fef478031844f"
+    },
+    {
+      "variant": "candidate",
+      "seed": 1791,
+      "ms": 7761.73,
+      "snapshot": "de6af329c1af7b8a0d8561b1123ab89912b91bb595a9669ca886b6c739b5f40e"
+    },
+    {
+      "variant": "baseline",
+      "seed": 1791,
+      "ms": 7383.6,
+      "snapshot": "de6af329c1af7b8a0d8561b1123ab89912b91bb595a9669ca886b6c739b5f40e"
+    },
+    {
+      "variant": "baseline",
+      "seed": 1792,
+      "ms": 7535.538,
+      "snapshot": "4cf6f2d2c681fa6357d7f6f0a73caac2afaa611cfc6e23cb2cb12a58bea1550b"
+    },
+    {
+      "variant": "candidate",
+      "seed": 1792,
+      "ms": 7056.645,
+      "snapshot": "4cf6f2d2c681fa6357d7f6f0a73caac2afaa611cfc6e23cb2cb12a58bea1550b"
+    }
+  ]
+}

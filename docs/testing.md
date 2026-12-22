@@ -89,11 +89,11 @@
 
 ## Phase 27
 
-`npm run audio:verify` で各MP3のハッシュ、再生時間、形式、権利資料の記載を照合します。`PHASE26_ARTIFACT=/path/to/phase26/index.html npm run test:phase27` でPhase 26とWorkerのハッシュを比較し、同一シード・同一命令を音声設定の異なる状態で実行します。Chromiumでは音源取得と実際の再生、設定の復元、MP3が欠落した場合の切り替えを試験します。
+`npm run audio:verify` で各MP3のハッシュ、再生時間、形式、権利資料の記載を照合します。`PHASE26_ARTIFACT=/path/to/phase26.html PHASE27_ARTIFACT=/path/to/phase27.html npm run test:phase27` で当時の両Workerのハッシュを比較します。現行版でも別途、同一シード・同一命令を音声設定の異なる状態で実行します。Chromiumでは音源取得と実際の再生、設定の復元、MP3が欠落した場合の切り替えを試験します。
 
 ## Phase 28
 
-`PHASE27_ARTIFACT=/path/to/phase27.html npm run test:phase28` は公開Workerに同じ命令を送り、各応答とセーブを比較します。補給の検証では経路が同点のケース、暫定経路が短縮されるケース、占領と補給拠点の変化を確認します。
+`PHASE27_ARTIFACT=/path/to/phase27.html PHASE28_ARTIFACT=/path/to/phase28.html npm run test:phase28` は当時の両Workerに同じ命令を送り、各応答とセーブを比較します。現行の補給の検証では経路が同点のケース、暫定経路が短縮されるケース、占領と補給拠点の変化を確認します。
 
 ```sh
 npm run audit:phase28 -- --mode opening --count 100 --baseline /path/to/phase27.html --work /path/to/cache --out /path/to/opening.json
@@ -271,3 +271,26 @@ node tests/phase28/matrix.mjs --mode opening --candidate index.html --candidate-
 ```
 
 会戦・海戦に基づく条約の実際の執行、白紙講和、歴史選択の宣戦制約、戦場人事と軍功の整合、連邦へ向けた外交の履歴、旧セーブの差分を検証する。ブラウザーでは提案理由を読んで条約を締結する操作も確認する。史実・情勢と政策介入を含む全期間試験は監査資料のシードと操作条件を使う。[Phase 36監査](audit/phase36.md)
+
+## Phase 37 モバイル・保存・全期間の対照試験
+
+```sh
+git show 0fd1f85:index.html > /tmp/phase36.html
+git show 525aecf:index.html > /tmp/phase24.html
+npm run build
+PHASE24_ARTIFACT=/tmp/phase24.html PHASE36_ARTIFACT=/tmp/phase36.html npm run test:phase37
+CHROMIUM_EXECUTABLE=/usr/bin/chromium node tests/phase37/mobile.mjs /tmp/phase36.html index.html /tmp/phase37-mobile.json
+PHASE37_SOAK_BATCHES=24 CHROMIUM_EXECUTABLE=/usr/bin/chromium node tests/phase37/mobile.mjs /tmp/phase36.html index.html /tmp/phase37-soak.json
+PHASE37_SOAK_BATCHES=120 CHROMIUM_EXECUTABLE=/usr/bin/chromium node tests/phase37/mobile.mjs /tmp/phase36.html index.html /tmp/phase37-soak-extended.json
+node tests/phase28/benchmark.mjs --baseline /tmp/phase36.html --candidate index.html --out /tmp/phase37-performance.json
+```
+
+停止命令の直前までに完了した時間と、保存から復帰した時間を照合する。Workerの時間分割を有効・無効にして同じ命令列を実行する。比較ブラウザー試験はタブレットの縦横切り替え、地図の保持、描画面積、手動保存中のバックグラウンド移行を検証する。連続試験はスマートフォンの画面サイズを用い、進行中に通信を切断し、帰還後の自動保存から復帰する。
+
+```sh
+mkdir -p /tmp/re-37
+node tests/phase28/matrix.mjs --mode opening --baseline /tmp/phase36.html --candidate index.html --count 100 --hours 720 --jobs 1 --start 37000 --work /tmp/re-37/opening-work --out /tmp/re-37/opening.json
+node tests/phase28/matrix.mjs --mode custom --scenarios tests/phase37/campaigns.json --candidate index.html --candidate-only --jobs 2 --work /tmp/re-37/campaign-work --out /tmp/re-37/campaigns.json
+```
+
+全期間試験の作業ディレクトリを残すと、完走した試行をそのまま使って中断後に再開できる。監査では4試行をPhase 36の年次記録・最終セーブと照合し、旧セーブの承認キーを正規化した後にも2試行を再実行した。使用したビルドとコマンドは監査資料を参照。[Phase 37監査](audit/phase37.md)

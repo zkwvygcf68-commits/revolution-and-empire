@@ -218,12 +218,18 @@ test('battle presentation respects national perspective, avoids replays and hand
   assert.deepEqual(effects, ['battle-start', 'defeat', 'victory', 'victory']);
 });
 
-test('audio presentation and settings leave Worker messages and save state identical for the same seed', async () => {
+test('the addition of audio in Phase 27 kept the Phase 26 Worker byte-identical', {
+  skip: !process.env.PHASE26_ARTIFACT || !process.env.PHASE27_ARTIFACT,
+}, async () => {
+  const baseline = await loadArtifact(process.env.PHASE26_ARTIFACT);
+  const withAudio = await loadArtifact(process.env.PHASE27_ARTIFACT);
+  assert.equal(withAudio.workerSha256, baseline.workerSha256);
+});
+
+test('audio presentation and settings leave current Worker messages and save state identical for the same seed', async () => {
   const artifact = await loadArtifact();
-  const baseline = process.env.PHASE26_ARTIFACT ? await loadArtifact(process.env.PHASE26_ARTIFACT) : artifact;
-  assert.equal(artifact.workerSha256, baseline.workerSha256);
   const launch = { mode: 'grand-fr', atlas: 'expanded', seed: 1790, control: 'spectator', observe: 'gb' };
-  const quiet = await openWorker(baseline, launch);
+  const quiet = await openWorker(artifact, launch);
   const audible = await openWorker(artifact, launch);
   const { manager } = playerFixture();
   const presentation = createCampaignAudioPresentation(manager, () => ({ menu: false }));

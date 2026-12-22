@@ -113,6 +113,14 @@ test('旧v27で競合していた予算を移行し、手動で指定した別�
   assert.equal(budget(next, 'army'), 100);
   assert.equal(budget(next, 'education'), 50);
   assert.equal(next.snapshot().nationals.fr.account.treasury, original.nationals.fr.account.treasury);
+});
+
+test('Phase 24 and Phase 25 use the same delegation approval keys', {
+  skip: !phase24 || !process.env.PHASE25_ARTIFACT,
+}, async () => {
+  const old = await open('fr', undefined, phase24);
+  const next = await open('fr', old.snapshot(), await loadArtifact(process.env.PHASE25_ARTIFACT));
+  assert.ok(next.ready.restored);
   const approvalKey = "governanceOrderKey('fr', { type:'war', target:'at' })";
   assert.equal(next.inspect(approvalKey), old.inspect(approvalKey));
 });
