@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import test from 'node:test';
 import { loadArtifact, openWorker } from './support/worker-harness.mjs';
 
@@ -302,7 +303,9 @@ test('phone landscape opens the Polish campaign and retains research policy afte
     assert.equal(await page.locator('#grand-nation option').count(), 10);
     await button('作戦を立てる').click();
     await page.getByRole('tab', { name: '国家方針', exact: true }).click();
-    assert.ok(await page.locator('[data-focus="pl-sejm"]').isVisible());
+    await page.locator('#focus-campaign > summary').click();
+    await page.locator('#focus-search').fill('五月憲法への投票');
+    await page.locator('#focus-graph').getByRole('button', { name: /五月憲法への投票/ }).waitFor();
     await button('人物・イベント').click();
     await button('フーゴ・コウォンタイを登用').click();
     await button('技術・制度').click();
@@ -1513,6 +1516,45 @@ test('phase34 portrait filters, zooms, and starts a real national focus', async 
     await page.close();
   }
 });
+
+for (const [device, viewport, touch] of [
+  ['desktop', { width: 1440, height: 900 }, false],
+  ['phone', { width: 390, height: 844 }, true],
+  ['android-size', { width: 412, height: 915 }, true],
+  ['tablet', { width: 820, height: 1180 }, true],
+]) {
+  test(`phase38 ${device} has one focus adoption interface in the shared campaign`, async () => {
+    const { page, errors } = await open(viewport, touch);
+    try {
+      await page.goto(url + '?scenario=grand&nation=fr');
+      await page.locator('#campaign-start').click();
+      if (touch) await page.locator('[data-module-group="country"]').tap();
+      await page.getByRole('tab', { name: '国家方針', exact: true }).click();
+      assert.equal(await page.locator('#legacy-focus-actions button').count(), 0);
+      assert.equal(await page.locator('#strategy-focus-start').isVisible(), false);
+      assert.equal(await page.locator('#legacy-focus-record').isVisible(), false);
+      await page.locator('#focus-campaign > summary').click();
+      await page.locator('#focus-search').fill('宮廷費を再配分');
+      await page.getByRole('button', { name: /宮廷費を再配分/ }).click();
+      const adopt = page.getByRole('button', { name: '方針を採択', exact: true });
+      assert.equal(await adopt.count(), 1);
+      const button = await adopt.boundingBox();
+      assert.ok(button.width >= 44 && button.height >= 44);
+      await adopt.click();
+      await page.waitForFunction(() => document.querySelector('#focus-running').textContent.includes('執行まで21日'));
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      const output = process.env.PHASE38_SCREENSHOTS;
+      if (output) {
+        await mkdir(output, { recursive: true });
+        await page.locator('#focus-campaign > summary').scrollIntoViewIfNeeded();
+        await page.screenshot({ path: join(output, `${device}.png`), animations: 'disabled' });
+      }
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  });
+}
 
 test('phase35 portrait plays the Ottoman campaign, verifies a division and reads its adopted minutes', async () => {
   const { page,errors }=await open({width:390,height:844},true);

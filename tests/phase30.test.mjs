@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { HOUR_MS, loadArtifact, openWorker } from './support/worker-harness.mjs';
+import { loadArtifact, openWorker } from './support/worker-harness.mjs';
 import { readFile } from 'node:fs/promises';
 
 const artifact = await loadArtifact();
@@ -58,15 +58,15 @@ test('changing the view does not disclose foreign personnel or confidential casu
 
 test('only completed national focuses generate a headline', async () => {
   const game = await open();
-  game.inspect(`
-    world.strategy.focuses.push({id:'audit-focus',name:'試験方針',text:'完了した施策の記録。',effect:{}});
-    world.strategy.active = {id:'audit-focus',finish:world.time.timestamp + HOUR_MS};
-  `);
   assert.equal(game.ready.press.news.length, 0);
+  assert.ok(game.command({ type: 'focus-campaign-order', action: 'start', id: 'court-economy' }, 'focus-campaign-state').result.title);
+  const deadline = game.snapshot().focusCampaigns.fr.active.civic.next;
+  assert.ok(!game.message('dispatch-news')?.press.localNews.some(row => row.title === '国家方針の完了'));
+  game.command({ type: 'set-speed', speed: 240 });
   game.command({ type: 'toggle-pause' });
-  game.tick();
+  while (game.time.timestamp < deadline) game.tick();
   assert.ok(game.message('dispatch-news').press.localNews.some(row =>
-    row.title === '国家方針の完了' && row.detail.startsWith('試験方針')));
+    row.title === '国家方針の完了' && row.detail.startsWith('宮廷費を再配分')));
 });
 
 test('the image catalog binds each opening leader and historical event unambiguously', async () => {

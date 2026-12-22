@@ -1,0 +1,83 @@
+{
+  "baseline": "0e7b3256d3ac4447087fbf21d936223f549065bf",
+  "finalHtmlSha256": "f79d698f701d888f09171c7a20334d99d3bf0bb29bf8f2c049f4cf995918f109",
+  "candidateWorker": "a77ae2df0367a18dd1f3608cbc4b7611442d0ff873f30fb5248cee457204c72b",
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "linux",
+    "architecture": "x64",
+    "concurrentWorkers": 2
+  },
+  "cpuQuota": "200000 100000",
+  "model": "AMD EPYC 9V74 80-Core Processor",
+  "rows": [
+    {
+      "seed": 1790,
+      "ai": "historical",
+      "observed": "fr",
+      "control": "spectator",
+      "difficulty": "standard",
+      "provinces": 435,
+      "hours": 236639,
+      "equalYears": 27,
+      "equalMetrics": true,
+      "snapshotSha256": "3887445250cf20645254eb57761c3eedf2a1b677a563def3593f1cca5d5974c0",
+      "baselineWorkerSha256": "b323f7e5b6b06fd77def9e20e59ecb0abced607bddde78826bc46cd6830d1b57",
+      "data": "campaign-1790-fr.json.gz",
+      "metrics": {
+        "wars": 10,
+        "peace": 10,
+        "white": 8,
+        "goals": 3,
+        "territorialChanges": 19,
+        "civilWars": 10,
+        "bankruptcies": 8,
+        "recoveries": 1
+      },
+      "baselineExecution": {
+        "seconds": 1116.003138728,
+        "maxRssKiB": 592068,
+        "maxSaveBytes": 6708859
+      },
+      "finalExecution": {
+        "seconds": 877.5020480249999,
+        "maxRssKiB": 606920,
+        "maxSaveBytes": 6708859
+      }
+    },
+    {
+      "seed": 1791,
+      "ai": "adaptive",
+      "observed": "fr",
+      "control": "spectator",
+      "difficulty": "standard",
+      "provinces": 435,
+      "hours": 236639,
+      "equalYears": 27,
+      "equalMetrics": true,
+      "snapshotSha256": "2f5a7e0c633caf82eb354bebb00f4b79ab38ddd8efe161c8d42d8e7dbe3369a7",
+      "baselineWorkerSha256": "b323f7e5b6b06fd77def9e20e59ecb0abced607bddde78826bc46cd6830d1b57",
+      "data": "campaign-1791-fr.json.gz",
+      "metrics": {
+        "wars": 4,
+        "peace": 4,
+        "white": 2,
+        "goals": 1,
+        "territorialChanges": 7,
+        "civilWars": 12,
+        "bankruptcies": 11,
+        "recoveries": 0
+      },
+      "baselineExecution": {
+        "seconds": 579.3934835050001,
+        "maxRssKiB": 619792,
+        "maxSaveBytes": 6623726
+      },
+      "finalExecution": {
+        "seconds": 860.0070356250001,
+        "maxRssKiB": 612032,
+        "maxSaveBytes": 6623726
+      }
+    }
+  ]
+}

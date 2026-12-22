@@ -1,0 +1,14 @@
+✔ the shared campaign rejects new legacy commitments, and a modern commitment cannot be repeated (4304.023717ms)
+✔ the historical short scenarios still have their own playable legacy commitments (344.207783ms)
+✔ a Phase 37 save retains both records and settles the prepaid legacy commitment exactly once (30052.001998ms)
+✔ human and delegated AI use the same government plan and lead time (2847.456125ms)
+✔ the executable catalogues reject duplicate focus and law identifiers (2285.550857ms)
+✔ a retreat can cede control without changing ownership or advancing the paused clock (1867.662277ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 41769.346215

@@ -1,0 +1,68 @@
+
+> revolution-and-empire@0.0.0 test:browser
+> node tests/browser.test.mjs
+
+✔ desktop loads the published Worker and opens map, treasury and navy (6254.865864ms)
+✔ tablet loads the published Worker and opens map, treasury and navy (4442.475499ms)
+✔ phone landscape loads the published Worker and opens map, treasury and navy (5212.4059ms)
+✔ phone portrait loads the published Worker and opens map, treasury and navy (4749.370917ms)
+✔ phone landscape keeps the country and suspended date after save, reload, and resume (15315.079914ms)
+✔ phone landscape can open each new nation and conclude a defensive alliance from diplomacy (13716.121836ms)
+✔ phone landscape shows regional prices, occupations and a staged construction estimate (6889.413576ms)
+✔ phone landscape can refit a formation and send two armies to a staging point (10777.691511ms)
+✔ phone portrait previews logistics before ordering a frontline defence (8049.815472ms)
+✔ phone portrait can charter a province and observe the new sovereign country (8340.632028ms)
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (9347.471058ms)
+✔ phone landscape opens overseas charts and manages a shipyard and colonial administration (8290.666111ms)
+✔ phone landscape opens the Polish campaign and retains research policy after reload (14065.313176ms)
+✔ a 320×568 touch screen keeps map controls in bounds and can search, zoom and rotate (6794.645086ms)
+✔ portrait tutorial, difficulty, statistics and automatic saves use the live worker (10302.688166ms)
+✔ portrait saves independent slots and validates exports before importing (9842.769977ms)
+✔ portrait can find an army, inspect a route and issue a movement order (6199.566895ms)
+✔ portrait spectator can browse a nation and take control without resetting the campaign (12067.599143ms)
+✔ portrait spectator shows distinct national strategies and annual plans (7627.981364ms)
+✔ portrait partial delegation submits only the configured fields and returns to direct control (6796.907668ms)
+✔ portrait fiscal panel previews and applies a funding change and displays fiscal statistics (7503.691775ms)
+✔ phone portrait selects a war aim and displays the conference voting factors (7351.659937ms)
+✔ phone portrait signs reciprocal trade and non-aggression agreements (6222.954192ms)
+✔ phone portrait loads an AI offer in a separate peace conference and signs its territorial treaty (16806.272265ms)
+✔ a short scenario keeps its own treaty controls (5988.936951ms)
+✔ phone portrait shows イギリス軍の勝利 from the current country and dismisses the battle notice (18806.008916ms)
+✔ phone portrait shows 敵軍の勝利 from the current country and dismisses the battle notice (16722.022679ms)
+✔ phone portrait explains why Bonaparte cannot take power and shows the current movement (14390.006218ms)
+✔ phone portrait opens the court roster, reads the line of succession, and dismisses a minister (6766.063598ms)
+✔ phone portrait separates learned technology from local deployment and shows material costs (12399.946453ms)
+✔ phone portrait displays a national route and enacts its historical decision (14294.217985ms)
+✔ phone portrait finds the Cape and operates its colonial market on the expanded atlas (7838.931451ms)
+✔ portrait campaign compares world records, filters the chronicle and enacts a cabinet policy (7921.204576ms)
+✔ portrait displays a multidimensional review in an ended grand campaign (12572.403763ms)
+✔ portrait world statistics show a historical map and open ledger-backed reports (20298.881509ms)
+✔ portrait audio is opt-in and plays local MP3, changes tracks, shows credits and persists settings (11079.985757ms)
+✔ unavailable music files fall back to another local track and normal play continues (6309.365931ms)
+✔ browser audio starts ambience lazily and follows the document visibility setting (5098.104862ms)
+Phase 28 mobile {"viewport":"390x844","cpuThrottle":4,"canvas":{"width":390,"height":673},"jsHeapBytes":14605328,"paintsWhileHidden":0,"resumedTimestamp":-5711126400000,"saveCharacters":1072963}
+✔ throttled portrait stops hidden canvas work and restores a save after a connection drop (35714.332458ms)
+✔ phase29 portrait opens a saved dispatch, closes it, then applies the decision once (14154.2713ms)
+✔ phase29 portrait filters colonial construction, sends a batch and suspends a project (6430.038851ms)
+✔ phase30 portrait loads the Estates illustration when the bulletin opens (12380.49371ms)
+✔ phase30 world news filters people and preserves read status with a missing portrait (22496.106391ms)
+✔ phase31 portrait signs and reloads the Iberian federation with separate sovereignty (22909.271506ms)
+✔ phase32 portrait opens Westminster, votes in both houses, and receives a supply act (5740.109325ms)
+✔ phase32 portrait separates the electoral colleges from the Habsburg territorial diets (5753.049038ms)
+✔ phase33 phone portrait files and withdraws a statute from the legislative agenda (5916.311149ms)
+✔ phase34 portrait filters, zooms, and starts a real national focus (5483.251923ms)
+✔ phase38 desktop has one focus adoption interface in the shared campaign (7008.898764ms)
+✔ phase38 phone has one focus adoption interface in the shared campaign (5189.703776ms)
+✔ phase38 android-size has one focus adoption interface in the shared campaign (5889.117877ms)
+✔ phase38 tablet has one focus adoption interface in the shared campaign (5953.745255ms)
+✔ phase35 portrait plays the Ottoman campaign, verifies a division and reads its adopted minutes (6197.192999ms)
+✔ phase35 portrait links the Polish Sejm to the constitution focus and displays the rival prerequisite (6804.532795ms)
+✔ phase35 portrait opens foreign council proceedings after switching from direct play to observation (5992.401423ms)
+ℹ tests 55
+ℹ suites 0
+ℹ pass 55
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 553892.472034

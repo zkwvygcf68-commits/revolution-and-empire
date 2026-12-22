@@ -681,14 +681,8 @@
         </nav>
       </header>
       <section class="strategy-body" id="strategy-tree">
-        <section class="national-programme" id="national-programme" aria-labelledby="national-programme-title" hidden>
-          <h3 id="national-programme-title"></h3>
-          <p id="national-programme-summary"></p>
-          <button id="national-programme-events" type="button" hidden>進路の選択肢を開く</button>
-          <div id="national-programme-routes" class="strategy-records"></div>
-        </section>
         <details id="focus-campaign" class="focus-campaign" hidden>
-          <summary>拡張国家方針ツリー <span id="focus-country"></span></summary>
+          <summary>国家方針ツリー <span id="focus-country"></span></summary>
           <div class="focus-controls">
             <label>分野 <select id="focus-category"><option value="all">すべて</option></select></label>
             <label>進路 <select id="focus-route"><option value="all">すべて</option><option value="historical">史実</option><option value="alternate">架空</option></select></label>
@@ -711,15 +705,27 @@
           </div>
           <p id="focus-feedback" role="status"></p>
         </details>
-        <div id="strategy-root" class="strategy-root"></div>
-        <div class="strategy-forks">
-          <section aria-labelledby="strategy-history-heading">
-            <h3 id="strategy-history-heading">史実ルート</h3><ol id="strategy-historical" class="strategy-nodes"></ol>
-          </section>
-          <section aria-labelledby="strategy-if-heading">
-            <h3 id="strategy-if-heading">ifルート</h3><ol id="strategy-alternate" class="strategy-nodes"></ol>
-          </section>
+        <details id="legacy-focus-record" class="strategy-journal" hidden>
+          <summary>引き継いだ旧方針</summary>
+          <ul id="legacy-focus-history" class="society-events"></ul>
+        </details>
+        <div id="legacy-focus-actions" hidden>
+          <div id="strategy-root" class="strategy-root"></div>
+          <div class="strategy-forks">
+            <section aria-labelledby="strategy-history-heading">
+              <h3 id="strategy-history-heading">史実ルート</h3><ol id="strategy-historical" class="strategy-nodes"></ol>
+            </section>
+            <section aria-labelledby="strategy-if-heading">
+              <h3 id="strategy-if-heading">ifルート</h3><ol id="strategy-alternate" class="strategy-nodes"></ol>
+            </section>
+          </div>
         </div>
+        <section class="national-programme" id="national-programme" aria-labelledby="national-programme-title" hidden>
+          <h3 id="national-programme-title"></h3>
+          <p id="national-programme-summary"></p>
+          <button id="national-programme-events" type="button" hidden>進路の選択肢を開く</button>
+          <div id="national-programme-routes" class="strategy-records"></div>
+        </section>
       </section>
       <div class="construction-body" id="strategy-people" hidden>
         <section class="construction-column construction-plan" aria-labelledby="strategy-people-heading">
@@ -789,7 +795,7 @@
       </div>
       <footer class="construction-footer strategy-footer">
         <div><p id="strategy-focus-detail"></p><p id="strategy-feedback" role="status"></p></div>
-        <button type="button" class="levy-confirm" id="strategy-focus-start" disabled>方針を開始</button>
+        <button type="button" class="levy-confirm" id="strategy-focus-start" disabled hidden>方針を開始</button>
       </footer>
     </section>
     <section class="construction-panel maritime-panel" id="maritime-panel" role="tabpanel" aria-labelledby="maritime-tab" tabindex="0" hidden>

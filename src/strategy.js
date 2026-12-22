@@ -42,6 +42,10 @@ export function setupStrategy(world, rules, stories) {
 const strategyClamp = value => Math.max(0, Math.min(100, value));
 const nationalScenarioHour = world => (world.time.timestamp - Date.parse(world.definitions.scenario.start)) / HOUR_MS;
 
+function usesCampaignFocuses(world) {
+  return Boolean(world.governance?.shared && world.focusCatalogues?.has(world.military.playerCountryId));
+}
+
 function personAvailable(world, person) {
   return (!person.general || world.military.generals.has(person.id)) &&
     (person.start === undefined || (person.start <= world.time.timestamp && world.time.timestamp < person.end)) &&
@@ -132,24 +136,27 @@ function eventMatches(world, branch, endOfWindow) {
   return where.legitimacyAtMost === undefined || world.politics.legitimacy <= where.legitimacyAtMost;
 }
 
+export function settleLegacyFocus(world) {
+  const { strategy, time } = world;
+  if (!strategy?.active || time.ended || strategy.active.finish > time.timestamp) return;
+  const focus = strategy.focuses.find(row => row.id === strategy.active.id);
+  strategy.active = null;
+  if (focus.regime && world.politics.regimeId !== focus.regime) {
+    return strategyLog(world, `方針を中止　${focus.name}`, '前提となる政体が変わりました。');
+  }
+  strategy.completed.push(focus.id);
+  if (focus.effect.study) supportDevelopment(world, world.military.playerCountryId, focus.effect.study, focus.effect.studyAmount ?? 28);
+  applyStrategyEffect(world, focus.effect, focus.name, focus.text);
+  noteWorldTimeline(world, { timestamp: time.timestamp, kind: 'focus-completed',
+    countries: [world.military.playerCountryId], detail: focus.name + '。' + focus.text });
+  return strategyLog(world, `方針を完了　${focus.name}`, focus.text);
+}
+
 export function advanceStrategy(world) {
   const { strategy, time } = world;
   if (!strategy || time.ended) return [];
-  const notes = [];
-  if (strategy.active && strategy.active.finish <= time.timestamp) {
-    const focus = strategy.focuses.find(row => row.id === strategy.active.id);
-    strategy.active = null;
-    if (focus.regime && world.politics.regimeId !== focus.regime) {
-      notes.push(strategyLog(world, `方針を中止　${focus.name}`, '前提となる政体が変わりました。'));
-    } else {
-      strategy.completed.push(focus.id);
-      if (focus.effect.study) supportDevelopment(world, world.military.playerCountryId, focus.effect.study, focus.effect.studyAmount ?? 28);
-      applyStrategyEffect(world, focus.effect, focus.name, focus.text);
-      notes.push(strategyLog(world, `方針を完了　${focus.name}`, focus.text));
-      noteWorldTimeline(world, { timestamp: time.timestamp, kind: 'focus-completed',
-        countries: [world.military.playerCountryId], detail: focus.name + '。' + focus.text });
-    }
-  }
+  const settled = settleLegacyFocus(world);
+  const notes = settled ? [settled] : [];
   const hours = nationalScenarioHour(world);
   for (const event of strategy.nationalEvents) {
     if (Object.hasOwn(strategy.events, event.id) || hours < event.hours) continue;
@@ -173,6 +180,7 @@ export function commandStrategy(world, command) {
       strategy.mode = command.mode;
       return { title: command.mode === 'historical' ? '史実AIを選択しました。' : '情勢AIを選択しました。' };
     case 'strategy-focus': {
+      if (usesCampaignFocuses(world)) return error('この国の方針は国家方針ツリーで採択してください。');
       const focus = strategy.focuses.find(row => row.id === command.id);
       if (!focus || strategy.completed.includes(focus.id)) return error('選べる方針が見つかりません。');
       const blocked = focusBlock(world, focus);
@@ -209,10 +217,15 @@ export function commandStrategy(world, command) {
 export function strategyView(world) {
   const { strategy, time } = world;
   if (!strategy) return undefined;
+  const focusCampaign = usesCampaignFocuses(world);
+  const legacyRecord = focusCampaign ? strategy.focuses.flatMap(({ id, name }) => {
+    if (strategy.active?.id === id) return [{ id, name, finish: strategy.active.finish }];
+    return strategy.completed.includes(id) ? [{ id, name }] : [];
+  }) : undefined;
   return {
-    focusCampaign: Boolean(world.governance?.shared && world.focusCatalogues),
+    focusCampaign, legacyRecord,
     programme: nationalProgrammeView(world, world.military.playerCountryId, true), development: developmentView(world), mode: strategy.mode, active: strategy.active, stamp: time.timestamp, alert: strategy.alert, history: strategy.history,
-    focuses: strategy.focuses.map(focus => ({ ...focus, legacy: Boolean(world.development && focus.track && !focus.whenChoice), completed: strategy.completed.includes(focus.id), blocked: focusBlock(world, focus) })),
+    focuses: focusCampaign ? [] : strategy.focuses.map(focus => ({ ...focus, legacy: Boolean(world.development && focus.track && !focus.whenChoice), completed: strategy.completed.includes(focus.id), blocked: focusBlock(world, focus) })),
     people: strategy.people.map(person => ({
       ...person, available: personAvailable(world, person), influence: nationalInfluence(world, person.id),
       ...(person.id === 'napoleon' && world.history ? {

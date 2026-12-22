@@ -1,0 +1,82 @@
+[
+  {
+    "seed": 38000,
+    "nation": "fr",
+    "ai": "historical",
+    "difficulty": "standard",
+    "control": "direct",
+    "hours": 720
+  },
+  {
+    "seed": 38001,
+    "nation": "gb",
+    "ai": "adaptive",
+    "difficulty": "assisted",
+    "control": "partial",
+    "hours": 720
+  },
+  {
+    "seed": 38002,
+    "nation": "es",
+    "ai": "historical",
+    "difficulty": "veteran",
+    "control": "delegated",
+    "hours": 720
+  },
+  {
+    "seed": 38003,
+    "nation": "at",
+    "ai": "adaptive",
+    "difficulty": "standard",
+    "control": "spectator",
+    "hours": 720
+  },
+  {
+    "seed": 38004,
+    "nation": "pr",
+    "ai": "historical",
+    "difficulty": "assisted",
+    "control": "direct",
+    "hours": 720
+  },
+  {
+    "seed": 38005,
+    "nation": "pt",
+    "ai": "adaptive",
+    "difficulty": "veteran",
+    "control": "partial",
+    "hours": 720
+  },
+  {
+    "seed": 38006,
+    "nation": "nl",
+    "ai": "historical",
+    "difficulty": "standard",
+    "control": "delegated",
+    "hours": 720
+  },
+  {
+    "seed": 38007,
+    "nation": "pl",
+    "ai": "adaptive",
+    "difficulty": "assisted",
+    "control": "spectator",
+    "hours": 720
+  },
+  {
+    "seed": 38008,
+    "nation": "ru",
+    "ai": "historical",
+    "difficulty": "veteran",
+    "control": "direct",
+    "hours": 720
+  },
+  {
+    "seed": 38009,
+    "nation": "ot",
+    "ai": "adaptive",
+    "difficulty": "standard",
+    "control": "partial",
+    "hours": 720
+  }
+]

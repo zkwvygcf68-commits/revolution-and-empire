@@ -1,0 +1,46 @@
+{
+  "baseline": "b323f7e5b6b06fd77def9e20e59ecb0abced607bddde78826bc46cd6830d1b57",
+  "seed": 1790,
+  "social": {
+    "before": {
+      "law": "initial",
+      "bill": null,
+      "treasury": 180000
+    },
+    "result": {
+      "title": "納税者への参政権を施行"
+    },
+    "after": {
+      "law": "reformed",
+      "bill": null,
+      "treasury": 164000
+    }
+  },
+  "houses": {
+    "id": "charter",
+    "name": "成文の権利憲章",
+    "fixtureDelegates": [
+      {
+        "id": "aristocrats",
+        "name": "aristocrats",
+        "seats": 100,
+        "approval": 0,
+        "governing": false
+      }
+    ],
+    "generic": [
+      0,
+      51
+    ],
+    "commons": [
+      346,
+      280
+    ],
+    "lords": [
+      92,
+      86
+    ],
+    "assent": true,
+    "error": "議席または政府評議会の支持が不足しています。"
+  }
+}

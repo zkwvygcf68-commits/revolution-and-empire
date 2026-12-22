@@ -38,7 +38,7 @@ import { advanceArmies, armyViews, assignGeneral, battleViews, isPlayerArmy, iss
 import { campaignView, createCampaign, recordTurningPoint, resolveCampaign } from './campaign.js';
 import { createSave, restoreSave } from './save.js';
 import { advancePolitics, enactPoliticalBill, enactPoliticalPath, politicsView, recognizeNapoleonVictory } from './politics.js';
-import { advanceStrategy, commandStrategy, recognizeNationalVictory, strategyView } from './strategy.js';
+import { advanceStrategy, commandStrategy, recognizeNationalVictory, settleLegacyFocus, strategyView } from './strategy.js';
 import { advanceMaritime, cancelTransport, commandTrade, invalidateSeaControl, issueFleetMission, issueTransport, maritimeColonyCommand, maritimeView, maritimeYardCommand } from './maritime.js';
 
 let world;
@@ -246,6 +246,12 @@ function scheduleTick() {
         depotsChanged ||= Boolean(territory.length || settled.length || completed || entered);
         recordBattles();
         for (const note of advanceStrategy(world)) recordTurningPoint(world, note.title, note.detail);
+        for (const country in world.nationalContexts) {
+          if (country !== world.military.playerCountryId &&
+            world.nationalContexts[country].strategy?.active?.finish <= world.time.timestamp) {
+            withNationalContext(world, country, () => settleLegacyFocus(world));
+          }
+        }
         if (world.campaign) {
           for (const [events, previous] of [[world.society.events, previousSocialEvent], [world.diplomacy.events, previousDiplomaticEvent]]) {
             const earlier = previous ? events.indexOf(previous) : events.length;
@@ -697,9 +703,8 @@ function dispatchWorkerCommand(command) {
       }
       if (result.territory?.length) {
         updateGovernments(world);
-        if (world.governance?.shared) {
-        if (daily || territory.length) forNationalContexts(world, () => reconcileSociety(world));
-      } else reconcileSociety(world);
+        if (world.governance?.shared) forNationalContexts(world, () => reconcileSociety(world));
+        else reconcileSociety(world);
         updateIndustryControl(world, result.territory);
       }
       const controlChanged = Boolean(result.territory?.length);
