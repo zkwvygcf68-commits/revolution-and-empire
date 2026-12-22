@@ -1,0 +1,43 @@
+name: Game quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  worker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build && git diff --exit-code -- index.html
+      - name: Test Worker and save migration
+        run: bash tests/support/archived-regression.sh
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+        env:
+          PHASE38_SCREENSHOTS: test-results/phase38
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: phase38-screenshots
+          path: test-results/phase38/
