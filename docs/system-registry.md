@@ -4,7 +4,7 @@ Phase 38時点の共有本編を基準とする。変更前にこの表で正本
 
 | 機能 | 正本・効果を適用する実装 | 人間の入口・画面 | AI・定期処理 | 廃止・統合・維持の判断 |
 |---|---|---|---|---|
-| 国家方針 | `focusCampaigns[国]`。定義は `focus-campaigns-1789.json`、検証と進捗は `focus-campaigns.js`。執行日に費用と各制度の条件を再確認 | 国家方針 → `focus-campaign-order` | `world-ai.js` → `issueAiOrder` → `national-focus`。同じ執行処理 | カタログがある共有本編で旧 `strategy-focus` の新規実行を廃止。既払の進行中データは `strategy.js` で一度決済。短編、旧非共有セーブ、新方針が未定義の国に旧入口を限定。Phase 39で定義と表示を整理 |
+| 国家方針 | `focusCampaigns[国]`。定義は `focus-campaigns-1789.json`、検証と進捗は `focus-campaigns.js`。執行日に費用と各制度の条件を再確認 | 国家方針 → `focus-campaign-order` | `world-ai.js` → `issueAiOrder` → `national-focus`。同じ執行処理 | カタログがある共有本編で旧 `strategy-focus` の新規実行を廃止。既払の進行中データは `strategy.js` で一度決済。短編、旧非共有セーブ、新方針が未定義の国に旧入口を限定。Phase 39で主要事業とその前提に絞り込み、廃止された工事・研究・普及は旧セーブの決済と履歴に限定。ツリーはWorkerのAND・OR・排他を表示 |
 | 国家長期計画・目的 | `relations.nationalAi` の戦略と年次計画、`history.events` の国別進路、`campaign.js`／`world-review.js` の終局目標 | 国家概要、観戦、人物・歴史イベント、終局 | `national-ai.js` が計画を更新。国別の節目は `history.js`／`national-programmes.js` が処理 | 年次計画、イベント分岐、終局評価の責務を維持。国家方針と同一の支出・効果に触れる施策はPhase 39で照合 |
 | 法律・立法 | `institutions[国].statutes`、`.bill`、`.statuteArchive`。旧 `.laws` は歴史選択と旧制度で残存。税・兵・交易等は `statuteEffect`／`institutionalEffects` を参照 | 政治の法律欄 → `institution-order`。共有本編の旧 `enact` 別名も法案提出へ | `world-orders.js` の `institution` を方針とAIが利用。歴史選択は別成立経路 | Phase 40で成立台帳と成立根拠を一元化。法律分野別の効果と旧法の重複を検証 |
 | 議会・採決 | `institutions.js` の汎用政治と `realm-councils.js`、`westminster.js`、`imperial-diet.js`、`habsburg-diets.js`、`national-councils.js` の固有議決 | 政治・固有議会 → `realm-council-order`、法案 → `institution-order` | AIと国策は `realm-politics`／`institution`。固有の議決は支出・自治・外交等を審査 | 英国の法律採決は両院と別の汎用判定が併存。帝国議会・諸領会議には別管轄の決議がある。Phase 40で正式な採決と管轄を定義 |

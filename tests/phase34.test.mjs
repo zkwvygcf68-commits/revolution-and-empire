@@ -16,17 +16,16 @@ function advance(game,days) {
   }
 }
 
-test('the four expanded atlases contain 150–200, 130–180, 120–160 and 110–150 distinct evidence-backed focuses',async()=>{
+test('the four original campaigns keep nationally distinct, evidence-backed constitutional and diplomatic branches',async()=>{
   const game=await open();
-  const counts=game.inspect("Object.fromEntries([...world.focusCatalogues].map(([id,tree])=>[id,tree.size]))");
-  for (const [country,min,max] of [['fr',150,200],['gb',130,180],['at',120,160],['pr',110,150]]) {
-    assert.ok(counts[country]>=min && counts[country]<=max,country+': '+counts[country]);
+  for (const [country,cornerstone] of [['fr','republic-route'],['gb','supply-bill'],['at','imperial-defense'],['pr','staff-service']]) {
     const rows=game.inspect("Object.fromEntries(world.focusCatalogues.get('"+country+"'))");
+    assert.ok(rows[cornerstone]);
     assert.ok(Object.values(rows).some(node=>node.route==='alternate'));
     assert.ok(Object.values(rows).some(node=>node.command.type==='statehood'));
     for(const row of Object.values(rows)) {
       assert.ok(row.command.type && row.days>0);
-      for(const parent of row.parents) assert.ok(rows[parent].depth<row.depth);
+      for(const parent of [...row.parents,...row.any.flat()]) assert.ok(rows[parent].depth<row.depth);
     }
   }
 });
@@ -123,7 +122,7 @@ test('Phase 33 published saves retain their law archives and open the new catalo
   assert.equal(game.ready.restored,true);
   assert.deepEqual(game.snapshot().institutions,save.institutions);
   assert.equal(game.snapshot().focusCampaigns,undefined);
-  assert.ok(view(game).rows.length>=120);
+  assert.ok(view(game).rows.some(row => row.id === 'imperial-arbitration'));
 });
 
 test('observer switching reads another tree with no mutation while non-player cabinets can pursue real focuses',async()=>{

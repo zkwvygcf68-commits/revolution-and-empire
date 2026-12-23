@@ -686,28 +686,50 @@
           <div class="focus-controls">
             <label>分野 <select id="focus-category"><option value="all">すべて</option></select></label>
             <label>進路 <select id="focus-route"><option value="all">すべて</option><option value="historical">史実</option><option value="alternate">架空</option></select></label>
-            <label>進捗 <select id="focus-status"><option value="all">すべて</option><option value="candidate">候補</option><option value="active">進行中</option><option value="done">完了</option><option value="locked">前提未達</option></select></label>
+            <label>進捗 <select id="focus-status"><option value="all">すべて</option><option value="candidate">採択可能</option><option value="active">進行中</option><option value="done">完了</option><option value="locked">未解放</option><option value="interrupted">中断</option></select></label>
             <label>検索 <input type="search" id="focus-search"></label>
           </div>
-          <ul id="focus-running" class="society-events"></ul>
-          <div class="focus-toolbar">
-            <button type="button" id="focus-zoom-out" aria-label="方針を縮小">−</button>
-            <button type="button" id="focus-zoom-in" aria-label="方針を拡大">＋</button>
-            <span id="focus-matches" aria-live="polite"></span>
+          <div class="focus-workspace">
+            <div class="focus-workbench">
+              <div class="focus-toolbar">
+                <button type="button" id="focus-zoom-out" aria-label="方針を縮小">−</button>
+                <button type="button" id="focus-zoom-in" aria-label="方針を拡大">＋</button>
+                <span id="focus-zoom-level">100%</span>
+                <button type="button" id="focus-fit">全体表示</button>
+                <button type="button" id="focus-locate" disabled>選択位置へ</button>
+                <button type="button" id="focus-detail-link" disabled>詳細へ</button>
+              </div>
+              <div class="focus-atlas">
+                <canvas id="focus-edges" aria-hidden="true"></canvas>
+                <div class="focus-viewport" id="focus-viewport" tabindex="0" aria-label="国策の前提ツリー">
+                  <div id="focus-space"><div class="focus-graph" id="focus-graph"></div></div>
+                </div>
+              </div>
+              <div class="focus-key">
+                <div>
+                  <span id="focus-matches" aria-live="polite"></span>
+                  <ul class="focus-legend" aria-label="接続線の凡例">
+                    <li>必須（AND）</li><li>選択（OR）</li><li>選択中の排他関係</li>
+                  </ul>
+                </div>
+                <canvas id="focus-minimap" tabindex="0" aria-label="ミニマップ。タップまたは矢印キーで移動"></canvas>
+              </div>
+            </div>
+            <section id="focus-inspector" class="focus-inspector" tabindex="-1" aria-label="選択した方針の詳細">
+              <figure id="focus-art" hidden></figure>
+              <div id="focus-description" class="focus-description" aria-live="polite"></div>
+              <div class="focus-toolbar">
+                <button type="button" id="focus-begin" disabled>方針を採択</button>
+                <button type="button" id="focus-stop" hidden>方針を停止</button>
+              </div>
+              <p id="focus-feedback" role="status"></p>
+              <ul id="focus-running" class="society-events" aria-label="実行中の方針"></ul>
+            </section>
           </div>
-          <div class="focus-viewport" id="focus-viewport" tabindex="0" aria-label="国策の前提ツリー">
-            <div class="focus-graph" id="focus-graph"></div>
-          </div>
-          <section id="focus-description" class="focus-description" aria-live="polite"></section>
-          <div class="focus-toolbar">
-            <button type="button" id="focus-begin" disabled>方針を採択</button>
-            <button type="button" id="focus-stop" hidden>方針を停止</button>
-          </div>
-          <p id="focus-feedback" role="status"></p>
-        </details>
-        <details id="legacy-focus-record" class="strategy-journal" hidden>
-          <summary>引き継いだ旧方針</summary>
-          <ul id="legacy-focus-history" class="society-events"></ul>
+          <details id="legacy-focus-record" class="strategy-journal" hidden>
+            <summary>引き継いだ旧方針</summary>
+            <ul id="legacy-focus-history" class="society-events"></ul>
+          </details>
         </details>
         <div id="legacy-focus-actions" hidden>
           <div id="strategy-root" class="strategy-root"></div>

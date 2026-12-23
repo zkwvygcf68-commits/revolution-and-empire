@@ -1,0 +1,27 @@
+✔ phase39 portrait pinches the chart and follows an alternative prerequisite without exposing another adoption button (5404.361974ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7104.741171
+✔ phase39 portrait pinches the chart and follows an alternative prerequisite without exposing another adoption button (4504.146655ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5884.079775
+✔ phase39 portrait pinches the chart and follows an alternative prerequisite without exposing another adoption button (4521.127984ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6659.863552

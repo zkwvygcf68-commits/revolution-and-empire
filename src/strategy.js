@@ -214,14 +214,20 @@ export function commandStrategy(world, command) {
   }
 }
 
+export function legacyFocusRecord(world, actor) {
+  const strategy = world.nationalContexts?.[actor]?.strategy ??
+    (actor === world.military.playerCountryId ? world.strategy : null);
+  return strategy?.focuses.flatMap(({ id, name }) => {
+    if (strategy.active?.id === id) return [{ id, name, finish: strategy.active.finish }];
+    return strategy.completed.includes(id) ? [{ id, name }] : [];
+  }) ?? [];
+}
+
 export function strategyView(world) {
   const { strategy, time } = world;
   if (!strategy) return undefined;
   const focusCampaign = usesCampaignFocuses(world);
-  const legacyRecord = focusCampaign ? strategy.focuses.flatMap(({ id, name }) => {
-    if (strategy.active?.id === id) return [{ id, name, finish: strategy.active.finish }];
-    return strategy.completed.includes(id) ? [{ id, name }] : [];
-  }) : undefined;
+  const legacyRecord = focusCampaign ? legacyFocusRecord(world, world.military.playerCountryId) : undefined;
   return {
     focusCampaign, legacyRecord,
     programme: nationalProgrammeView(world, world.military.playerCountryId, true), development: developmentView(world), mode: strategy.mode, active: strategy.active, stamp: time.timestamp, alert: strategy.alert, history: strategy.history,

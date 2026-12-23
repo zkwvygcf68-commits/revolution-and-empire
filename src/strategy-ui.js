@@ -205,16 +205,12 @@ export function createStrategyPanel(initial, send, openDispatch) {
   function renderTree() {
     renderProgramme();
     const legacyActions = strategyNode('legacy-focus-actions');
-    const legacyHistory = strategyNode('legacy-focus-record');
     legacyActions.hidden = state.focusCampaign;
-    legacyHistory.hidden = !state.legacyRecord?.length;
     if (state.focusCampaign) {
       if (lastTree !== undefined) {
         for (const id of ['strategy-root', 'strategy-historical', 'strategy-alternate']) strategyNode(id).replaceChildren();
         lastTree = undefined;
       }
-      strategyNode('legacy-focus-history').replaceChildren(...(state.legacyRecord ?? []).map(row =>
-        strategyText('li', row.name + ' — ' + (row.finish === undefined ? '完了' : strategyDate(row.finish) + '完了予定'))));
       return;
     }
     const key = JSON.stringify([selected, state.focuses, state.active?.id]);

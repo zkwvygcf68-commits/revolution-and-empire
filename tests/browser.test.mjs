@@ -1499,7 +1499,7 @@ test('phase34 portrait filters, zooms, and starts a real national focus', async 
     await page.locator('[data-module-group="country"]').tap();
     await page.getByRole('tab',{name:'国家方針',exact:true}).tap();
     await page.locator('#focus-campaign > summary').tap();
-    await page.waitForFunction(()=>document.querySelector('#focus-matches').textContent.includes('131'));
+    await page.locator('#focus-graph').getByRole('button',{name:/両院に国防歳出法/}).waitFor();
     await page.locator('#focus-category').selectOption('politics');
     await page.locator('#focus-search').fill('国防歳出法');
     await page.getByRole('button',{name:'方針を拡大'}).tap();
@@ -1543,7 +1543,7 @@ for (const [device, viewport, touch] of [
       await adopt.click();
       await page.waitForFunction(() => document.querySelector('#focus-running').textContent.includes('執行まで21日'));
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      const output = process.env.PHASE38_SCREENSHOTS;
+      const output = process.env.PHASE39_SCREENSHOTS ?? process.env.PHASE38_SCREENSHOTS;
       if (output) {
         await mkdir(output, { recursive: true });
         await page.locator('#focus-campaign > summary').scrollIntoViewIfNeeded();
@@ -1555,6 +1555,106 @@ for (const [device, viewport, touch] of [
     }
   });
 }
+
+test('phase39 desktop follows filtered prerequisite lines and pans, zooms and navigates the minimap', async () => {
+  const { page, errors } = await open({width:1440,height:900});
+  try {
+    await page.goto(url+'?scenario=grand&nation=fr');
+    await page.locator('#campaign-start').click();
+    await page.getByRole('tab',{name:'国家方針',exact:true}).click();
+    await page.locator('#focus-campaign > summary').click();
+    const stage = page.locator('#focus-viewport');
+    const graph = page.locator('#focus-graph');
+    const search = page.locator('#focus-search');
+    await graph.getByRole('button',{name:/統領の国務院/}).waitFor();
+    await page.getByRole('button',{name:'全体表示',exact:true}).click();
+    assert.ok(await stage.evaluate(el=>el.scrollWidth <= el.clientWidth+2 && el.scrollHeight <= el.clientHeight+2));
+    await search.fill('統領の国務院');
+    const office = graph.getByRole('button',{name:/統領の国務院/});
+    await office.click();
+    const inspector = page.locator('#focus-description');
+    await inspector.getByText('いずれか1つが必要（OR）',{exact:true}).waitFor();
+    assert.equal(await graph.locator('[data-context]').count(),2);
+    assert.ok(await graph.getByRole('button',{name:/ボナパルトに指揮権/}).isVisible());
+    assert.ok(await page.locator('#focus-edges').evaluate(el => el.getContext('2d')
+      .getImageData(0,0,el.width,el.height).data.some((value,index)=>index%4===3 && value!==0)));
+    await page.locator('#focus-zoom-in').click();
+    await page.locator('#focus-zoom-in').click();
+    const frame = await stage.boundingBox();
+    const graphScale = async () => Number.parseFloat((await page.locator('#focus-zoom-level').textContent()));
+    const before = await graphScale();
+    await page.mouse.move(frame.x+frame.width/2,frame.y+120);
+    await page.mouse.wheel(0,-100);
+    await page.waitForFunction(old => Number.parseFloat(document.getElementById('focus-zoom-level').textContent) > old,before);
+    await search.fill('');
+    await page.waitForFunction(() => {
+      const el = document.getElementById('focus-viewport');
+      return el.scrollWidth > el.clientWidth + 90;
+    });
+    await stage.scrollIntoViewIfNeeded();
+    const area = await stage.boundingBox();
+    await stage.evaluate(el=>el.scrollTo(0,0));
+    await page.mouse.move(area.x+area.width*.6,area.y+18);
+    await page.mouse.down();
+    await page.mouse.move(area.x+area.width*.6-90,area.y+18,{steps:7});
+    await page.mouse.up();
+    assert.ok(await stage.evaluate(el=>el.scrollLeft > 40));
+    const mini = page.locator('#focus-minimap');
+    await mini.click({position:{x:94,y:58}});
+    assert.ok(await stage.evaluate(el=>el.scrollTop > 0));
+    await page.getByRole('button',{name:'選択位置へ',exact:true}).click();
+    const card = await office.boundingBox();
+    const viewport = await stage.boundingBox();
+    assert.ok(card.x < viewport.x+viewport.width && card.x+card.width > viewport.x);
+    await search.fill('統領の国務院');
+    await office.click();
+    if (process.env.PHASE39_SCREENSHOTS) {
+      await mkdir(process.env.PHASE39_SCREENSHOTS,{recursive:true});
+      await page.screenshot({path:join(process.env.PHASE39_SCREENSHOTS,'desktop-dependencies.png'),animations:'disabled'});
+    }
+    assert.deepEqual(errors,[]);
+  } finally { await page.close(); }
+});
+
+test('phase39 portrait pinches the chart and follows an alternative prerequisite without exposing another adoption button', async () => {
+  const { page, errors } = await open({width:390,height:844},true);
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    await page.goto(url+'?scenario=grand&nation=fr');
+    await page.locator('#campaign-start').tap();
+    await page.locator('[data-module-group="country"]').tap();
+    await page.getByRole('tab',{name:'国家方針',exact:true}).tap();
+    await page.locator('#focus-campaign > summary').tap();
+    const stage = page.locator('#focus-viewport');
+    const graph = page.locator('#focus-graph');
+    await graph.getByRole('button',{name:/統領の国務院/}).waitFor();
+    await page.getByRole('button',{name:'全体表示',exact:true}).tap();
+    await stage.scrollIntoViewIfNeeded();
+    const b = await stage.boundingBox();
+    const zoom = await page.locator('#focus-zoom-level').textContent();
+    const y = Math.min(700,b.y+80);
+    const touch = (type,points) => cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points.map(([x,id])=>({x,y,id}))});
+    await touch('touchStart',[[b.x+110,1],[b.x+185,2]]);
+    await touch('touchMove',[[b.x+48,1],[b.x+256,2]]);
+    await touch('touchEnd',[]);
+    await page.waitForFunction(before => Number.parseFloat(document.getElementById('focus-zoom-level').textContent)>Number.parseFloat(before),zoom);
+    await page.locator('#focus-search').fill('統領の国務院');
+    await graph.getByRole('button',{name:/統領の国務院/}).tap();
+    await page.getByRole('button',{name:'詳細へ',exact:true}).tap();
+    const inspector = page.locator('#focus-description');
+    await inspector.getByText('いずれか1つが必要（OR）',{exact:true}).waitFor();
+    const prerequisite = inspector.getByRole('button',{name:/選択前提.*ボナパルトに指揮権/});
+    await prerequisite.tap();
+    await inspector.getByRole('heading',{name:'ボナパルトに指揮権を与える'}).waitFor();
+    assert.equal(await page.getByRole('button',{name:'方針を採択',exact:true}).count(),1);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    if (process.env.PHASE39_SCREENSHOTS) {
+      await mkdir(process.env.PHASE39_SCREENSHOTS,{recursive:true});
+      await page.screenshot({path:join(process.env.PHASE39_SCREENSHOTS,'phone-branch.png'),animations:'disabled'});
+    }
+    assert.deepEqual(errors,[]);
+  } finally { await page.close(); }
+});
 
 test('phase35 portrait plays the Ottoman campaign, verifies a division and reads its adopted minutes', async () => {
   const { page,errors }=await open({width:390,height:844},true);
@@ -1589,7 +1689,7 @@ test('phase35 portrait links the Polish Sejm to the constitution focus and displ
     await page.locator('[data-module-group="country"]').tap();
     await page.getByRole('tab',{name:'国家方針',exact:true}).tap();
     await page.locator('#focus-campaign > summary').tap();
-    await page.waitForFunction(()=>document.querySelector('#focus-matches').textContent.includes('98件'));
+    await page.locator('#focus-graph').getByRole('button',{name:/五月憲法への投票/}).waitFor();
     await page.locator('#focus-search').fill('五月憲法への投票');
     await page.locator('#focus-graph').getByRole('button',{name:/五月憲法への投票/}).tap();
     const detail=page.locator('#focus-description');

@@ -1,17 +1,23 @@
 {
   "fr": {
+    "featured": {
+      "works-melun-farm": "パリ周辺の穀物供給を支える。徴募や収穫不振のときにも首都が食料を確保できるよう、耕作地と労働力に投資する。",
+      "works-lille-weaving": "北部に繊維産業を育てる。軍の被服と都市の雇用を同じ産地で支えるには、原料の安定調達が必要になる。",
+      "research-corps-doctrine": "分進と集結を両立するため、軍団単位で兵力と指揮系統を編成する。",
+      "deploy-legal-code-paris": "成文法の実務を首都の裁判・行政に導入し、法制改革を地域の運用まで進める。"
+    },
     "directives": [
       {"id":"charter-route","name":"成文憲章に基づく君主政","category":"politics","command":{"type":"institution","action":"file","law":"charter"},"text":"政府が法案を提出し、利益集団・議会の採決と法の施行を待つ。","parents":[],"route":"alternate","group":"constitution","year":1791,"regimes":["constitutional"]},
       {"id":"republic-route","name":"共和政の公民登録","category":"politics","command":{"type":"institution","action":"file","law":"open-hearings"},"text":"政府が法案を提出し、利益集団・議会の採決と法の施行を待つ。","parents":[],"group":"constitution","year":1792,"regimes":["republic","directory"]},
-      {"id":"executive-route","name":"統領の国務院","category":"politics","command":{"type":"institution","action":"file","law":"council-of-state"},"text":"政府が法案を提出し、利益集団・議会の採決と法の施行を待つ。","parents":[],"group":"constitution","year":1799,"regimes":["consulate","empire"]},
+      {"id":"executive-route","name":"統領の国務院","category":"politics","command":{"type":"institution","action":"file","law":"council-of-state"},"text":"共和政の行政機構か、ボナパルト登用による軍政の基盤を整え、統領政府または帝政のもとで国務院法を提出する。","parents":[],"year":1799,"regimes":["consulate","empire"],"any":[["republic-route","commission-bonaparte"]]},
       {"id":"land-feudal","name":"領主負担の解消","category":"politics","command":{"type":"institution","action":"file","law":"land-tenure"},"text":"政府が法案を提出し、利益集団・議会の採決と法の施行を待つ。","parents":[]},
       {"id":"equality-rates","name":"特権免税を整理","category":"politics","command":{"type":"institution","action":"file","law":"equal-tax"},"text":"政府が法案を提出し、利益集団・議会の採決と法の施行を待つ。","parents":["land-feudal"]},
       {"id":"revolutionary-clubs","name":"請願を届ける政治クラブ","category":"politics","command":{"type":"institution","action":"file","law":"political-clubs"},"text":"政府が法案を提出し、利益集団・議会の採決と法の施行を待つ。","parents":["charter-route"]},
       {"id":"filing-register","name":"共和暦期の文書行政","category":"politics","command":{"type":"institution","action":"file","law":"civil-code"},"text":"政府が法案を提出し、利益集団・議会の採決と法の施行を待つ。","parents":["republic-route"]},
       {"id":"civil-registry","name":"共和国の民事身分台帳","category":"politics","command":{"type":"institution","action":"file","law":"civil-registration"},"text":"政府が法案を提出し、利益集団・議会の採決と法の施行を待つ。","parents":["filing-register"]},
       {"id":"imperial-prefects","name":"執政政府の県知事","category":"politics","command":{"type":"institution","action":"file","law":"prefectures"},"text":"政府が法案を提出し、利益集団・議会の採決と法の施行を待つ。","parents":["executive-route"]},
-      {"id":"enlistment-rules","name":"戦時動員の議会報告","category":"politics","command":{"type":"institution","action":"file","law":"written-emergency"},"text":"政府が法案を提出し、利益集団・議会の採決と法の施行を待つ。","parents":[]},
-      {"id":"citizen-levy","name":"市民軍を総動員","category":"politics","command":{"type":"institution","action":"file","law":"general-levy"},"text":"政府が法案を提出し、利益集団・議会の採決と法の施行を待つ。","parents":["enlistment-rules"]},
+      {"id":"enlistment-rules","name":"戦時動員の議会報告","category":"military","command":{"type":"institution","action":"file","law":"written-emergency"},"text":"政府が法案を提出し、利益集団・議会の採決と法の施行を待つ。","parents":[]},
+      {"id":"citizen-levy","name":"市民軍を総動員","category":"military","command":{"type":"institution","action":"file","law":"general-levy"},"text":"政府が法案を提出し、利益集団・議会の採決と法の施行を待つ。","parents":["enlistment-rules"]},
       {"id":"press-liability","name":"報刊を公開裁判に付す","category":"politics","command":{"type":"institution","action":"file","law":"press-liability"},"text":"政府が法案を提出し、利益集団・議会の採決と法の施行を待つ。","parents":["republic-route"]},
       {"id":"market-surveillance","name":"市場の穀物流通を監督","category":"politics","command":{"type":"institution","action":"file","law":"grain-market-patrol"},"text":"政府が法案を提出し、利益集団・議会の採決と法の施行を待つ。","parents":[]},
       {"id":"colonial-emancipation","name":"植民地の隷属を廃止","category":"politics","command":{"type":"institution","action":"file","law":"emancipation"},"text":"政府が法案を提出し、利益集団・議会の採決と法の施行を待つ。","parents":["equal-before-court"]},
@@ -71,6 +77,12 @@
     }
   },
   "gb": {
+    "featured": {
+      "works-portsmouth-gb-arsenal": "海峡の海軍基地に軍需品の生産基盤を置き、封鎖や護衛を続けるための調達を支える。",
+      "deploy-rotation-york": "穀物・飼料を交替で育てる農法をヨークで実用化し、輸入が滞るときの食料供給を支える。",
+      "research-mechanized-spinning": "北部の繊維産地を支える紡績技術を導入し、原料と雇用の確保を図る。",
+      "research-national-bank": "海軍と大陸への援助を支える公信用の制度を整える。"
+    },
     "directives": [
       {"id":"supply-bill","name":"両院に国防歳出法を付議","category":"politics","command":{"type":"realm-politics","council":"westminster","action":"supply"},"text":"固有制度の票決・裁可と現行の費用を適用する。","parents":[]},
       {"id":"navy-appropriation","name":"海軍の追加歳出を承認","category":"finance","command":{"type":"budget-plan","category":"navy","rate":125},"text":"現行の予算手続を経て、指定費目の予算率を変更する。","parents":["supply-bill"]},
@@ -91,7 +103,7 @@
       {"id":"lisbon-treaty","name":"ポルトガルとの通商同盟","category":"diplomacy","command":{"type":"commercial-agreement","target":"pt"},"text":"相手国との交渉を行う。相手の同意と既存の条約条件が必要。","parents":[]},
       {"id":"habsburg-alliance","name":"ハプスブルクとの防衛条約","category":"diplomacy","command":{"type":"alliance","target":"at"},"text":"相手国との交渉を行う。相手の同意と既存の条約条件が必要。","parents":[]},
       {"id":"dutch-neutral-trade","name":"オランダの中立航路を維持","category":"diplomacy","command":{"type":"non-aggression","target":"nl"},"text":"相手国との交渉を行う。相手の同意と既存の条約条件が必要。","parents":[],"route":"alternate"},
-      {"id":"iberian-guarantee","name":"ポルトガルの独立を保障","category":"diplomacy","command":{"type":"guarantee","target":"pt"},"text":"相手国との交渉を行う。相手の同意と既存の条約条件が必要。","parents":["lisbon-treaty"]},
+      {"id":"iberian-guarantee","name":"ポルトガルの独立を保障","category":"diplomacy","command":{"type":"guarantee","target":"pt"},"text":"リスボンとの通商合意か議会の大陸関与決議を基に、ポルトガルの独立を保障する。","parents":[],"any":[["lisbon-treaty","continent-vote"]]},
       {"id":"cabinet-savings","name":"宮廷費を整理し公債を守る","category":"finance","command":{"type":"budget-plan","category":"court","rate":75},"text":"現行の予算手続を経て、指定費目の予算率を変更する。","parents":[]},
       {"id":"dockyard-votes","name":"港湾と道路の公共事業費","category":"finance","command":{"type":"budget-plan","category":"works","rate":125},"text":"現行の予算手続を経て、指定費目の予算率を変更する。","parents":["navy-appropriation"]},
       {"id":"continual-subsidies","name":"大陸同盟国への補助金を継続","category":"finance","command":{"type":"aid","target":"at"},"text":"戦時中の同盟国に、国庫と議会の枠から45日ごとに支払う。","parents":["continent-vote","habsburg-alliance"],"repeat":45,"human":true},
@@ -137,24 +149,29 @@
     }
   },
   "at": {
+    "featured": {
+      "works-prague-weaving": "ボヘミアの工房に投資し、諸邦との協議を支える税源と都市雇用を育成する。",
+      "deploy-cadastre-vienna": "ウィーンに地籍の実務を導入し、諸領の税負担を比較できる台帳を整える。",
+      "research-staff-college": "多言語の諸領から集まる将校の教育を整え、国境防衛の指揮を共通化する。"
+    },
     "directives": [
       {"id":"imperial-arbitration","name":"帝国三会で調停権を確認","category":"politics","command":{"type":"realm-politics","council":"imperial","action":"arbitration"},"text":"固有制度の票決・裁可と現行の費用を適用する。","parents":[],"group":"empire"},
-      {"id":"imperial-defense","name":"三会の帝国防衛規約","category":"politics","command":{"type":"realm-politics","council":"imperial","action":"imperial-defense"},"text":"固有制度の票決・裁可と現行の費用を適用する。","parents":["imperial-arbitration"]},
+      {"id":"imperial-defense","name":"三会の帝国防衛規約","category":"military","command":{"type":"realm-politics","council":"imperial","action":"imperial-defense"},"text":"固有制度の票決・裁可と現行の費用を適用する。","parents":["imperial-arbitration"]},
       {"id":"hereditary-crown","name":"世襲帝冠の宣言","category":"politics","command":{"type":"realm-politics","council":"habsburg","action":"austrian-crown"},"text":"固有制度の票決・裁可と現行の費用を適用する。","parents":[],"route":"alternate","group":"empire","year":1803,"human":true},
       {"id":"hungarian-compact","name":"ハンガリーの等族協約","category":"politics","command":{"type":"realm-politics","council":"habsburg","action":"compact","district":"hungary"},"text":"固有制度の票決・裁可と現行の費用を適用する。","parents":[],"group":"hungarian-diet"},
       {"id":"hungarian-tax","name":"ハンガリーの徴税統一","category":"politics","command":{"type":"realm-politics","council":"habsburg","action":"uniform","district":"hungary"},"text":"固有制度の票決・裁可と現行の費用を適用する。","parents":[],"route":"alternate","group":"hungarian-diet"},
       {"id":"bohemian-compact","name":"ボヘミアの等族協約","category":"politics","command":{"type":"realm-politics","council":"habsburg","action":"compact","district":"bohemia"},"text":"固有制度の票決・裁可と現行の費用を適用する。","parents":[],"group":"bohemian-diet"},
       {"id":"bohemian-tax","name":"ボヘミアの徴税統一","category":"politics","command":{"type":"realm-politics","council":"habsburg","action":"uniform","district":"bohemia"},"text":"固有制度の票決・裁可と現行の費用を適用する。","parents":[],"route":"alternate","group":"bohemian-diet"},
-      {"id":"hungarian-defense","name":"ブダ議会の臨時拠出","category":"politics","command":{"type":"realm-politics","council":"habsburg","action":"contribution","district":"hungary"},"text":"固有制度の票決・裁可と現行の費用を適用する。","parents":["hungarian-compact"]},
-      {"id":"bohemian-defense","name":"プラハ議会の臨時拠出","category":"politics","command":{"type":"realm-politics","council":"habsburg","action":"contribution","district":"bohemia"},"text":"固有制度の票決・裁可と現行の費用を適用する。","parents":["bohemian-compact"]},
+      {"id":"hungarian-defense","name":"ブダ議会の臨時拠出","category":"military","command":{"type":"realm-politics","council":"habsburg","action":"contribution","district":"hungary"},"text":"固有制度の票決・裁可と現行の費用を適用する。","parents":["hungarian-compact"]},
+      {"id":"bohemian-defense","name":"プラハ議会の臨時拠出","category":"military","command":{"type":"realm-politics","council":"habsburg","action":"contribution","district":"bohemia"},"text":"固有制度の票決・裁可と現行の費用を適用する。","parents":["bohemian-compact"]},
       {"id":"estates","name":"諸領の行政を協約へ","category":"politics","command":{"type":"institution","action":"file","law":"estate-compacts"},"text":"政府が法案を提出し、利益集団・議会の採決と法の施行を待つ。","parents":["hungarian-compact","bohemian-compact"]},
       {"id":"prefects","name":"両議会の同意を得た知事制度","category":"politics","command":{"type":"institution","action":"file","law":"prefectures"},"text":"政府が法案を提出し、利益集団・議会の採決と法の施行を待つ。","parents":["hungarian-tax","bohemian-tax"],"route":"alternate"},
       {"id":"cadastre-tax","name":"世襲領の地籍税","category":"politics","command":{"type":"institution","action":"file","law":"assessed-land-tax"},"text":"政府が法案を提出し、利益集団・議会の採決と法の施行を待つ。","parents":[]},
       {"id":"religious-tolerance","name":"世襲領の信教寛容","category":"politics","command":{"type":"institution","action":"file","law":"toleration-edict"},"text":"政府が法案を提出し、利益集団・議会の採決と法の施行を待つ。","parents":[]},
       {"id":"dual-offices","name":"公費で官吏を任用","category":"politics","command":{"type":"institution","action":"file","law":"salaried-offices"},"text":"政府が法案を提出し、利益集団・議会の採決と法の施行を待つ。","parents":[]},
-      {"id":"military-frontier","name":"軍政国境の徴募名簿","category":"politics","command":{"type":"institution","action":"file","law":"district-lots"},"text":"政府が法案を提出し、利益集団・議会の採決と法の施行を待つ。","parents":["dual-offices"]},
+      {"id":"military-frontier","name":"軍政国境の徴募名簿","category":"military","command":{"type":"institution","action":"file","law":"district-lots"},"text":"政府が法案を提出し、利益集団・議会の採決と法の施行を待つ。","parents":["dual-offices"]},
       {"id":"peasants-contract","name":"農村の金納地代","category":"politics","command":{"type":"institution","action":"file","law":"commuted-dues"},"text":"政府が法案を提出し、利益集団・議会の採決と法の施行を待つ。","parents":[]},
-      {"id":"army-school","name":"将校教育と昇任審査","category":"politics","command":{"type":"institution","action":"file","law":"seniority-board"},"text":"政府が法案を提出し、利益集団・議会の採決と法の施行を待つ。","parents":[]},
+      {"id":"army-school","name":"将校教育と昇任審査","category":"military","command":{"type":"institution","action":"file","law":"seniority-board"},"text":"政府が法案を提出し、利益集団・議会の採決と法の施行を待つ。","parents":[]},
       {"id":"prussian-cooperation","name":"プロイセンとの共同防衛","category":"diplomacy","command":{"type":"alliance","target":"pr"},"text":"相手国との交渉を行う。相手の同意と既存の条約条件が必要。","parents":[]},
       {"id":"russian-neutrality","name":"ロシアとの不可侵協定","category":"diplomacy","command":{"type":"non-aggression","target":"ru"},"text":"相手国との交渉を行う。相手の同意と既存の条約条件が必要。","parents":[],"route":"alternate"},
       {"id":"danube-market","name":"オスマン市場との通商","category":"diplomacy","command":{"type":"commercial-agreement","target":"ot"},"text":"相手国との交渉を行う。相手の同意と既存の条約条件が必要。","parents":[],"route":"alternate"},
@@ -201,6 +218,11 @@
     }
   },
   "pr": {
+    "featured": {
+      "works-konigsberg-warehouse": "東部の港と陸路をつなぎ、国境防衛のための補給を集める。",
+      "deploy-staff-college-berlin": "ベルリンで将校教育を定着させ、制度の研究を現地の実装につなげる。",
+      "research-teacher-seminaries": "軍と官僚組織を支える識字層を増やすため、教員養成に投資する。"
+    },
     "directives": [
       {"id":"reform-track","name":"王室が公開審理を認める","category":"politics","command":{"type":"institution","action":"file","law":"open-hearings"},"text":"政府が法案を提出し、利益集団・議会の採決と法の施行を待つ。","parents":[],"route":"alternate","group":"social-order"},
       {"id":"estates-track","name":"ユンカーの等族法廷","category":"politics","command":{"type":"institution","action":"file","law":"estate-courts"},"text":"政府が法案を提出し、利益集団・議会の採決と法の施行を待つ。","parents":[],"group":"social-order"},
@@ -224,7 +246,7 @@
       {"id":"polish-border","name":"ポーランドの独立を保障","category":"diplomacy","command":{"type":"guarantee","target":"pl"},"text":"相手国との交渉を行う。相手の同意と既存の条約条件が必要。","parents":[],"route":"alternate"},
       {"id":"saxon-transit","name":"帝国諸邦との通行協定","category":"diplomacy","command":{"type":"access","target":"hre"},"text":"相手国との交渉を行う。相手の同意と既存の条約条件が必要。","parents":[]},
       {"id":"new-imperial-arbitration","name":"選出された皇帝の調停法","category":"politics","command":{"type":"realm-politics","council":"imperial","action":"arbitration"},"text":"固有制度の票決・裁可と現行の費用を適用する。","parents":[],"route":"alternate"},
-      {"id":"army-modernization","name":"陸軍再編の歳出を承認","category":"finance","command":{"type":"budget-plan","category":"army","rate":125},"text":"現行の予算手続を経て、指定費目の予算率を変更する。","parents":["ranked-offices"]},
+      {"id":"army-modernization","name":"陸軍再編の歳出を承認","category":"military","command":{"type":"budget-plan","category":"army","rate":125},"text":"現行の予算手続を経て、指定費目の予算率を変更する。","parents":["ranked-offices"]},
       {"id":"quiet-budget","name":"平時に陸軍へかかる負担を軽減","category":"finance","command":{"type":"budget-plan","category":"army","rate":75},"text":"現行の予算手続を経て、指定費目の予算率を変更する。","parents":[],"group":"finance-path","route":"alternate"},
       {"id":"frontier-works","name":"オーデル街道の公共事業","category":"finance","command":{"type":"budget-plan","category":"works","rate":125},"text":"現行の予算手続を経て、指定費目の予算率を変更する。","parents":[]},
       {"id":"fiscal-schooling","name":"教育費を増額","category":"finance","command":{"type":"budget-plan","category":"education","rate":125},"text":"現行の予算手続を経て、指定費目の予算率を変更する。","parents":["school-reform"]},
@@ -256,6 +278,10 @@
     }
   },
   "ru": {
+    "featured": {
+      "works-smolensk-warehouse": "西方国境から内地へ続く経路で兵站を支え、長い行軍の中継備蓄を確保する。",
+      "deploy-cadastre-st-petersburg": "帝都の官庁で地籍の実務を定着させ、地方を監督する共通の課税基盤を整える。"
+    },
     "directives": [
       {"id":"council-provincial-register","name":"県の地籍台帳を編成","category":"politics","command":{"type":"realm-politics","council":"national","action":"provincial-register"},"text":"租税と兵役の基礎を現地台帳に整理し、地籍・徴兵改革の付議を準備します。","parents":[]},
       {"id":"council-crown-and-landlords","name":"領主の義務と保護を確認","category":"politics","command":{"type":"realm-politics","council":"national","action":"crown-and-landlords"},"text":"貴族との協約で農村課役の整理を優先します。自由農民の拡大とは別の進路です。","parents":[],"group":"council-peasantry"},
@@ -323,6 +349,11 @@
     }
   },
   "es": {
+    "featured": {
+      "works-havana-warehouse": "カリブの護送船団と本国の補給を結ぶハバナの備蓄を整える。",
+      "research-naval-dockyards": "半島と海外港をつなぐ船団を維持するため、造船の制度と技術を整える。",
+      "deploy-legal-code-madrid": "法典を首都の司法と行政に導入し、憲法をめぐる決定を実務に反映する。"
+    },
     "directives": [
       {"id":"council-treasury-review","name":"王室会計を整理","category":"finance","command":{"type":"realm-politics","council":"national","action":"treasury-review"},"text":"宮廷費を75%に下げ、艦隊と輸入に回せる財源を残します。","parents":[]},
       {"id":"council-american-compact","name":"ヌエバ・エスパーニャの自治協約","category":"colonies","command":{"type":"realm-politics","council":"national","action":"american-compact"},"text":"現地評議会の裁量を拡大します。租税移転と不満にも既存の植民地ルールが作用します。","parents":[],"route":"alternate"},
@@ -391,6 +422,11 @@
     }
   },
   "pt": {
+    "featured": {
+      "works-rio-janeiro-warehouse": "ブラジルへの宮廷移転に備え、大西洋側の行政と物資を支える倉庫を整える。",
+      "deploy-public-credit-lisbon": "リスボンで公信用の実務を導入し、通商と海外統治を支える。",
+      "research-naval-dockyards": "本国とブラジルの航路を維持するため、修繕と造船の基盤を整える。"
+    },
     "directives": [
       {"id":"council-english-commerce","name":"英葡の通商特約を批准","category":"diplomacy","command":{"type":"realm-politics","council":"national","action":"english-commerce"},"text":"イギリスへの輸送・貿易協定を締結します。","parents":[]},
       {"id":"council-porto-exchequer","name":"ポルトの国庫整理","category":"finance","command":{"type":"realm-politics","council":"national","action":"porto-exchequer"},"text":"宮廷費を75%に抑えて沿岸州の支出を維持します。","parents":[]},
@@ -446,6 +482,11 @@
     }
   },
   "nl": {
+    "featured": {
+      "works-amsterdam-weaving": "通商の停滞に備え、アムステルダムの製造と雇用を育成する。",
+      "works-rotterdam-fort": "ライン河口と北海を結ぶロッテルダムの防備を整え、港湾と通商路を守る。",
+      "deploy-public-credit-amsterdam": "商業・金融の中心に公信用の制度を普及させ、州間の歳入と債務を管理する。"
+    },
     "directives": [
       {"id":"council-merchant-charter","name":"商人金融と連邦債務を承認","category":"politics","command":{"type":"realm-politics","council":"national","action":"merchant-charter"},"text":"各州の合意で商人の信用を維持し、公債・銀行の改革へ進めます。","parents":[]},
       {"id":"council-convoy-expense","name":"北海船団の護衛費を承認","category":"finance","command":{"type":"realm-politics","council":"national","action":"convoy-expense"},"text":"北海とアジアの商船のため海軍費を125%にします。","parents":[]},
@@ -503,6 +544,10 @@
     }
   },
   "pl": {
+    "featured": {
+      "works-warsaw-arsenal": "セイムによる国防改革を実行に移すため、首都圏で軍需物資を調達する。",
+      "deploy-legal-code-warsaw": "ワルシャワで法典を運用し、議会決議を司法と行政の実務に反映する。"
+    },
     "directives": [
       {"id":"council-confederated-sejm","name":"四年議会の連盟手続を確認","category":"politics","command":{"type":"realm-politics","council":"national","action":"confederated-sejm"},"text":"連盟化したセイムで自由拒否権に代えて採決を進めます。全会一致による地方妥協とは両立しません。","parents":[],"group":"council-standing-order"},
       {"id":"council-estate-consensus","name":"大公国と地方会議の拒否権を保つ","category":"politics","command":{"type":"realm-politics","council":"national","action":"estate-consensus"},"text":"全会一致を維持し、地方の自治を優先して付議します。","parents":[],"route":"alternate","group":"council-standing-order"},
@@ -521,7 +566,7 @@
       {"id":"estate-delegation","name":"セイムの拒否権と地方行政","category":"politics","command":{"type":"institution","action":"file","law":"estate-compacts"},"text":"所定の審議・裁可を経て法律を施行します。","parents":["council-estate-consensus"],"route":"alternate"},
       {"id":"sejm-local-vote","name":"都市住民の地方選挙","category":"politics","command":{"type":"institution","action":"file","law":"municipal-election"},"text":"所定の審議・裁可を経て法律を施行します。","parents":["council-may-commission"],"route":"alternate"},
       {"id":"gdansk-warehouse","name":"グダニスクの中継港規則","category":"navy","command":{"type":"institution","action":"file","law":"warehouse-ports"},"text":"所定の審議・裁可を経て法律を施行します。","parents":["council-baltic-transit"]},
-      {"id":"prussian-defence","name":"プロイセンに共同防衛を求める","category":"diplomacy","command":{"type":"alliance","target":"pr"},"text":"相手政府の同意を得て通常の外交として成立させます。","parents":["council-baltic-transit"]},
+      {"id":"prussian-defence","name":"プロイセンに共同防衛を求める","category":"diplomacy","command":{"type":"alliance","target":"pr"},"text":"バルト海への通商経路かセイムの国境防衛計画を交渉の基盤にし、プロイセンに防衛同盟を提案する。","parents":[],"any":[["council-baltic-transit","council-border-defence"]]},
       {"id":"russian-restraint","name":"ロシアとの不可侵を交渉","category":"diplomacy","command":{"type":"non-aggression","target":"ru"},"text":"相手政府の同意を得て通常の外交として成立させます。","parents":["council-estate-consensus"],"route":"alternate"},
       {"id":"austrian-guarantee","name":"南境の独立保障を結ぶ","category":"diplomacy","command":{"type":"guarantee","target":"at"},"text":"相手政府の同意を得て通常の外交として成立させます。","parents":["council-austrian-neutrality"],"route":"alternate"},
       {"id":"may-constitution","name":"五月憲法への投票","category":"politics","command":{"type":"history-choice","event":"pl-may","choice":"charter"},"text":"政治・軍事・財政条件を満たした時に開く既存の歴史イベントで選択します。","parents":["council-confederated-sejm"],"human":true,"year":1791},
@@ -556,6 +601,11 @@
     }
   },
   "ot": {
+    "featured": {
+      "works-alexandria-warehouse": "エジプトから海峡へ穀物を運ぶ船団の備蓄をアレクサンドリアに確保する。",
+      "deploy-staff-college-constantinople": "首都で士官教育を実施し、新秩序軍と既存の軍政機関の改革を支える。",
+      "research-naval-dockyards": "海峡の防衛と穀物の海運を維持するため、造船と修繕の技術を整える。"
+    },
     "directives": [
       {"id":"council-new-order","name":"新秩序軍に向けて御前会議を開く","category":"politics","command":{"type":"realm-politics","council":"national","action":"new-order"},"text":"全軍に一律の制度を強制せず、新式部隊の訓練と税制を段階的に審査します。","parents":[],"year":1792,"group":"council-military"},
       {"id":"council-janissary-compact","name":"イェニチェリと地方の条件を受け入れる","category":"politics","command":{"type":"realm-politics","council":"national","action":"janissary-compact"},"text":"既存軍団の参加を確保し、中央の新式軍とは異なる防衛路線を選びます。","parents":[],"route":"alternate","group":"council-military"},

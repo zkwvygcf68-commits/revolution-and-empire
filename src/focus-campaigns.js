@@ -17,6 +17,7 @@ import { maritimeYardCommand } from './maritime.js';
 import { quoteHistoricalOrder } from './history.js';
 import { recordTurningPoint } from './campaign.js';
 import { councilMotionEnacted, quoteNationalCouncil } from './national-councils.js';
+import { legacyFocusRecord } from './strategy.js';
 
 const focusDay = 24 * HOUR_MS;
 const focusReviewDays = 500;
@@ -58,15 +59,20 @@ function baseFocusAsset(world, actor, province, type) {
   return false;
 }
 
+const focusDependencies = node => [...node.parents, ...node.any.flat()];
+const savedFocus = (world, actor, id) =>
+  world.focusCatalogues?.get(actor)?.get(id) ?? world.retiredFocusCatalogues?.get(actor)?.get(id);
+
 export function setupFocusCampaigns(world, data) {
   world.focusCatalogues = new Map();
+  world.retiredFocusCatalogues = new Map();
   for (const [actor, spec] of Object.entries(data)) {
     const nodes = new Map();
     const add = node => {
       if (nodes.has(node.id) || !focusDomains[node.command.type] || !focusCategories[node.category]) throw Error('国家方針の定義が無効です。');
       const lane = ['build','yard','strategy-development'].includes(node.command.type) ? 'works' : 'civic';
       const days = node.command.type === 'build' ? 12 : node.command.action === 'deploy' ? 10 : 21;
-      nodes.set(node.id, { route: 'historical', days, ...node, lane });
+      nodes.set(node.id, { route: 'historical', days, any: [], ...node, lane });
     };
     for (const row of spec.directives) {
       const cmd = row.command;
@@ -133,7 +139,11 @@ export function setupFocusCampaigns(world, data) {
       if (node.depth !== undefined) return node.depth;
       if (visiting.has(node.id)) throw Error('国家方針の前提条件に循環があります。');
       visiting.add(node.id);
-      node.depth = Math.max(0, ...node.parents.map(id => {
+      const references = focusDependencies(node);
+      if (node.any.some(group => group.length < 2) || new Set(references).size !== references.length) {
+        throw Error('国家方針の前提グループが無効です。');
+      }
+      node.depth = Math.max(0, ...references.map(id => {
         if (!nodes.has(id)) throw Error('国家方針の前提がありません。');
         return depth(nodes.get(id), visiting) + 1;
       }));
@@ -141,7 +151,23 @@ export function setupFocusCampaigns(world, data) {
       return node.depth;
     };
     for (const node of nodes.values()) depth(node);
-    world.focusCatalogues.set(actor, nodes);
+    const retained = new Set();
+    function retain(id) {
+      if (retained.has(id)) return;
+      retained.add(id);
+      focusDependencies(nodes.get(id)).forEach(retain);
+    }
+    for (const row of spec.directives) retain(row.id);
+    for (const [id, context] of Object.entries(spec.featured)) {
+      const node = nodes.get(id);
+      if (!node && world.atlasEdition === 'classic' && /^(works|deploy)-/.test(id)) continue;
+      if (!node) throw Error('国家方針の主要事業が見つかりません。' + id);
+      node.context = context;
+      retain(id);
+    }
+    const live = new Map([...nodes].filter(([id]) => retained.has(id)));
+    world.focusCatalogues.set(actor, live);
+    world.retiredFocusCatalogues.set(actor, new Map([...nodes].filter(([id]) => !retained.has(id))));
   }
 }
 
@@ -282,15 +308,17 @@ function focusBlockReason(world, actor, node, manager, running = false) {
   if (node.year && now < Date.UTC(node.year,0,1)) return node.year + '年以降に実施できます。';
   const missing = node.parents.filter(id => !done[id]);
   if (missing.length) return missing.map(id => nodes.get(id).name).join('・') + 'の完了が必要です。';
+  const alternative = node.any.find(group => !group.some(id => done[id]));
+  if (alternative) return alternative.map(id => nodes.get(id).name).join(' または ') + 'のいずれかを完了してください。';
   if (node.group && Object.keys(done).concat(Object.values(active).map(row => row.id)).some(id =>
-    id !== node.id && nodes.get(id).group === node.group)) return '同じ争点の別の進路を採択済みです。';
+    id !== node.id && nodes.get(id)?.group === node.group)) return '同じ争点の別の進路を採択済みです。';
   if (failed[node.id] && failed[node.id].at + 35 * focusDay > now) return '再協議まで35日の間隔が必要です。';
   if (now + node.days * focusDay >= world.end) return '終局までに準備できません。';
   return focusAuthority(world,actor,node,manager);
 }
 
 export function quoteNationalFocus(world, actor, order, manager = false) {
-  const node = world.focusCatalogues?.get(actor)?.get(order.id);
+  const node = order.action === 'stop' ? savedFocus(world, actor, order.id) : world.focusCatalogues?.get(actor)?.get(order.id);
   if (!world.governance?.shared || !node) return { error: 'この国家方針は利用できません。' };
   const record = world.focusCampaigns?.[actor];
   if (order.action === 'stop') {
@@ -314,7 +342,7 @@ export function commandNationalFocus(world, actor, order) {
   const manager = order.managed === true;
   const quote = quoteNationalFocus(world,actor,order,manager);
   if (quote.error) return quote;
-  const node = world.focusCatalogues.get(actor).get(order.id);
+  const node = savedFocus(world, actor, order.id);
   const { active } = focusRecords(world,actor);
   if (order.action === 'stop') {
     delete active[node.lane];
@@ -407,7 +435,7 @@ export function advanceNationalFocuses(world) {
   const changed = [];
   for (const [actor, record] of Object.entries(world.focusCampaigns)) {
     for (const row of Object.values(record.active)) {
-      const territory = progressNationalFocus(world,actor,world.focusCatalogues.get(actor).get(row.id),row,now);
+      const territory = progressNationalFocus(world,actor,savedFocus(world,actor,row.id),row,now);
       if (territory?.length) changed.push(...territory);
     }
   }
@@ -449,27 +477,41 @@ export function nationalFocusView(world, actor, selected, readonly) {
   const nodes = world.governance?.shared && world.focusCatalogues?.get(actor);
   if (!nodes) return null;
   const record = world.focusCampaigns?.[actor] ?? { active:{},done:{},failed:{} };
-  const selectedNode = nodes.get(selected);
+  const retired = world.retiredFocusCatalogues.get(actor);
+  const archive = [...new Set([...Object.keys(record.done), ...Object.keys(record.failed), ...Object.values(record.active).map(row => row.id)])]
+    .flatMap(id => {
+      const node = retired.get(id);
+      if (!node) return [];
+      const active = record.active[node.lane]?.id === id ? record.active[node.lane] : null;
+      return [{ id, name:node.name, active, done:record.done[id], failure:record.failed[id], retired:true }];
+    });
+  const selectedNode = nodes.get(selected) ?? (archive.some(row => row.id === selected) ? retired.get(selected) : null);
+  const quotes = new Map();
   const rows = [...nodes.values()].map(node => {
     const active = record.active[node.lane]?.id === node.id ? record.active[node.lane] : null;
     const done = record.done[node.id];
-    const structural = !done && !active && !readonly && focusBlockReason(world,actor,node,false);
+    const quote = !active && (!done || node.repeat) ? quoteNationalFocus(world,actor,{ id:node.id,action:'start' }) : null;
+    if (quote) quotes.set(node.id, quote);
+    const state = active ? 'active' : done ? 'done' : record.failed[node.id] ? 'interrupted' : quote?.error ? 'locked' : 'candidate';
     return { id:node.id,name:node.name,category:node.category,area:node.area,route:node.route,depth:node.depth,
-      parents:node.parents,repeat:node.repeat,state:active ? 'active' : done ? 'done' : structural ? 'locked' : 'candidate' };
+      parents:node.parents,any:node.any,group:node.group,repeat:node.repeat,state };
   });
   const details = selectedNode && (() => {
     const { command, ...node } = selectedNode;
     const active = record.active[node.lane]?.id === node.id ? record.active[node.lane] : null;
-    const quote = readonly ? { error:'閲覧中の国家方針です。' } : quoteNationalFocus(world,actor,{ id:node.id,action:'start' });
+    const archived = !nodes.has(node.id);
+    const quote = readonly ? { error:'閲覧中の国家方針です。' } : archived ? { error:'引き継がれた記録です。新たな採択はできません。' } :
+      quotes.get(node.id) ?? quoteNationalFocus(world,actor,{ id:node.id,action:'start' });
     const canStop = !readonly && active && !quoteNationalFocus(world,actor,{ id:node.id,action:'stop' }).error;
     const effect = command.type === 'budget-plan' ? command.rate + '%の予算率' :
       command.type === 'institution' ? world.statuteCatalogue.get(command.law).name :
       command.target ? worldCountryName(world,command.target) : '';
-    return { ...node,active,canStop,quote:{ cost:quote.cost, error:quote.error },done:record.done[node.id],
-      failure:record.failed[node.id],effect };
+    return { ...node,active,archived,canStop,quote:{ cost:quote.cost, error:quote.error },done:record.done[node.id],
+      failure:record.failed[node.id],effect,event:command.event };
   })();
   return { actor, country:worldCountryName(world,actor), now:world.time.timestamp,
-    categories:focusCategories, rows, details, running:Object.values(record.active).map(row => ({ ...row,name:nodes.get(row.id).name })) };
+    readonly, categories:focusCategories, rows, details, archive, legacy:legacyFocusRecord(world,actor),
+    running:Object.values(record.active).map(row => ({ ...row,name:savedFocus(world,actor,row.id).name })) };
 }
 
 export function restoreFocusCampaigns(world, saved) {
@@ -478,16 +520,16 @@ export function restoreFocusCampaigns(world, saved) {
   const timestamp = value => Number.isSafeInteger(value) && value <= world.time.timestamp;
   if (!validObject(saved) || !world.focusCatalogues) throw Error('国家方針のセーブが無効です。');
   for (const [actor, record] of Object.entries(saved)) {
-    const nodes = world.focusCatalogues.get(actor);
-    if (!nodes || !['active','done','failed'].every(key=>validObject(record?.[key])) ||
-        Object.entries(record.active).some(([lane,row])=>nodes.get(row?.id)?.lane !== lane ||
+    const lookup = id => savedFocus(world, actor, id);
+    if (!world.focusCatalogues.has(actor) || !['active','done','failed'].every(key=>validObject(record?.[key])) ||
+        Object.entries(record.active).some(([lane,row])=>lookup(row?.id)?.lane !== lane ||
           !timestamp(row.started) || !Number.isSafeInteger(row.next) || row.next < row.started ||
           typeof row.manager !== 'boolean' || !['prepare','waiting'].includes(row.phase) ||
           row.projectId !== undefined && !Number.isSafeInteger(row.projectId) ||
           row.autonomy !== undefined && (!Number.isSafeInteger(row.autonomy) || row.autonomy < 0 || row.autonomy > 75)) ||
-        Object.entries(record.done).some(([id,row])=>!nodes.has(id) || !timestamp(row?.at) ||
-          !Number.isSafeInteger(row.count) || row.count < 1 || !nodes.get(id).repeat && row.count > 1) ||
-        Object.entries(record.failed).some(([id,row])=>!nodes.has(id) || !timestamp(row?.at) || typeof row.reason !== 'string')) {
+        Object.entries(record.done).some(([id,row])=>!lookup(id) || !timestamp(row?.at) ||
+          !Number.isSafeInteger(row.count) || row.count < 1 || !lookup(id).repeat && row.count > 1) ||
+        Object.entries(record.failed).some(([id,row])=>!lookup(id) || !timestamp(row?.at) || typeof row.reason !== 'string')) {
       throw Error('国家方針のセーブが無効です。');
     }
   }

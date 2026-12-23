@@ -129,6 +129,7 @@ const bundle = [
   `const createDiplomacyPanel = (() => {\n${diplomaticPanel}\nreturn createDiplomacyPanel;\n})();`,
   await inlineModule('statutes-ui.js'),
   await inlineModule('politics-ui.js'),
+  await inlineModule('focus-tree.js'),
   await inlineModule('focus-campaign-ui.js'),
   await inlineModule('strategy-ui.js'),
   await inlineModule('maritime-ui.js'),

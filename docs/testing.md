@@ -318,3 +318,16 @@ PHASE38_SCREENSHOTS=test-results/phase38 npm run test:browser
 | 長期 | 公開版と同条件の対照で、年ごとの世界・決算・最終保存を比較。経済、軍事、領土などの相違は原因を記録 |
 
 Phase 40では50／51票、51／51票、定足数、裁可、二院の片方の否決、審議中の支持変動、非常・歴史権限、二重効果、全経路の迂回防止を必須にする。期間、乱数シード、実行環境、未実施項目は監査に記録する。
+
+## Phase 39の国家方針ツリー
+
+```sh
+audit_dir="$(mktemp -d)"
+git show 5da1c2f:index.html > "$audit_dir/phase38.html"
+npm run build
+PHASE38_ARTIFACT="$audit_dir/phase38.html" npm run test:phase39
+bash tests/support/archived-regression.sh
+PHASE39_SCREENSHOTS=test-results/phase39 npm run test:browser
+```
+
+前提不足をWorkerの直接命令で拒否し、ANDの全条件、ORの各選択肢、排他、AIの採択、廃止済みIDの拒否を確認する。公開版のセーブから有償工事を再開し、同じ施設を一度だけ完成させる。PC、スマートフォン・タブレット相当の画面では、検索中の前提表示、拡大縮小、ドラッグ、ピンチ、全体表示、ミニマップと選択位置への移動を操作する。画像、合格件数、長期と開幕の比較を[監査](audit/phase39.md)に残す。

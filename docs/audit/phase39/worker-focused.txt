@@ -1,0 +1,17 @@
+
+> revolution-and-empire@0.0.0 test:phase39
+> node --test --test-isolation=none tests/phase39.test.mjs
+
+✔ all ten campaigns keep meaningful policy branches while retiring generic local works (621.931442ms)
+✔ visible dependency lines reproduce every Worker condition and keep alternatives after filtering (384.789762ms)
+✔ either completed Polish prerequisite unlocks the same order, while no alternative or missing AND still blocks (1212.529822ms)
+✔ completed council decisions let the real AI start a strategic successor without choosing a retired ID (310.090495ms)
+✔ a real Phase 38 save preserves retired works at paid, complete and reloaded stages (32750.027351ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35454.432967

@@ -1,0 +1,398 @@
+{
+  "baselineCommit": "5da1c2f72b1c2e3fa0810fd7b59b968ebef29792",
+  "baselineWorker": "a77ae2df0367a18dd1f3608cbc4b7611442d0ff873f30fb5248cee457204c72b",
+  "releaseHtml": "5f8b52db979f9911a862e6f4c7d63971f8c683a874998b65ecdd6816519e0db9",
+  "releaseWorker": "8cf21cb88366a045c393749314b124055fecd6166bf7d007e47ae0f490b298a7",
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "linux",
+    "architecture": "x64",
+    "concurrentWorkers": 2
+  },
+  "opening": [
+    {
+      "seed": 38000,
+      "nation": "fr",
+      "ai": "historical",
+      "difficulty": "standard",
+      "control": "direct",
+      "hours": 720,
+      "finalSaveEqual": false,
+      "before": {
+        "wars": 1,
+        "peace": 0,
+        "white": 0,
+        "goals": 0,
+        "territorialChanges": 0,
+        "civilWars": 0,
+        "bankruptcies": 0,
+        "recoveries": 0
+      },
+      "after": {
+        "wars": 1,
+        "peace": 0,
+        "white": 0,
+        "goals": 0,
+        "territorialChanges": 0,
+        "civilWars": 0,
+        "bankruptcies": 0,
+        "recoveries": 0
+      }
+    },
+    {
+      "seed": 38001,
+      "nation": "gb",
+      "ai": "adaptive",
+      "difficulty": "assisted",
+      "control": "partial",
+      "hours": 720,
+      "finalSaveEqual": false,
+      "before": {
+        "wars": 1,
+        "peace": 0,
+        "white": 0,
+        "goals": 0,
+        "territorialChanges": 0,
+        "civilWars": 0,
+        "bankruptcies": 0,
+        "recoveries": 0
+      },
+      "after": {
+        "wars": 1,
+        "peace": 0,
+        "white": 0,
+        "goals": 0,
+        "territorialChanges": 0,
+        "civilWars": 0,
+        "bankruptcies": 0,
+        "recoveries": 0
+      }
+    },
+    {
+      "seed": 38002,
+      "nation": "es",
+      "ai": "historical",
+      "difficulty": "veteran",
+      "control": "delegated",
+      "hours": 720,
+      "finalSaveEqual": false,
+      "before": {
+        "wars": 1,
+        "peace": 0,
+        "white": 0,
+        "goals": 0,
+        "territorialChanges": 0,
+        "civilWars": 0,
+        "bankruptcies": 0,
+        "recoveries": 0
+      },
+      "after": {
+        "wars": 1,
+        "peace": 0,
+        "white": 0,
+        "goals": 0,
+        "territorialChanges": 0,
+        "civilWars": 0,
+        "bankruptcies": 0,
+        "recoveries": 0
+      }
+    },
+    {
+      "seed": 38003,
+      "nation": "at",
+      "ai": "adaptive",
+      "difficulty": "standard",
+      "control": "spectator",
+      "hours": 720,
+      "finalSaveEqual": false,
+      "before": {
+        "wars": 1,
+        "peace": 0,
+        "white": 0,
+        "goals": 0,
+        "territorialChanges": 0,
+        "civilWars": 0,
+        "bankruptcies": 0,
+        "recoveries": 0
+      },
+      "after": {
+        "wars": 1,
+        "peace": 0,
+        "white": 0,
+        "goals": 0,
+        "territorialChanges": 0,
+        "civilWars": 0,
+        "bankruptcies": 0,
+        "recoveries": 0
+      }
+    },
+    {
+      "seed": 38004,
+      "nation": "pr",
+      "ai": "historical",
+      "difficulty": "assisted",
+      "control": "direct",
+      "hours": 720,
+      "finalSaveEqual": false,
+      "before": {
+        "wars": 1,
+        "peace": 0,
+        "white": 0,
+        "goals": 0,
+        "territorialChanges": 0,
+        "civilWars": 0,
+        "bankruptcies": 0,
+        "recoveries": 0
+      },
+      "after": {
+        "wars": 1,
+        "peace": 0,
+        "white": 0,
+        "goals": 0,
+        "territorialChanges": 0,
+        "civilWars": 0,
+        "bankruptcies": 0,
+        "recoveries": 0
+      }
+    },
+    {
+      "seed": 38005,
+      "nation": "pt",
+      "ai": "adaptive",
+      "difficulty": "veteran",
+      "control": "partial",
+      "hours": 720,
+      "finalSaveEqual": false,
+      "before": {
+        "wars": 1,
+        "peace": 0,
+        "white": 0,
+        "goals": 0,
+        "territorialChanges": 0,
+        "civilWars": 0,
+        "bankruptcies": 0,
+        "recoveries": 0
+      },
+      "after": {
+        "wars": 1,
+        "peace": 0,
+        "white": 0,
+        "goals": 0,
+        "territorialChanges": 0,
+        "civilWars": 0,
+        "bankruptcies": 0,
+        "recoveries": 0
+      }
+    },
+    {
+      "seed": 38006,
+      "nation": "nl",
+      "ai": "historical",
+      "difficulty": "standard",
+      "control": "delegated",
+      "hours": 720,
+      "finalSaveEqual": false,
+      "before": {
+        "wars": 1,
+        "peace": 0,
+        "white": 0,
+        "goals": 0,
+        "territorialChanges": 0,
+        "civilWars": 0,
+        "bankruptcies": 0,
+        "recoveries": 0
+      },
+      "after": {
+        "wars": 1,
+        "peace": 0,
+        "white": 0,
+        "goals": 0,
+        "territorialChanges": 0,
+        "civilWars": 0,
+        "bankruptcies": 0,
+        "recoveries": 0
+      }
+    },
+    {
+      "seed": 38007,
+      "nation": "pl",
+      "ai": "adaptive",
+      "difficulty": "assisted",
+      "control": "spectator",
+      "hours": 720,
+      "finalSaveEqual": false,
+      "before": {
+        "wars": 1,
+        "peace": 0,
+        "white": 0,
+        "goals": 0,
+        "territorialChanges": 0,
+        "civilWars": 0,
+        "bankruptcies": 0,
+        "recoveries": 0
+      },
+      "after": {
+        "wars": 1,
+        "peace": 0,
+        "white": 0,
+        "goals": 0,
+        "territorialChanges": 0,
+        "civilWars": 0,
+        "bankruptcies": 0,
+        "recoveries": 0
+      }
+    },
+    {
+      "seed": 38008,
+      "nation": "ru",
+      "ai": "historical",
+      "difficulty": "veteran",
+      "control": "direct",
+      "hours": 720,
+      "finalSaveEqual": false,
+      "before": {
+        "wars": 0,
+        "peace": 0,
+        "white": 0,
+        "goals": 0,
+        "territorialChanges": 0,
+        "civilWars": 0,
+        "bankruptcies": 0,
+        "recoveries": 0
+      },
+      "after": {
+        "wars": 0,
+        "peace": 0,
+        "white": 0,
+        "goals": 0,
+        "territorialChanges": 0,
+        "civilWars": 0,
+        "bankruptcies": 0,
+        "recoveries": 0
+      }
+    },
+    {
+      "seed": 38009,
+      "nation": "ot",
+      "ai": "adaptive",
+      "difficulty": "standard",
+      "control": "partial",
+      "hours": 720,
+      "finalSaveEqual": false,
+      "before": {
+        "wars": 1,
+        "peace": 0,
+        "white": 0,
+        "goals": 0,
+        "territorialChanges": 0,
+        "civilWars": 0,
+        "bankruptcies": 0,
+        "recoveries": 0
+      },
+      "after": {
+        "wars": 1,
+        "peace": 0,
+        "white": 0,
+        "goals": 0,
+        "territorialChanges": 0,
+        "civilWars": 0,
+        "bankruptcies": 0,
+        "recoveries": 0
+      }
+    }
+  ],
+  "campaigns": [
+    {
+      "seed": 1790,
+      "nation": "fr",
+      "ai": "historical",
+      "difficulty": "standard",
+      "control": "spectator",
+      "archive": "campaign-1790-fr.json.gz",
+      "annualEqual": false,
+      "finalSaveEqual": false,
+      "beforeSave": "3887445250cf20645254eb57761c3eedf2a1b677a563def3593f1cca5d5974c0",
+      "afterSave": "2580a470e46c9267fe72421f1bcd3219303e478b1724626b23f41843118cd4d8",
+      "before": {
+        "wars": 10,
+        "peace": 10,
+        "white": 8,
+        "goals": 3,
+        "territorialChanges": 19,
+        "civilWars": 10,
+        "bankruptcies": 8,
+        "recoveries": 1
+      },
+      "after": {
+        "wars": 19,
+        "peace": 19,
+        "white": 13,
+        "goals": 4,
+        "territorialChanges": 20,
+        "civilWars": 15,
+        "bankruptcies": 11,
+        "recoveries": 0
+      },
+      "focusCompletionsBefore": 294,
+      "focusCompletionsAfter": 93,
+      "previousExecution": {
+        "seconds": 877.5020480249999,
+        "batchP95ms": 1785.088356000022,
+        "maxRssKiB": 606920,
+        "maxSaveBytes": 6708859
+      },
+      "finalExecution": {
+        "seconds": 781.8939212839999,
+        "batchP95ms": 1368.8177829999477,
+        "maxRssKiB": 661060,
+        "maxSaveBytes": 8147736
+      }
+    },
+    {
+      "seed": 1791,
+      "nation": "fr",
+      "ai": "adaptive",
+      "difficulty": "standard",
+      "control": "spectator",
+      "archive": "campaign-1791-fr.json.gz",
+      "annualEqual": false,
+      "finalSaveEqual": false,
+      "beforeSave": "2f5a7e0c633caf82eb354bebb00f4b79ab38ddd8efe161c8d42d8e7dbe3369a7",
+      "afterSave": "046d2686f20fa98bd68f90579ba5bbb6549bc889a458a51d0125608be633afbb",
+      "before": {
+        "wars": 4,
+        "peace": 4,
+        "white": 2,
+        "goals": 1,
+        "territorialChanges": 7,
+        "civilWars": 12,
+        "bankruptcies": 11,
+        "recoveries": 0
+      },
+      "after": {
+        "wars": 4,
+        "peace": 4,
+        "white": 2,
+        "goals": 1,
+        "territorialChanges": 5,
+        "civilWars": 13,
+        "bankruptcies": 11,
+        "recoveries": 0
+      },
+      "focusCompletionsBefore": 281,
+      "focusCompletionsAfter": 92,
+      "previousExecution": {
+        "seconds": 860.0070356250001,
+        "batchP95ms": 1681.1841920000152,
+        "maxRssKiB": 612032,
+        "maxSaveBytes": 6623726
+      },
+      "finalExecution": {
+        "seconds": 705.9948145139999,
+        "batchP95ms": 1203.2593070000294,
+        "maxRssKiB": 606548,
+        "maxSaveBytes": 6255057
+      }
+    }
+  ]
+}

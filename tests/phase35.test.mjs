@@ -19,8 +19,9 @@ test('the ten expanded catalogues contain distinct national branches with live p
   const data=game.inspect(`Object.fromEntries([...world.focusCatalogues].map(([actor,tree])=>[actor,[...tree.values()]]))`);
   const conditions=game.inspect(`Object.fromEntries([...world.statuteCatalogue].map(([id,law])=>[id,law.conditions]))`);
   assert.equal(Object.keys(data).length,10);
-  for(const [id,min,max] of [['ru',110,150],['es',100,140],['pt',70,100],['nl',70,100],['pl',80,110],['ot',100,140]]) {
-    assert.ok(data[id].length>=min && data[id].length<=max,id+' '+data[id].length);
+  for(const [id,cornerstone] of [['ru','civil-senate'],['es','cadiz-political-rights'],['pt','rio-crown-accounts'],
+    ['nl','direct-government-java'],['pl','may-parliament'],['ot','separate-new-army']]) {
+    assert.ok(data[id].some(row=>row.id===cornerstone));
     assert.equal(new Set(data[id].map(row=>row.id)).size,data[id].length);
     assert.ok(data[id].filter(row=>row.command.council==='national').length>=6);
     assert.ok(data[id].some(row=>row.route==='alternate' && row.command.type==='institution'));
@@ -29,7 +30,7 @@ test('the ten expanded catalogues contain distinct national branches with live p
     assert.ok(data[id].some(row=>row.category==='finance'));
     const nodes=new Map(data[id].map(row=>[row.id,row]));
     for (const row of nodes.values()) {
-      assert.ok(row.parents.every(parent=>nodes.get(parent)?.depth<row.depth));
+      assert.ok([...row.parents,...row.any.flat()].every(parent=>nodes.get(parent)?.depth<row.depth));
       if (row.command.type!=='institution') continue;
       const dependencies=new Set();
       const follow=node=>{ for(const parent of node.parents) if(!dependencies.has(parent)) { dependencies.add(parent);follow(nodes.get(parent)); } };

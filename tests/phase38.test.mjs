@@ -75,15 +75,19 @@ test('a Phase 37 save retains both records and settles the prepaid legacy commit
   const end = saved.strategy.active.finish;
   advanceTo(baseline, end);
   advanceTo(game, end);
-  assert.deepEqual(game.snapshot(), baseline.snapshot());
+  const oldSettled = baseline.snapshot();
   const settled = game.snapshot();
+  assert.deepEqual(settled.strategy, oldSettled.strategy);
+  assert.deepEqual(settled.focusCampaigns.fr, oldSettled.focusCampaigns.fr);
+  assert.deepEqual(settled.nationals.fr.account, oldSettled.nationals.fr.account);
+  assert.deepEqual(settled.development.nations.fr, oldSettled.development.nations.fr);
   assert.equal(settled.strategy.active, null);
   assert.equal(settled.strategy.completed.filter(id => id === 'fr-code').length, 1);
   assert.ok(settled.focusCampaigns.fr.done['court-economy']);
   const restored = await openWorker(candidate, { ...setup, save: settled });
   advanceTo(restored, end + HOUR_MS);
-  advanceTo(baseline, end + HOUR_MS);
-  assert.deepEqual(restored.snapshot(), baseline.snapshot());
+  advanceTo(game, end + HOUR_MS);
+  assert.deepEqual(restored.snapshot(), game.snapshot());
 
   const beforeTakeover = await openWorker(candidate, { ...setup, save: saved });
   const takeover = beforeTakeover.command({ type: 'governance-takeover', country: 'gb' }, 'governance-takeover');

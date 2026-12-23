@@ -15,6 +15,7 @@ export function historicArtworkForEvent(eventId) {
 export function renderHistoricArt(container, assetId, { label, shape = 'portrait', credit = false, miniature = false } = {}) {
   const item = historicArtById.get(assetId);
   const file = item && (miniature ? item.thumbnail : item.image);
+  if (shape === 'auto') shape = file?.width > file?.height ? 'scene' : 'portrait';
   const key = JSON.stringify([file?.path ?? null, label, shape, credit]);
   if (container.dataset.historicArt === key) return;
   container.dataset.historicArt = key;

@@ -35,9 +35,9 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
         env:
-          PHASE38_SCREENSHOTS: test-results/phase38
+          PHASE39_SCREENSHOTS: test-results/phase39
       - uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: phase38-screenshots
-          path: test-results/phase38/
+          name: phase39-screenshots
+          path: test-results/phase39/
