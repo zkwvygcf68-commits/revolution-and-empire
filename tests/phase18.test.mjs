@@ -164,7 +164,7 @@ test('バタヴィア共和国には国内制度改革とフランスの同意�
   const worker = await open('nl', base);
   worker.inspect("bilateral(world, 'nl', 'fr').opinion = 50");
   assert.match(order(worker, 'nl-batavian-reassembly', 'french').result.error, /等税改革/);
-  worker.inspect("world.institutions.nl.laws['equal-tax'] = world.time.timestamp");
+  worker.inspect("world.institutions.nl.statutes = { tax:{ id:'equal-tax', at:world.time.timestamp } }");
   assert.ok(order(worker, 'nl-batavian-reassembly', 'french').result.title);
   assert.equal(worker.snapshot().statehood.transformations.batavian, 'nl');
   assert.equal(worker.snapshot().relations.pairs['fr:nl'].alliance, true);

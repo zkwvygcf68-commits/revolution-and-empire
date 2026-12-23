@@ -11,6 +11,7 @@ import { setupDiplomacy } from './diplomacy.js';
 import { setupRebelState } from './nations.js';
 import { synchronizeRelations } from './relations.js';
 import { HOUR_MS } from './world.js';
+import { migrateSharedLegislation } from './statutes.js';
 
 const nationalContextFields = ['economy', 'society', 'politics', 'construction', 'formation', 'strategy', 'diplomacy'];
 const contextDay = 24 * HOUR_MS;
@@ -96,6 +97,7 @@ export function enableNationalContexts(world) {
   world.nations.states[player].embargoes = world.maritime.embargoes;
   world.nationalContexts = contexts;
   world.governance.shared = true;
+  migrateSharedLegislation(world);
   // Carry forward the recent events when the common simulation is activated mid-campaign.
   for (const event of [...world.relations.events].reverse()) noteWorldTimeline(world, event);
 }

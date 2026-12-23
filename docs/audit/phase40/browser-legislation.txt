@@ -1,0 +1,14 @@
+✔ phone landscape can appoint a minister, arrange passage and preview a peace congress (13170.241972ms)
+✔ phase33 phone portrait files and withdraws a statute from the legislative agenda (11810.996448ms)
+✔ phase40 desktop opens the official calendar through social reform and uses the same bill (15980.648221ms)
+✔ phase40 phone opens the official calendar through social reform and uses the same bill (11237.854518ms)
+✔ phase40 android-size opens the official calendar through social reform and uses the same bill (10197.535538ms)
+✔ phase40 tablet opens the official calendar through social reform and uses the same bill (11518.376732ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 78558.1979

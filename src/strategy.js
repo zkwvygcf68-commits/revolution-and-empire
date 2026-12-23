@@ -9,6 +9,7 @@ import { commandNationalHistory, nationalHistoryView } from './history.js';
 import { HOUR_MS } from './world.js';
 import { economyView, fundPublicPolicy } from './economy.js';
 import { applyPoliticalUnrest } from './society.js';
+import { socialLawLevel } from './statutes.js';
 
 export const STRATEGY_AI_MODES = ['adaptive', 'historical'];
 
@@ -131,7 +132,7 @@ function eventMatches(world, branch, endOfWindow) {
   if (branch.afterDeadline && !endOfWindow) return false;
   const where = branch.when ?? {};
   if (where.priceAtLeast !== undefined && economyView(world).price < where.priceAtLeast) return false;
-  if (where.rightsReformed && world.society.laws.rights !== 'reformed') return false;
+  if (where.rightsReformed && socialLawLevel(world, 'rights') !== 'reformed') return false;
   if (where.napoleonVictory && !world.politics.paths?.victories.length) return false;
   return where.legitimacyAtMost === undefined || world.politics.legitimacy <= where.legitimacyAtMost;
 }

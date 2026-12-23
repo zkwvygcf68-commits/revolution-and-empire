@@ -1,4 +1,4 @@
-import { setupStatuteCatalogue, statuteDissent, statuteEffect, validateStatuteSave } from './statutes.js';
+import { commandStatuteOrder, isStatuteEnacted, setupStatuteCatalogue, statuteDissent, statuteEffect, validateStatuteSave } from './statutes.js';
 import { westminsterBillBlock } from './westminster.js';
 import { personalOfficeModifier } from './people.js';
 import { politicalParties } from './politics.js';
@@ -122,19 +122,20 @@ export function appointElectionCabinet(world) {
 }
 
 export function institutionalEffects(world, country) {
-  const laws = world.institutions?.[country]?.laws;
-  if (!laws) return { tax: 1, harvest: 1, franchise: 0 };
+  if (!world.institutions?.[country]) return { tax: 1, harvest: 1, franchise: 0 };
   const definitions = world.institutionRules.laws;
-  return { tax: (laws['equal-tax'] ? definitions['equal-tax'].tax : 1) * (1 + statuteEffect(world, country, 'tax')),
-    harvest: (laws['land-tenure'] ? definitions['land-tenure'].harvest : 1) * (1 + statuteEffect(world, country, 'harvest')),
-    franchise: Math.max(laws.franchise ? definitions.franchise.franchise : 0, statuteEffect(world, country, 'franchise')),
+  return { tax: (isStatuteEnacted(world, country, 'equal-tax') ? definitions['equal-tax'].tax : 1) * (1 + statuteEffect(world, country, 'tax')),
+    harvest: (isStatuteEnacted(world, country, 'land-tenure') ? definitions['land-tenure'].harvest : 1) * (1 + statuteEffect(world, country, 'harvest')),
+    franchise: Math.max(isStatuteEnacted(world, country, 'franchise') ? definitions.franchise.franchise : 0, statuteEffect(world, country, 'franchise')),
     franchiseCeiling: statuteEffect(world, country, 'franchiseCeiling') || 1 };
 }
 
 export function institutionalUnrest(world, country, group) {
   let result = 0;
   const civic = world.institutions?.[country];
-  if (civic) for (const id of Object.keys(civic.laws)) result += world.institutionRules.laws[id].unrest[group] ?? 0;
+  if (civic) for (const [id, law] of Object.entries(world.institutionRules.laws)) {
+    if (isStatuteEnacted(world, country, id)) result += law.unrest[group] ?? 0;
+  }
   return result + statuteDissent(world, country, group);
 }
 
@@ -190,6 +191,9 @@ export function quoteInstitutionLaw(world, actor, lawId, parties) {
 export function commandInstitution(world, actor, order, parties) {
   if (!world.institutions?.[actor] || world.time.ended) return { error: '政府を確認してください。' };
   const civic = world.institutions[actor];
+  if (world.governance?.shared && order.action !== 'appoint') {
+    return commandStatuteOrder(world, actor, { ...order, action:order.action === 'enact' ? 'file' : order.action });
+  }
   if (order.action === 'appoint') {
     const nation = world.nations.states[actor];
     const coalition = actor === world.military.playerCountryId ? world.politics.government : civic.coalition;
@@ -218,5 +222,5 @@ export function institutionsView(world, parties) {
   const head = regime === 'empire' && id === 'fr' ? '皇帝ナポレオン1世' : regime === 'consulate' ? '第一統領' :
     isMonarchy(regime) ? world.institutionRules.crowns[id] ?? '王室' : world.politics.regime.executive;
   return { head, legislation: world.governance?.shared ? { day: Math.floor(world.time.timestamp / (24 * HOUR_MS)), actor: id, agenda: civic.bill?.law } : null, offices: world.institutionRules.offices.map(role => ({ ...role, faction: civic.cabinet[role.id] })),
-    laws: Object.keys(world.institutionRules.laws).map(law => quoteInstitutionLaw(world, id, law, parties)) };
+    laws: world.governance?.shared ? [] : Object.keys(world.institutionRules.laws).map(law => quoteInstitutionLaw(world, id, law, parties)) };
 }

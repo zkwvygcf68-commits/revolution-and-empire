@@ -1,4 +1,4 @@
-import { statuteEffect } from './statutes.js';
+import { commandStatuteOrder, quoteStatuteOrder, socialLawLevel, socialLegislation, statuteEffect } from './statutes.js';
 import { nationalPlan } from './national-ai.js';
 import { advanceCivicMovement, civicMovement, coolCivicMovement, movementNames, postwarMandate } from './civic-movements.js';
 import { aiControls, issueAiOrder, noteWorldTimeline } from './governance.js';
@@ -90,11 +90,12 @@ function causes(world, region, pop, price) {
   const foodStress = nation ? Math.max(0, price - 100 - (1 - nation.currency) * 52) * .86 + (nation.foodDeprivation ?? 0) * 90 :
     Math.max(0, price - 100) * .86;
   const type = society.types.get(pop.id);
-  const tax = society.definition.laws.tax[society.laws.tax];
-  const rights = society.definition.laws.rights[society.laws.rights];
+  const tax = society.definition.laws.tax[socialLawLevel(world, 'tax')];
+  const rights = society.definition.laws.rights[socialLawLevel(world, 'rights')];
   return {
     food: foodStress * region.definition.food * type.food,
-    tax: 16 * region.definition.tax * type.tax * (economy.rates.taxPerWorker / economy.baseTaxPerWorker) * warTaxFactor(world),
+    tax: 16 * region.definition.tax * type.tax * (economy.rates.taxPerWorker / economy.baseTaxPerWorker) * warTaxFactor(world) *
+      (world.governance?.shared ? tax.taxMultiplier : 1),
     levy: 180 * (pop.drafted / Math.max(1, pop.initial)) * type.levy,
     law: tax.pressure[pop.id] + rights.pressure[pop.id] + institutionalUnrest(world, world.military.playerCountryId, pop.id) +
       cabinetRegionalPressure(world.nations?.states[world.military.playerCountryId], pop.id),
@@ -581,10 +582,28 @@ function policyCost(world, region, action, lawKey) {
 }
 
 export function quoteSocialPolicy(world, order) {
+  if (world.governance?.shared && order.action === 'reform') {
+    return quoteStatuteOrder(world, world.military.playerCountryId, { action:'file', law:socialLegislation[order.lawKey] });
+  }
   return policyCost(world, world.society.regions.get(order.regionId), order.action, order.lawKey);
 }
 
+export function applySocialLegislation(world, key, title) {
+  const { society } = world;
+  const law = society.definition.laws[key];
+  for (const area of society.regions.values()) {
+    for (const pop of area.pops) pop.anger = boundedUnrest(pop.anger - law.reformed.relief[pop.id]);
+    if (area.movement.demand === key) coolCivicMovement(area, society.day, 21, 29);
+    if (!area.rebellion) setRegionStage(world, area, civicStage(society.definition.thresholds, regionalUnrest(society, area)));
+  }
+  logSocialEvent(world, title, law.description);
+  society.revision++;
+}
+
 export function enactSocialPolicy(world, { regionId, action, lawKey }) {
+  if (world.governance?.shared && action === 'reform') {
+    return commandStatuteOrder(world, world.military.playerCountryId, { action:'file', law:socialLegislation[lawKey] });
+  }
   const { society } = world;
   const region = society.regions.get(regionId);
   const plan = policyCost(world, region, action, lawKey);
@@ -662,11 +681,12 @@ export function societyView(world) {
     };
   });
   const highest = regions.reduce((top, row) => stageOrder.indexOf(row.stage) > stageOrder.indexOf(top.stage) ? row : top, regions[0]);
-  const laws = Object.entries(society.definition.laws).map(([key, law]) => ({
-    id: key, name: law.name, active: law[society.laws[key]].name, proposed: law.reformed.name,
-    description: law.description, cost: law.cost, enacted: society.laws[key] === 'reformed',
-  }));
-  return { regions, laws, events: society.events, civilWar: society.civilWar,
+  const laws = Object.entries(society.definition.laws).map(([key, law]) => {
+    const level = socialLawLevel(world, key);
+    return { id:key, name:law.name, active:law[level].name, proposed:law.reformed.name,
+      description:law.description, cost:law.cost, enacted:level === 'reformed' };
+  });
+  return { regions, laws, sharedLegislation:Boolean(world.governance?.shared), events: society.events, civilWar: society.civilWar,
     day: society.day, revolutionaryTerms: revolutionaryTerms(world),
     civilOutcome: world.nations?.states[military.playerCountryId].civilOutcome,
     phase: society.civilWar ? '内戦' : highest.stageLabel, thresholds: society.definition.thresholds,

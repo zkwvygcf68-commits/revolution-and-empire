@@ -1,0 +1,19 @@
+
+> revolution-and-empire@0.0.0 test:diagnostics
+> node tests/phase0/diagnostics.test.mjs
+
+✔ P0-1: different countries inherit identical civilian population and productive labor (381.192461ms)
+✔ P0-1/P0-5: occupation leaves British tax unchanged and does not gate elections or survival (335.274828ms)
+✔ P0-2: state contains one complete economy and a player-relative opponent registry (189.739672ms)
+✔ P0-2: imports debit currency and credit goods but the foreign seller has no inventory ledger (715.357231ms)
+✔ P0-3: grand campaigns load neither national events nor Napoleon succession paths (550.938167ms)
+✔ P0-4: enemy fatigue alone reaches defense, peace, and 100 without casualties or occupation (14630.107859ms)
+✔ phase report matches the externally supplied observations (20.473687ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16878.567673

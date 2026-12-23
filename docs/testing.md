@@ -331,3 +331,9 @@ PHASE39_SCREENSHOTS=test-results/phase39 npm run test:browser
 ```
 
 前提不足をWorkerの直接命令で拒否し、ANDの全条件、ORの各選択肢、排他、AIの採択、廃止済みIDの拒否を確認する。公開版のセーブから有償工事を再開し、同じ施設を一度だけ完成させる。PC、スマートフォン・タブレット相当の画面では、検索中の前提表示、拡大縮小、ドラッグ、ピンチ、全体表示、ミニマップと選択位置への移動を操作する。画像、合格件数、長期と開幕の比較を[監査](audit/phase39.md)に残す。
+
+## Phase 40の法律と採決
+
+`npm run build` 後に `npm run test:phase40` を実行する。旧公開版の実アーティファクトを含める場合は `bash tests/support/archived-regression.sh` を使う。独立の議会、必要票数、定足数、二院、裁可、史実の成立根拠、非常権限と代償、費用と旧セーブを検査する。共有本編では旧命令、AI委任、社会画面、国策が同じ立法手続きに接続され、施行前に徴税と徴兵が変わらないことを確認する。
+
+`PHASE40_SCREENSHOTS=test-results/phase40 npm run test:browser` はPCとスマートフォン・タブレット相当の画面で、内政から法律画面への導線、英国両院の表示、提出と撤回を操作する。Chromiumの画面サイズ試験と実機試験を区別する。[監査結果](audit/phase40.md)

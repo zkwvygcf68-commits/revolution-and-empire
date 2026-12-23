@@ -1,0 +1,19 @@
+{
+  "worker": "8cf21cb88366a045c393749314b124055fecd6166bf7d007e47ae0f490b298a7",
+  "britain": {
+    "generic": 0,
+    "commons": 346,
+    "lords": 92,
+    "assent": true,
+    "error": "議席または政府評議会の支持が不足しています。"
+  },
+  "france": {
+    "social": {
+      "title": "納税者への参政権を施行"
+    },
+    "law": "reformed",
+    "bill": null,
+    "treasuryBefore": 180000,
+    "treasuryAfter": 164000
+  }
+}

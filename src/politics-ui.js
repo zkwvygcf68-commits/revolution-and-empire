@@ -44,12 +44,14 @@ export function createPoliticsPanel(initial, send) {
 
   function showGovernment(quote) {
     const { parties, regime } = state;
+    const shared = Boolean(state.institutions?.legislation);
+    const westminster = shared && state.regimeId === 'westminster';
     const cabinet = parties.filter(party => party.governing);
     const government = cabinet.map(party => party.name).join('・');
     const governmentSeats = cabinet.reduce((total, party) => total + party.seats, 0);
     policyNode('pol-regime').textContent = regime.name;
-    policyNode('pol-government').textContent = regime.legislature
-      ? `${regime.legislature} ／ ${regime.executive}　${government}（${governmentSeats}議席）`
+    policyNode('pol-government').textContent = westminster ? `${regime.legislature} ／ ${regime.executive}` : regime.legislature
+      ? `${regime.legislature} ／ ${regime.executive}　${government}${shared ? '' : `（${governmentSeats}議席）`}`
       : `${regime.executive}　${government}が政権を支える`;
     const status = state.governmentStatus;
     if (status?.status === 'relocated') policyNode('pol-government').textContent += ` ／ 政府所在地 ${status.seatName}`;
@@ -58,27 +60,28 @@ export function createPoliticsPanel(initial, send) {
       policyNode('pol-government').textContent = labels[status.status] ?? status.status;
     }
     policyNode('pol-standing').textContent = `正統性 ${state.legitimacy}/100・利益集団の支持 ${state.support}/100` +
-      (regime.approvalName ? `・${regime.approvalName} ${state.crown}/100` : '');
+      (!shared && regime.approvalName ? `・${regime.approvalName} ${state.crown}/100` : '');
     const election = policyNode('pol-election');
     election.textContent = status?.suspended ? '首都陥落のため選挙停止' : state.nextElection === null ? (state.regimeId === 'royal' ? '世襲制' : '定期選挙なし・元老院は任命制') :
       `${state.lastElection !== null ? `前回の選挙 ${policyTime(state.lastElection)} ／ ` : ''}次の選挙 ${policyTime(state.nextElection)}`;
-    policyNode('pol-seats').textContent = regime.legislature ? '議席' : '影響力';
+    policyNode('pol-seats').textContent = !shared && regime.legislature ? '議席' : '影響力';
+    policyNode('pol-legacy-vote').hidden = shared;
     policyNode('pol-parties').replaceChildren(...parties.map(party => {
-      const vote = quote.votes.find(row => row.id === party.id);
+      const vote = quote?.votes.find(row => row.id === party.id);
       const tr = document.createElement('tr');
       const label = document.createElement('th');
       const group = document.createElement('small');
       label.scope = 'row';
-      label.textContent = `${party.name}${party.governing ? '（政権側）' : ''}`;
+      label.textContent = `${party.name}${party.governing && !westminster ? '（政権側）' : ''}`;
       group.textContent = party.group;
       label.append(group);
       tr.append(label);
-      for (const text of [String(party.seats), `${party.approval}%`, vote.yes ? '賛成' : '反対']) {
+      for (const text of [String(party.seats), `${party.approval}%`, ...(vote ? [vote.yes ? '賛成' : '反対'] : [])]) {
         const td = document.createElement('td');
         td.textContent = text;
         tr.append(td);
       }
-      tr.dataset.support = vote.yes;
+      if (vote) tr.dataset.support = vote.yes;
       return tr;
     }));
     policyNode('pol-news').replaceChildren(...state.events.map(event => {
@@ -92,8 +95,11 @@ export function createPoliticsPanel(initial, send) {
   }
 
   function renderPolitics() {
+    const shared = Boolean(state.institutions?.legislation);
     policyNode('pol-legislation').hidden = showingPaths;
-    policyNode('pol-legislation-footer').hidden = showingPaths;
+    policyNode('pol-legislation-footer').hidden = showingPaths || shared;
+    policyNode('pol-legacy-bills').hidden = shared;
+    policyNode('pol-laws-panel').hidden = !shared || showingPaths;
     pathArea.hidden = !showingPaths;
     policyNode('pol-path-footer').hidden = !showingPaths;
     pathToggle.setAttribute('aria-pressed', showingPaths);
@@ -101,6 +107,11 @@ export function createPoliticsPanel(initial, send) {
     policyNode('pol-regime').textContent = state.regime.name;
     if (showingPaths) {
       renderPaths();
+      return;
+    }
+    if (shared) {
+      showGovernment();
+      renderInstitutions();
       return;
     }
     const { regime, taxPercent, taxIncrease, taxEnacted, draftQuota, draftRemaining } = state;
@@ -147,6 +158,7 @@ export function createPoliticsPanel(initial, send) {
     const civic = state.institutions;
     policyNode('pol-institutions').hidden = !civic;
     if (!civic) return;
+    policyNode('pol-institutions').querySelector('summary').textContent = civic.legislation ? '内閣' : '内閣と制度改革';
     const coalition = state.parties.filter(party => party.governing);
     const unavailable = Boolean(pending || state.ended || state.governmentStatus?.suspended);
     const signature = JSON.stringify([civic, coalition.map(party => party.id), unavailable]);
@@ -274,10 +286,20 @@ export function createPoliticsPanel(initial, send) {
     },
     showDraft() {
       showingPaths = false;
+      if (state.institutions?.legislation) {
+        renderPolitics();
+        statutes.open('draft-grants');
+        return;
+      }
       billInput.value = 'draft';
       routeInput.value = 'regular';
       dealInput.value = '';
       feedback.textContent = '';
+    },
+    openLaw(family) {
+      showingPaths = false;
+      renderPolitics();
+      statutes.open(family);
     },
     update(data) {
       statutes.update(data);

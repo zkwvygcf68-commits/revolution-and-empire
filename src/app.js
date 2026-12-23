@@ -435,7 +435,10 @@ async function start() {
         });
         economyPanel = createEconomyPanel(data, send);
         fiscalPanel = mountFiscalPanel(data, send);
-        societyPanel = createSocietyPanel(data.society, send);
+        societyPanel = createSocietyPanel(data.society, send, family => {
+          navigate('politics-tab');
+          politicsPanel.openLaw(family);
+        });
         constructionPanel = createConstructionPanel(data.construction, send, id => {
           navigate('map-tab');
           mapPanel.openProvince(id);

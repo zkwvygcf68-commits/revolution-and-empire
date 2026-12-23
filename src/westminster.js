@@ -44,7 +44,8 @@ function divideChamber(seats, names, scores) {
   });
   const votes = rows.reduce((sum,row) => sum + row.yes,0);
   const total = rows.reduce((sum,row) => sum + row.count,0);
-  return { rows, yes: votes, required: Math.floor(total / 2) + 1, total };
+  return { rows, yes: votes, no: total - votes, abstain: 0, attending: total, quorum: Math.floor(total / 2) + 1,
+    required: Math.floor(total / 2) + 1, total };
 }
 
 export function westminsterPremierAllowed(world,actor,person) {
@@ -70,12 +71,11 @@ export function westminsterDivision(world, action, statute) {
   const lords = divideChamber(world.institutionRules.realms.westminster.lords, lordsNames,
     law.peers.map((value,i) => value + upper[i] * direction + need - burden - (action === 'draft' ? 5 : 0)));
   const assent = Boolean(world.people?.courts.gb?.head || world.people?.courts.gb?.regent) && nation.government.legitimacy >= 37;
-  const error = !realmGovernment(world, 'gb') ? '議会の会期には支配下の政府所在地が必要です。'
+  const voteError = !realmGovernment(world, 'gb') ? '議会の会期には支配下の政府所在地が必要です。'
     : model.dissolvedAt !== undefined ? '議会は解散中です。総選挙まで採決できません。'
     : commons.yes < commons.required ? '庶民院の過半数に届きません。'
-    : lords.yes < lords.required ? '貴族院の過半数に届きません。'
-    : !assent ? '国王または摂政の裁可が得られません。' : '';
-  return { commons, lords, assent, error };
+    : lords.yes < lords.required ? '貴族院の過半数に届きません。' : '';
+  return { commons, lords, assent, voteError, error:voteError || (!assent ? '国王または摂政の裁可が得られません。' : '') };
 }
 
 export function westminsterBillBlock(world, actor, bill) {

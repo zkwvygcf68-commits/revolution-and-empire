@@ -38,6 +38,7 @@
       ]},
       {"id": "tax", "name": "税制", "baseline": "各国の既存の税と特権", "background": "身分別の免税、地租、消費課税の分担が財政改革の争点でした。","laws":[
         {"id":"equal-tax","name":"身分別の免税特権を縮小","description":"課税の身分差を縮め、貴族層の反発を招く。","profile":"自由","debate":28,"implementation":49,"administration":0.48,"cost":16000,"votes":{"popular":66,"rural":67,"constitutional":74,"aristocrats":17},"effects":{"tax":0.08,"unrest":{"notables":12,"farmers":-3}},"conditions":{}},
+        {"id":"tax-burden-reform","name":"税負担の平等化","description":"農民と職人の負担感を抑え、特権層は反発します。日次の徴税を6%引き下げます。","profile":"自由","debate":21,"implementation":28,"administration":0.45,"cost":18000,"votes":{"popular":73,"rural":77,"constitutional":67,"aristocrats":31},"conditions":{},"effects":{},"social":"tax"},
         {"id":"assessed-land-tax","name":"地籍に基づく地租","description":"土地台帳を徴税に使い、調査費を負担する。","profile":"商業","debate":21,"implementation":50,"administration":0.48,"cost":6800,"votes":{"popular":53,"rural":56,"constitutional":79,"aristocrats":57},"effects":{"tax":0.062,"administration":0.03,"upkeep":0.065},"conditions":{"research":"cadastre"}},
         {"id":"excise-farms","name":"間接税の請負徴収","description":"請負で徴税を強める一方、市場の負担を増やす。","profile":"秩序","debate":21,"implementation":40,"administration":0.45,"cost":7400,"votes":{"popular":33,"rural":50,"constitutional":55,"aristocrats":85},"effects":{"tax":0.045,"unrest":{"workers":5,"merchants":4}},"conditions":{}}
       ]},
@@ -113,6 +114,12 @@
         {"id":"written-emergency","name":"期限と報告付きの非常権限","description":"非常措置に定期報告を求め、戦時動員の法的根拠とする。","profile":"商業","debate":21,"implementation":50,"administration":0.48,"cost":4900,"votes":{"popular":53,"rural":56,"constitutional":79,"aristocrats":57},"effects":{"upkeep":0.03},"conditions":{"legitimacy":52}},
         {"id":"suspension-of-rights","name":"一時的な権利停止","description":"戦時に執行力を強めるが、労働者や農村の反発を招く。","profile":"戦時","debate":14,"implementation":29,"administration":0.55,"cost":6800,"votes":{"popular":58,"rural":52,"constitutional":70,"aristocrats":78},"effects":{"administration":0.075,"unrest":{"workers":7,"farmers":4}},"conditions":{"war":true,"after":["written-emergency"],"duringWar":true}},
         {"id":"judicial-warrants","name":"非常措置の司法令状","description":"緊急令への司法審査を義務化し、議会外の非常決裁を停止する。","profile":"自由","debate":30,"implementation":62,"administration":0.55,"cost":8700,"votes":{"popular":79,"rural":68,"constitutional":67,"aristocrats":26},"effects":{"emergencyBlock":true,"unrest":{"workers":-4}},"conditions":{"requiresAny":[["open-hearings","civil-code"]]}}
+      ]},
+      {"id":"war-finance","name":"戦時の税","baseline":"臨時増税なし","background":"戦費を賄うため、終戦で効力を失う租税を認める制度です。","laws":[
+        {"id":"wartime-tax","name":"戦時増税法","description":"戦時中の税額を15%引き上げます。終戦時に失効します。","profile":"戦時","debate":7,"implementation":3,"administration":0.4,"cost":1800,"votes":{"popular":46,"rural":57,"constitutional":71,"aristocrats":52},"conditions":{"war":true,"duringWar":true},"effects":{},"authorization":"tax"}
+      ]},
+      {"id":"draft-grants","name":"徴兵枠の授権","baseline":"臨時徴兵枠なし","background":"立法上の徴兵制度の範囲内で、個別の動員枠を与える手続きです。","laws":[
+        {"id":"draft-authorization","name":"臨時徴兵枠","description":"個別の徴兵命令が使う兵員枠を承認します。枠を使い切るとこの授権は失効します。","profile":"戦時","debate":5,"implementation":2,"administration":0.38,"cost":1500,"votes":{"popular":45,"rural":55,"constitutional":68,"aristocrats":65},"conditions":{},"effects":{},"authorization":"draft"}
       ]}
   ],
   "realms": {

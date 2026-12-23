@@ -1,4 +1,4 @@
-import { statuteEffect } from './statutes.js';
+import { authorizationLaws, isStatuteEnacted, socialLawLevel, statuteEffect } from './statutes.js';
 import { westminsterAutoCredit, spendWestminsterGrant } from './westminster.js';
 import { habsburgTaxFromDiets } from './habsburg-diets.js';
 import { treatyRecruitmentRoom } from './war-aims.js';
@@ -197,8 +197,11 @@ function prepareNationalDay(world, id, timestamp, indexed = industryByController
   const reforms = institutionalEffects(world, id);
   const parliamentaryCredit = westminsterAutoCredit(world,id);
   const mandatedLimit = governedBorrowingCeiling(world, id);
-  const taxPolicy = reforms.tax * habsburgTaxFromDiets(world,id) * (politics ? rates.taxPerWorker / economy.baseTaxPerWorker *
-    (politics.taxEnacted ? politics.rules.taxMultiplier : 1) : 1);
+  const taxEnacted = world.governance?.shared ? isStatuteEnacted(world, id, authorizationLaws.tax) : politics?.taxEnacted;
+  const socialTax = world.governance?.shared && socialLawLevel(world, 'tax', id) === 'reformed' ?
+    (social ?? world.society).definition.laws.tax.reformed.taxMultiplier : 1;
+  const taxPolicy = reforms.tax * habsburgTaxFromDiets(world,id) * socialTax * (politics ?
+    rates.taxPerWorker / economy.baseTaxPerWorker * (taxEnacted ? politics.rules.taxMultiplier : 1) : 1);
   return { profile, nation, soldiers, employment, atWar, militaryDemand, season: rates.foodSeasonMultipliers[month],
     occupiedPeople, occupiedLabor, autonomyShare: autonomous / Math.max(1, owned),
     integrationShare: integrating / Math.max(1, owned), totals, logistics: logistics?.[id] ?? (logistics ? [] : null), industry: nationalIndustryContext(world, id, indexed[id] ?? [], atWar, rates.foodSeasonMultipliers[month]),

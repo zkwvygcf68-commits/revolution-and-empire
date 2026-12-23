@@ -12,13 +12,13 @@ const startDay = worker => {
   worker.tick();
 };
 
-test('the 22 law areas contain mutually exclusive repeal baselines and 70 proposals with valid prerequisite references', async () => {
+test('the 24 law areas contain mutually exclusive repeal baselines and 73 proposals with valid prerequisite references', async () => {
   const game = await opening();
   const data = game.inspect('world.institutionRules.statutes');
-  assert.equal(data.length, 22);
+  assert.equal(data.length, 24);
   const laws = data.flatMap(group => group.laws);
-  assert.equal(laws.length, 70);
-  assert.equal(new Set(laws.map(law => law.id)).size, 70);
+  assert.equal(laws.length, 73);
+  assert.equal(new Set(laws.map(law => law.id)).size, 73);
   const index = new Map(data.flatMap(group => group.laws.map(law => [law.id, group.id])));
   for (const group of data) {
     assert.ok(group.baseline && group.background);
@@ -41,19 +41,19 @@ test('a normal British bill charges once on filing, resumes the same debate afte
   assert.ok(issue(game, 'file', 'equal-tax').title);
   const saved = game.snapshot();
   assert.equal(saved.nationals.gb.account.treasury, cash - draft.deposit);
-  assert.equal(saved.institutions.gb.laws['equal-tax'], undefined);
+  assert.equal(saved.institutions.gb.statutes?.tax?.id, undefined);
   const fork = await opening('gb', { save: saved });
   assert.equal(fork.ready.restored, true);
   assert.deepEqual(fork.snapshot().institutions.gb.bill, saved.institutions.gb.bill);
   const compare = await opening('gb');
   for (const worker of [game, fork, compare]) {
     for (let day = 0; day < draft.debate; day++) startDay(worker);
-    assert.equal(worker.snapshot().institutions.gb.laws['equal-tax'], undefined);
+    assert.equal(worker.snapshot().institutions.gb.statutes?.tax?.id, undefined);
   }
-  assert.equal(game.snapshot().institutions.gb.bill.phase, 'implementation');
+  assert.equal(game.snapshot().institutions.gb.bill.phase, 'assent');
   for (const worker of [game, fork, compare]) for (let day = 0; day <= draft.implementation; day++) startDay(worker);
   const after = game.snapshot();
-  assert.ok(after.institutions.gb.laws['equal-tax']);
+  assert.ok(after.institutions.gb.statutes?.tax?.id);
   assert.equal(after.institutions.gb.statuteArchive[0].spent, draft.cost);
   assert.deepEqual(after.institutions.gb, fork.snapshot().institutions.gb);
   assert.deepEqual(after.nationals.gb.budget, fork.snapshot().nationals.gb.budget);
@@ -101,7 +101,9 @@ test('funding shortage pauses implementation and approval resumes after funds re
   assert.ok(issue(game, 'file', 'equal-tax').title);
   game.inspect(`(() => {
     const bill = world.institutions.gb.bill;
-    bill.phase = 'implementation';
+    bill.days = 1;
+    advanceStatutes(world, world.military.playerCountryId);
+    advanceStatutes(world, world.military.playerCountryId);
     bill.days = 1;
     world.nations.states.gb.account.treasury = 0;
     advanceStatutes(world, 'gb');
@@ -143,7 +145,7 @@ test('a Phase 32 published save resumes with the same offices, policies, and rec
   assert.deepEqual(current.institutions, past.institutions);
   assert.deepEqual(current.realmCouncils, past.realmCouncils);
   assert.equal(current.nationals.gb.account.treasury, past.nationals.gb.account.treasury);
-  assert.equal(quote(game).laws.length, 3);
+  assert.equal(quote(game).laws.length, 4);
 });
 
 test('observation reads individual legislative agendas without taking control of that country', async () => {
@@ -191,7 +193,9 @@ test('a planned repeal restores the default only after the enactment payment', a
   assert.equal(game.inspect("statuteEffect(world,'fr','harvest')"), .026);
   game.inspect(`(() => {
     const bill = world.institutions.fr.bill;
-    bill.phase = 'implementation';
+    bill.days = 1;
+    advanceStatutes(world, world.military.playerCountryId);
+    advanceStatutes(world, world.military.playerCountryId);
     bill.days = 1;
     advanceStatutes(world, 'fr');
   })()`);

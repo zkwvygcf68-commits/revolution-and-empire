@@ -48,7 +48,7 @@ test('yielding without player input produces the same simulation and snapshots',
   assert.deepEqual(responsive.snapshot(), regular.snapshot());
 });
 
-test('a v29 save from the Phase 36 Worker opens unchanged and resumes deterministically', {
+test('a v29 save from the Phase 36 Worker opens unchanged and resumes with reproducible legislative decisions', {
   skip: !process.env.PHASE36_ARTIFACT && 'Set PHASE36_ARTIFACT to the Phase 36 published index.html',
 }, async () => {
   const before = await loadArtifact(process.env.PHASE36_ARTIFACT);
@@ -60,13 +60,25 @@ test('a v29 save from the Phase 36 Worker opens unchanged and resumes determinis
   assert.equal(save.version, 29);
   const legacyReload = await openWorker(before, { ...options, save });
   const currentReload = await openWorker(candidate, { ...options, save });
+  const secondReload = await openWorker(candidate, { ...options, save });
   assert.equal(currentReload.ready.restored, true);
+  assert.equal(secondReload.ready.restored, true);
   assert.deepEqual(currentReload.snapshot(), legacyReload.snapshot());
-  runFast(currentReload);
-  runFast(legacyReload);
-  currentReload.tick();
-  legacyReload.tick();
-  assert.deepEqual(currentReload.snapshot(), legacyReload.snapshot());
+  for (const worker of [currentReload, secondReload, legacyReload]) {
+    runFast(worker);
+    worker.tick();
+  }
+  const updated = currentReload.snapshot();
+  const previous = legacyReload.snapshot();
+  assert.deepEqual(updated, secondReload.snapshot());
+  assert.deepEqual(updated.time, previous.time);
+  assert.deepEqual(updated.territory, previous.territory);
+  assert.equal(previous.society.laws.tax, 'reformed');
+  assert.equal(previous.institutions.fr.bill, undefined);
+  assert.equal(updated.society.laws.tax, 'initial');
+  assert.equal(updated.institutions.fr.statutes?.tax, undefined);
+  assert.equal(updated.institutions.fr.bill.law, 'tax-burden-reform');
+  assert.equal(updated.institutions.fr.bill.phase, 'debate');
 });
 
 test('a pending v27 approval survives with the same ID and prevents a second proposal', {

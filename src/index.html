@@ -617,27 +617,17 @@
             <summary>内閣と制度改革</summary>
             <p class="society-meta" id="pol-head"></p>
             <div class="build-controls" id="pol-cabinet"></div>
-            <h3 class="pol-subheading">制度改革</h3>
             <ul class="society-events" id="pol-laws"></ul>
             <p class="society-meta" id="pol-institution-feedback" role="status"></p>
-            <details id="pol-statutes" hidden>
-              <summary>法律の審議と施行</summary>
-              <label class="statute-filter">法律分野 <select id="pol-statute-family"></select></label>
-              <div id="pol-statute-summary" class="society-meta"></div>
-              <div id="pol-statute-agenda" aria-live="polite"></div>
-              <p class="society-meta" id="pol-statute-feedback" role="status"></p>
-              <ul class="society-events" id="pol-statute-laws"></ul>
-              <ul class="society-events" id="pol-statute-archive" aria-label="最近の法案記録"></ul>
-            </details>
           </details>
           <table class="pol-table">
-            <thead><tr><th scope="col">勢力と利益集団</th><th scope="col" id="pol-seats">議席</th><th scope="col">支持</th><th scope="col">法案</th></tr></thead>
+            <thead><tr><th scope="col">勢力と利益集団</th><th scope="col" id="pol-seats">議席</th><th scope="col">支持</th><th scope="col" id="pol-legacy-vote">法案</th></tr></thead>
             <tbody id="pol-parties"></tbody>
           </table>
           <h3 class="pol-subheading">政治の記録</h3>
           <ul class="society-events" id="pol-news"></ul>
         </section>
-        <section class="construction-column construction-progress" aria-labelledby="pol-bill-heading">
+        <section class="construction-column construction-progress" id="pol-legacy-bills" aria-labelledby="pol-bill-heading">
           <div class="progress-heading"><h3 id="pol-bill-heading">法案</h3><span id="pol-quota"></span></div>
           <div class="build-controls pol-controls">
             <label>提出する法案<select id="pol-bill"><option value="tax">戦時増税法</option><option value="draft">徴兵法</option></select></label>
@@ -648,6 +638,20 @@
           <p class="society-meta" id="pol-cost"></p>
           <p class="society-meta" id="pol-backlash"></p>
           <details class="pol-reasons"><summary>各勢力の賛否の内訳</summary><ul id="pol-reasons"></ul></details>
+        </section>
+        <section class="construction-column construction-progress" id="pol-laws-panel" aria-label="法律・議会" hidden>
+          <details id="pol-statutes" hidden>
+            <summary>法律の審議と施行</summary>
+            <label class="statute-filter">法律分野 <select id="pol-statute-family"></select></label>
+            <div id="pol-statute-summary" class="society-meta"></div>
+            <div id="pol-statute-agenda" aria-live="polite"></div>
+            <p class="society-meta" id="pol-statute-feedback" role="status"></p>
+            <details id="pol-statute-ledger" hidden>
+              <summary>採決・裁可・施行の記録</summary>
+              <ul class="society-events" id="pol-statute-archive" aria-label="法案記録"></ul>
+            </details>
+            <ul class="society-events" id="pol-statute-laws"></ul>
+          </details>
         </section>
       </div>
       <footer class="construction-footer pol-footer" id="pol-legislation-footer">

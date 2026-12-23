@@ -232,7 +232,7 @@ export function quoteProgrammeAction(world, id, plan) {
     return !result.error && account.treasury < result.cost ? { error: '政権移行の資金が不足しています。' } : result;
   }
   if (plan.kind === 'batavia' && (!local('amsterdam') || world.nations.states[id].regime !== 'republic' ||
-      !Object.hasOwn(world.institutions[id].laws, 'equal-tax'))) {
+      !isStatuteEnacted(world, id, 'equal-tax'))) {
     return { error: 'アムステルダムの実効支配、共和政、国内の等税改革が必要です。' };
   }
   const target = programmePactPartner(world, id, plan);

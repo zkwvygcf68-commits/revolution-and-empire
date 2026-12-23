@@ -1,17 +1,17 @@
 # 機能台帳
 
-Phase 38時点の共有本編を基準とする。変更前にこの表で正本、既存入口、効果、AI、互換範囲を確認し、実装後に表と試験を更新する。入力の別名は同じ処理への入口として記載する。画面の選択状態、見積もり、Workerからの表示用応答は正本に含めない。
+Phase 40時点の共有本編を基準とする。変更前にこの表で正本、既存入口、効果、AI、互換範囲を確認し、実装後に表と試験を更新する。入力の別名は同じ処理への入口として記載する。画面の選択状態、見積もり、Workerからの表示用応答は正本に含めない。
 
 | 機能 | 正本・効果を適用する実装 | 人間の入口・画面 | AI・定期処理 | 廃止・統合・維持の判断 |
 |---|---|---|---|---|
 | 国家方針 | `focusCampaigns[国]`。定義は `focus-campaigns-1789.json`、検証と進捗は `focus-campaigns.js`。執行日に費用と各制度の条件を再確認 | 国家方針 → `focus-campaign-order` | `world-ai.js` → `issueAiOrder` → `national-focus`。同じ執行処理 | カタログがある共有本編で旧 `strategy-focus` の新規実行を廃止。既払の進行中データは `strategy.js` で一度決済。短編、旧非共有セーブ、新方針が未定義の国に旧入口を限定。Phase 39で主要事業とその前提に絞り込み、廃止された工事・研究・普及は旧セーブの決済と履歴に限定。ツリーはWorkerのAND・OR・排他を表示 |
 | 国家長期計画・目的 | `relations.nationalAi` の戦略と年次計画、`history.events` の国別進路、`campaign.js`／`world-review.js` の終局目標 | 国家概要、観戦、人物・歴史イベント、終局 | `national-ai.js` が計画を更新。国別の節目は `history.js`／`national-programmes.js` が処理 | 年次計画、イベント分岐、終局評価の責務を維持。国家方針と同一の支出・効果に触れる施策はPhase 39で照合 |
-| 法律・立法 | `institutions[国].statutes`、`.bill`、`.statuteArchive`。旧 `.laws` は歴史選択と旧制度で残存。税・兵・交易等は `statuteEffect`／`institutionalEffects` を参照 | 政治の法律欄 → `institution-order`。共有本編の旧 `enact` 別名も法案提出へ | `world-orders.js` の `institution` を方針とAIが利用。歴史選択は別成立経路 | Phase 40で成立台帳と成立根拠を一元化。法律分野別の効果と旧法の重複を検証 |
-| 議会・採決 | `institutions.js` の汎用政治と `realm-councils.js`、`westminster.js`、`imperial-diet.js`、`habsburg-diets.js`、`national-councils.js` の固有議決 | 政治・固有議会 → `realm-council-order`、法案 → `institution-order` | AIと国策は `realm-politics`／`institution`。固有の議決は支出・自治・外交等を審査 | 英国の法律採決は両院と別の汎用判定が併存。帝国議会・諸領会議には別管轄の決議がある。Phase 40で正式な採決と管轄を定義 |
+| 法律・立法 | `institutions[国].statutes`、`.bill`、`.statuteArchive`。財政・兵・社会は `statutes.js` の現行法を参照 | 政治 → 法律の審議と施行 → `institution-order` | 国策とAIは `institution`。旧 `enact` と全国社会改革は提出の別名。史実と非常権限は根拠を記録 | 旧 `.laws` は移行元および短期・非共有互換。共有本編の法案操作は一つ |
+| 議会・採決 | `statutes.js` に実際の票決・裁可、`westminster.js` に両院、`national-councils.js` に該当する固有会議の代表と規則 | 政治 → 法案。各管轄の議決は `realm-council-order` | AIと国策は同じ議会で採決。汎用利益集団は固有議会では政治的支持として反映 | 英国の独立した汎用100票判定を廃止。帝国議会・諸領会議の別管轄の決議を維持 |
 | 元首・政府・人事 | `nations.states[国].government` の統治状態、`people.courts` の役職・王位、国別 `politics` の正統性・派閥。関係は `people.js` | 政治・人物 → `people-order`、旧人事は `strategy-advisor` | 人物適格性と国別人事は `world-orders.js`→`people.js`。軍は `assignGeneral` も使用 | 官職、統治能力、将軍任命の職掌を維持。旧顧問由来の効果が重なる範囲をPhase 40・44で検証 |
-| 選挙 | `politics.js`／`institutions.js` の選挙日・議席、英国は `westminster.js` の庶民院と内閣 | 政治・固有議会 → `realm-council-order` | 定期選挙と固有政治AI、歴史経路の政体変更 | 国家固有の選挙へ権限を割り当てる。汎用議席が固有議会の独立採決になる部分はPhase 40 |
-| 社会改革・革命 | 国別 `society` の法律・階層・急進性、`population.provinces` の住民、`civic-movements.js` の組織・交渉・内戦 | 社会 → `social-policy`、講和・自治 → `revolution-accord` | AIの `social-policy` も現行は直接改革へ。内戦の解決は共通世界で進行 | 全国制度を即時変更できる経路を確認。Phase 40で法案に接続。地域救済や内戦交渉の行政権限は維持 |
-| 非常権限・戦時立法 | `politics.js` の `taxEnacted`・`draftRemaining`・非常権限と `statutes.js` の関連法律 | 政治 → `political-bill` の通常・譲歩・非常経路、政体 → `political-path` | 国家史、国別委任・政治判断が同系統を利用 | 戦時財源・一時動員と恒久法を区別。Phase 40で権限と施行根拠を記録し、Phase 41で予算・動員へ接続 |
+| 選挙 | `politics.js`／`institutions.js` の選挙日・議席。英国は `westminster.js` の庶民院と内閣 | 政治・固有議会 → `realm-council-order` | 定期選挙、固有政治AI、政体変更 | 議会でない利益集団の影響力と、固有議会の法定票数を分離 |
+| 社会改革・革命 | 全国の税・参政権の現行法は法令台帳、社会不満と人口、組織と内戦は `society.js`／`population.js`／`civic-movements.js` | 内政の全国改革 → 法律・議会。地域救済・弾圧 → `social-policy`。終戦交渉 → `revolution-accord` | AIも全国改革を即時施行できず、正式な法案を提出 | 地域行政と全国立法を分離。旧全国改革の支払・施行を本編から廃止 |
+| 非常権限・戦時立法 | 戦時増税と徴兵枠の法的根拠は法令台帳。残人数、代償、再発動条件は `politics.js` | 政治 → 戦時財源・個別徴兵枠。旧 `political-bill` は共有本編では同じ命令へ | 通常立法や危機時の非常権限を共通検証。英国は両院と裁可で決定 | 戦時増税は終戦時に失効。消費済み徴兵枠と非常権限の成立を記録 |
 | 財政・予算・公債 | `nations.states` の `account`・予算・財政計画、`finance.js` の予算・債務・日次会計。内閣方針は `cabinetPolicies` | 財政 → `finance-order`、政治 → `cabinet-policy`、予算権のある固有議会 | `fiscal-ai.js` → `budget-plan`、`fiscal-debt` 等。議会は支出枠を許可 | 予算実績、配分方針、議会の支出許可を維持。上書き・合算の優先順位をPhase 41、再建をPhase 45 |
 | 税制 | `nations.js` の `taxReform`・徴収、`finance.js` の税負担、社会法／法令／戦時増税の入力 | 財政の税制改革、政治の戦時法、法律の税カテゴリー | `fiscal-equity` と政治・歴史の入力を日次決算が読む | 徴税能力、税率、制度上の許可を区別し、Phase 40–41で同種改革の競合・二重徴収を確認 |
 | 徴兵・編成・軍制 | `population.js` の労働・人口、`nations.js` の動員、`formation.js` の訓練、`military.troops`、`landforces.js` の兵種・補給 | 陸軍・経済 → `issue-levy`／`issue-formation`、政治 → 徴兵法 | `raise`、部隊補充、予備役配分 `theaters.js` | 制度を定める法律と個別の徴兵を維持。旧法の徴兵枠と新法の許可はPhase 40–41で照合 |

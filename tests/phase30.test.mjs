@@ -82,7 +82,7 @@ test('the image catalog binds each opening leader and historical event unambiguo
   assert.ok(catalog.items.some(row => row.events?.includes('estates')));
 });
 
-test('a real Phase 29 save restores with Phase 30 news and unchanged simulation state', {
+test('a real Phase 29 save restores its news and preserves state through the law ledger migration', {
   skip: !process.env.PHASE29_ARTIFACT,
 }, async () => {
   const original = await openWorker(await loadArtifact(process.env.PHASE29_ARTIFACT), {
@@ -95,5 +95,24 @@ test('a real Phase 29 save restores with Phase 30 news and unchanged simulation 
   const restored = await open({ save });
   assert.ok(restored.ready.restored, restored.ready.restoreError);
   assert.ok(restored.ready.press.news.length > 0);
-  assert.deepEqual(restored.snapshot(), save);
+  const expected = structuredClone(save);
+  for (const country of ['nl', 'ch', 'us']) {
+    const civic = expected.institutions[country];
+    const at = civic.laws.franchise;
+    assert.ok(Number.isSafeInteger(at));
+    civic.statutes = { elections:{ id:'franchise', at, authority:'legacy' } };
+    delete civic.laws.franchise;
+  }
+  for (const country of ['fr', 'sa', 'it', 'nap']) {
+    const context = country === 'fr' ? expected : expected.nationalContexts[country];
+    assert.equal(context.society.laws.tax, 'reformed');
+    context.society.laws.tax = 'initial';
+    context.economy.rates.taxPerWorker /= .94;
+    expected.institutions[country].statutes = { tax:{ id:'tax-burden-reform', at:save.time.timestamp,
+      authority:'legacy', legacySocial:'tax', legacyEffectsOnly:true } };
+    assert.equal(restored.inspect(`socialLawLevel(world, 'tax', '${country}')`), 'reformed');
+    const taxPolicy = `prepareNationalDay(world, '${country}', world.time.timestamp).taxPolicy`;
+    assert.ok(Math.abs(restored.inspect(taxPolicy) - original.inspect(taxPolicy)) < 1e-10, country);
+  }
+  assert.deepEqual(restored.snapshot(), expected);
 });

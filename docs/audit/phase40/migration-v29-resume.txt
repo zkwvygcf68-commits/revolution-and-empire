@@ -1,0 +1,12 @@
+✔ a foreground pause between slices flushes the elapsed hours and acknowledges a checkpoint (4372.665543ms)
+✔ yielding without player input produces the same simulation and snapshots (8615.123769ms)
+✔ a v29 save from the Phase 36 Worker opens unchanged and resumes with reproducible legislative decisions (9392.738497ms)
+✔ a pending v27 approval survives with the same ID and prevents a second proposal (2777.503493ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25760.56034

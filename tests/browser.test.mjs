@@ -248,7 +248,7 @@ test('phone landscape can appoint a minister, arrange passage and preview a peac
     assert.match(await page.locator('#pol-head').textContent(), /ハノーヴァー家/);
     await page.locator('#pol-cabinet label').filter({ hasText: '財務大臣' }).locator('select').selectOption('aristocrats');
     await page.waitForFunction(() => document.querySelector('#pol-institution-feedback').textContent.includes('閣僚を任命'));
-    await page.locator('#pol-statutes summary').tap();
+    await page.locator('#pol-statutes > summary').tap();
     await page.locator('#pol-statute-laws').getByText('施行費', { exact: false }).first().waitFor();
     await page.getByRole('tab', { name: '外交', exact: true }).click();
     await page.locator('#diplomacy-country').selectOption('pt');
@@ -1470,10 +1470,9 @@ test('phase33 phone portrait files and withdraws a statute from the legislative 
     await page.locator('#campaign-start').tap();
     await page.locator('[data-module-group="country"]').tap();
     await page.locator('#politics-tab').tap();
-    await page.locator('#pol-institutions summary').first().tap();
-    await page.locator('#pol-statutes summary').tap();
+    await page.locator('#pol-statutes > summary').tap();
     const filter = page.locator('#pol-statute-family');
-    await page.waitForFunction(() => document.querySelector('#pol-statute-family').options.length === 22);
+    await page.waitForFunction(() => document.querySelector('#pol-statute-family').options.length === 24);
     await filter.selectOption('army');
     await page.locator('#pol-statute-laws').getByText('常設参謀部', { exact: true }).waitFor();
     assert.equal(await page.locator('#pol-statute-laws').getByRole('button', { name:'提出 · 常設参謀部' }).isDisabled(), true);
@@ -1721,3 +1720,43 @@ test('phase35 portrait opens foreign council proceedings after switching from di
     assert.deepEqual(errors,[]);
   } finally { await page.close(); }
 });
+
+for (const [name, width, height, touch] of [
+  ['desktop', 1440, 900, false], ['phone', 390, 844, true],
+  ['android-size', 412, 915, true], ['tablet', 820, 1180, true],
+]) {
+  test('phase40 ' + name + ' opens the official calendar through social reform and uses the same bill', async () => {
+    const { page, errors } = await open({ width, height }, touch);
+    try {
+      await page.goto(url + '?scenario=grand&nation=gb');
+      await page.locator('#campaign-start').click();
+      if (await page.locator('#portrait-dock').isVisible()) await page.locator('[data-module-group="country"]').click();
+      await page.locator('#society-tab').click();
+      await page.locator('#social-reform').click();
+      const laws = page.locator('#pol-statute-laws');
+      await laws.getByRole('button', { name:'提出 · 身分別の免税特権を縮小' }).waitFor();
+      assert.ok(await page.locator('#politics-panel').isVisible());
+      assert.ok(await page.locator('#pol-laws-panel').isVisible());
+      assert.equal(await page.locator('#pol-enact').isVisible(), false);
+      assert.match(await laws.textContent(), /徴税 \+8%.*庶民院.*定足数.*貴族院.*定足数.*裁可/s);
+      await laws.getByRole('button', { name:'提出 · 身分別の免税特権を縮小' }).click();
+      const agenda = page.locator('#pol-statute-agenda');
+      await agenda.getByText(/審議中/).waitFor();
+      assert.match(await agenda.textContent(), /提出時の見込み · 庶民院.*貴族院/s);
+      assert.ok(await agenda.getByRole('button', { name:'法案を取り下げる' }).isVisible());
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      if (process.env.PHASE40_SCREENSHOTS) {
+        await mkdir(process.env.PHASE40_SCREENSHOTS, { recursive:true });
+        await agenda.scrollIntoViewIfNeeded();
+        await page.screenshot({ path:join(process.env.PHASE40_SCREENSHOTS, name + '.png'), animations:'disabled' });
+      }
+      await agenda.getByRole('button', { name:'法案を取り下げる' }).click();
+      const archive = page.locator('#pol-statute-ledger');
+      await archive.locator('summary').click();
+      await archive.getByText(/撤回/, { exact:false }).first().waitFor();
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  });
+}

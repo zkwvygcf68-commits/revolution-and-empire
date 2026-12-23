@@ -241,13 +241,13 @@ export function personalOrderType(action) {
   return 'personal-order';
 }
 
-export function governanceCommandDomain(command) {
+export function governanceCommandDomain(command, shared = false) {
   if (command.type === 'people-order') return orderDomains[personalOrderType(command.order?.action)];
   if (command.preview === true && ['trade-order', 'yard-order', 'colony-order'].includes(command.type)) return null;
   if (command.type === 'finance-order') {
     return command.preview === true ? null : (orderDomains[command.order?.type] ?? 'budget');
   }
-  if (command.type === 'political-bill' && command.bill === 'tax') return 'tax';
+  if (!shared && command.type === 'political-bill' && command.bill === 'tax') return 'tax';
   return playerCommandDomains[command.type];
 }
 

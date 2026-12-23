@@ -1,0 +1,41 @@
+✔ 主要9か国に別々の進路と、選んだ後に続く固有の節目がある (34698.505925ms)
+✔ 自治は全対象の支配と資金を検証し、失敗した選択は支払いも記録も行わない (2690.715101ms)
+✔ 不利な戦況にあっても日付だけで大陸封鎖は開かず、開いた後も和平で条件を再検証する (4297.538152ms)
+✔ 通商協定は同意を得た相手との実際の輸入価格を変え、会計にも記録される (2005.742458ms)
+✔ アイルランド統合には相手国の同意が必要で、成立後の領土・財政・識別名を保存する (2395.857652ms)
+✔ バタヴィア共和国には国内制度改革とフランスの同意が要る (2373.115835ms)
+✔ 亡命からの帰還には過去の戦果と現在の軍が必要で、成立するとナポレオンが元首になる (2134.775013ms)
+✔ 分野委任を越える通商決定をAIが実行せず、手動を保留した場合の進路は失効する (4104.757705ms)
+✔ v22の公開版セーブを移行し、未選択の進路と旧来の財政や領土を保持する (3984.562701ms)
+✔ the 24 law areas contain mutually exclusive repeal baselines and 73 proposals with valid prerequisite references (1412.373304ms)
+✔ a normal British bill charges once on filing, resumes the same debate after saving and affects realized tax only after implementation (65905.561924ms)
+✔ the queued bill can be withdrawn without cash refunds or immediately filing it again (2117.074548ms)
+✔ British dissolution prevents the actual division even if the bill qualified on filing (8989.740427ms)
+✔ prerequisites and conflicts block repeal and protect a dependent law (1308.344969ms)
+✔ funding shortage pauses implementation and approval resumes after funds return (1668.516256ms)
+✔ enacted volunteer terms reduce the legal number of troops that can be hired in a single batch (931.418663ms)
+✔ the emancipation statute changes real colonial status without changing population or treasury by itself (1863.009388ms)
+✔ a Phase 32 published save resumes with the same offices, policies, and receivables (6455.79021ms)
+✔ observation reads individual legislative agendas without taking control of that country (1375.982218ms)
+✔ a real compromise pays once and shifts the vote of an opposing faction (1098.507257ms)
+✔ switching to a successor regime terminates its predecessor’s pending statute (670.918034ms)
+✔ a planned repeal restores the default only after the enactment payment (943.281043ms)
+✔ the enacted franchise changes the British Commons election through the revised electorate (1707.53335ms)
+✔ the general levy lapses when the country is no longer at war (1002.739378ms)
+✔ an assembly with 100 seats needs 51 votes and can fail quorum (845.460467ms)
+✔ Westminster records both chambers and permits no generic vote to veto them (3135.392604ms)
+✔ a chamber or royal assent may independently defeat a proposal (2711.289547ms)
+✔ the Sejm uses its actual seats and losing control of represented provinces reduces attendance (711.989893ms)
+✔ old nationwide reform orders file only once and ordinary levies do not skip the agenda (2778.658364ms)
+✔ emergency powers require a crisis, are recorded separately, and cannot confer ordinary laws (1208.567117ms)
+✔ a validated historical decision records its distinct legal basis (760.638478ms)
+✔ Phase 39 saves recover prior laws, social rights, and pending debate without executing or charging again (5118.578591ms)
+✔ political delegation applies to legacy and canonical legal orders and preserves common procedures (891.854267ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 175367.522097

@@ -26,6 +26,7 @@ import { refreshInstitutions, restoreInstitutions } from './institutions.js';
 import { migrateFleets, verifyNavalSave } from './naval.js';
 import { restoreColonies } from './colonies.js';
 import { operationKinds } from './operations.js';
+import { migrateSharedLegislation } from './statutes.js';
 
 const SAVE_VERSION = 29;
 const militaryFields = ['depots', 'militaryHours', 'nextBattleId'];
@@ -274,6 +275,7 @@ export function restoreSave(world, save) {
         })) throw invalidSave();
     Object.assign(strategy, pickSaveFields(data, strategyFields));
   }
+  migrateSharedLegislation(world);
 }
 
 function restoreSocialContext(society, saved) {

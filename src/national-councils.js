@@ -37,6 +37,19 @@ function councilTerritory(world, actor, id) {
   return area?.ownerId===actor && area.controllerId===actor;
 }
 
+export function nationalStatuteChamber(world, actor, regime, votes) {
+  const spec = world.nationalCouncilRules?.get(actor);
+  if (!spec?.regimes?.includes(regime)) return null;
+  const rows = spec.blocs.map(bloc => ({
+    name: bloc.name, seats: bloc.seats, present: !bloc.province || councilTerritory(world, actor, bloc.province),
+    yes: votes.find(vote => vote.id === bloc.party)?.yes === true,
+  }));
+  const total = rows.reduce((sum, row) => sum + row.seats, 0);
+  const rule = spec.reform && councilMotionEnacted(world, actor, spec.reform) ? spec.reformedRule : spec.rule;
+  const required = rule === 'unanimous' ? total : rule === 'supermajority' ? Math.ceil(total * 2 / 3) : Math.floor(total / 2) + 1;
+  return { name: spec.heading, rows, required, total, quorum: Math.ceil(total * .6) };
+}
+
 function councilEffectQuote(world, actor, effect) {
   if (!effect) return { cost:0 };
   if (effect.type==='budget-plan') {

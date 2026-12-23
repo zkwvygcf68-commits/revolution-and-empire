@@ -1,0 +1,13 @@
+✔ the press uses real appointee, replacement and departure IDs, and reloads the same story IDs (3712.567526ms)
+✔ changing the view does not disclose foreign personnel or confidential casualty figures to a player (871.093656ms)
+✔ only completed national focuses generate a headline (5100.890129ms)
+✔ the image catalog binds each opening leader and historical event unambiguously (13.641705ms)
+✔ a real Phase 29 save restores its news and preserves state through the law ledger migration (10113.035902ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20115.366205

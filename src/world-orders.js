@@ -1,5 +1,5 @@
 import { commandNationalFocus, quoteNationalFocus } from './focus-campaigns.js';
-import { commandStatuteOrder, quoteStatuteOrder } from './statutes.js';
+import { quoteStatuteOrder } from './statutes.js';
 import { commandRealmCouncil, quoteRealmCouncil } from './realm-councils.js';
 import { hasWestminster, activeWestminsterGrant, spendWestminsterGrant } from './westminster.js';
 import { enactCabinetPolicy, quoteCabinetPolicy } from './cabinet-policy.js';
@@ -66,9 +66,7 @@ export function executeWorldOrder(world, actor, order) {
     case 'history-choice':
       return orderNationalHistoryChoice(world, actor, order);
     case 'institution':
-      return withNationalContext(world, actor, () => world.governance?.shared && order.action !== 'appoint' ?
-        commandStatuteOrder(world, actor, { ...order, action: order.action === 'enact' ? 'file' : order.action }) :
-        commandInstitution(world, actor, order));
+      return withNationalContext(world, actor, () => commandInstitution(world, actor, order));
     case 'revolution-accord':
       return withNationalContext(world, actor, () => settleRevolutionAccord(world, order.action));
     case 'social-policy':

@@ -7,6 +7,7 @@ import { industryView } from './industry.js';
 import { nationalForecast, settleNations } from './nations.js';
 import { HOUR_MS } from './world.js';
 import { maritimeUpkeep } from './maritime.js';
+import { authorizationLaws, isStatuteEnacted } from './statutes.js';
 
 const DAY_MS = HOUR_MS * 24;
 const FORECAST_DAYS = 7;
@@ -51,7 +52,9 @@ function forceSize(world) {
 }
 
 export function warTaxFactor(world) {
-  return world.politics?.taxEnacted ? world.politics.rules.taxMultiplier : 1;
+  const taxEnacted = world.governance?.shared ?
+    isStatuteEnacted(world, world.military.playerCountryId, authorizationLaws.tax) : world.politics?.taxEnacted;
+  return taxEnacted ? world.politics.rules.taxMultiplier : 1;
 }
 
 function productionContext(world) {

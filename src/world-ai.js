@@ -18,6 +18,7 @@ import { aiControls, issueAiOrder } from './governance.js';
 import { planNationalImports } from './maritime.js';
 import { conferenceForPair, congressWars, settlementSummits } from './congress.js';
 import { commandInstitution, refreshInstitutions } from './institutions.js';
+import { isStatuteEnacted } from './statutes.js';
 import { containmentCommitment } from './diplomatic-accords.js';
 
 const weeksFromOpening = world => Math.floor((world.time.timestamp - Date.parse(world.definitions.scenario.start)) / (7 * 24 * HOUR_MS));
@@ -176,10 +177,10 @@ function planDomesticAi(world) {
     if (aiControls(world, id, 'politics') && account.treasury > 85000 && state.credit > 52) {
       const law = state.budget.net < 0 ? 'equal-tax' : state.budget.life < 60 ? 'land-tenure' :
         ['constitutional', 'republic', 'directory'].includes(state.regime) ? 'franchise' : null;
-      if (law && !world.institutions[id].laws[law]) {
-        if (world.governance?.shared) issueAiOrder(world, id, { type: 'institution', action: 'enact', law },
+      if (law && !isStatuteEnacted(world, id, law)) {
+        if (world.governance?.shared && !world.institutions[id].bill) issueAiOrder(world, id, { type: 'institution', action: 'file', law },
           { goal: '歳入または生活水準の改善', reason: '施行費を確保し、現状に即した法案を選択。' });
-        else commandInstitution(world, id, { action: 'enact', law });
+        else if (!world.governance?.shared) commandInstitution(world, id, { action: 'enact', law });
       }
     }
     if (aiControls(world, id, 'construction') && account.treasury > Math.max(62000, state.budget.spending * 32) && state.credit > 45) {

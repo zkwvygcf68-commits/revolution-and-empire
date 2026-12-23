@@ -14,7 +14,7 @@ const movementDemands = { food: '食料救済', tax: '税負担の改革', draft
 const causeDescription = causes => Object.entries(causes).filter(([, value]) => Math.abs(Math.round(value)) > 0)
   .map(([key, value]) => `${causeNames[key]} ${sign(value)}`).join(' ／ ');
 
-export function createSocietyPanel(initial, send) {
+export function createSocietyPanel(initial, send, openLaw) {
   const panel = node('society-panel');
   const regionInput = node('society-region');
   const lawInput = node('society-law');
@@ -89,10 +89,18 @@ export function createSocietyPanel(initial, send) {
 
   function renderPolicies(area) {
     const law = state.laws.find(row => row.id === lawInput.value);
-    node('law-current').textContent = law.enacted ? `施行中　${law.active}` : `${law.active} → ${law.proposed}`;
-    node('law-effect').textContent = law.description;
-    node('law-cost').textContent = law.enacted ? '施行済み' : `${format(law.cost)} リーヴル`;
-    node('social-reform').disabled = pending || state.ended || law.enacted || law.cost > state.treasury;
+    if (state.sharedLegislation) {
+      node('law-current').textContent = '全国改革は法律・議会で審議します。';
+      node('law-effect').textContent = '';
+      node('law-cost').textContent = '';
+      node('social-reform').textContent = '法律・議会を開く';
+      node('social-reform').disabled = false;
+    } else {
+      node('law-current').textContent = law.enacted ? `施行中　${law.active}` : `${law.active} → ${law.proposed}`;
+      node('law-effect').textContent = law.description;
+      node('law-cost').textContent = law.enacted ? '施行済み' : `${format(law.cost)} リーヴル`;
+      node('social-reform').disabled = pending || state.ended || law.enacted || law.cost > state.treasury;
+    }
 
     for (const action of ['concession', 'repression']) {
       const policy = area.policies[action];
@@ -170,6 +178,10 @@ export function createSocietyPanel(initial, send) {
   }
   for (const action of ['reform', 'concession', 'repression']) {
     node(`social-${action}`).addEventListener('click', () => {
+      if (action === 'reform' && state.sharedLegislation) {
+        openLaw(lawInput.value === 'rights' ? 'elections' : 'tax');
+        return;
+      }
       if (pending) return;
       pending = true;
       node('society-feedback').textContent = '';

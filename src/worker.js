@@ -327,7 +327,7 @@ function dispatchWorkerCommand(command) {
   }
   if (!world) return;
   const { time } = world;
-  const domain = governanceCommandDomain(command);
+  const domain = governanceCommandDomain(command, world.governance?.shared);
   if (domain && world.governance && aiControls(world, world.governance.actor, domain)) {
     self.postMessage({ type: 'governance-denied', requestId: command.requestId, result: { error: 'この命令は現在AIが担当しています。' } });
     return;
@@ -672,9 +672,11 @@ function dispatchWorkerCommand(command) {
     }
     case 'social-policy': {
       const result = world.nations ? executeWorldOrder(world, world.military.playerCountryId, command) : enactSocialPolicy(world, command);
-      if (!result.error) {
+      if (!result.error && command.action !== 'reform') {
         const event = world.society.events[0];
         recordTurningPoint(world, event.title, event.detail);
+      } else if (!result.error) {
+        recordTurningPoint(world, result.title, result.detail ?? world.society.events[0]?.detail);
       }
       self.postMessage({ type: 'social-result', requestId: command.requestId,
         result, economy: economyView(world), society: societyView(world), construction: constructionView(world), campaign: campaignView(world), politics: politicsView(world) });

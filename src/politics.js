@@ -1,4 +1,4 @@
-import { statuteEffect } from './statutes.js';
+import { authorizationLaws, commandStatuteOrder, isStatuteEnacted, socialLawLevel, statuteEffect } from './statutes.js';
 import { hasWestminster, westminsterBillBlock, westminsterElectionDate } from './westminster.js';
 import { napoleonInOffice } from './political-career.js';
 import { notifyCampaign } from './quality.js';
@@ -35,7 +35,7 @@ const appointedSeats = (rules, regime) => Object.fromEntries(rules.parties.map((
 function partyStanding(world) {
   const { politics } = world;
   const pops = [...world.society.regions.values()].flatMap(region => region.pops);
-  const broadFranchise = politics.regimeId === 'constitutional' && world.society.laws.rights === 'reformed';
+  const broadFranchise = politics.regimeId === 'constitutional' && socialLawLevel(world, 'rights') === 'reformed';
   const { franchise, franchiseCeiling = 1 } = institutionalEffects(world, world.military.playerCountryId);
   return politics.rules.parties.map(party => {
     const group = politics.groups.get(party.id);
@@ -196,6 +196,24 @@ function assessPoliticalBill(world, bill, concessionId, context) {
   return { yes, votes, regular, emergency, crown, support, concessions };
 }
 
+export function quoteEmergencyMeasures(world, bill) {
+  if (hasWestminster(world, world.military.playerCountryId)) return 'ウェストミンスターでは両院と裁可の手続きが必要です。';
+  return assessPoliticalBill(world, bill, null, votingContext(world)).emergency;
+}
+
+export function executeEmergencyMeasures(world, bill) {
+  const { politics, time } = world;
+  const rules = politics.rules.emergency;
+  politics.legitimacy = politicalBounds(politics.legitimacy - rules.legitimacyCost);
+  if (world.governance?.shared) {
+    const government = world.nations.states[world.military.playerCountryId].government;
+    government.legitimacy = politicalBounds(government.legitimacy - rules.legitimacyCost);
+  }
+  politics.nextEmergency = time.timestamp + rules.cooldownHours * HOUR_MS;
+  politics.backlash = { at: time.timestamp + rules.delayHours * HOUR_MS, bill, name: politics.regime.emergencyName };
+  return `${politics.regime.emergencyName}。正統性 -${rules.legitimacyCost}。 ${rules.delayHours} 時間後に全国の不満 +${rules.unrest}。`;
+}
+
 function nationalGovernmentView(world) {
   const government = world.nations.states[world.military.playerCountryId].government;
   return { ...government, seatName: world.military.provinces.get(government.seat)?.name,
@@ -205,18 +223,20 @@ function nationalGovernmentView(world) {
 export function politicsView(world) {
   if (!world.politics) return undefined;
   const { politics, economy, time } = world;
+  const taxEnacted = world.governance?.shared ?
+    isStatuteEnacted(world, world.military.playerCountryId, authorizationLaws.tax) : politics.taxEnacted;
   const context = votingContext(world);
   const { parties, crown, support } = context;
   const baseline = economyView(world).flows.tax;
   const projected = world.nations ? Math.round(baseline * politics.rules.taxMultiplier) :
     Math.max(0, Math.round(economy.account.civilianWorkers * economy.rates.taxPerWorker * politics.rules.taxMultiplier) + economy.treatyTax);
-  const tickets = Object.fromEntries(Object.keys(billNames).map(id => [id, {
+  const tickets = world.governance?.shared ? null : Object.fromEntries(Object.keys(billNames).map(id => [id, {
     name: billNames[id], quotes: Object.fromEntries(['', ...parties.filter(party => !party.governing).map(party => party.id)]
       .map(option => [option, assessPoliticalBill(world, id, option, context)])),
   }]));
   return {
     regime: politics.regime, regimeId: politics.regimeId, legitimacy: politics.legitimacy,
-    parties, tickets, crown, support, taxEnacted: politics.taxEnacted, taxIncrease: politics.taxEnacted ? 0 : projected - baseline,
+    parties, tickets, crown, support, taxEnacted, taxIncrease: taxEnacted ? 0 : projected - baseline,
     taxPercent: Math.round((politics.rules.taxMultiplier - 1) * 100),
     draftRemaining: politics.draftRemaining, draftQuota: politics.rules.draftQuota,
     governmentStatus: world.nations ? nationalGovernmentView(world) : undefined,
@@ -233,6 +253,11 @@ export function enactPoliticalBill(world, { bill, route, concessionId }) {
   if (!politics || !Object.hasOwn(billNames, bill) || !['regular', 'emergency'].includes(route)) {
     return { error: '法案と提出方法を選んでください。' };
   }
+  if (world.governance?.shared) {
+    if (concessionId) return { error: '法案提出後に法律・議会画面で交渉してください。' };
+    return commandStatuteOrder(world, world.military.playerCountryId,
+      { law:authorizationLaws[bill], action:route === 'emergency' ? 'emergency' : 'file' });
+  }
   const context = votingContext(world);
   const candidate = route === 'regular' && concessionId ? context.parties.find(party => party.id === concessionId) : null;
   if (route === 'regular' && concessionId && !candidate) return { error: '譲歩先が見つかりません。' };
@@ -247,11 +272,7 @@ export function enactPoliticalBill(world, { bill, route, concessionId }) {
     applyPoliticalUnrest(world, { title: plan.name, detail, members: politics.groups.get(candidate.id).members, relief: plan.relief });
   }
   if (route === 'emergency') {
-    const rules = politics.rules.emergency;
-    politics.legitimacy = politicalBounds(politics.legitimacy - rules.legitimacyCost);
-    politics.nextEmergency = time.timestamp + rules.cooldownHours * HOUR_MS;
-    politics.backlash = { at: time.timestamp + rules.delayHours * HOUR_MS, bill, name: politics.regime.emergencyName };
-    detail += `正統性 -${rules.legitimacyCost}。 ${rules.delayHours} 時間後に全国の不満 +${rules.unrest}。`;
+    detail += executeEmergencyMeasures(world, bill);
   }
   if (bill === 'tax') {
     politics.taxEnacted = true;

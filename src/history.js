@@ -1,4 +1,4 @@
-import { applyHistoricalStatute } from './statutes.js';
+import { applyHistoricalStatute, historicalStatuteBlock } from './statutes.js';
 import { countryIdentity } from './country-identity.js';
 import { applyProgrammeAction, programmeAuthority, programmeChoiceScore, programmeConditions, programmeManualBlock, quoteProgrammeAction } from './national-programmes.js';
 import { peopleCanServe, quoteHistoricalExecutive, appointHistoricalExecutive, syncPersonalGovernment } from './people.js';
@@ -122,6 +122,10 @@ function historyOpponents(world, country, choice) {
 }
 
 function historyChoiceBlock(world, country, choice, facts, action = quoteProgrammeAction(world, country, choice.action)) {
+  if (choice.law) {
+    const blocked = historicalStatuteBlock(world, country, choice.law);
+    if (blocked) return blocked;
+  }
   if (choice.when && !matchesHistory(world, choice.when, facts)) return choice.requirement ?? 'この選択肢に必要な制度や条件を満たしていません。';
   if (action.error) return action.error;
   if ((choice.cost ?? 0) + action.cost > nationalAccount(world, country).treasury) return '決定に必要な国庫資金が不足しています。';
@@ -187,7 +191,7 @@ function applyHistoryChoice(world, definition, choice) {
   Object.assign(state, { choice: choice.id, resolvedAt: world.time.timestamp });
   if (choice.cost) developmentExpense(world, country, choice.cost);
   for (const [key, points] of Object.entries(choice.study ?? {})) supportDevelopment(world, country, key, points);
-  if (choice.law) applyHistoricalStatute(world, country, choice.law);
+  if (choice.law) applyHistoricalStatute(world, country, choice.law, definition.id);
   if (choice.credit) nation.credit = historyLimit(nation.credit + choice.credit);
   if (choice.currency) nation.currency = Math.max(.5, Math.min(1, nation.currency + choice.currency));
   for (const [other, change] of Object.entries(choice.opinion ?? {})) {
